@@ -3,14 +3,19 @@
 ---
 
 title: Passion OS Changelog
-version: 4.79.4
-last_updated: 2026-11-25
+version: 4.80.0
+last_updated: 2026-11-28
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.0 — 2026-11-28 · The Monarch, rebuilt
+
+- Studio: the hooded Monarch on the throne is rebuilt from a Tripo Studio H3.5 model (Ultra mesh, 4K source, VRM 1.0 auto-rig) in place of the P2 build. The VRoid skeleton is renamed to the Tripo names the build expects, decimated to 6,500 triangles and fed to `tools/studio/build_monarch_anime.py --braids=0 --thigh=-0.22 --shoe=j4` (Black Cat J4s kept, shoe texture byte-identical). Seat 0.830, soles -0.492, 784 KB of the 800 KB budget. Preview checked at 1440 px; James 2026-11-28: "New build is fire swap".
+- Version: `js/version.js` brought back in line with package.json.
 
 ## 4.79.4 — 2026-11-25 · Open-to-roles dot out
 
