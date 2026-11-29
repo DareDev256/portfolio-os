@@ -323,7 +323,7 @@ export function createCast(THREE, k) {
     });
     // the hooded Monarch sits the throne (4.76.0); the braids Monarch, then the MPFB one, are the fallbacks
     const braids = () => loadAnimeMonarch(THREE, MONARCH_ANIME).then((am) => (am ? useAnime(am) : mpfb()));
-    if (k.look === 'anime') loadAnimeMonarch(THREE, MONARCH_HOOD, { eyeSprites: false }).then((am) => (am ? useAnime(am) : braids()));
+    if (k.look === 'anime') loadAnimeMonarch(THREE, MONARCH_HOOD, { eyeSprites: true }).then((am) => (am ? useAnime(am) : braids()));
     else mpfb();
     let arise = 0;
 

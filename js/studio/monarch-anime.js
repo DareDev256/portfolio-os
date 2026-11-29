@@ -46,7 +46,7 @@ export async function loadAnimeMonarch(THREE, url = MONARCH_ANIME, { eyeSprites 
         const why = animeProblem(bones, skinned);
         if (why) throw new Error(why);
         const springs = makeSprings(THREE, Object.values(bones).filter((b) => b.name.startsWith('Braid_')));
-        // the hooded texture paints its own violet eyes (lit by the glow ink), so it takes no glow sprites
+        // eye glow sprites ride the eye bones; since 4.80.1 the hooded H3.5 texture has natural eyes, so the hood takes them too
         return { root, bones, head: bones.Head, rest: bones.Head.quaternion.clone(), eyes: eyeSprites ? [bones.L_Eye, bones.R_Eye] : [], springs, tris: Math.round(tris), url };
     } catch (e) {
         console.warn(`studio: anime Monarch not used (${e.message}); keeping the built figure`);

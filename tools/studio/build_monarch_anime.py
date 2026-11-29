@@ -89,7 +89,9 @@ def skin(i):
 FING = ('Hand', 'Thumb', 'Index', 'Mid', 'Ring', 'Pinky')
 wrist = {s: bones[f'{s}_Hand'].head_local.copy() for s in 'LR'}
 freed = 0
-for v in me.vertices:
+# --no-finger-fix: skip the texture-colour skin test (tuned to the P2 texture); the H3.5 builds clean far hand
+# weights upstream (vrm_to_tripo_prep.py) and their darker skin fails this test, pinning fingertips at the A-pose spot
+for v in ([] if '--no-finger-fix' in ARGS else me.vertices):
     fw = [(g.group, g.weight) for g in v.groups if names[g.group].startswith(('L_', 'R_')) and any(f in names[g.group] for f in FING)]
     if not fw or skin(v.index): continue
     side = 'L' if v.co.x > 0 else 'R'

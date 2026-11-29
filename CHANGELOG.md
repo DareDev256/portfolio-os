@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.0
+version: 4.80.1
 last_updated: 2026-11-28
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-11-28
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.1 — 2026-11-28 · The Monarch's lap, fixed
+
+- Studio: the spikes and shards across the hooded Monarch's lap are gone. Causes measured on the built mesh: triangles whose corners follow an arm bone and a leg bone (or both thighs) stretched up to 0.58 m once the hands reached the knees, and the build's finger fix (a skin test tuned to the P2 texture) pinned the darker H3.5 fingertips at their A-pose spot. `tools/studio/vrm_to_tripo_prep.py` (new, in the repo) strips hand weights more than 0.16 of body height from the wrist, smooths the lap weights and cuts those connector triangles; `build_monarch_anime.py --no-finger-fix` skips the P2 skin test.
+- Studio: the hood takes the eye glow sprites again (its H3.5 texture has natural eyes, unlike the painted-violet P2 one); tests updated to say so.
+- The braids Monarch stays on its P2 build: the H3.5 braids model has 6 hanging strands, and the build refuses below about 15.
 
 ## 4.80.0 — 2026-11-28 · The Monarch, rebuilt
 
