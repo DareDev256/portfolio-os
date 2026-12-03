@@ -3,7 +3,7 @@
   "main": "worker.mjs",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": true,
+  "workers_dev": false,
   "routes": [
     { "pattern": "jamesdare.com", "custom_domain": true },
     { "pattern": "www.jamesdare.com", "custom_domain": true }
