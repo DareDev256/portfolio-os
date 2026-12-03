@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.2
+version: 4.80.3
 last_updated: 2026-12-03
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-03
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.3 — 2026-12-03 · Résumé PDFs say 300+
+
+- `public/resume/JamesOlusoga-AI-Engineer.pdf` (the Résumé button, /cv, /monitor) and `JamesOlusoga-Creative-Director.pdf` re-rendered from the hand-edited sources in `~/Documents/Career/Resumes/_sources/`: 300+ music videos made, 101 still public with the 25M+ views on those; never "directed 300"; still no phone number.
+- Same pass removed every claim the 2026-12-03 claims registry marks false and passed two fresh-critic rounds (receipt `~/Documents/Career/Applications/2026-12-03-jamesdare-public-resumes/gauntlet.md`); numbers re-measured 2026-12-03; links added to fcp-mcp-server, chain-recall, tdotssolutionsz.com/videos and the "Dope Boy" video.
 
 ## 4.80.2 — 2026-12-03 · 300+ music videos
 
