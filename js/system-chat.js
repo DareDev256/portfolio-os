@@ -53,7 +53,7 @@
             q: 'What have you actually shipped?',
             a: [
                 'An open-source MCP server for Final Cut Pro — {stars} stars, on PyPI, about {installs} installs a month. A sports-betting platform on play credits with real accounts on it. {clientSitesUp} client sites live right now.',
-                'And {directedFilms} music videos across {directedArtists} artists, {directedViews} views. Everything on this page links to the running thing, not a case study about it.',
+                'And {musicVideos} music videos made; the {directedFilms} still on YouTube, for {directedArtists} artists, have {directedViews} views. Everything on this page links to the running thing, not a case study about it.',
             ],
             cta: { label: 'SEE THE WORK', href: '#monitor' },
         },

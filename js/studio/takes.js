@@ -5,7 +5,7 @@
  * strip of its takes and the newest take's age; the slate's TAKE field is the
  * real number of the newest take; a tally lamp on the monitor burns red while
  * that station has a take from the last 24 hours. A station the file does not
- * carry (101 Films is footage, not a repo) keeps the Monitor's own label: no
+ * carry (300+ Films is footage, not a repo) keeps the Monitor's own label: no
  * strip is better than a strip of invented zeros.
  */
 

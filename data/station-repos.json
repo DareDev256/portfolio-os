@@ -1,5 +1,5 @@
 {
-  "_comment": "Which repositories each /studio station's takes come from (4.68.0). A take is one commit on a branch; tools/build-stations.mjs counts them and the station screens show the count, a 14-day strip and the newest take's age. A human wrote this map; the counts come from git. Paths are relative to root. `paths` limits a repo to the folders that are that station's work (the /os desktop lives inside this repo). 101 Films has no repo: it is footage, so it shows its playback label and no takes. The Registry station reads every repo (see `categories`).",
+  "_comment": "Which repositories each /studio station's takes come from (4.68.0). A take is one commit on a branch; tools/build-stations.mjs counts them and the station screens show the count, a 14-day strip and the newest take's age. A human wrote this map; the counts come from git. Paths are relative to root. `paths` limits a repo to the folders that are that station's work (the /os desktop lives inside this repo). 300+ Films has no repo: it is footage, so it shows its playback label and no takes. The Registry station reads every repo (see `categories`).",
   "root": "~/Projects",
   "windowDays": 14,
   "tz": "America/Toronto",

@@ -108,10 +108,15 @@
       "asOf": "2026-08-24",
       "note": "the same view total, rounded for the stat block — derived from directedViews, never typed twice"
     },
+    "musicVideos": {
+      "value": "300+",
+      "asOf": "2026-12-03",
+      "note": "music videos made in total, James's own count; 101 of them are still public on YouTube"
+    },
     "directedFilms": {
       "value": 101,
       "asOf": "2026-08-24",
-      "note": "music videos directed, counted by hand"
+      "note": "music videos still public on YouTube, counted by hand; the views figure is theirs"
     },
     "directedArtists": {
       "value": 54,

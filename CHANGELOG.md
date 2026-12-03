@@ -3,14 +3,20 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.1
-last_updated: 2026-11-28
+version: 4.80.2
+last_updated: 2026-12-03
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.2 — 2026-12-03 · 300+ music videos
+
+- Figures: new hand-counted `musicVideos` = **300+** (James, 2026-12-03: about 150 went up on his channel and about 50 of those were taken down, so the 101 public films understate the total). `directedFilms` (101) is now defined as the films still public on YouTube, which is what the 25,332,774 views add up; the views are never shown beside the 300+. Source in `tools/build-figures.mjs`, mirrored in `public/data/figures.json`.
+- Monitor: the CAMERA source is "300+ Films"; its stat row reads 300+ music videos · 101 on YouTube · 25.3M views; the reel line reads "101 films still on YouTube, for 54 artists, out of 300+ music videos made"; the reel's big number is 300+. Studio crew list: CAMERA: 300+ Films.
+- Copy: the site chat, the OS assistant (photo + who answers), the API persona facts and the /os TdotsSolutionsz entry say "made 300+ music videos", never "directed 101" or "directed 300".
 
 ## 4.80.1 — 2026-11-28 · The Monarch's lap, fixed
 

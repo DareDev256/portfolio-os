@@ -461,7 +461,12 @@ const out = {
             asOf: '2026-08-24',
             note: 'the same view total, rounded for the stat block — derived from directedViews, never typed twice',
         },
-        directedFilms: { value: 101, asOf: '2026-08-24', note: 'music videos directed, counted by hand' },
+        /* James's own career total (his statement, 2026-12-03): about 150 went up on
+         * his channel and about 50 of those were taken down, so the public count
+         * below understates it. Views belong to the public films only: never put
+         * directedViews beside this figure. */
+        musicVideos: { value: '300+', asOf: '2026-12-03', note: "music videos made in total, James's own count; 101 of them are still public on YouTube" },
+        directedFilms: { value: 101, asOf: '2026-08-24', note: 'music videos still public on YouTube, counted by hand; the views figure is theirs' },
         directedArtists: { value: 54, asOf: '2026-08-24', note: 'distinct artists directed for, counted by hand' },
     },
 };

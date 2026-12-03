@@ -1317,7 +1317,7 @@ export const Desktop = {
                     { name: 'MUSTHAVEFRENCHIES', desc: 'Premium French Bulldog breeder \u2014 CMS, puppy listings, admin panel', status: 'live', link: 'https://musthavefrenchies.com' },
                     { name: 'SAVV4X', desc: 'Toronto rapper \u2014 artist portfolio, music links, events', status: 'live', link: 'https://savv4x.com' },
                     { name: 'SYREN_EFFECT', desc: 'Twitch streamer & content creator \u2014 Discord integration, media gallery', status: 'live', link: 'https://syreneffect.com' },
-                    { name: 'TDOTS_PORTFOLIO', desc: 'Scroll-cinema music video portfolio for TdotsSolutionsz \u2014 101 films, 54 artists', status: 'live', link: 'https://tdotssolutionsz.com' },
+                    { name: 'TDOTS_PORTFOLIO', desc: 'Scroll-cinema music video portfolio for TdotsSolutionsz \u2014 101 films on YouTube for 54 artists, of 300+ made', status: 'live', link: 'https://tdotssolutionsz.com' },
                 ],
             },
             {

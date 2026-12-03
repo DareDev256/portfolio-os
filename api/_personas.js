@@ -44,7 +44,7 @@ export const FACTS = `WHAT YOU KNOW ABOUT JAMES — use only these facts, never 
 - Second Opinion: an evidence-grounded appointment brief generator for adenomyosis patients. Nothing reaches the brief without a citation.
 - Passion Agent: ${agentLine}
 - ${clientLine}
-- 101 directed music videos, 54 artists, 25,332,774 views, over fourteen years. Every web client came through the music.
+- 300+ music videos made over fourteen years (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.
 - Web and film work goes through TdotsSolutionsz. Hiring conversations go through jamesdare.com.
 - Contact: dev@jamesdare.com. Booking: jamesdare.com/book.`;
 
