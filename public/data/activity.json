@@ -1,58 +1,62 @@
 {
-  "generatedAt": "2026-11-17T14:42:50.355Z",
+  "generatedAt": "2026-12-04T05:01:20.957Z",
   "windowHours": 36,
-  "ranInWindow": 6,
+  "ranInWindow": 5,
   "jobsWatched": 8,
   "events": [
-    {
-      "id": "branch-shepherd",
-      "label": "Branches swept for drift",
-      "source": "branch-shepherd",
-      "at": "2026-11-17T14:14:54.767Z",
-      "time": "09:14",
-      "ageMinutes": 28
-    },
-    {
-      "id": "check-daily-rollup",
-      "label": "Agent rollup written",
-      "source": "check-daily-rollup",
-      "at": "2026-11-17T13:00:09.195Z",
-      "time": "08:00",
-      "ageMinutes": 103
-    },
-    {
-      "id": "daily-brief",
-      "label": "Morning brief compiled and sent",
-      "source": "daily-brief · Discord",
-      "at": "2026-11-17T11:48:30.669Z",
-      "time": "06:48",
-      "ageMinutes": 174
-    },
     {
       "id": "life-rhythm",
       "label": "Life-rhythm check ran",
       "source": "life-rhythm",
-      "at": "2026-11-17T04:09:00.396Z",
-      "time": "23:09",
-      "ageMinutes": 634
+      "at": "2026-12-04T04:12:05.447Z",
+      "time": "23:12",
+      "ageMinutes": 49
     },
     {
       "id": "career-digest",
       "label": "Career pipeline digested",
       "source": "career-digest · Discord",
-      "at": "2026-11-16T14:21:04.474Z",
-      "time": "09:21",
-      "ageMinutes": 1462
+      "at": "2026-12-03T14:20:59.671Z",
+      "time": "09:20",
+      "ageMinutes": 880
+    },
+    {
+      "id": "branch-shepherd",
+      "label": "Branches swept for drift",
+      "source": "branch-shepherd",
+      "at": "2026-12-03T14:11:36.588Z",
+      "time": "09:11",
+      "ageMinutes": 890
+    },
+    {
+      "id": "check-daily-rollup",
+      "label": "Agent rollup written",
+      "source": "check-daily-rollup",
+      "at": "2026-12-03T13:00:05.961Z",
+      "time": "08:00",
+      "ageMinutes": 961
+    },
+    {
+      "id": "daily-brief",
+      "label": "Morning brief compiled and sent",
+      "source": "daily-brief · Discord",
+      "at": "2026-12-03T11:48:12.859Z",
+      "time": "06:48",
+      "ageMinutes": 1033
     }
   ],
   "skipped": [
     {
+      "id": "portfolio-traffic-radar",
+      "why": "last ran 87h ago"
+    },
+    {
       "id": "sandra-digest",
-      "why": "last ran 1626h ago"
+      "why": "last ran 2024h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 40h ago"
+      "why": "last ran 103h ago"
     }
   ],
   "definitions": {
