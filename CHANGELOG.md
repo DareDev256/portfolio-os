@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.4
+version: 4.80.5
 last_updated: 2026-12-04
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-04
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.5 — 2026-12-04 · No dead analytics tag
+
+- Vercel Web Analytics is gone with Vercel: `inject()` and the page tags still asked for `/_vercel/insights/script.js` on /os (404 on every visit). GA4 stays.
+- `js/version.js` follows the package version again (4.80.4 shipped with it one behind).
 
 ## 4.80.4 — 2026-12-04 · Numbers reach the live site again
 

@@ -21,13 +21,10 @@ import { ensureGalaxy } from './galaxy-init.js';
 import { Achievements } from './achievements.js';
 import { Gauntlet } from './gauntlet.js';
 import { applyStudioDoor } from './studio-door.js';
-import { inject } from '@vercel/analytics';
 
 /* ── Analytics ─────────────────────────────────────────────────────
- * Vercel Web Analytics: cookieless, always-on unique-visitor tracking.
- * GA4: activates only when VITE_GA_ID is set in Vercel env (dormant
- * until you create the property + paste the G-XXXX id there).        */
-inject();
+ * GA4 only (Vercel Web Analytics went with the 11-19 move to Cloudflare).
+ * VITE_GA_ID adds a second property when it is set at build time.     */
 const GA_ID = import.meta.env.VITE_GA_ID;
 if (GA_ID) {
     const s = document.createElement('script');
