@@ -29,6 +29,7 @@ import { createShoot, shootFrom, polaroidCaption, polaroidCrop, povFov } from '.
 import { lookFrom, otherLook, toonify, inkSize, LOOK_KEY } from './studio/anime.js';
 import { buildBody, crewBadge } from './studio/rig.js';
 import { walkinPose, shouldWalkIn, WALKIN_KEY } from './studio/walkin.js';
+import { createShips, SHIPS, nextShip } from './studio/ships.js';
 import { activitySummary, agentFeedLabel } from './monitor.js';
 import { STATIONS_URL, takesFor, takesLine, takeDate, stripHeights, stripLabel, rolling, ageLabel, num } from './studio/takes.js';
 
@@ -635,6 +636,7 @@ function resize() {
     camera.aspect = innerWidth / innerHeight;
     camera.fov = narrowNow() ? 58 : 42;
     camera.updateProjectionMatrix();
+    ships?.place(narrowNow());
     if (state.mode === 'wide') { rig.distT = homeDist(); rig.pitchT = homePitch(); }
 }
 addEventListener('resize', resize);
@@ -774,6 +776,8 @@ let cast = null;
 // the photoshoot corner: built only when the address asks (?shoot=1) until the co-star says yes
 const SHOOT_ON = shootFrom(location.search);
 let shoot = null;
+let ships = null;
+let lastShip = null;
 let shotPending = 0;
 /** Fly to look at a point from a direction (unit vector on the floor), at a distance. */
 function frameSpot(spot, dir, dist, lift = 0.35, phoneDrop = 0) {
@@ -867,6 +871,12 @@ function activate(h) {
         frameSpot(shoot.spot(), shoot.facing(), 4.0, 0.6, 0.3);
         state.focus = 'shoot';
         showExtraSlate('shoot');
+    } else if (ships && h.type === 'ship') {
+        frameSpot(ships.spot(h.id), towardCamera(ships.spot(h.id)), 2.3, 0.45, 0.35);
+        ships.spin(h.id);
+        lastShip = h.id;
+        state.focus = null;
+        showShipSlate(h.id);
     } else if (cast && h.type === 'poster') {
         const spot = cast.spots.poster();
         frameSpot(spot, new THREE.Vector3(0, 0, 1), 2.9, 0.1);
@@ -956,6 +966,16 @@ function showExtraSlate(id) {
         stats.push({ v: String(state.crew.length || DASH), k: 'agents on set' }, { v: jobs, k: 'scheduled jobs' });
     }
     setSlate({ scene: x.scene, take: x.take, date: x.date, role: x.role, tint: x.tint, whatNode: what, callNode: call, stats, link: null, live: id === 'throne' });
+}
+function showShipSlate(id) {
+    const x = SHIPS.find((s) => s.id === id);
+    if (!x) return;
+    const what = document.createElement('span');
+    what.textContent = x.what;
+    const call = document.createElement('span');
+    call.textContent = x.call;
+    setSlate({ scene: x.title, take: `N${SHIPS.indexOf(x) + 1}`, date: x.date, role: 'JUST SHIPPED', tint: x.tint, whatNode: what, callNode: call, stats: [], link: x.link, live: false });
+    if (x.short) $('sScene').textContent = x.short; // the slate's scene box is narrow
 }
 function hideSlate() { slate.classList.remove('on'); }
 $('pClose').addEventListener('click', () => { $('polaroid').hidden = true; });
@@ -1138,6 +1158,12 @@ const ready = Promise.all([crewP, figsP, setP, dataP]).then(([crew, j, baked]) =
     crew.forEach((c, i) => makeAgent(c, i, crew.length));
     cast = createCast(THREE, { scene, M, RoundedBox: RoundedBoxGeometry, makeTool, hits, crew: agents, look: LOOK, onFigure: animeApply });
     animeApply(scene, 'crew');
+    // just shipped (4.81.0): the newest projects on a stand in front of the desk, and a pill that walks them
+    ships = createShips(THREE, { scene, hits, hitMat: M.hit, narrow: narrowNow(), reduce, onFigure: animeApply });
+    animeApply(ships.group, 'crew');
+    ships.load();
+    $('shipBtn').hidden = false;
+    $('shipBtn').addEventListener('click', () => activate({ type: 'ship', id: lastShip ? nextShip(lastShip) : SHIPS[0].id }));
     if (SHOOT_ON) {
         shoot = createShoot(THREE, { scene, hits, hitMat: M.hit, onFigure: animeApply });
         animeApply(shoot.group, 'crew');
@@ -1251,6 +1277,7 @@ function frame() {
     const onAir = cast ? cast.onAir() : null;
     if (cast) cast.update(t, dt, camera, state.mode, reduce);
     if (shoot) shoot.update(dt);
+    if (ships) ships.update(t, dt);
     if (!reduce) {
         const runAt = cast ? cast.runnerAt() : null;
         for (const s of agents) {

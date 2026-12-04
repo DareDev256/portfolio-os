@@ -1087,3 +1087,52 @@ describe('the TdotsSolutionsz atom badge (4.79.0)', () => {
         expect(read('js/studio/cast.js')).toMatch(/emblem = new THREE\.Mesh\(new THREE\.PlaneGeometry\([^)]*\), crewBadge\(THREE\)\)/);
     });
 });
+
+/* JUST SHIPPED (4.81.0): the newest projects on a stand in front of the director's desk. */
+import { SHIPS, SHIP_BASE, STAND, FACING, slotX, nextShip } from '../js/studio/ships.js';
+describe('just shipped', () => {
+    const dir = resolve(root, 'public/assets/studio/ships');
+    it('every card has its words, its date and a link that is not a vercel.app address', () => {
+        expect(SHIPS.length).toBe(3);
+        for (const s of SHIPS) {
+            expect(s.what.length, s.id).toBeGreaterThan(40);
+            expect(s.call.length, s.id).toBeGreaterThan(20);
+            expect(s.date, s.id).toMatch(/^\d{2} [A-Z]{3} \d{2}$/);
+            expect(s.link.href, s.id).toMatch(/^https:\/\//);
+            expect(s.link.href, s.id).not.toMatch(/vercel\.app/);
+        }
+    });
+    it('the cards keep their limits', () => {
+        const by = Object.fromEntries(SHIPS.map((s) => [s.id, `${s.what} ${s.call}`]));
+        expect(by.onelesson).toMatch(/robots are simulated/);
+        expect(by.onelesson).toMatch(/finalist among 98 projects/);
+        expect(by.onelesson).not.toMatch(/top 6/i);
+        expect(by.paystub).toMatch(/not legal advice/);
+        expect(by.stagecheck).toMatch(/not public yet/);
+    });
+    it('each figure loads files that exist, at their stated size, with no texture inside the model', () => {
+        expect(SHIP_BASE).toBe('/assets/studio/ships/');
+        let total = 0;
+        for (const s of SHIPS) {
+            const gltf = JSON.parse(readFileSync(resolve(dir, s.file), 'utf8'));
+            for (const b of gltf.buffers) {
+                expect(statSync(resolve(dir, b.uri)).size, b.uri).toBe(b.byteLength);
+                total += b.byteLength;
+            }
+            // the content policy refuses blob: textures, so each image is its own file
+            for (const i of gltf.images) {
+                expect(i.uri, s.id).toMatch(/\.webp$/);
+                total += statSync(resolve(dir, i.uri)).size;
+            }
+        }
+        expect(total).toBeLessThan(700_000);
+    });
+    it('figures stand apart, face the audience and take turns from the pill', () => {
+        expect(slotX(1) - slotX(0)).toBeCloseTo(STAND.gap);
+        expect(slotX(0)).toBeCloseTo(-slotX(SHIPS.length - 1));
+        expect(FACING).toBeCloseTo(-Math.PI / 2);
+        expect(SHIPS.map((s) => nextShip(s.id))).toEqual(['paystub', 'stagecheck', 'onelesson']);
+        expect(read('studio/index.html')).toMatch(/id="shipBtn"[^>]*hidden/);
+        expect(read('js/studio.js')).toMatch(/h\.type === 'ship'/);
+    });
+});

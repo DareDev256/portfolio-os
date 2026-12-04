@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.6
+version: 4.81.0
 last_updated: 2026-12-04
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-04
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.81.0 — 2026-12-04 · Just shipped
+
+- The studio has a "just shipped" stand in front of the director's desk: One Lesson, the Ontario Paystub Checker and StageCheck, each a figure modelled in Tripo Studio and drawn in the set's cel style.
+- Tap a figure, or the new "Just shipped" pill, for its card and live link. The picked figure takes one turn; reduced motion holds them still.
+- On a phone the stand moves beside the director's chair. Models are .gltf with separate .webp textures, because the content policy blocks textures packed inside a .glb. About 0.5 MB, loaded after the set.
 
 ## 4.80.6 — 2026-12-04 · Claims match the code
 

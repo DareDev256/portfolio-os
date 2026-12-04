@@ -50,6 +50,8 @@ This repository builds **four** independent pages from one Vite config. Count th
 yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 `build.rollupOptions.input` in that file:
 
+**Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
+
 **Served paths are not source paths (4.69.0).** The studio's source is `studio/index.html` and it is served at `/`; the Monitor's source stays `index.html` (the nightly snapshot job and the studio tools edit it there) and it is served at `/monitor`. `tools/promote-studio.mjs` renames the two pages in the bundle and gives `npm run dev` / `preview` the same paths. `/studio` redirects to `/`.
 
 | Route | Entry | What it is |

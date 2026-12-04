@@ -50,6 +50,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .pills .look:hover { background: var(--ink); color: #fff; }
 .pills .shootpill { border: 1px solid #ff2d55; color: #ff2d55; }
 .pills .shootpill:hover { background: #ff2d55; border-color: #ff2d55; color: #fff; }
+.pills .shippill { border: 1px solid #ff2d55; color: #ff2d55; }
+.pills .shippill:hover { background: #ff2d55; border-color: #ff2d55; color: #fff; }
 
 /* hint, back, tooltip */
 .hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font: 600 12px/1.4 var(--mono); color: var(--muted); background: rgba(255, 255, 255, 0.88); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; transition: opacity 0.4s; z-index: 5; }
