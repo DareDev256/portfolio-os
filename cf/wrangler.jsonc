@@ -18,6 +18,7 @@
       "/api/*",
       "/studio", "/studio/*", "/cv",
       "/passion", "/passion/*",
+      "/manifest.json", "/pact-icon.svg", "/favicon-16.png", "/favicon-32.png", "/favicon-180.png", "/boot/passion-intro.mp4",
       "/book", "/os", "/os/*", "/coldopen", "/coldopen/*", "/monitor", "/monitor/*",
       "/about", "/work", "/media", "/connect", "/contact", "/settings", "/resume", "/terminal", "/services"
     ]

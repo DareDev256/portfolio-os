@@ -1304,7 +1304,7 @@ export const Desktop = {
                     { name: 'RAG_CITATIONS', desc: 'RAG pipeline with source attribution for verifiable AI responses', status: 'live', link: 'https://github.com/DareDev256/rag-system-with-citations' },
                     { name: 'LLM_EVAL', desc: 'LLM evaluation harness \u2014 rule-based, semantic, LLM-as-judge scoring', status: 'live', link: 'https://github.com/DareDev256/llm-evaluation-harness' },
                     { name: 'VECTOR_SEARCH', desc: 'Semantic vector vs BM25 keyword search \u2014 embedding tradeoffs', status: 'live', link: 'https://github.com/DareDev256/vector-vs-keyword-search' },
-                    { name: 'CONTRACT_TRANSLATOR', desc: 'Upload any legal contract \u2014 plain-English clause-by-clause breakdown', status: 'live', link: 'https://contract-translator.vercel.app' },
+                    { name: 'CONTRACT_TRANSLATOR', desc: 'Upload any legal contract \u2014 plain-English clause-by-clause breakdown', status: 'private' },
                     { name: 'IMG_PROMPT_GEN', desc: 'Structured prompt builder for nine image and video engines', status: 'live', link: 'https://github.com/DareDev256/Ultimate-Image-Video-Prompt-Generator' },
                 ],
             },
@@ -1326,7 +1326,7 @@ export const Desktop = {
                 apps: [
                     { name: 'LETSTRADE', desc: 'Real-time options scanner + dashboard \u2014 35+ API routes, AI copilot, auto-trader', status: 'private' },
                     { name: 'TORONTO_CITY_PULSE', desc: '3D city intelligence \u2014 11 live data layers, celestial clock, search, fly-in', status: 'live', link: 'https://github.com/DareDev256/toronto-parking-viz' },
-                    { name: 'PULSEMAP', desc: 'Real-time global disease surveillance \u2014 weather radar for outbreaks', status: 'live', link: 'https://pulsemap-three.vercel.app' },
+                    { name: 'PULSEMAP', desc: 'Real-time global disease surveillance \u2014 weather radar for outbreaks', status: 'live', link: 'https://github.com/DareDev256/disease-outbreak-map' },
                     { name: 'MUSIC_TIME_MACHINE', desc: 'Music intelligence dashboard \u2014 Spotify, YouTube, Billboard, Genius', status: 'live', link: 'https://github.com/DareDev256/music-time-machine' },
                     { name: 'POOLCAST', desc: 'AI underwriting platform for creator asset-backed securities', status: 'private' },
                     { name: 'LOCKEDIN', desc: 'One-tap connection card \u2014 action router with Follow, Connect, DM, Book, Pay', status: 'live', link: 'https://github.com/DareDev256/lockedin' },

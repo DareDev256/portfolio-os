@@ -12,6 +12,8 @@ import GLOBAL_HEADERS from './global-headers.json' with { type: 'json' };
 
 const API = { '/api/chat': chat, '/api/draft': draft, '/api/slots': slots, '/api/book': book, '/api/agent-call': agentCall };
 
+const PASSION_ROOT = new Set(['/manifest.json', '/pact-icon.svg', '/favicon-16.png', '/favicon-32.png', '/favicon-180.png', '/boot/passion-intro.mp4']);
+
 // vercel.json rewrites (only used when no real file answers first).
 const REWRITES = [
   [/^\/book\/?$/, '/book/'],
@@ -72,6 +74,9 @@ export default {
     // vercel.json redirects
     if (p === '/studio' || p.startsWith('/studio/')) return Response.redirect(new URL('/', url), 308);
     if (p === '/cv') return Response.redirect(new URL('/resume/JamesOlusoga-AI-Engineer.pdf', url), 307);
+
+    // The proxied dashboard names a few of its files from the site root; none of them exist here.
+    if (PASSION_ROOT.has(p)) return Response.redirect(new URL('/passion' + p, url), 307);
 
     // /passion proxy (no CSP on these, same as the vercel.json negative lookahead)
     if (p === '/passion' || p.startsWith('/passion/')) {

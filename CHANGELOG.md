@@ -3,14 +3,21 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.3
-last_updated: 2026-12-03
+version: 4.80.4
+last_updated: 2026-12-04
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.4 — 2026-12-04 · Numbers reach the live site again
+
+- Since the 11-19 move to Cloudflare a push to main deployed nothing, so the homepage numbers sat at 11-17 while the job logged "published". New `tools/deploy-committed.sh` deploys HEAD from a clean worktree and fails unless the live bytes match; `publish-live-data.sh` calls it after every push, and also repairs a live site that is behind HEAD.
+- The weekly system snapshot (repo count) is published with the figures. `SKIP_FILM=1` refreshes numbers without filming.
+- No `vercel.app` address on the public pages (PulseMap links its repo, Contract Translator reads private, the old portfolio demo points at tdotssolutionsz.com); `tests/own-domain.test.js` refuses a new one.
+- `/passion` asked for its icons, manifest and intro video at the site root (404); the Worker now sends them to `/passion/`.
 
 ## 4.80.3 — 2026-12-03 · Résumé PDFs say 300+
 

@@ -17,6 +17,8 @@
 #
 # Gates:
 #   - refuses off main (a commit on another branch deploys nothing);
+#   - pushed is not live (since the 11-19 Cloudflare move a push deploys nothing):
+#     tools/deploy-committed.sh deploys HEAD and fails unless the live bytes match;
 #   - refuses when either generator refuses (they never write a partial file);
 #   - refuses when the page reads a figure the new file does not carry
 #     (tests/monitor.test.js + tests/bib-gate.test.js);
@@ -25,12 +27,12 @@
 #     on every run and must not cost a Vercel deploy (Hobby: 100/day, account-wide);
 #   - commits ONLY the generated paths: this working tree routinely holds other
 #     sessions' uncommitted work.
-# DRY_RUN=1 does everything except commit and push.
+# DRY_RUN=1 does everything except commit and push. SKIP_FILM=1 refreshes the numbers without filming.
 set -uo pipefail
 
 REPO="/Users/t./Projects/products/jamesdare.com"
 LOG="/Users/t./Library/Logs/passion-cron/jamesdare-data.log"
-PATHS=(public/data/figures.json public/data/passion-state.json public/data/client-sites.json public/data/activity.json public/data/stations.json)
+PATHS=(public/data/figures.json public/data/passion-state.json public/data/client-sites.json public/data/activity.json public/data/stations.json data/system-snapshot.json)
 # The filmed agent run (tools/record-agent-feed.sh). Published alongside, never required.
 FEED=(public/assets/system/monitor/feed-agent.mp4 public/assets/system/monitor/feed-agent.jpg public/data/agent-feed.json)
 mkdir -p "$(dirname "$LOG")"
@@ -52,7 +54,7 @@ BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 #    yesterday's clip (the recorder only moves files into place when every gate
 #    passes) and must not hold back the figures, so it warns instead of failing.
 FILMED=0
-bash tools/record-agent-feed.sh >>"$LOG" 2>&1; rrc=$?
+if [ -n "${SKIP_FILM:-}" ]; then rrc=76; else bash tools/record-agent-feed.sh >>"$LOG" 2>&1; rrc=$?; fi
 case $rrc in
     0) FILMED=1; log "agent feed filmed" ;;
     76) log "agent feed stood down (usage reserve); keeping the last clip" ;;
@@ -89,6 +91,7 @@ sig() {
         public/data/client-sites.json) jq -Sc '.sites' ;;
         public/data/activity.json) jq -Sc '{ranInWindow, jobsWatched, events: [.events[] | del(.ageMinutes)]}' ;;
         public/data/stations.json) jq -Sc '{stations, all}' ;;
+        data/system-snapshot.json) jq -Sc 'del(.generatedAt)' ;;
     esac
 }
 CHANGED=()
@@ -105,9 +108,22 @@ AGE_H=$(( PUB_EPOCH > 0 ? ( $(date '+%s') - PUB_EPOCH ) / 3600 : 99 ))
 [ "$AGE_H" -lt 0 ] && AGE_H=99
 
 COMMIT_PATHS=("${PATHS[@]}")
+# The weekly system-snapshot job also rewrites one counted sentence in index.html (the meta description).
+# Publish it only when that sentence is the file's ENTIRE diff, so nobody's unfinished edit rides along.
+if [ "$(git diff --numstat -- index.html | awk '{print $1" "$2}')" = "1 1" ] \
+   && [ "$(git diff -U0 -- index.html | grep -E '^[+-][^+-]' | sed -E 's/[0-9]+-repository/N-repository/; s/[0-9]+ modules/N modules/; s/^[+-]//' | sort -u | grep -c 'N-repository')" = "1" ] \
+   && [ "$(git diff -U0 -- index.html | grep -E '^[+-][^+-]' | sed -E 's/[0-9]+-repository/N-repository/; s/[0-9]+ modules/N modules/; s/^[+-]//' | sort -u | wc -l | tr -d ' ')" = "1" ]; then
+    COMMIT_PATHS+=(index.html); CHANGED+=(repo-count)
+fi
 if [ "$FILMED" = "1" ]; then COMMIT_PATHS+=("${FEED[@]}"); CHANGED+=(agent-feed); fi
 
 if [ ${#CHANGED[@]} -eq 0 ] && [ "$AGE_H" -lt 30 ]; then
+    # Committed is not live: if an earlier deploy failed, the site is behind HEAD. Check, and repair.
+    LIVE_AT=$(curl -fsS -m 20 "https://www.jamesdare.com/data/activity.json" 2>/dev/null | jq -r '.generatedAt // empty')
+    if [ -z "${DRY_RUN:-}" ] && [ "$LIVE_AT" != "$PUB_AT" ]; then
+        log "live activity.json is $LIVE_AT but HEAD is $PUB_AT: deploying HEAD"
+        bash tools/deploy-committed.sh >>"$LOG" 2>&1 || fail "the live site is behind main and the deploy failed (exit $?)"
+    fi
     log "OK no value changed (activity published ${AGE_H}h ago) — not deploying a timestamp"
     command -v job_ran >/dev/null && job_ran
     exit 0
@@ -125,6 +141,8 @@ git commit -q -m "$MSG" -m "Changed: ${CHANGED[*]:-activity age ${AGE_H}h}. Writ
     || fail "commit failed"
 git push -q origin main >>"$LOG" 2>&1 \
     || fail "PUSH REJECTED: the commit is local only and the live page stays stale. Never force it; pull and re-run."
-log "OK published: changed=[${CHANGED[*]:-none}] activityAge=${AGE_H}h stars=$STARS jobs=$RAN"
+bash tools/deploy-committed.sh >>"$LOG" 2>&1 \
+    || fail "pushed but NOT LIVE: tools/deploy-committed.sh failed. The page keeps the previous figures."
+log "OK published and live: changed=[${CHANGED[*]:-none}] activityAge=${AGE_H}h stars=$STARS jobs=$RAN"
 command -v job_ran >/dev/null && job_ran
 exit 0
