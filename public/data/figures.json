@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T06:24:35.589Z",
+  "generatedAt": "2026-12-04T14:42:14.161Z",
   "figures": {
     "stars": 173,
     "forks": 28,
@@ -11,8 +11,8 @@
     "clientSites": 16,
     "clientSitesUp": 16,
     "wikiShare": "58%",
-    "wikiEdits": "16,346",
-    "wikiTotal": "28,316",
+    "wikiEdits": "16,356",
+    "wikiTotal": "28,326",
     "wikiSince": 2013,
     "wikiReverted": 0,
     "wikiRevertSample": "500",
@@ -27,8 +27,8 @@
     "bibVersion": "1.26.0",
     "bibBuildHours": 7,
     "bibCommits": 113,
-    "bibAsOf": "Dec 4 2026, 01:13 ET",
-    "bibReadAt": "2026-12-04T06:13:18.000Z",
+    "bibAsOf": "Dec 4 2026, 09:13 ET",
+    "bibReadAt": "2026-12-04T14:13:55.000Z",
     "repos": 141,
     "modules": 97,
     "loc": "63K",
@@ -78,7 +78,7 @@
     "snapshotDate": "when data/system-snapshot.json was last generated — the date every stamp on this page reads from"
   },
   "services": {
-    "checkedAt": "2026-12-04T06:24:35.600Z",
+    "checkedAt": "2026-12-04T14:42:14.180Z",
     "host": "up",
     "services": [
       {
