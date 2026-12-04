@@ -1,10 +1,12 @@
 {
-  "generatedAt": "2026-12-04T05:01:20.666Z",
+  "generatedAt": "2026-12-04T05:26:11.640Z",
   "figures": {
     "stars": 173,
     "forks": 28,
     "installs": "10,051",
     "pypiVersion": "0.37.2",
+    "fcpTools": 15,
+    "fcpOps": 105,
     "wikiArticles": "2,431",
     "clientSites": 16,
     "clientSitesUp": 16,
@@ -25,8 +27,8 @@
     "bibVersion": "1.26.0",
     "bibBuildHours": 7,
     "bibCommits": 113,
-    "bibAsOf": "Dec 3 2026, 23:43 ET",
-    "bibReadAt": "2026-12-04T04:43:12.000Z",
+    "bibAsOf": "Dec 4 2026, 00:13 ET",
+    "bibReadAt": "2026-12-04T05:13:14.000Z",
     "repos": 141,
     "modules": 97,
     "loc": "63K",
@@ -35,7 +37,7 @@
     "reposArchived": 4,
     "snapshotDate": "26•11•29",
     "snapshotAt": "2026-11-29T14:30:10Z",
-    "siteVersion": "4.80.4",
+    "siteVersion": "4.80.6",
     "passionVersion": "4.94.0"
   },
   "definitions": {
@@ -44,6 +46,8 @@
     "stars": "GitHub stargazers on DareDev256/fcp-mcp-server, read live when these figures were last generated",
     "forks": "GitHub forks of DareDev256/fcp-mcp-server, read live when these figures were last generated",
     "pypiVersion": "latest fcp-mcp-server release on PyPI when these figures were generated",
+    "fcpTools": "grouped tools stated by the fcp-mcp-server description on PyPI for the latest release, read when these figures were generated",
+    "fcpOps": "operations stated by the same PyPI description; the generator refuses when its two mentions disagree",
     "wikiArticles": "article count on ninonline.fandom.com per the MediaWiki API",
     "installs": "PyPI downloads of fcp-mcp-server in the last 30 days, via pypistats",
     "clientSites": "client sites in the roster at /data/client-sites.json, each one named and linked on the page",
@@ -74,7 +78,7 @@
     "snapshotDate": "when data/system-snapshot.json was last generated — the date every stamp on this page reads from"
   },
   "services": {
-    "checkedAt": "2026-12-04T05:01:20.674Z",
+    "checkedAt": "2026-12-04T05:26:11.643Z",
     "host": "up",
     "services": [
       {

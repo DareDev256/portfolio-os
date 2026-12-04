@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.80.5
+version: 4.80.6
 last_updated: 2026-12-04
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-04
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.80.6 — 2026-12-04 · Claims match the code
+
+- BetMetrics was described by the site chat as having "real money". It runs on play credits. The chat facts, the Monitor card and the work pages now say so, with dated counts.
+- Removed figures with no source: payout incidents, scope expansions, "30s to a full brief", "1 in 3 women", a sportsbook count, KYC and age verification, typed Passion and LetsTrade sizes.
+- Second Opinion is a private repository: links to it and "open source" are gone.
+- The fcp-mcp-server tool and operation counts are read from the published PyPI description (the chat said 62 operations, the Monitor 102; the package says 105).
+- tests/claims.test.js refuses the retired claims.
 
 ## 4.80.5 — 2026-12-04 · No dead analytics tag
 

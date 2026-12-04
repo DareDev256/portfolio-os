@@ -31,6 +31,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readFcpSurface } from './fcp-surface.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'public/data/figures.json');
@@ -117,6 +118,8 @@ async function pypiLastMonth() {
 const installs = await pypiLastMonth();
 const pypiVersion = (await fetchJSON(`https://pypi.org/pypi/${PYPI_PACKAGE}/json`, 'pypi json'))?.info?.version;
 if (typeof pypiVersion !== 'string') die('PyPI returned no version');
+const fcpSurface = readFcpSurface((await fetchJSON(`https://pypi.org/pypi/${PYPI_PACKAGE}/json`, 'pypi readme'))?.info?.description);
+if (!fcpSurface) die('the published fcp-mcp-server description no longer states its tool and operation counts in one agreeing form');
 
 /* ── 2b. The wiki share. This is the strongest external-validation number the
  *       site has and it was the only headline claim on the page with no
@@ -338,6 +341,8 @@ const out = {
         forks: repo.forks_count,
         installs: installs.toLocaleString('en-US'),
         pypiVersion,
+        fcpTools: fcpSurface.tools,
+        fcpOps: fcpSurface.ops,
         wikiArticles: wikiStats.query.statistics.articles.toLocaleString('en-US'),
 
         /* The roster is the count. See data/client-sites.json. */
@@ -412,6 +417,8 @@ const out = {
         stars: `GitHub stargazers on ${OSS_REPO}, read live when these figures were last generated`,
         forks: `GitHub forks of ${OSS_REPO}, read live when these figures were last generated`,
         pypiVersion: `latest ${PYPI_PACKAGE} release on PyPI when these figures were generated`,
+        fcpTools: `grouped tools stated by the ${PYPI_PACKAGE} description on PyPI for the latest release, read when these figures were generated`,
+        fcpOps: `operations stated by the same PyPI description; the generator refuses when its two mentions disagree`,
         wikiArticles: `article count on ${WIKI.host} per the MediaWiki API`,
         installs: `PyPI downloads of ${PYPI_PACKAGE} in the last 30 days, via pypistats`,
         clientSites: 'client sites in the roster at /data/client-sites.json, each one named and linked on the page',

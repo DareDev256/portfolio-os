@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passion (ecosystem) · Case Study · James Olusoga</title>
-<meta name="description" content="Case study: an autonomous AI agent ecosystem running 24/7 across two machines — Passion Agent (130+ modules), PACT Dashboard, and Passion Memory MCP server.">
+<meta name="description" content="Case study: an autonomous AI agent ecosystem running 24/7 across two machines — Passion Agent, PACT Dashboard, and Passion Memory MCP server.">
 <link rel="canonical" href="https://jamesdare.com/work/passion.html">
 <link rel="icon" type="image/svg+xml" href="/assets/mahoraga-wheel.svg">
 <link rel="stylesheet" href="/work/work.css">
@@ -32,7 +32,7 @@
   <div class="kvs">
     <div class="kv"><div class="k">Status</div><div class="v">Running 24/7 since 2024 · Continuous deployment to MacBook Pro + Mac Mini</div></div>
     <div class="kv"><div class="k">Role</div><div class="v">Sole architect and operator — agent loop, dashboard, MCP server, infra</div></div>
-    <div class="kv"><div class="k">Scale</div><div class="v">Passion Agent v4.84 · 130+ modules · 100K+ LOC · PACT Dashboard v0.80+ · 121 components</div></div>
+    <div class="kv"><div class="k">Scale</div><div class="v">Passion Agent (the engine) · PACT Dashboard (the control room) · Passion Memory MCP</div></div>
     <div class="kv"><div class="k">Stack</div><div class="v">Node.js, Claude / Gemini / DeepSeek APIs, Discord.js, Next.js 16, React 19, TanStack Query, Bun, SQLite, PM2, launchd</div></div>
   </div>
 
@@ -57,8 +57,8 @@
     <h3>PACT Dashboard — the control room</h3>
     <ul>
       <li><strong>Real-time command terminal</strong> — Web Terminal (PTY shell) inside the browser, with full access to the agent's host machine.</li>
-      <li><strong>121 React components</strong> across 10 tabs — task list, cost ledger, memory browser, KPI charts, error timeline, deployment console.</li>
-      <li><strong>76 API routes + 81 React Query hooks</strong> — every dashboard view is a query against a backend route, cached + invalidated cleanly.</li>
+      <li><strong>A tabbed React dashboard</strong> — task list, cost ledger, memory browser, KPI charts, error timeline, deployment console.</li>
+      <li><strong>API routes and React Query hooks</strong> — every dashboard view is a query against a backend route, cached + invalidated cleanly.</li>
       <li><strong>Web Push notifications</strong> — agent surfaces decisions that need human approval through VAPID push, not email.</li>
       <li><strong>STT voice input</strong> — Web Speech API for command-by-voice when I'm not at the keyboard.</li>
     </ul>

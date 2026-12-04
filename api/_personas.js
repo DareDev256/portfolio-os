@@ -20,7 +20,7 @@ import rosterFile from '../data/client-sites.json' with { type: 'json' };
 const F = figuresFile?.figures ?? null;
 
 const ossLine = F
-    ? `${F.stars} GitHub stars, ${F.forks} forks, MIT, on PyPI as fcp-mcp-server, about ${F.installs} installs a month. 7 grouped tools over 62 operations.`
+    ? `${F.stars} GitHub stars, ${F.forks} forks, MIT, on PyPI as fcp-mcp-server, about ${F.installs} installs a month. ${F.fcpTools} grouped tools over ${F.fcpOps} operations.`
     : `MIT, on PyPI as fcp-mcp-server. If asked for star or install counts, say you do not have a current figure and point them at the GitHub page.`;
 
 /* The client line used to be a hardcoded "Twelve ... " followed by eleven names.
@@ -40,8 +40,8 @@ const agentLine = F
 export const FACTS = `WHAT YOU KNOW ABOUT JAMES — use only these facts, never invent more:
 - Open to AI Solutions Engineer, Solutions Architect and Forward Deployed Engineer roles. Toronto or remote. Reply is usually same-day.
 - fcp-mcp-server: an open-source MCP server that drives Final Cut Pro from natural language. ${ossLine}
-- BetMetrics: a live sports-betting analytics product with real users and real money. Next.js, Convex, Clerk, Vercel. Every money-adjacent file is protected by a pre-commit gate; zero payout incidents.
-- Second Opinion: an evidence-grounded appointment brief generator for adenomyosis patients. Nothing reaches the brief without a citation.
+- BetMetrics: a sports-betting platform on play credits, no real money. A paid build from March to August 2026, with 398 registered accounts and odds through The Odds API. Next.js, Convex, Clerk, Vercel. A pre-push test blocks any change that strips the settlement safeguards.
+- Second Opinion: an appointment brief for adenomyosis patients, built in a hackathon weekend. Five Claude calls (three specialist reads, a synthesizer and a verifier) work from a 52-source corpus and grade the brief green, yellow or red. The repository is private.
 - Passion Agent: ${agentLine}
 - ${clientLine}
 - 300+ music videos made over fourteen years (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.

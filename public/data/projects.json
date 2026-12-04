@@ -17,7 +17,7 @@
   },
   {
     "title": "BetMetrics.ca",
-    "description": "Sports betting platform on play credits, with odds from 11 sportsbooks, a forum and user accounts. Built for a business owner; 398 registered accounts. Paused since the odds feed key expired.",
+    "description": "Sports betting platform on play credits, with odds through The Odds API, a forum and user accounts. Built for a business owner; 398 registered accounts. Paused since the odds feed key expired.",
     "tech": [
       "Next.js 16",
       "React 19",
@@ -34,7 +34,7 @@
   },
   {
     "title": "LetsTrade",
-    "description": "Real-time options trading scanner and dashboard with autonomous paper trading, market regime detection, and earnings analysis. 190K+ lines, runs 24/7.",
+    "description": "Real-time options trading scanner and dashboard with autonomous paper trading, market regime detection, and earnings analysis. Runs 24/7.",
     "tech": [
       "Python",
       "FastAPI",
@@ -177,7 +177,7 @@
     "demo": "https://pypi.org/project/fcp-mcp-server/",
     "repo": "https://github.com/DareDev256/fcp-mcp-server",
     "status": "LIVE",
-    "metrics": "102 operations · 2,379 tests · on PyPI",
+    "metrics": "on PyPI · in the official MCP registry",
     "demoLabel": "View on PyPI"
   },
   {

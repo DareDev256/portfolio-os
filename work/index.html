@@ -34,7 +34,7 @@
 
   <section class="hero">
     <h1>Production multi-agent <span class="accent">LLM systems</span> in regulated industries.</h1>
-    <p class="lead">Selected work. Each project is shipped, public, and links to a live demo plus the repo. The headline projects also have a case study — what the customer needed, how I built it, what went wrong, what I'd build next.</p>
+    <p class="lead">Selected work. Shipped work, linked where the code or a demo is public. The headline projects also have a case study — what the customer needed, how I built it, what went wrong, what I'd build next.</p>
     <div class="meta">
       <span>Toronto · Remote-friendly across NA</span>
       <span>·</span>
@@ -70,10 +70,10 @@
     <article class="project-card">
       <div class="project-header">
         <div class="project-title">Second Opinion</div>
-        <div class="project-status">● Shipped · Open source</div>
+        <div class="project-status">● Shipped · Private repository</div>
       </div>
       <div class="project-meta">5-agent healthcare AI · Cerebral Valley × Anthropic, April 2026</div>
-      <p class="project-body">5 Claude Opus 4.7 agents (3 specialists in parallel + synthesizer + verifier) turn a patient medical chart into a cited appointment brief. Verifier fact-checks every claim against a 52-source clinical corpus before output; green / yellow / red verdict gates clinical handoff. Prompt-cached corpus (~32.5K tokens) delivers ~90% input-cost reduction on warm calls.</p>
+      <p class="project-body">A TypeScript pipeline of five Claude calls (three specialist reads, a synthesizer and a verifier) over a 52-source corpus. The verifier grades each brief green, yellow or red, with a repair pass.</p>
       <div class="chips">
         <span class="chip">Next.js 16</span>
         <span class="chip">Anthropic SDK</span>
@@ -83,7 +83,6 @@
       </div>
       <div class="project-links">
         <a class="case-study" href="/work/second-opinion.html">Case study →</a>
-        <a href="https://github.com/DareDev256/second-opinion">Repo</a>
       </div>
     </article>
 
@@ -114,7 +113,7 @@
         <div class="project-status">● Running 24/7</div>
       </div>
       <div class="project-meta">Autonomous AI agent + memory MCP + real-time dashboard · 2024 – Present</div>
-      <p class="project-body">End-to-end autonomous AI system spanning two machines. Passion Agent (130+ modules, 100K+ LOC) — goal-driven KPI engine, durable execution checkpoints, 6-stage career pipeline. PACT Dashboard (121 components, real-time terminal, web push, STT input). Passion Memory MCP Server — knowledge graph + vector embeddings + somatic markers + cross-session handoff.</p>
+      <p class="project-body">End-to-end autonomous AI system spanning two machines. Passion Agent — goal-driven KPI engine, durable execution checkpoints, 6-stage career pipeline. PACT Dashboard (real-time terminal, web push, voice input). Passion Memory MCP Server — knowledge graph + vector embeddings + somatic markers + cross-session handoff.</p>
       <div class="chips">
         <span class="chip">Node.js</span>
         <span class="chip">Next.js 16</span>
@@ -131,10 +130,10 @@
     <article class="project-card">
       <div class="project-header">
         <div class="project-title">BetMetrics.ca</div>
-        <div class="project-status">Live · Paying client</div>
+        <div class="project-status">Live · Paid build</div>
       </div>
-      <div class="project-meta">Multi-sport sportsbook + Fantasy MVP · May 2026 – Present (recurring retainer)</div>
-      <p class="project-body">398 registered accounts on a sports betting platform that runs on play credits, with bets and parlays settled across NBA / NHL / MLB / NFL / MLS / UFC / NCAAB. Multi-region odds aggregation (11 sportsbooks via The Odds API + ESPN consensus fallback), Convex-based auto-settlement cron (30-min cadence), role-based admin. AGCO/OLG regulatory compliance audit, KYC + age verification, Mozilla Observatory grade B+.</p>
+      <div class="project-meta">Multi-sport sportsbook + Fantasy MVP · Mar to Aug 2026 (paid contract)</div>
+      <p class="project-body">398 registered accounts on a sports betting platform that runs on play credits, no real money, with bets and parlays settled across NBA / NHL / MLB / NFL / MLS / UFC / NCAAB. Odds through The Odds API, Convex auto-settlement every 30 minutes. Built with responsible-use disclosures, audit-logged admin actions and role-based access.</p>
       <div class="chips">
         <span class="chip">Next.js 16</span>
         <span class="chip">React 19</span>
@@ -150,10 +149,10 @@
     <article class="project-card">
       <div class="project-header">
         <div class="project-title">FCPXML MCP Server</div>
-        <div class="project-status">● Shipped · 121 GitHub stars · on PyPI</div>
+        <div class="project-status">● Shipped · 170+ GitHub stars · on PyPI</div>
       </div>
-      <div class="project-meta">MCP server for Final Cut Pro XML · 102 operations · 2,379 tests</div>
-      <p class="project-body">Lets Claude (or any MCP client) read, modify, and generate professional video timelines via natural language. 102 operations spanning timeline manipulation, media analysis, transcription and delivery, grouped into 7 tools. Roughly 3,000 installs a month from PyPI, with outside contributors. Security-hardened (path traversal, XXE prevention, SAST pattern detection).</p>
+      <div class="project-meta">MCP server for Final Cut Pro XML · in the official MCP registry</div>
+      <p class="project-body">Lets Claude (or any MCP client) read, modify, and generate professional video timelines via natural language. Grouped tools for timeline manipulation, media analysis, transcription and delivery, with outside contributors. Security-hardened (path traversal, XXE prevention, SAST pattern detection).</p>
       <div class="chips">
         <span class="chip">Python</span>
         <span class="chip">MCP SDK</span>
