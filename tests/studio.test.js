@@ -1136,3 +1136,40 @@ describe('just shipped', () => {
         expect(read('js/studio.js')).toMatch(/h\.type === 'ship'/);
     });
 });
+
+/* THE STUDIO DOG (4.82.0): Stormy on her bed beside the director's chair. */
+import { STORMY_URL, STORMY_AT, SLATE as STORMY_SLATE, TAP_SEQUENCE } from '../js/studio/stormy.js';
+describe('the studio dog', () => {
+    const file = resolve(root, 'public' + STORMY_URL);
+    const dir = resolve(file, '..');
+    const gltf = JSON.parse(readFileSync(file, 'utf8'));
+    it('loads files that exist at their stated size, textures as plain webp files, inside a budget', () => {
+        let total = statSync(file).size;
+        for (const b of gltf.buffers) { expect(statSync(resolve(dir, b.uri)).size, b.uri).toBe(b.byteLength); total += b.byteLength; }
+        // the content policy refuses blob: textures, so each image is its own file
+        for (const i of gltf.images) { expect(i.uri).toMatch(/\.webp$/); total += statSync(resolve(dir, i.uri)).size; }
+        expect(total).toBeLessThan(1_000_000);
+        expect(gltf.extensionsRequired || []).not.toContain('EXT_meshopt_compression'); // no decoder is vendored
+    });
+    it('has every clip the module plays, and a skin to play them on', () => {
+        const names = gltf.animations.map((a) => a.name);
+        for (const n of ['lie', ...TAP_SEQUENCE]) expect(names).toContain(n);
+        expect(gltf.skins.length).toBe(1);
+    });
+    it('keeps the card plain and names nobody but her', () => {
+        expect(STORMY_SLATE.what.length).toBeGreaterThan(40);
+        expect(`${STORMY_SLATE.what} ${STORMY_SLATE.call}`).not.toMatch(/sandra|olusoga|—/i);
+        expect(STORMY_SLATE.call).toMatch(/Tripo Studio/);
+    });
+    it('sits on the floor clear of the desk, the chair and the just-shipped stand, and loads when idle', () => {
+        for (const at of [STORMY_AT.wide, STORMY_AT.narrow]) {
+            expect(Math.hypot(at.x - 0, at.z - 4.45)).toBeGreaterThan(0.8); // the chair
+            expect(at.z).toBeGreaterThan(3.2 + 1.1 / 2 + 0.3); // in front of the desk
+        }
+        expect(Math.hypot(STORMY_AT.wide.x - 2.6, STORMY_AT.wide.z - 4.5)).toBeGreaterThan(2);
+        const studio = read('js/studio.js');
+        expect(studio).toMatch(/stormy\.loadWhenIdle\(\)/);
+        expect(studio).toMatch(/h\.type === 'stormy'/);
+        expect(read('js/studio/stormy.js')).toMatch(/requestIdleCallback/);
+    });
+});

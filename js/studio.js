@@ -30,6 +30,7 @@ import { lookFrom, otherLook, toonify, inkSize, LOOK_KEY } from './studio/anime.
 import { buildBody, crewBadge } from './studio/rig.js';
 import { walkinPose, shouldWalkIn, WALKIN_KEY } from './studio/walkin.js';
 import { createShips, SHIPS, nextShip } from './studio/ships.js';
+import { createStormy, SLATE as STORMY_SLATE } from './studio/stormy.js';
 import { activitySummary, agentFeedLabel } from './monitor.js';
 import { STATIONS_URL, takesFor, takesLine, takeDate, stripHeights, stripLabel, rolling, ageLabel, num } from './studio/takes.js';
 
@@ -637,6 +638,7 @@ function resize() {
     camera.fov = narrowNow() ? 58 : 42;
     camera.updateProjectionMatrix();
     ships?.place(narrowNow());
+    stormy?.place(narrowNow());
     if (state.mode === 'wide') { rig.distT = homeDist(); rig.pitchT = homePitch(); }
 }
 addEventListener('resize', resize);
@@ -777,6 +779,7 @@ let cast = null;
 const SHOOT_ON = shootFrom(location.search);
 let shoot = null;
 let ships = null;
+let stormy = null;
 let lastShip = null;
 let shotPending = 0;
 /** Fly to look at a point from a direction (unit vector on the floor), at a distance. */
@@ -877,6 +880,11 @@ function activate(h) {
         lastShip = h.id;
         state.focus = null;
         showShipSlate(h.id);
+    } else if (stormy && h.type === 'stormy') {
+        frameSpot(stormy.spot(), towardCamera(stormy.spot()), 2.0, 0.35, 0.3);
+        stormy.greet();
+        state.focus = null;
+        showStormySlate();
     } else if (cast && h.type === 'poster') {
         const spot = cast.spots.poster();
         frameSpot(spot, new THREE.Vector3(0, 0, 1), 2.9, 0.1);
@@ -976,6 +984,14 @@ function showShipSlate(id) {
     call.textContent = x.call;
     setSlate({ scene: x.title, take: `N${SHIPS.indexOf(x) + 1}`, date: x.date, role: 'JUST SHIPPED', tint: x.tint, whatNode: what, callNode: call, stats: [], link: x.link, live: false });
     if (x.short) $('sScene').textContent = x.short; // the slate's scene box is narrow
+}
+function showStormySlate() {
+    const x = STORMY_SLATE;
+    const what = document.createElement('span');
+    what.textContent = x.what;
+    const call = document.createElement('span');
+    call.textContent = x.call;
+    setSlate({ scene: x.scene, take: x.take, date: x.date, role: x.role, tint: x.tint, whatNode: what, callNode: call, stats: [], link: null, live: false });
 }
 function hideSlate() { slate.classList.remove('on'); }
 $('pClose').addEventListener('click', () => { $('polaroid').hidden = true; });
@@ -1162,6 +1178,10 @@ const ready = Promise.all([crewP, figsP, setP, dataP]).then(([crew, j, baked]) =
     ships = createShips(THREE, { scene, hits, hitMat: M.hit, narrow: narrowNow(), reduce, onFigure: animeApply });
     animeApply(ships.group, 'crew');
     ships.load();
+    // the studio dog (4.82.0): her bed is part of the set; the model loads when the browser is idle
+    stormy = createStormy(THREE, { scene, hits, hitMat: M.hit, narrow: narrowNow(), reduce, onFigure: animeApply });
+    animeApply(stormy.group, 'crew');
+    stormy.loadWhenIdle();
     $('shipBtn').hidden = false;
     $('shipBtn').addEventListener('click', () => activate({ type: 'ship', id: lastShip ? nextShip(lastShip) : SHIPS[0].id }));
     if (SHOOT_ON) {
@@ -1278,6 +1298,7 @@ function frame() {
     if (cast) cast.update(t, dt, camera, state.mode, reduce);
     if (shoot) shoot.update(dt);
     if (ships) ships.update(t, dt);
+    if (stormy) stormy.update(t, dt);
     if (!reduce) {
         const runAt = cast ? cast.runnerAt() : null;
         for (const s of agents) {

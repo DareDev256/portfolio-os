@@ -3,14 +3,21 @@
 ---
 
 title: Passion OS Changelog
-version: 4.81.0
-last_updated: 2026-12-04
+version: 4.82.0
+last_updated: 2026-12-05
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.82.0 — 2026-12-05 · The studio dog
+
+- Stormy, James's micro American bully, lies on her bed beside the director's chair (left of the chair; on a phone she moves in closer). She was modelled in Tripo Studio from one photo of her, rigged as a quadruped, and animated by hand.
+- Tap her: the camera comes in, she gets up, looks at you and wags, then lies back down; her card says who she is. Reduced motion shows one still frame of her lying down.
+- The model loads only when the browser is idle after the set has drawn, so it never delays the first frame. A .gltf with its .bin and three .webp textures, about 0.8 MB, no decoder needed. Her ink outline follows her skeleton (the set's own outline would stay in the rest pose on a skinned model).
+- tests/studio.test.js pins the files, their sizes, the clips the code plays, her card and her spot on the floor.
 
 ## 4.81.0 — 2026-12-04 · Just shipped
 
