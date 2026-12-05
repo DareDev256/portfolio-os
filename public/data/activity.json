@@ -1,62 +1,58 @@
 {
-  "generatedAt": "2026-12-04T14:42:15.150Z",
+  "generatedAt": "2026-12-05T14:45:39.275Z",
   "windowHours": 36,
-  "ranInWindow": 5,
+  "ranInWindow": 4,
   "jobsWatched": 8,
   "events": [
     {
       "id": "branch-shepherd",
       "label": "Branches swept for drift",
       "source": "branch-shepherd",
-      "at": "2026-12-04T14:11:37.063Z",
-      "time": "09:11",
-      "ageMinutes": 31
-    },
-    {
-      "id": "check-daily-rollup",
-      "label": "Agent rollup written",
-      "source": "check-daily-rollup",
-      "at": "2026-12-04T13:00:06.302Z",
-      "time": "08:00",
-      "ageMinutes": 102
-    },
-    {
-      "id": "daily-brief",
-      "label": "Morning brief compiled and sent",
-      "source": "daily-brief · Discord",
-      "at": "2026-12-04T11:46:09.644Z",
-      "time": "06:46",
-      "ageMinutes": 176
+      "at": "2026-12-05T14:30:28.341Z",
+      "time": "09:30",
+      "ageMinutes": 15
     },
     {
       "id": "life-rhythm",
       "label": "Life-rhythm check ran",
       "source": "life-rhythm",
-      "at": "2026-12-04T04:12:05.447Z",
-      "time": "23:12",
-      "ageMinutes": 630
+      "at": "2026-12-05T14:12:25.190Z",
+      "time": "09:12",
+      "ageMinutes": 33
     },
     {
-      "id": "career-digest",
-      "label": "Career pipeline digested",
-      "source": "career-digest · Discord",
-      "at": "2026-12-03T14:20:59.671Z",
-      "time": "09:20",
-      "ageMinutes": 1461
+      "id": "check-daily-rollup",
+      "label": "Agent rollup written",
+      "source": "check-daily-rollup",
+      "at": "2026-12-05T13:00:10.413Z",
+      "time": "08:00",
+      "ageMinutes": 105
+    },
+    {
+      "id": "daily-brief",
+      "label": "Morning brief compiled and sent",
+      "source": "daily-brief · Discord",
+      "at": "2026-12-05T11:46:24.026Z",
+      "time": "06:46",
+      "ageMinutes": 179
     }
   ],
   "skipped": [
     {
+      "id": "career-digest",
+      "why": "last ran 48h ago"
+    },
+    {
       "id": "portfolio-traffic-radar",
-      "why": "last ran 96h ago"
+      "why": "last ran 121h ago"
     },
     {
       "id": "sandra-digest",
-      "why": "last ran 2034h ago"
+      "why": "last ran 2058h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 112h ago"
+      "why": "last ran 136h ago"
     }
   ],
   "definitions": {
