@@ -783,14 +783,14 @@ let stormy = null;
 let lastShip = null;
 let shotPending = 0;
 /** Fly to look at a point from a direction (unit vector on the floor), at a distance. */
-function frameSpot(spot, dir, dist, lift = 0.35, phoneDrop = 0) {
+function frameSpot(spot, dir, dist, lift = 0.35, phoneDrop = 0, done) {
     // phoneDrop pans the camera down on a phone so the subject sits above the slate
     const look = spot.clone();
     if (narrowNow()) look.y -= phoneDrop;
     const pos = look.clone().addScaledVector(dir, narrowNow() ? dist * 1.35 : dist);
     pos.y += lift;
     state.mode = 'focus';
-    flyTo(pos, look);
+    flyTo(pos, look, undefined, done);
     chrome(true);
 }
 function towardCamera(p) {
@@ -881,10 +881,14 @@ function activate(h) {
         state.focus = null;
         showShipSlate(h.id);
     } else if (stormy && h.type === 'stormy') {
-        frameSpot(stormy.spot(), towardCamera(stormy.spot()), 2.0, 0.35, 0.3);
+        // her card sits bottom-left on a wide screen, so the camera pans until she is right of centre and clear of it
+        const at = stormy.spot(), dir = towardCamera(at);
+        if (!narrowNow()) at.addScaledVector(new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize(), 0.42).y -= 0.06;
+        // her card waits for the camera: mid-flight she is still where the card goes
+        hideSlate();
+        frameSpot(at, dir, 2.0, 0.35, 0.3, showStormySlate);
         stormy.greet();
         state.focus = null;
-        showStormySlate();
     } else if (cast && h.type === 'poster') {
         const spot = cast.spots.poster();
         frameSpot(spot, new THREE.Vector3(0, 0, 1), 2.9, 0.1);

@@ -1170,6 +1170,7 @@ describe('the studio dog', () => {
         const studio = read('js/studio.js');
         expect(studio).toMatch(/stormy\.loadWhenIdle\(\)/);
         expect(studio).toMatch(/h\.type === 'stormy'/);
+        expect(studio).toMatch(/frameSpot\(at, dir, [^)]*, showStormySlate\)/); // her card waits for the camera, so it never lands on her mid-flight
         expect(read('js/studio/stormy.js')).toMatch(/requestIdleCallback/);
     });
 });
