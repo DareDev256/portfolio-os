@@ -2,7 +2,7 @@ import { loadJSON, saveJSON, el } from './dom-helpers.js';
 
 /**
  * Pomodoro Timer — Focus session timer with work/break cycles.
- * Renders inside a Passion OS window. Persists session state in localStorage.
+ * Renders inside a James OS window. Persists session state in localStorage.
  */
 
 const KEY = 'passion_pomodoro';

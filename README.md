@@ -52,6 +52,8 @@ yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 
 **Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
 
+**James on set (4.83.0).** The director is a 3D anime James with a character select HUD (`js/studio/james.js`). His model files live in `public/james-mock/`, outside git: `scripts/cf-deploy.sh` refuses to deploy without them.
+
 **The studio dog (4.82.0).** Stormy lies on her bed beside the director's chair (`js/studio/stormy.js`; model in `public/assets/studio/stormy/`, made in Tripo Studio). It loads when the browser is idle; a tap plays her look and wag clips and opens her card.
 
 **Served paths are not source paths (4.69.0).** The studio's source is `studio/index.html` and it is served at `/`; the Monitor's source stays `index.html` (the nightly snapshot job and the studio tools edit it there) and it is served at `/monitor`. `tools/promote-studio.mjs` renames the two pages in the bundle and gives `npm run dev` / `preview` the same paths. `/studio` redirects to `/`.

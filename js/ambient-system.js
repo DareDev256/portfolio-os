@@ -126,7 +126,7 @@ export const AmbientSystem = {
         const visits = trackVisit();
         setTimeout(() => {
             if (visits === 1) {
-                Notify.info('Welcome to Passion OS. Press Cmd+K to explore.');
+                Notify.info('Welcome to James OS. Press Cmd+K to explore.');
             } else {
                 Notify.info(`Session #${visits}. Welcome back, operator.`);
             }

@@ -363,7 +363,7 @@ export const Login = {
         bootSequence.classList.remove('hidden');
 
         const messages = [
-            `> INITIALIZING PASSION OS v${VERSION}...`,
+            `> INITIALIZING JAMES OS v${VERSION}...`,
             '> LOADING NEURAL INTERFACE...',
             '> AUTHENTICATING USER: DAREDEV256...',
             '> MOUNTING CREATIVE DRIVES...',

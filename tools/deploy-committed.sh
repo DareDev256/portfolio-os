@@ -34,6 +34,8 @@ trap cleanup EXIT
 SHA=$(git -C "$REPO" rev-parse --short HEAD)
 git -C "$REPO" worktree add -q --detach "$TMP/wt" HEAD || { say "FAIL: could not create a worktree"; exit 1; }
 ln -s "$REPO/node_modules" "$TMP/wt/node_modules"
+# private studio models are not in git (see scripts/cf-deploy.sh)
+[ -d "$REPO/public/james-mock" ] && cp -R "$REPO/public/james-mock" "$TMP/wt/public/james-mock"
 if [ -n "${DRY_RUN:-}" ]; then
     (cd "$TMP/wt" && npm run -s build) >"$TMP/build.log" 2>&1 || { tail -15 "$TMP/build.log"; say "FAIL: build of $SHA"; exit 1; }
     say "DRY RUN: $SHA builds; nothing deployed"; exit 0

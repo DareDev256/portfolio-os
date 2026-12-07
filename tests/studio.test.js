@@ -189,7 +189,7 @@ describe('the way in and out', () => {
         expect(v.redirects).toContainEqual({ source: '/studio/:path*', destination: '/', permanent: true });
         expect(v.rewrites.filter((r) => r.destination.startsWith('/studio'))).toEqual([]);
         expect(v.rewrites).toContainEqual({ source: '/monitor', destination: '/monitor/index.html' });
-        // The old Passion OS routes (/about, /work, /resume...) were always the content page: they stay on the Monitor.
+        // The old James OS routes (/about, /work, /resume...) were always the content page: they stay on the Monitor.
         const legacy = v.rewrites.find((r) => r.source.includes('about|work'));
         expect(legacy.destination).toBe('/monitor/index.html');
     });
@@ -460,10 +460,10 @@ import { WALKIN, SHOTS, walkinPose, shouldWalkIn, WALKIN_AGAIN_MS } from '../js/
 
 describe('the walk-in', () => {
     // a stand-in camera: every shot sits at its own point, distance on x
-    const AT = { robot: [-8, 1, -4], poster: [-4, 3, -7], throne: [9, 2, -9], home: [0, 4.7, 12.3] };
+    const AT = { robot: [-8, 1, -4], poster: [-4, 3, -7], throne: [9, 2, -9], james: [0, 1.7, 7.9], home: [0, 4.7, 12.3] };
     const shotFor = (name, dist = 0) => ({ pos: [AT[name][0] + dist, AT[name][1], AT[name][2]], look: AT[name] });
 
-    it('opens on the lab, names the lab, the board and the throne in that order, and lands home', () => {
+    it('opens on the lab, names the lab, the board, the throne and the director in that order, and lands home', () => {
         expect(walkinPose(0, shotFor).pos).toEqual(shotFor('robot', WALKIN[0].dist).pos);
         expect(walkinPose(0, shotFor).cap).toMatch(/robot lab/);
         const end = walkinPose(WALKIN[WALKIN.length - 1].t + 1, shotFor);
@@ -471,11 +471,11 @@ describe('the walk-in', () => {
         expect(end.pos).toEqual(AT.home);
         expect(end.cap).toBeNull();
         const caps = [];
-        for (let t = 0; t < 9; t += 0.05) {
+        for (let t = 0; t < 10; t += 0.05) {
             const c = walkinPose(t, shotFor).cap;
             if (caps[caps.length - 1] !== c) caps.push(c);
         }
-        expect(caps).toEqual(['Stage left · the robot lab', 'Back wall · Dr. Vegapunk', 'Back right · the throne', null]);
+        expect(caps).toEqual(['Stage left · the robot lab', 'Back wall · Dr. Vegapunk', 'Back right · the throne', 'Front · the director', null]);
     });
 
     it('only names shots the page can frame, in time order, and is short', () => {
@@ -892,7 +892,10 @@ describe('the anime Monarch', () => {
     it('is seated only in the anime look, falls back to the MPFB Monarch, and turns its head and braids', () => {
         const cast = read('js/studio/cast.js');
         expect(cast).toMatch(/const braids = \(\) => loadAnimeMonarch\(THREE, MONARCH_ANIME\)\.then\(\(am\) => \(am \? useAnime\(am\) : mpfb\(\)\)\);/);
-        expect(cast).toMatch(/if \(k\.look === 'anime'\) loadAnimeMonarch\(THREE, MONARCH_HOOD, \{ eyeSprites: true \}\)\.then\(\(am\) => \(am \? useAnime\(am\) : braids\(\)\)\);\n {4}else mpfb\(\);/);
+        expect(cast).toMatch(/if \(k\.look === 'anime'\) loadAnimeMonarch\(THREE, MONARCH_HOOD, \{ eyeSprites: true \}\)\.then\(\(am\) => \(am \? useAnime\(am\) : braids\(\)\)\);\n {8}else mpfb\(\);/);
+        // with the chibi model on the server, the older figures are neither downloaded nor shown
+        expect(cast).toMatch(/monarch\.visible = false;\n {4}fetch\('\/james-mock\/monarch\.glb', \{ method: 'HEAD' \}\)/);
+        expect(cast).toMatch(/if \(chibi\) return;\n {8}monarch\.visible = true;/);
         expect(cast).toMatch(/k\.onFigure\?\.\(monarch, 'monarch'\)/);
         expect(cast).toMatch(/turnHead\(THREE, am, monarch, fig\.yaw\);/);
         expect(cast).toMatch(/am\.springs\.step\(dt\);/);

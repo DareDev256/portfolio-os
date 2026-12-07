@@ -3,14 +3,23 @@
 ---
 
 title: Passion OS Changelog
-version: 4.82.0
-last_updated: 2026-12-05
+version: 4.83.0
+last_updated: 2026-12-07
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.83.0 — 2026-12-07 · James is on set
+
+- The director is an anime James in 3D, with a character select HUD: fits, poses, work, crew, computer, contact and a recruiter tour.
+- A shoot on set with posed frames and camera flashes; knotted braids; gold plaque and wall art.
+- Free roam: drag to look, pinch to zoom, double tap to walk.
+- "Passion OS" desktop is now "James OS".
+- The model files are not in this repo; `scripts/cf-deploy.sh` refuses to deploy without them.
+- CSP allows WebAssembly (model decoder) and blob: textures.
 
 ## 4.82.0 — 2026-12-05 · The studio dog
 

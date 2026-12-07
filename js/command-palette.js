@@ -1,6 +1,6 @@
 /**
  * Command Palette (Cmd+K / Ctrl+K)
- * Spotlight-style quick launcher for Passion OS.
+ * Spotlight-style quick launcher for James OS.
  */
 import { Desktop } from './desktop.js';
 import { State } from './state.js';

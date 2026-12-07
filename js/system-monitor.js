@@ -2,7 +2,7 @@ import { State } from './state.js';
 import { Sanitize } from './sanitize.js';
 
 /**
- * System Monitor — real-time performance dashboard for Passion OS.
+ * System Monitor — real-time performance dashboard for James OS.
  * Shows live FPS, memory, uptime, window count, and network info
  * using actual browser APIs (Performance, Navigator, etc.)
  */

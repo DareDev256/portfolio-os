@@ -149,7 +149,7 @@
 /* Force Dark Theme override logic to respect new palette */
 [data-theme='light'] {
     /* We are enforcing dark cyberpunk, so we might just ignore light theme or map it to a "day mode" version */
-    /* For now, let's keep it dark as per user request for "Cyberpunk Passion OS" */
+    /* For now, let's keep it dark as per user request for "Cyberpunk James OS" */
     --bg-primary: #e0e0e0;
     /* Fallback if they really toggle it, but default is dark */
 }

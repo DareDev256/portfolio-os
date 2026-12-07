@@ -1,7 +1,7 @@
 import { el, fetchWithTimeout } from './dom-helpers.js';
 
 /**
- * Weather Widget — Live weather display for Passion OS.
+ * Weather Widget — Live weather display for James OS.
  * Uses Open-Meteo API (free, no key) + browser geolocation.
  */
 

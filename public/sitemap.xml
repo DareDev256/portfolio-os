@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Only real URLs. /services, /about, /work and /contact were Passion OS
+  <!-- Only real URLs. /services, /about, /work and /contact were James OS
        client-side routes; every one of them now rewrites to the landing page,
        so listing them would advertise five duplicates of a single document.
 

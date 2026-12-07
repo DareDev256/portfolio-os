@@ -37,7 +37,7 @@ describe('Sticky Notes', () => {
             { id: 'note_1', text: 'Hello', color: 'cyber', created: 1000, updated: 1000 },
             { id: 'note_2', text: 'World', color: 'neon', created: 2000, updated: 2000 },
             // Legacy model from issue description
-            { id: 'demo', text: 'Welcome to Passion OS!\n\nTry dragging this note around, or edit the text.', x: 50, y: 50, color: 'yellow' }
+            { id: 'demo', text: 'Welcome to James OS!\n\nTry dragging this note around, or edit the text.', x: 50, y: 50, color: 'yellow' }
         ];
         localStorage.setItem(KEY, JSON.stringify(initialNotes));
 
@@ -53,7 +53,7 @@ describe('Sticky Notes', () => {
         const bodies = grid.querySelectorAll('.sticky-note-body');
         expect(bodies[0].textContent).toBe('Hello');
         expect(bodies[1].textContent).toBe('World');
-        expect(bodies[2].textContent).toBe('Welcome to Passion OS!\n\nTry dragging this note around, or edit the text.');
+        expect(bodies[2].textContent).toBe('Welcome to James OS!\n\nTry dragging this note around, or edit the text.');
 
         // Verify fallback color is applied to the legacy 'yellow' color note
         const note3ColorBtn = grid.children[2].querySelector('.sticky-note-color-btn');

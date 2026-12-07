@@ -426,7 +426,7 @@ export const Desktop = {
             }
         });
 
-        // Add Start Button (Passion OS Logo)
+        // Add Start Button (James OS Logo)
         const startBtn = document.createElement('button');
         startBtn.className = 'taskbar-window-btn dock-icon start-btn';
         startBtn.id = 'startButton';

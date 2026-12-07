@@ -146,7 +146,7 @@ export const DigiviceIntro = {
   _createWatermark() {
     const mobile = isMobile();
     const m = document.createElement('div');
-    m.textContent = 'PASSION OS';
+    m.textContent = 'JAMES OS';
     Object.assign(m.style, { position:'absolute',top: mobile ? '16px' : '24px',left: mobile ? '16px' : '24px',fontFamily:'monospace',fontSize:'9px',letterSpacing:'0.4em',textTransform:'uppercase',color:'rgba(0,240,255,0.15)',opacity:'0',transition:'opacity 0.5s' });
     setTimeout(() => { m.style.opacity='1'; }, 500);
     this._overlay.appendChild(m);

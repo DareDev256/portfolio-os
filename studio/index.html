@@ -59,6 +59,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" />
     <link rel="stylesheet" href="/css/studio.css" />
+    <script src="/warp-arrive.js"></script>
+    <link rel="preload" href="/james-mock/james-j4.glb" as="fetch" crossorigin="anonymous" />
 </head>
 
 <body>
@@ -73,7 +75,7 @@
             <a href="/cv">Résumé</a>
             <a href="/monitor">The Monitor</a>
             <button class="look shippill" id="shipBtn" type="button" hidden>Just shipped</button>
-            <a href="/os?from=studio">Passion OS</a>
+            <a href="/os?from=studio">James OS</a>
             <a href="https://github.com/DareDev256" rel="noopener">GitHub</a>
             <a href="https://stiersolutions.ca" rel="noopener">S-Tier</a>
             <button class="look" id="lookBtn" type="button">Clean look</button>
@@ -81,7 +83,7 @@
         </nav>
     </header>
     <button class="ghost back hide" id="back" type="button">Back to the wide · Esc</button>
-    <div class="hint" id="hint">Drag to look around · tap anything on set</div>
+    <div class="hint" id="hint">Drag to look around · pinch to zoom · double tap to walk</div>
     <div class="tip" id="tip" hidden></div>
 
     <section class="slate" id="slate" aria-live="polite" aria-label="Slate">
@@ -102,9 +104,9 @@
         </div>
     </section>
 
-    <section class="os" id="os" aria-label="Passion OS inside the studio computer" aria-hidden="true">
+    <section class="os" id="os" aria-label="James OS inside the studio computer" aria-hidden="true">
         <div class="menubar">
-            <span class="brand">PASSION OS <b>·</b> STUDIO</span>
+            <span class="brand">JAMES OS <b>·</b> STUDIO</span>
             <span id="osApp">Terminal</span>
             <span class="sp"></span>
             <span id="osTime"></span>
@@ -138,7 +140,7 @@
             <button type="button" data-app="notes">Notes</button>
             <button type="button" data-cmd="crew">Crew</button>
             <button type="button" data-cmd="gates">Gates</button>
-            <a class="real" href="/os?from=studio">Full Passion OS →</a>
+            <a class="real" href="/os?from=studio">Full OS →</a>
         </nav>
     </section>
 
@@ -195,7 +197,7 @@
             <li data-src="shopbay">TRANSPO: ShopBayHQ</li>
             <li data-src="prompts">STORYBOARD: Prompt Generator</li>
             <li data-src="sixjutsu">IN TRAINING: sixjutsu</li>
-            <li data-src="os">DIT: Passion OS</li>
+            <li data-src="os">DIT: James OS</li>
             <li data-src="registry">PROD OFFICE: Registry</li>
         </ol>
         <p>Every source, with its figures and links, is on the Monitor: <a href="/monitor">jamesdare.com/monitor</a>.</p>

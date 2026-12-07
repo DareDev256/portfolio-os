@@ -10,7 +10,7 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const link = (href, text = href.replace(/^https?:\/\//, '')) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 
 export const LINKS = [
-    ['Passion OS', '/os'],
+    ['James OS', '/os'],
     ['The Monitor', '/monitor'],
     ['Passion', 'https://passion.jamesdare.com'],
     ['GitHub', 'https://github.com/DareDev256'],
@@ -65,7 +65,7 @@ export function createTerminal(ctx) {
             case 'neofetch':
                 return out(
                     [
-                        ['OS', `Passion OS ${fig(f, 'siteVersion')}`],
+                        ['OS', `James OS ${fig(f, 'siteVersion')}`],
                         ['Agent', `Passion ${fig(f, 'passionVersion')}`],
                         ['Repos', fig(f, 'repos')],
                         ['Jobs', `${fig(f, 'jobs')} scheduled`],

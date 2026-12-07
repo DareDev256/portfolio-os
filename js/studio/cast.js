@@ -186,6 +186,7 @@ export function createCast(THREE, k) {
     scene.add(throne);
     const y0 = THRONE.steps * THRONE.step;
     const monarch = new THREE.Group();
+    monarch.name = 'monarch';
     monarch.position.set(0, y0 + 0.5, -0.62);
     throne.add(monarch);
     // the hand-built figure: on the throne until the built one (monarch.js) arrives, and the fallback if it never does
@@ -323,8 +324,14 @@ export function createCast(THREE, k) {
     });
     // the hooded Monarch sits the throne (4.76.0); the braids Monarch, then the MPFB one, are the fallbacks
     const braids = () => loadAnimeMonarch(THREE, MONARCH_ANIME).then((am) => (am ? useAnime(am) : mpfb()));
-    if (k.look === 'anime') loadAnimeMonarch(THREE, MONARCH_HOOD, { eyeSprites: true }).then((am) => (am ? useAnime(am) : braids()));
-    else mpfb();
+    // When the chibi Monarch's model is there (james.js seats it), the older figures are neither downloaded nor shown.
+    monarch.visible = false;
+    fetch('/james-mock/monarch.glb', { method: 'HEAD' }).then((r) => r.ok && !/html/.test(r.headers.get('content-type') || ''), () => false).then((chibi) => {
+        if (chibi) return;
+        monarch.visible = true;
+        if (k.look === 'anime') loadAnimeMonarch(THREE, MONARCH_HOOD, { eyeSprites: true }).then((am) => (am ? useAnime(am) : braids()));
+        else mpfb();
+    });
     let arise = 0;
 
     /* ------------------------------------------------ the lab: a builder, a black beetle-type robot */
@@ -499,6 +506,11 @@ export function createCast(THREE, k) {
             let size = 60;
             do x.font = `800 ${size--}px Archivo, "Arial Narrow", sans-serif`; while (x.measureText('DR. VEGAPUNK').width > 512 - 66 && size > 30);
             x.fillText('DR. VEGAPUNK', 32, 122);
+            if (art) {
+                const bh = h - 305, k = Math.max(512 / art.width, bh / art.height);
+                x.drawImage(art, (art.width - 512 / k) / 2, (art.height - bh / k) / 2, 512 / k, bh / k, 0, 145, 512, bh);
+            }
+            if (!art) {
             x.strokeStyle = 'rgba(10,10,11,.18)';
             x.lineWidth = 2;
             x.beginPath();
@@ -514,6 +526,7 @@ export function createCast(THREE, k) {
             x.fillText('ONE', 256, 366);
             x.fillText('MIND', 256, 392);
             x.textAlign = 'left';
+            }
             x.fillStyle = '#0a0a0b';
             x.font = '800 40px Archivo, "Arial Narrow", sans-serif';
             x.fillText('One mind,', 34, h - 112);
@@ -522,6 +535,10 @@ export function createCast(THREE, k) {
             x.fillRect(34, h - 40, 70, 7);
             t.needsUpdate = true;
         };
+        let art = null;
+        const img = new Image();
+        img.onload = () => { art = img; board.userData.draw(); };
+        img.src = '/assets/studio/wall/vegapunk.webp';
         board.userData.draw();
         const disc = new THREE.CircleGeometry(0.035, 20);
         crew.forEach((s) => {

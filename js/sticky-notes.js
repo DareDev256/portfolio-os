@@ -2,7 +2,7 @@ import { loadJSON, saveJSON, el } from './dom-helpers.js';
 
 /**
  * Sticky Notes — localStorage-persisted notes with color themes.
- * Renders inside a Passion OS window. Supports create, edit, delete, color pick.
+ * Renders inside a James OS window. Supports create, edit, delete, color pick.
  */
 
 const KEY = 'passion_sticky_notes';

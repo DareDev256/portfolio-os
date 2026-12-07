@@ -29,7 +29,7 @@ const ACHIEVEMENTS = [
     {
         id: 'first_boot',
         title: 'System Online',
-        description: 'Completed the Passion OS boot sequence.',
+        description: 'Completed the James OS boot sequence.',
         icon: SVG_ICONS.first_boot,
         rarity: 'common',
     },
@@ -67,7 +67,7 @@ const ACHIEVEMENTS = [
     {
         id: 'night_owl',
         title: 'Night Owl',
-        description: 'Visited Passion OS between midnight and 5 AM.',
+        description: 'Visited James OS between midnight and 5 AM.',
         icon: SVG_ICONS.night_owl,
         rarity: 'rare',
     },

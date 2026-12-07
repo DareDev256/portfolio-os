@@ -65,7 +65,7 @@ export const Terminal = {
     },
 
     printWelcome() {
-        this.println('PASSION OS [Version 2.56.0-enterprise]');
+        this.println('JAMES OS [Version 2.56.0-enterprise]');
         this.println('(c) DareDev256. All rights reserved.');
         this.println('');
         this.println('Type "help" for available commands.');

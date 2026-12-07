@@ -12,12 +12,13 @@
  *     rounds, the riser's LED ribbon scrolls the jobs' own log;
  *   - back right the Monarch's throne, stage left the robot lab, and the inspo
  *     board on the back flat (js/studio/cast.js);
- *   - the director's monitor drops into Passion OS, the Digivice into Passion.
+ *   - the director's monitor drops into James OS, the Digivice into Passion.
  * Lights follow Toronto time: from 20:00 to 06:00 the set runs a night shift.
  */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { RoomEnvironment } from './studio/vendor/RoomEnvironment.js';
 import { RoundedBoxGeometry } from './studio/vendor/RoundedBoxGeometry.js';
+import { hangGold } from './studio/gold.js';
 import { parseCrew, fillFigures, fig, asOfLabel, torontoHour, isNightShift, GATES, DASH } from './studio/slates.js';
 import { createTerminal } from './studio/terminal.js';
 import { makeTool, MOTION } from './studio/tools3d.js';
@@ -191,6 +192,7 @@ function buildHandSet() {
     shadowAll(desk);
 
     const chair = new THREE.Group();
+    chair.name = 'dirchair';
     chair.position.set(CHAIR.x, 0, CHAIR.z);
     scene.add(chair);
     const wood = new THREE.MeshStandardMaterial({ color: 0x1c1d21, roughness: 0.6 });
@@ -325,10 +327,11 @@ drawClapper('STUDIO', '01');
     c.fillRect(216, 140, 80, 6);
     const bk = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.2), new THREE.MeshStandardMaterial({ map: back.t, roughness: 0.9 }));
     bk.position.set(CHAIR.x, 1.0, CHAIR.z + 0.276);
+    bk.name = 'dirchairBack';
     scene.add(bk);
 }
 
-/* ---------- the program monitor: door to Passion OS ---------- */
+/* ---------- the program monitor: door to James OS ---------- */
 const mon = new THREE.Group();
 mon.position.set(MONITOR.x, MONITOR.y, MONITOR.z);
 scene.add(mon);
@@ -356,7 +359,7 @@ function drawMonitor(t) {
     c.fillRect(0, 0, w, 40);
     c.fillStyle = '#0a0a0b';
     c.font = '700 20px "JetBrains Mono", monospace';
-    c.fillText('PASSION OS · STUDIO', 20, 27);
+    c.fillText('JAMES OS · STUDIO', 20, 27);
     const hh = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     c.textAlign = 'right';
     c.fillText(hh, w - 20, 27);
@@ -456,7 +459,8 @@ const gateTex = [];
     GATES.forEach((g, i) => {
         const p = canvasTex(512, 512);
         gateTex.push({ g, p });
-        const m = new THREE.Mesh(new RoundedBoxGeometry(1.7, 1.7, 0.06, 2, 0.02), [M.dark, M.dark, M.dark, M.dark, new THREE.MeshStandardMaterial({ map: p.t, roughness: 0.6 }), M.dark]);
+        const m = new THREE.Mesh(new RoundedBoxGeometry(1.7, 1.7, 0.06, 2, 0.02), [M.dark, M.dark, M.dark, M.dark, new THREE.MeshStandardMaterial({ map: p.t, emissiveMap: p.t, emissive: 0xffffff, emissiveIntensity: 0.4, roughness: 0.6 }), M.dark]);
+        if (g.id === 'g-fcp') gateVideo(m);
         m.position.set(-2.6 + i * 2.6, 2.85, 0.14);
         flat.add(m);
         m.userData.hot = { type: 'gate', id: g.id, label: `Cleared gate · ${g.title}`, tint: '#ff2d55' };
@@ -468,29 +472,62 @@ function drawGates() {
     const f = state.figures;
     for (const { g, p } of gateTex) {
         const c = p.ctx;
-        c.fillStyle = '#fff';
+        c.fillStyle = '#0b0c18';
         c.fillRect(0, 0, 512, 512);
-        c.strokeStyle = '#0a0a0b';
-        c.lineWidth = 10;
-        c.strokeRect(5, 5, 502, 502);
-        c.fillStyle = '#5c5e66';
-        c.font = '600 28px "JetBrains Mono", monospace';
-        c.fillText('CLEARED GATE', 36, 70);
-        c.fillStyle = '#0a0a0b';
-        c.font = '800 42px Archivo, "Arial Narrow", sans-serif';
-        c.fillText(g.title, 36, 130);
-        c.fillStyle = '#ff2d55';
-        c.font = '700 110px "JetBrains Mono", monospace';
-        c.fillText(fig(f, g.big), 30, 290);
-        c.fillStyle = '#0a0a0b';
-        c.font = '500 30px "IBM Plex Sans", Arial, sans-serif';
-        c.fillText(g.sub, 36, 345);
-        c.fillStyle = '#5c5e66';
-        c.font = '500 24px "JetBrains Mono", monospace';
-        c.fillText(g.foot(f), 36, 440);
-        c.fillText(asOf(), 36, 475);
+        const art = gateArt[g.id];
+        if (art) c.drawImage(art, 0, 0, 512, 288);
+        c.fillStyle = '#62f0ff';
+        c.fillRect(0, 288, 512, 5);
+        c.font = '600 20px "JetBrains Mono", monospace';
+        c.fillText('CLEARED GATE', 28, 326);
+        c.fillStyle = '#fff';
+        c.font = '800 38px Archivo, "Arial Narrow", sans-serif';
+        c.fillText(g.title, 28, 366);
+        c.fillStyle = '#ff4d78';
+        c.font = '700 66px "JetBrains Mono", monospace';
+        c.fillText(fig(f, g.big), 24, 432);
+        c.fillStyle = '#fff';
+        c.font = '500 24px "IBM Plex Sans", Arial, sans-serif';
+        c.fillText(g.sub, 28, 464);
+        c.fillStyle = '#9fa3bd';
+        c.font = '500 18px "JetBrains Mono", monospace';
+        c.fillText(`${g.foot(f)} · ${asOf()}`, 28, 495, 456);
+        c.strokeStyle = '#62f0ff';
+        c.lineWidth = 6;
+        c.strokeRect(3, 3, 506, 506);
         p.t.needsUpdate = true;
     }
+}
+/* art on the boards: small stills, loaded after the set; the fcp board plays muted */
+const gateArt = {};
+for (const [id, name] of [['g-fcp', 'fcp'], ['g-wiki', 'rawbot'], ['g-bib', 'bib']]) {
+    const img = new Image();
+    img.onload = () => { gateArt[id] = img; drawGates(); };
+    img.src = `/assets/studio/wall/${name}.webp`;
+}
+function gateVideo(board) {
+    if (reduce || navigator.connection?.saveData) return;
+    const start = () => {
+        const v = document.createElement('video');
+        Object.assign(v, { muted: true, loop: true, playsInline: true, src: '/assets/studio/wall/fcp.mp4' });
+        const t = new THREE.VideoTexture(v);
+        t.colorSpace = THREE.SRGBColorSpace;
+        const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.68, 0.945), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
+        screen.position.set(0, 0.368, 0.032);
+        screen.visible = false;
+        v.addEventListener('playing', () => { screen.visible = true; });
+        board.add(screen);
+        v.play().catch(() => addEventListener('pointerdown', () => v.play().catch(() => {}), { once: true }));
+        document.addEventListener('visibilitychange', () => (document.hidden ? v.pause() : v.play().catch(() => {})));
+    };
+    setTimeout(start, 3500);
+}
+
+const gold = hangGold(THREE, { scene, hits, hitMat: M.hit, z: FLAT.z });
+function showGoldSlate() {
+    const what = document.createElement('span');
+    what.textContent = 'Certified Canadian Gold single: Casper TNG, Dope Boy. Plaque presented to TdotsSolutionsz, July 2022, for more than 40,000 units.';
+    setSlate({ scene: 'Gold plaque', take: 'AU', date: 'JUL 2022', role: 'ON THE WALL', tint: '#ffc83d', whatNode: what, callNode: null, stats: [], link: null, live: false });
 }
 
 /* ---------- the crew ---------- */
@@ -607,6 +644,12 @@ function ribbonText() {
 /* ---------- camera rig ---------- */
 const TARGET = new THREE.Vector3(0, 1.6, 0.2);
 const view = { look: TARGET.clone() };
+/* roaming: the visitor can carry the point they orbit around the floor, clamped to the set */
+const pan = new THREE.Vector3(), aimAt = new THREE.Vector3();
+const LIMIT = { yaw: 1.5, low: 0.03, high: 0.85, near: 3, x: [-6, 9], z: [-1.2, 3.5] };
+const target = () => aimAt.copy(TARGET).add(pan);
+const walkTo = (x, z) => { pan.x = THREE.MathUtils.clamp(x, ...LIMIT.x) - TARGET.x; pan.z = THREE.MathUtils.clamp(z, ...LIMIT.z) - TARGET.z; };
+const step = (right, ahead) => walkTo(target().x + Math.cos(rig.yawT) * right - Math.sin(rig.yawT) * ahead, target().z - Math.sin(rig.yawT) * right - Math.cos(rig.yawT) * ahead);
 let tween = null;
 // The home shot per screen shape (4.69.0). A phone held upright looks down on the
 // set from higher and a little closer, so the crew fills the glass under the
@@ -616,7 +659,8 @@ const homeDist = () => { const a = innerWidth / innerHeight; return a < 0.8 ? 12
 const homePitch = () => (narrowNow() ? 0.48 : 0.25);
 const rig = { yaw: 0, pitch: homePitch(), dist: homeDist(), yawT: 0, pitchT: homePitch(), distT: homeDist() };
 function rigPos(out) {
-    return out.set(TARGET.x + Math.sin(rig.yaw) * Math.cos(rig.pitch) * rig.dist, TARGET.y + Math.sin(rig.pitch) * rig.dist, TARGET.z + Math.cos(rig.yaw) * Math.cos(rig.pitch) * rig.dist);
+    const c = target();
+    return out.set(c.x + Math.sin(rig.yaw) * Math.cos(rig.pitch) * rig.dist, c.y + Math.sin(rig.pitch) * rig.dist, c.z + Math.cos(rig.yaw) * Math.cos(rig.pitch) * rig.dist);
 }
 const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 function flyTo(pos, look, dur = 1.25, done) {
@@ -653,6 +697,9 @@ function shotFor(name, dist) {
         const pt = homePitch();
         return { pos: [TARGET.x, TARGET.y + Math.sin(pt) * d, TARGET.z + Math.cos(pt) * d], look: TARGET.toArray() };
     }
+    if (name === 'james') {
+        return narrowNow() ? { pos: [0, 2.2, 9.4], look: [0, 0.9, 4.45] } : { pos: [0, 1.7, 7.9], look: [0, 0.95, 4.45] };
+    }
     const spot = cast.spots[name]();
     const look = spot.clone();
     let dir;
@@ -682,13 +729,14 @@ function endWalkIn() {
     walk = null;
     hint.textContent = hintText;
     hint.classList.remove('cap');
+    pan.set(0, 0, 0);
     const o = camera.position.clone().sub(TARGET);
     rig.dist = o.length();
     rig.yaw = Math.atan2(o.x, o.z);
     rig.pitch = Math.asin(THREE.MathUtils.clamp(o.y / rig.dist, -1, 1));
-    rig.yawT = THREE.MathUtils.clamp(rig.yaw, -0.95, 0.95);
-    rig.pitchT = THREE.MathUtils.clamp(rig.pitch, 0.08, 0.62);
-    rig.distT = THREE.MathUtils.clamp(rig.dist, 7, homeDist() + 3);
+    rig.yawT = THREE.MathUtils.clamp(rig.yaw, -LIMIT.yaw, LIMIT.yaw);
+    rig.pitchT = THREE.MathUtils.clamp(rig.pitch, LIMIT.low, LIMIT.high);
+    rig.distT = THREE.MathUtils.clamp(rig.dist, LIMIT.near, homeDist() + 3);
 }
 
 /* ---------- picking ---------- */
@@ -703,20 +751,43 @@ function pick(x, y) {
 const tip = $('tip');
 let down = null;
 let hover = null;
+const fingers = new Map();
+let two = null, tapped = null;
+const spread = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('pointerdown', (e) => {
     endWalkIn();
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) { two = { ...spread(), dist: rig.distT }; down = null; canvas.setPointerCapture(e.pointerId); return; }
     down = { x: e.clientX, y: e.clientY, yaw: rig.yawT, pitch: rig.pitchT, t: performance.now(), moved: false };
     canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', (e) => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (two && fingers.size === 2) {
+        const now = spread();
+        if (state.mode === 'wide') {
+            rig.distT = THREE.MathUtils.clamp(two.dist * (two.d / Math.max(30, now.d)), LIMIT.near, homeDist() + 3);
+            step((two.x - now.x) * 0.012, (now.y - two.y) * 0.012);
+            two.x = now.x; two.y = now.y;
+        }
+        return;
+    }
     if (down) {
         const dx = e.clientX - down.x;
         const dy = e.clientY - down.y;
         if (Math.hypot(dx, dy) > 6) down.moved = true;
+        // a real swipe on the character screen means "let me look around"
+        if (state.focus === 'james' && Math.hypot(dx, dy) > 48) { goWide(); down = null; return; }
         if (down.moved && state.mode === 'wide') {
+            if (e.shiftKey || e.buttons === 2) {
+                step((down.x - e.clientX) * 0.012, (e.clientY - down.y) * 0.012);
+                down.x = e.clientX; down.y = e.clientY;
+                return;
+            }
             canvas.classList.add('drag');
-            rig.yawT = THREE.MathUtils.clamp(down.yaw - dx * 0.004, -0.95, 0.95);
-            rig.pitchT = THREE.MathUtils.clamp(down.pitch + dy * 0.003, 0.08, 0.62);
+            rig.yawT = THREE.MathUtils.clamp(down.yaw - dx * 0.004, -LIMIT.yaw, LIMIT.yaw);
+            rig.pitchT = THREE.MathUtils.clamp(down.pitch + dy * 0.003, LIMIT.low, LIMIT.high);
         }
         tip.hidden = true;
         return;
@@ -734,7 +805,10 @@ canvas.addEventListener('pointermove', (e) => {
     } else tip.hidden = true;
 });
 canvas.addEventListener('pointerleave', () => { hover = null; });
+const lift = (e) => { fingers.delete(e.pointerId); if (fingers.size < 2) two = null; };
+canvas.addEventListener('pointercancel', (e) => { lift(e); down = null; });
 canvas.addEventListener('pointerup', (e) => {
+    lift(e);
     canvas.classList.remove('drag');
     if (!down) return;
     const wasClick = !down.moved && performance.now() - down.t < 600;
@@ -743,12 +817,19 @@ canvas.addEventListener('pointerup', (e) => {
     const o = pick(e.clientX, e.clientY);
     if (o) activate(o.userData.hot);
     else if (state.mode === 'focus') goWide();
+    else if (state.mode === 'wide') {
+        // twice on empty floor: walk there
+        const again = tapped && performance.now() - tapped.t < 350 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 40;
+        tapped = { t: performance.now(), x: e.clientX, y: e.clientY };
+        const at = again && ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+        if (at) { walkTo(at.x, at.z); rig.distT = Math.min(rig.distT, 7); }
+    }
 });
 canvas.addEventListener('wheel', (e) => {
     endWalkIn();
     if (state.mode !== 'wide') return;
     e.preventDefault();
-    rig.distT = THREE.MathUtils.clamp(rig.distT + e.deltaY * 0.01, 7, homeDist() + 3);
+    rig.distT = THREE.MathUtils.clamp(rig.distT + e.deltaY * 0.01, LIMIT.near, homeDist() + 3);
 }, { passive: false });
 addEventListener('keydown', (e) => {
     endWalkIn();
@@ -758,8 +839,10 @@ addEventListener('keydown', (e) => {
         else goWide();
     }
     if (state.mode === 'wide' && document.activeElement === document.body) {
-        if (e.key === 'ArrowLeft') rig.yawT = Math.max(-0.95, rig.yawT - 0.15);
-        if (e.key === 'ArrowRight') rig.yawT = Math.min(0.95, rig.yawT + 0.15);
+        if (e.key === 'ArrowLeft') rig.yawT = Math.max(-LIMIT.yaw, rig.yawT - 0.15);
+        if (e.key === 'ArrowRight') rig.yawT = Math.min(LIMIT.yaw, rig.yawT + 0.15);
+        const move = { w: [0, 0.5], s: [0, -0.5], a: [-0.5, 0], d: [0.5, 0] }[e.key.toLowerCase()];
+        if (move) step(...move);
     }
 });
 
@@ -797,6 +880,18 @@ function towardCamera(p) {
     return new THREE.Vector3(0 - p.x, 0, 12.3 - p.z).normalize();
 }
 function activate(h) {
+    if (h.type === 'james') {
+        if (!james) return;
+        state.mode = 'focus';
+        state.focus = 'james';
+        hideSlate();
+        chrome(true);
+        james.open(h.tab);
+        return;
+    }
+    if ((h.type === 'digivice' || h.type === 'warp') && james && james.jump()) return;
+    james?.close();
+    if (state.focus === 'james') state.focus = null;
     endWalkIn();
     tip.hidden = true;
     if (h.type !== 'shoot' && state.focus === 'shoot') state.focus = null;
@@ -821,6 +916,11 @@ function activate(h) {
         state.mode = 'focus';
         flyTo(pos, look);
         showCrewSlate(s.c);
+        chrome(true);
+    } else if (h.type === 'gold') {
+        state.mode = 'focus';
+        flyTo(gold.at.clone().add(new THREE.Vector3(narrowNow() ? 0 : -0.35, 0.05, narrowNow() ? 3.4 : 2.2)), gold.at.clone().add(new THREE.Vector3(narrowNow() ? 0 : -0.35, 0, 0)));
+        showGoldSlate();
         chrome(true);
     } else if (h.type === 'gate') {
         const i = GATES.findIndex((x) => x.id === h.id);
@@ -962,6 +1062,12 @@ function showGateSlate(g, i) {
     what.textContent = `${fig(f, g.big)} ${g.sub}. ${g.foot(f)}.`;
     const call = document.createElement('span');
     call.textContent = 'Every number on the set is read from its source with an age stamp, never typed.';
+    if (g.id === 'g-wiki') {
+        const a = document.createElement('a');
+        Object.assign(a, { href: 'https://www.youtube.com/channel/UCcqHLdd8nF3PVMWpvTxiCIQ', target: '_blank', rel: 'noopener', textContent: 'Watch Me Play Online, my games channel ↗' });
+        a.style.cssText = 'display:block;margin-top:8px;font-weight:700';
+        call.append(a);
+    }
     setSlate({ scene: g.title, take: `G${i + 1}`, date: 'LIVE', role: 'CLEARED GATE', tint: '#ff2d55', whatNode: what, callNode: call, stats: [], link: { href: g.link, text: 'See it live' }, live: true });
 }
 function showExtraSlate(id) {
@@ -1038,12 +1144,18 @@ function printPolaroid(take) {
 }
 function goWide() {
     if (state.mode === 'wide') return;
+    const from = state.focus;
     state.mode = 'wide';
     state.focus = null;
+    james?.close();
+    if (from === 'james') james?.setFree(true);
     hideSlate();
     chrome(false);
     dvLift = 0;
+    pan.set(0, 0, 0);
     flyTo(rigPos(new THREE.Vector3()), TARGET, 1.1);
+    // the System menu is the site's navigator: closing a card goes back to it, unless he asked to look around
+    if (james && from !== 'james' && !james.free()) activate({ type: 'james', tab: james.tab() });
 }
 backBtn.addEventListener('click', goWide);
 
@@ -1066,7 +1178,7 @@ function enterOS() {
     hint.classList.add('hide');
     backBtn.classList.add('hide');
     mast.classList.add('hide');
-    if (!tOut.childElementCount) print('<span class="m">Passion OS terminal, studio build. Type <span class="g">help</span>, or try <span class="g">neofetch</span>. Tab completes.</span>');
+    if (!tOut.childElementCount) print('<span class="m">James OS terminal, studio build. Type <span class="g">help</span>, or try <span class="g">neofetch</span>. Tab completes.</span>');
     setTimeout(() => { if (matchMedia('(pointer:fine)').matches) tIn.focus(); }, 400);
 }
 function leaveOS() {
@@ -1265,6 +1377,7 @@ function agentLife(s, t, dt, onAir, runAt) {
 }
 function frame() {
     const dt = Math.min(clock.getDelta(), 0.1);
+    if (ride) { ride(dt); requestAnimationFrame(frame); return; } // the warp has the camera
     const t = clock.elapsedTime;
     if (walk && state.mode === 'wide') {
         walk.t += dt;
@@ -1295,9 +1408,10 @@ function frame() {
         rig.dist += (rig.distT - rig.dist) * f;
         if (!reduce && !down) rig.yawT += Math.sin(t * 0.12) * 0.00025;
         rigPos(camera.position);
-        view.look.lerp(TARGET, f);
+        view.look.lerp(target(), f);
     }
     camera.lookAt(view.look);
+    james?.drift?.(camera, view.look, t, !!tween);
     const onAir = cast ? cast.onAir() : null;
     if (cast) cast.update(t, dt, camera, state.mode, reduce);
     if (shoot) shoot.update(dt);
@@ -1331,13 +1445,29 @@ function frame() {
     }
     renderer.render(scene, camera);
     if (shotPending) { printPolaroid(shotPending); shotPending = 0; } // read the frame in the task that drew it
-    if (!shown && agents.length) {
+    // the loading screen stays until James is in his chair, so no stand-in is ever seen (8 s at the most)
+    if (!shown && agents.length && (heroIn || performance.now() > 8000)) {
         shown = true;
         requestAnimationFrame(() => $('load').classList.add('off'));
     }
     requestAnimationFrame(frame);
 }
-ready.finally(() => { setTimeout(() => { if (!shown) { shown = true; $('load').classList.add('off'); } }, 400); });
+ready.finally(() => { setTimeout(() => { if (!shown) { shown = true; $('load').classList.add('off'); } }, 8000); });
 document.fonts?.ready.then(() => { drawGates(); screens.refresh(); ribbonText(); cast?.redraw(); });
 requestAnimationFrame(frame);
+// James in the director's chair, with his character file (js/studio/james.js)
+let james = null;
+let ride = null;
+let heroIn = false;
+import('./studio/james.js').then((m) => m.placeJames({ THREE, scene, hits, hitMat: M.hit, flyTo, narrow: narrowNow, reduce, GATES, FLAT, MONITOR, DIGIVICE, DESK, dv, wide: () => goWide(), inside: () => { goWide(); james.setFree(false); activate({ type: 'monitor' }); }, show: (h) => activate(h), camera, renderer, look: view.look, ride: (f) => { ride = f; }, shown: () => shown, line: (g) => `${fig(state.figures, g.big)} ${g.sub}. ${g.foot(state.figures)}.`, hero: () => { heroIn = true; }, enter: () => { endWalkIn(); activate({ type: 'james' }); } }))
+    .then((api) => {
+        james = api;
+        if (james.free() || location.hash || /[?&](shot|look)=/.test(location.search)) return;
+        const wait = setInterval(() => {
+            if (state.mode !== 'wide') return clearInterval(wait);
+            if (walk || !shown || ride || document.body.classList.contains('warping')) return;
+            clearInterval(wait);
+            activate({ type: 'james' });
+        }, 300);
+    }).catch((e) => { heroIn = true; console.error('james', e); });
 window.__studio = { activate, goWide, agents, state, screens, rig, get cast() { return cast; }, get shoot() { return shoot; }, get walk() { return walk; }, get look() { return { look: LOOK, meshes: anime.meshes, calls: renderer.info.render.calls }; } };

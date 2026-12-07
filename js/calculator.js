@@ -1,7 +1,7 @@
 import { el } from './dom-helpers.js';
 
 /**
- * Calculator — Cyberpunk glass calculator for Passion OS.
+ * Calculator — Cyberpunk glass calculator for James OS.
  * Supports basic arithmetic, keyboard input, and expression chaining.
  */
 

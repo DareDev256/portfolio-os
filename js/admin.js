@@ -7,7 +7,7 @@ import { loadJSON, downloadJSON } from './dom-helpers.js';
 
 /**
  * Admin Dashboard
- * Comprehensive content management system for Passion OS
+ * Comprehensive content management system for James OS
  * - Desktop Items Editor
  * - Projects Manager
  * - Media Manager

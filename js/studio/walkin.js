@@ -15,16 +15,18 @@
 
 export const WALKIN_KEY = 'studio.walkin';
 export const WALKIN_AGAIN_MS = 30 * 864e5;
-export const SHOTS = ['robot', 'poster', 'throne', 'home'];
+export const SHOTS = ['robot', 'poster', 'throne', 'james', 'home'];
 
 export const WALKIN = [
     { t: 0, shot: 'robot', dist: 5.4, cap: 'Stage left · the robot lab' },
-    { t: 1.8, shot: 'robot', dist: 4.7 },
-    { t: 3.3, shot: 'poster', dist: 5.5, cap: 'Back wall · Dr. Vegapunk' },
-    { t: 4.2, shot: 'poster', dist: 5.0 },
-    { t: 5.8, shot: 'throne', dist: 7.6, cap: 'Back right · the throne' },
-    { t: 7.0, shot: 'throne', dist: 6.8, cap: null },
-    { t: 8.6, shot: 'home', cap: null },
+    { t: 1.5, shot: 'robot', dist: 4.7 },
+    { t: 2.8, shot: 'poster', dist: 5.5, cap: 'Back wall · Dr. Vegapunk' },
+    { t: 3.6, shot: 'poster', dist: 5.0 },
+    { t: 4.9, shot: 'throne', dist: 7.6, cap: 'Back right · the throne' },
+    { t: 5.9, shot: 'throne', dist: 6.8 },
+    { t: 7.5, shot: 'james', cap: 'Front · the director' },
+    { t: 8.4, shot: 'james', cap: null },
+    { t: 9.8, shot: 'home', cap: null },
 ];
 
 const smooth = (x) => x * x * (3 - 2 * x);
