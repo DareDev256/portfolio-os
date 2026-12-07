@@ -8,8 +8,6 @@ cd "$(dirname "$0")/.."
 # The 3D models are likeness files: kept out of this public repo, but a deploy without them breaks the studio.
 [ -f public/james-mock/james-j4.glb ] || { echo "REFUSED: public/james-mock/ is missing (private studio models)"; exit 1; }
 npm run build
-# Pictures of the private rooftop never ship.
-rm -f dist/james-mock/warp/roof-*.jpg
 # Vercel Web Analytics does not exist on Cloudflare; drop its tag so it cannot 404.
 for f in dist/index.html dist/coldopen/index.html dist/monitor/index.html dist/os/index.html; do
   [ -f "$f" ] && perl -0pi -e 's#<script defer src="/_vercel/insights/script\.js"></script>\s*##g' "$f"

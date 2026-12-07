@@ -8,9 +8,9 @@ import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 import { dive, emerge, whoosh } from './warp.js';
 import { buildOnSet } from './onset.js';
 
-// Passion's rooftop is private (owner-only on his tailnet). Anywhere else the Digivice keeps its public jack-in panel.
-const ROOF = `https://${location.hostname}:8446/?warp=1#world`; // the private preview host, other port
+// Passion's rooftop: public at its own address; the private preview host keeps its tailnet copy.
 const OWNER = /\.ts\.net$/.test(location.hostname);
+const ROOF = OWNER ? `https://${location.hostname}:8446/?warp=1#world` : 'https://rooftop.jamesdare.com/?warp=1#world';
 const ARRIVING = new URLSearchParams(location.search).has('warp');
 const WARP_ART = [0, 3, 5].map((i) => `/james-mock/warp/aw${i}.jpg`);
 
@@ -242,7 +242,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     document.body.append(room);
     return room;
   };
-  const warm = () => { if (!OWNER || warmed) return; warmed = true; setTimeout(build, 3500); };
+  const warm = () => { if (warmed) return; warmed = true; setTimeout(build, 3500); };
   const showRoom = (since = performance.now()) => {
     if (!ready) { if (performance.now() - since > 9000) { location.assign(ROOF); return; } setTimeout(() => showRoom(since), 120); return; }
     inRoom = true;
@@ -267,7 +267,6 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
   addEventListener('message', (e) => { if (e.origin !== HER) return; if (e.data?.her === 'ready') ready = true; if (e.data?.her === 'home') comeHome(); });
   addEventListener('popstate', () => { if (inRoom && location.hash !== '#passion') comeHome(); });
   const jump = () => {
-    if (!OWNER) return false; // public: the caller opens the Digivice's own jack-in
     if (jumping) return true;
     jumping = true;
     build();
@@ -284,8 +283,8 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
   addEventListener('pageshow', (e) => { if (!e.persisted || !jumping) return; jumping = false; document.body.classList.remove('warping'); orbits.scale.setScalar(1); if (halo) halo.material.opacity = 1; ctx.ride(null); ctx.wide(); });
   // a generous target round the Digivice and its "!!!" so a thumb cannot miss
   const dvHit = new T.Mesh(new T.BoxGeometry(.62, 1.0, .5), hitMat); dvHit.position.set(DIGIVICE.x, DIGIVICE.y + .38, DIGIVICE.z + .05);
-  dvHit.userData.hot = { type: 'warp', label: 'Passion · warp to her rooftop', tint: '#ff3d9a' }; if (OWNER) { scene.add(dvHit); hits.push(dvHit); }
-  const roofHint = document.createElement('link'); roofHint.rel = 'preconnect'; roofHint.href = new URL(ROOF).origin; if (OWNER) document.head.append(roofHint);
+  dvHit.userData.hot = { type: 'warp', label: 'Passion · warp to her rooftop', tint: '#ff3d9a' }; scene.add(dvHit); hits.push(dvHit);
+  const roofHint = document.createElement('link'); roofHint.rel = 'preconnect'; roofHint.href = new URL(ROOF).origin; document.head.append(roofHint);
   const go = (u) => () => { location.href = u; };
   const out = (u) => () => { window.open(u, '_blank', 'noopener'); };
   const pose = (p) => () => { setPose(p); goChair(); };
@@ -301,7 +300,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     { id: 'Crew', kicker: 'The agents on set', at: () => crewShot(0), rows: [['Stage left','Crew', () => crewShot(-3.4)], ['Centre','Crew', () => crewShot(0)], ['Stage right','Crew', () => crewShot(3.4)], ['The wide','All of it', () => ctx.wide()]] },
     { id: 'Computer', kicker: 'The computer', at: deskShot, rows: [['Go inside','James OS', () => ctx.inside()], ['Open the Monitor','/monitor', go('/monitor#monitor')]] },
     { id: 'Style', kicker: 'Fit and pose', at: () => goChair(), rows: [['Director','Black Cat 4s', () => { goChair(); wear('james-j4.glb'); }], ['Director','Timbs', () => { goChair(); wear('james.glb'); }], ['Monarch','Trench · throne', goThrone, () => !!throneAt], ['On his feet','Hero', pose('stand')], ['Shooting','A7R V', pose('shootUp')], ['In the chair','Seated', pose('seated')], ['Lean in','Chair', pose('lean')], ['Crouch','Low', pose('crouch')]] },
-    OWNER ? { id: 'Passion', kicker: 'Warp', at: () => { dvShot(); jump(); }, rows: [['Warp to her rooftop','Her world', () => jump()]] } : { id: 'Passion', kicker: 'My agent', at: () => dvShot(), rows: [['Jack in','Passion', () => ctx.show({ type: 'digivice' })]] },
+    { id: 'Passion', kicker: 'Warp', at: () => { dvShot(); jump(); }, rows: [['Warp to her rooftop','Her world', () => jump()]] },
     { id: 'Contact', kicker: 'Talk to him', at: () => goChair(), rows: [['Book a call','/book', go('/book')], ['Résumé','PDF', go('/cv')], ['GitHub','DareDev256', out('https://github.com/DareDev256')], ['S-Tier','Studio', out('https://stiersolutions.ca')], ['Clean look','Switch', () => document.getElementById('lookBtn')?.click()]] },
   ];
   const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : e.setAttribute(k, a[k]); e.append(...kids); return e; };

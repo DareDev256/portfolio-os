@@ -52,6 +52,8 @@ yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 
 **Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
 
+**The rooftop (4.84.0).** The Digivice warps to Passion's rooftop, a frame from https://rooftop.jamesdare.com.
+
 **James on set (4.83.0).** The director is a 3D anime James with a character select HUD (`js/studio/james.js`). His model files live in `public/james-mock/`, outside git: `scripts/cf-deploy.sh` refuses to deploy without them.
 
 **The studio dog (4.82.0).** Stormy lies on her bed beside the director's chair (`js/studio/stormy.js`; model in `public/assets/studio/stormy/`, made in Tripo Studio). It loads when the browser is idle; a tap plays her look and wag clips and opens her card.

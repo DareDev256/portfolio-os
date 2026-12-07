@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.83.0
+version: 4.84.0
 last_updated: 2026-12-07
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-07
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.84.0 — 2026-12-07 · The rooftop is open
+
+- Tapping the Digivice warps to Passion's rooftop (rooftop.jamesdare.com), inside the same page.
 
 ## 4.83.0 — 2026-12-07 · James is on set
 
