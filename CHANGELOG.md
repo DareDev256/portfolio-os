@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.84.0
+version: 4.85.0
 last_updated: 2026-12-07
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-07
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.85.0 — 2026-12-07 · He is the star
+
+### Added
+- Character screen: the room blurs and dims behind James, he is framed larger and his face is lit.
+- He blinks, follows the pointer with his head, and has Wink, Happy and Chill faces.
+- Moves tab: three dances (Mesh2Motion human library, CC0 1.0).
+- Photo tab: five camera shots and Save photo.
 
 ## 4.84.0 — 2026-12-07 · The rooftop is open
 

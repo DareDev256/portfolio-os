@@ -2,6 +2,8 @@
  * He sits in the director's chair by day; the trench-coat chibi takes the throne when its model is present.
  * Tap him (or the "Character file" button) and the camera comes in with a HUD: Profile, Fit, Pose, then the site. */
 import { makeTour } from './tour.js';
+import { makeSpotlight } from './spotlight.js';
+import { bringAlive } from './alive.js';
 import { addBraids } from './braids.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
@@ -53,7 +55,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     skin.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
       float rim = smoothstep(.55, .95, 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))));
       gl_FragColor.rgb += rim * mix(vec3(1., .18, .6), vec3(.13, .9, 1.), step(0., normalize(vNormal).x)) * .55;`); };
-    const ink = new T.MeshBasicMaterial({ color: '#101014', side: T.BackSide }), px = .007 / root.scale.x;
+    const ink = new T.MeshBasicMaterial({ color: '#101014', side: T.BackSide }), px = .0048 / root.scale.x;
     ink.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal)*${px.toFixed(6)};`); };
     const line = new T.SkinnedMesh(skin.geometry, ink); line.bind(skin.skeleton, skin.bindMatrix); line.frustumCulled = false; skin.parent.add(line);
     line.position.copy(skin.position); line.quaternion.copy(skin.quaternion); line.scale.copy(skin.scale);
@@ -65,7 +67,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     const hipY = wp('Hips').y, hx = Math.abs(wp('LeftUpLeg').x), fy = wp('LeftFoot').y;
     const cross = () => { const c = wp('Spine2'), y = c.y - .07, at = (x,yy,z) => V(c.x + x, yy, c.z + z);
       arm(1, at(-.055,y+.01,.17), V(1,-.55,.15), V(-.55,.2,-1)); arm(-1, at(.055,y-.04,.14), V(-1,-.55,.15), V(.55,.05,-1)); };
-    return { man, B, skin, T, wp, leg, arm, reset, snap, curl, drop, cross, hipY, hx, fy };
+    return { man, B, skin, ink, T, wp, leg, arm, reset, snap, curl, drop, cross, hipY, hx, fy };
   }
 
   function sit(k, seatY) { const { drop, leg, wp, hx } = k; drop(seatY); const y = wp('Hips').y;
@@ -80,6 +82,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     if (cut) g.setIndex(keep); });
   for (const n of ['dirchair','dirchairBack']) { const o = scene.getObjectByName(n); if (o) o.visible = false; }
   let me = await load('james-j4.glb', 1.62);
+  me.alive = bringAlive(T, me);
   const black = new T.MeshStandardMaterial({ color: 0x141519, roughness: .7 }), chair = new T.Group(); chair.position.set(C.x, 0, C.z); scene.add(chair);
   const add = (geo, x, y, z, rx = 0) => { const m = new T.Mesh(geo, black); m.position.set(x,y,z); m.rotation.x = rx; m.castShadow = m.receiveShadow = true; chair.add(m); };
   for (const x of [-.34,.34]) { for (const z of [-.25,.25]) add(new T.CylinderGeometry(.022,.022,1.05,8), x,.52,z, z>0?-.08:.08); add(new T.BoxGeometry(.05,.03,.52), x,.9,0); add(new T.CylinderGeometry(.02,.02,.4,8), x,1.1,-.27); }
@@ -105,7 +108,8 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
   function apply(a, b, k) { for (const n in me.B) me.B[n].quaternion.copy(a.q[n]).slerp(b.q[n], k); me.B.Hips.position.copy(a.hip).lerp(b.hip, k); me.man.position.lerpVectors(a.at, b.at, k); }
   apply(poses.stand, poses.stand, 1);
   let cur = 'stand', from = poses.stand, t0 = 0, blend = 1;
-  function setPose(p) { if (!p.startsWith('shoot')) restCamera(); from = { q: Object.fromEntries(Object.keys(me.B).map((n) => [n, me.B[n].quaternion.clone()])), hip: me.B.Hips.position.clone(), at: me.man.position.clone() }; cur = p; blend = 0; t0 = performance.now(); }
+  let mood = 'calm', move = null, clips = null, snap = false, aimX = 0, aimY = 0, yaw = 0, pitch = 0, pointed = -1e9;
+  function setPose(p) { move = null; if (!p.startsWith('shoot')) restCamera(); from = { q: Object.fromEntries(Object.keys(me.B).map((n) => [n, me.B[n].quaternion.clone()])), hip: me.B.Hips.position.clone(), at: me.man.position.clone() }; cur = p; blend = 0; t0 = performance.now(); }
 
   // chest mark rides the upper spine (call while the model is in its rest pose)
   const chestMark = (me) => new Promise((done) => new T.TextureLoader().load(DIR + 'tower.png', (tx) => { tx.colorSpace = T.SRGBColorSpace;
@@ -141,6 +145,10 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
   const ring = new T.Mesh(new T.RingGeometry(.72, .76, 64), new T.MeshBasicMaterial({ color: '#ff3d9a', transparent: true, opacity: 0, side: T.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.set(C.x, .012, C.z); scene.add(ring);
   let night = 0, nightTo = 0, king = null;
+  // a warm light on his face and a pink one behind, only while the screen is on him
+  const face = new T.PointLight('#f4eeff', 0, 3.2, 1.2); face.position.set(C.x + .45, 1.85, C.z + 1.75); scene.add(face);
+  const hair = new T.PointLight('#ff4fb0', 0, 2.6, 1.2); hair.position.set(C.x - .5, 1.9, C.z + .05); scene.add(hair);
+  const spotlight = makeSpotlight(T, ctx.renderer, scene);
   const paintNight = (k) => { scene.background.copy(day).lerp(dark, k); scene.fog.color.copy(scene.background);
     for (const [l, i] of lights) l.intensity = i * (1 - .68 * k); for (const [m, c] of dim) m.color.copy(c).lerp(c.clone().multiply(tint), k);
     for (const [l, i] of neon) l.intensity = i * k; ring.material.opacity = k; me.skin.material.emissiveIntensity = .36 - .04 * k; if (king) king.material.emissiveIntensity = .55 + .5 * k; };
@@ -187,27 +195,54 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
 
   /* ---- camera ---- */
   const shot = () => (narrow() ? { pos: [C.x, 1.9, C.z + 4.1], look: [C.x, .38, C.z] } : { pos: [C.x - .1, 1.5, C.z + 3.15], look: [C.x + .62, .7, C.z] });
-    const HERO = { p: [0, .28, 2.95, .78], w: [0, .34, 3.05, 1.0] };   // [side, height, distance, aim height], from the floor
-  const goChair = (dur = 1.1) => { const z = C.z + .62, t = typeof dur === 'number' ? dur : 1.1;
-    if (cur === 'stand' || cur === 'shootUp') { const [x, y, d, ly] = HERO[narrow() ? 'p' : 'w'], lx = C.x + (narrow() ? 0 : .55);
-      return flyTo(V(lx + x, y, z + d), V(lx - (narrow() ? 0 : .02), ly, z), t); }
+    /* camera shots on him: [turn round him, height, distance, aim height] for a wide screen (w) and a phone (p) */
+  const SHOTS = {
+    main: { w: [0, 1.05, 1.92, 1.0], p: [0, 1.0, 2.3, .9] },
+    close: { w: [.12, 1.4, 1.12, 1.34], p: [.12, 1.42, 1.45, 1.22] },
+    side: { w: [1.0, 1.0, 2.15, 1.08], p: [1.0, 1.05, 2.55, .92] },
+    full: { w: [0, .34, 3.05, .88], p: [0, .3, 3.2, .66] },
+    back: { w: [Math.PI, 1.15, 2.4, 1.0], p: [Math.PI, 1.2, 2.9, .85] },
+  };
+  let shotName = 'main', spotTo = 0, spot = 0;
+  const frameHim = (name, t = 1.1) => { shotName = name; spotTo = 1;
+    const [turn, y, d, ly] = SHOTS[name][narrow() ? 'p' : 'w'], z = C.z + .62, off = narrow() ? 0 : d * .17;
+    const rx = Math.cos(turn) * off, rz = -Math.sin(turn) * off; // keep him left of the panel
+    flyTo(V(C.x + Math.sin(turn) * d + rx, y, z + Math.cos(turn) * d + rz), V(C.x + rx, ly, z + rz), t); };
+  const goChair = (dur = 1.1) => { const t = typeof dur === 'number' ? dur : 1.1;
+    if (cur === 'stand' || cur === 'shootUp') return frameHim(shotName, t);
+    spotTo = 1;
     const s = shot(), low = cur === 'crouch', dz = low ? .66 : 0, dy = low ? -.28 : 0;
     flyTo(V(s.pos[0], s.pos[1] + dy, s.pos[2] + dz + (dz ? .25 : 0)), V(s.look[0], s.look[1] + dy, s.look[2] + dz), t); };
-  const goThrone = () => { if (!throneAt) return; const d = V(Math.sin(-.62), 0, Math.cos(-.62)), right = V(Math.cos(-.62), 0, -Math.sin(-.62));
+  const goThrone = () => { if (!throneAt) return; spotTo = 0; const d = V(Math.sin(-.62), 0, Math.cos(-.62)), right = V(Math.cos(-.62), 0, -Math.sin(-.62));
     const look = throneAt.clone().add(narrow() ? V(0,-.8,0) : right.clone().multiplyScalar(.8).add(V(0,-.25,0)));
     flyTo(look.clone().addScaledVector(d, narrow() ? 5.6 : 4.2).add(V(0,.5,0)), look, 1.5); };
 
   /* ---- camera tour ---- */
-  const aside = (pos, look, side = .22) => { const p = V(...pos), l = V(...look);   // keep the subject left of the panel; on a phone, above it
+  const aside = (pos, look, side = .22) => { spotTo = 0; const p = V(...pos), l = V(...look);   // keep the subject left of the panel; on a phone, above it
     const d = p.distanceTo(l), right = V().crossVectors(l.clone().sub(p).normalize(), V(0,1,0)).normalize();
     if (narrow()) { p.add(p.clone().sub(l).multiplyScalar(.45)); const dy = V(0, -d * .24, 0); flyTo(p.add(dy), l.add(dy), 1.4); } else { const off = right.multiplyScalar(d * side); flyTo(p.add(off), l.add(off), 1.4); } };
   const gate = (i) => aside([-2.6 + i * 2.6, ctx.narrow() ? 4.1 : 3.0, FLAT.z + (ctx.narrow() ? 3.9 : 5.4)], [-2.6 + i * 2.6, 2.7, FLAT.z]);
   const crewShot = (x) => aside([x * 1.5, 3.0, 2.6], [x, 1.1, -2.6]);
   const deskShot = () => aside([MONITOR.x, 2.28, MONITOR.z + 2.15], [MONITOR.x, 1.24, MONITOR.z], .17);
   const dvShot = () => aside([DIGIVICE.x + .1, 1.45, DIGIVICE.z + 1.35], [DIGIVICE.x, 1.1, DIGIVICE.z]);
-  async function wear(file) { if (me.file === file) return; const next = await load(file, 1.62); next.file = file; const np = makePoses(next); next.reset(); next.man.position.set(C.x, 0, C.z); await chestMark(next);
+  async function wear(file) { if (me.file === file) return; const next = await load(file, 1.62); next.file = file; next.alive = bringAlive(T, next); next.alive.face(mood); const np = makePoses(next); next.reset(); next.man.position.set(C.x, 0, C.z); await chestMark(next);
     scene.remove(me.man); if (me.mark) me.mark.removeFromParent(); me = next; poses = np; from = poses[cur]; blend = 1; apply(from, from, 1); }
   me.file = 'james-j4.glb';
+
+  /* ---- moves, faces, photos ---- */
+  addEventListener('pointermove', (e) => { aimX = (e.clientX / innerWidth) * 2 - 1; aimY = (e.clientY / innerHeight) * 2 - 1; pointed = performance.now(); }, { passive: true });
+  const feel = (name) => () => { mood = name; me.alive.face(name); move = null; setPose('stand'); frameHim('close'); };
+  const dance = (name) => async () => { setPose('stand'); frameHim('full');
+    clips = clips || await fetch('/assets/studio/james-moves.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (clips && cur === 'stand') move = { name, t0: performance.now() }; };
+  const shoot = (name) => () => { if (cur !== 'stand') { move = null; setPose('stand'); } frameHim(name); };
+  const keep = (canvas) => { const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height; const g = c.getContext('2d'), u = Math.max(c.width, c.height) / 100;
+    g.drawImage(canvas, 0, 0); g.font = `900 italic ${u * 3}px Archivo, sans-serif`; g.textBaseline = 'bottom';
+    g.fillStyle = '#ff3d9a'; g.fillRect(u * 1.5, c.height - u * 7, g.measureText('JAMES').width + u * 2, u * 4);
+    g.fillStyle = '#05040c'; g.fillText('JAMES', u * 2.5, c.height - u * 3.4); g.fillStyle = '#fff'; g.font = `700 ${u * 1.4}px "JetBrains Mono", monospace`; g.fillText('jamesdare.com', u * 1.5, c.height - u);
+    c.toBlob((blob) => { if (!blob) return; const file = new File([blob], 'james-jamesdare.png', { type: 'image/png' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) { navigator.share({ files: [file] }).catch(() => {}); return; }
+      const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png'); };
 
   /* ---- HUD ---- */
   let jumping = false;
@@ -299,8 +334,10 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
       ['Play the reel', 'Watch', go('/monitor#reel')]] },
     { id: 'Crew', kicker: 'The agents on set', at: () => crewShot(0), rows: [['Stage left','Crew', () => crewShot(-3.4)], ['Centre','Crew', () => crewShot(0)], ['Stage right','Crew', () => crewShot(3.4)], ['The wide','All of it', () => ctx.wide()]] },
     { id: 'Computer', kicker: 'The computer', at: deskShot, rows: [['Go inside','James OS', () => ctx.inside()], ['Open the Monitor','/monitor', go('/monitor#monitor')]] },
-    { id: 'Style', kicker: 'Fit and pose', at: () => goChair(), rows: [['Director','Black Cat 4s', () => { goChair(); wear('james-j4.glb'); }], ['Director','Timbs', () => { goChair(); wear('james.glb'); }], ['Monarch','Trench · throne', goThrone, () => !!throneAt], ['On his feet','Hero', pose('stand')], ['Shooting','A7R V', pose('shootUp')], ['In the chair','Seated', pose('seated')], ['Lean in','Chair', pose('lean')], ['Crouch','Low', pose('crouch')]] },
+    { id: 'Style', kicker: 'Fit and pose', at: () => goChair(), rows: [['Director','Black Cat 4s', () => { frameHim('full'); wear('james-j4.glb'); }], ['Director','Timbs', () => { frameHim('full'); wear('james.glb'); }], ['Monarch','Trench · throne', goThrone, () => !!throneAt], ['On his feet','Hero', pose('stand')], ['Shooting','A7R V', pose('shootUp')], ['In the chair','Seated', pose('seated')], ['Lean in','Chair', pose('lean')], ['Crouch','Low', pose('crouch')]] },
     { id: 'Passion', kicker: 'Warp', at: () => { dvShot(); jump(); }, rows: [['Warp to her rooftop','Her world', () => jump()]] },
+    { id: 'Moves', kicker: 'Watch him move', at: () => { setPose('stand'); frameHim('full'); }, rows: [['Body roll','Dance', dance('bodyroll')], ['Arm pump','Dance', dance('armpump')], ['Reach','Dance', dance('hipreach')], ['Wink','Face', feel('wink')], ['Happy','Face', feel('happy')], ['Chill','Face', feel('chill')], ['Calm','Face', feel('calm')]] },
+    { id: 'Photo', kicker: 'Take one with you', at: () => { setPose('stand'); frameHim('main'); }, rows: [['Close-up','Face', shoot('close')], ['Hero','Main', shoot('main')], ['Full fit','Head to toe', shoot('full')], ['Side','Profile', shoot('side')], ['From behind','Braids', shoot('back')], ['Save photo','PNG', () => { snap = true; }]] },
     { id: 'Contact', kicker: 'Talk to him', at: () => goChair(), rows: [['Book a call','/book', go('/book')], ['Résumé','PDF', go('/cv')], ['GitHub','DareDev256', out('https://github.com/DareDev256')], ['S-Tier','Studio', out('https://stiersolutions.ca')], ['Clean look','Switch', () => document.getElementById('lookBtn')?.click()]] },
   ];
   const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a[k]) : e.setAttribute(k, a[k]); e.append(...kids); return e; };
@@ -320,6 +357,8 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
   .cf-tabs{left:50%;bottom:22px;translate:-50% 0;display:flex;background:#0c0a1ee6;border:1px solid #8b5cf655;padding:5px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
   .cf-tabs button{min-width:88px;min-height:52px;padding:6px 12px;border:0;border-top:2px solid transparent;background:none;color:#eef0ff;text-align:left;font:800 14px Archivo,sans-serif;cursor:pointer}
   .cf-tabs button small{display:block;font:700 9px "JetBrains Mono",monospace;color:#8d93c4}.cf-tabs button[aria-selected=true]{background:#8b5cf633;border-top-color:#ff3d9a}
+  body:has(#cf.spot) .tip{display:none!important}
+  #cf.spot .cf-dof{-webkit-backdrop-filter:none;backdrop-filter:none}#cf[data-look=c].spot .cf-dof{background:radial-gradient(ellipse 70% 70% at 44% 50%,transparent 55%,#000000b3 100%)}
   .cf-dof{inset:0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);-webkit-mask-image:radial-gradient(ellipse 46% 44% at 42% 52%,transparent 58%,#000 100%);mask-image:radial-gradient(ellipse 46% 44% at 42% 52%,transparent 58%,#000 100%);background:radial-gradient(ellipse 60% 55% at 42% 50%,transparent 45%,#05040ccc 100%)}
   #cf .cf-tag b{display:block;width:max-content;font:900 italic 64px/1 Archivo,sans-serif!important;font-stretch:68%!important;letter-spacing:.02em!important;background:#ff3d9a;color:#05040c;text-shadow:none;padding:2px 26px 2px 10px;margin-top:6px;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);box-shadow:0 0 22px #ff3d9a;animation:cfslam .5s cubic-bezier(.2,1.5,.4,1) both}
   @keyframes cfslam{from{transform:translateX(-120%) skewX(-18deg)}to{transform:none}}
@@ -379,10 +418,10 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     const info = t.info ? [el('dl', {}, ...t.info.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]))] : [];
     const rows = t.rows.filter((r) => !r[3] || r[3]()).map(([name, note, fn]) => { const b = el('button', { type: 'button', 'aria-pressed': 'false' }, name, el('small', {}, note));
       b.addEventListener('click', () => { for (const x of panel.querySelectorAll('button')) x.setAttribute('aria-pressed', x === b); fn(); }); return b; });
-    panel.replaceChildren(el('p', {}, `0${i + 1} / ${t.kicker}`), el('h2', {}, t.id), ...info, ...rows);
+    panel.replaceChildren(el('p', {}, `${String(i + 1).padStart(2, '0')} / ${t.kicker}`), el('h2', {}, t.id), ...info, ...rows);
   }
-  const pick = (i) => { if (cam7 && !cur.startsWith('shoot')) restCamera(); show(i); TABS[i].at(); };
-  const addTab = (t, i) => tabs.append(el('button', { type: 'button', role: 'tab', on: () => pick(i) }, el('small', {}, `0${i + 1}`), t.id));
+  const pick = (i) => { if (cam7 && !cur.startsWith('shoot')) restCamera(); shotName = 'main'; move = null; if (mood !== 'calm') { mood = 'calm'; me.alive.face(mood); } show(i); TABS[i].at(); };
+  const addTab = (t, i) => tabs.append(el('button', { type: 'button', role: 'tab', on: () => pick(i) }, el('small', {}, String(i + 1).padStart(2, '0')), t.id));
   TABS.forEach(addTab);
   // her corner of the set: private, and only there when her model is
   let shootTick = null;
@@ -391,7 +430,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     director: async () => { const k = await load('james-shoot.glb', 1.62).catch(() => load('james-j4.glb', 1.62)); addBraids(T, k, grad); const all = makePoses(k), q = new T.Quaternion();
       k.pose = (from, to, t) => { const a = all[from], b = all[to], u = Math.min(1, Math.max(0, t)); for (const n in k.B) k.B[n].quaternion.copy(a.q[n]).slerp(q.copy(b.q[n]), u); k.B.Hips.position.lerpVectors(a.hip, b.hip, u); };
       k.pose('shootUp', 'shootUp', 1); return k; },
-  }).then(({ shot, phone, update }) => { shootTick = update; const at = () => (narrow() ? flyTo(phone.pos, phone.look, 1.4) : aside(shot.pos, shot.look, .17));
+  }).then(({ shot, phone, update }) => { shootTick = update; const at = () => { spotTo = 0; return narrow() ? flyTo(phone.pos, phone.look, 1.4) : aside(shot.pos, shot.look, .17); };
     TABS.push({ id: 'On set', kicker: 'The shoot', at, rows: [['Behind the camera','Director', at]] }); addTab(TABS.at(-1), TABS.length - 1); }).catch((e) => console.warn('on set not built', e.message));
   const bar = document.querySelector('a[href="/book"]')?.parentElement;
   if (bar) bar.prepend(el('button', { type: 'button', class: bar.querySelector('button')?.className || '', id: 'cfBtn', on: () => enter() }, 'Menu'));
@@ -405,6 +444,15 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     if (knight && !reduce) knight.position.y = DESK.top + .035 + Math.max(0, Math.sin(t / 700)) * .012;
     if (blend < 1) { blend = reduce ? 1 : Math.min(1, (t - t0) / 520); apply(from, poses[cur], 1 - Math.pow(1 - blend, 3)); }
     else if (!reduce) { apply(poses[cur], poses[cur], 1); const q = new T.Quaternion().setFromAxisAngle(V(1,0,0), Math.sin(t / 900) * .014); me.B.Spine1.quaternion.multiply(q); me.B.Head.quaternion.multiply(q.invert()); }
+    me.alive.eyes(t, reduce);
+    if (move && clips && cur === 'stand' && blend >= 1) me.alive.dance(clips[move.name], Math.max(0, t - move.t0) / 1000, Math.min(1, Math.max(0, t - move.t0) / 450), poses.stand.at.y);
+    else if (!reduce && spot > .5 && (cur === 'stand' || cur === 'seated') && shotName !== 'back') {
+      // he looks at the pointer; on a phone, or once it rests, he glances about on his own
+      const live = t - pointed < 2500, k = live ? .08 : .025;
+      yaw += ((live ? aimX * .42 : Math.sin(t / 2600) * .17) - yaw) * k;
+      pitch += ((live ? aimY * .16 : Math.sin(t / 3700) * .04) - pitch) * k;
+      if (blend >= 1) me.alive.look(yaw, pitch);
+    }
     requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 
@@ -432,9 +480,18 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
     setFree,
     free: () => free,
     tab: () => tabNow,
+    stage(camera, dt) {
+      spot = reduce ? spotTo : T.MathUtils.clamp(spot + Math.sign(spotTo - spot) * dt * 2.4, 0, 1);
+      face.intensity = 1.1 * spot; hair.intensity = 4 * spot; me.skin.material.emissiveIntensity = .32 - .04 * spot;
+      hud.classList.toggle('spot', spot > .5);
+      if (spot < .02) return false;
+      spotlight(camera, [me.man, ring, ...(cam7 && cur.startsWith('shoot') ? [cam7] : [])], spot);
+      if (snap) { snap = false; keep(ctx.renderer.domElement); }
+      return true;
+    },
     drift(camera, aim, t, still) { if (reduce || still || !hud.classList.contains('on')) { last = null; return; }
       const o = sway(t); if (last) { camera.position.x += o[0] - last[0]; camera.position.y += o[1] - last[1]; camera.lookAt(aim); } last = o; },
     open(tab) { warm(); tour.withdraw(); setFree(false); backLabel('Free look · Esc'); setPose('stand'); nightTo = 1; hud.classList.add('on'); document.body.classList.add('cf-open'); pick(Math.max(0, TABS.findIndex((x) => x.id === tab))); },
-    close() { tour.end(); if (hud.classList.contains('on')) tabNow = tabs.querySelector('[aria-selected=true]')?.lastChild?.textContent || 'Home'; backLabel('Back · Esc'); hud.classList.remove('on'); document.body.classList.remove('cf-open'); nightTo = 0; setPose('stand'); },
+    close() { spotTo = 0; shotName = 'main'; tour.end(); if (hud.classList.contains('on')) tabNow = tabs.querySelector('[aria-selected=true]')?.lastChild?.textContent || 'Home'; backLabel('Back · Esc'); hud.classList.remove('on'); document.body.classList.remove('cf-open'); nightTo = 0; setPose('stand'); },
   };
 }

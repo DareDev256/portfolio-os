@@ -1443,7 +1443,7 @@ function frame() {
         drawMonitor(t);
         drawDigivice(t);
     }
-    renderer.render(scene, camera);
+    if (!james?.stage?.(camera, dt)) renderer.render(scene, camera);
     if (shotPending) { printPolaroid(shotPending); shotPending = 0; } // read the frame in the task that drew it
     // the loading screen stays until James is in his chair, so no stand-in is ever seen (8 s at the most)
     if (!shown && agents.length && (heroIn || performance.now() > 8000)) {
