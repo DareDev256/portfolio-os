@@ -52,6 +52,8 @@ yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 
 **Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
 
+**Phone speed (4.86.0).** The studio redraws its shadow ten times a second instead of every frame, and browsers keep the 3D files for a day.
+
 **The character screen (4.85.0).** The room blurs behind James; he blinks, follows the pointer, dances (Mesh2Motion CC0 clips) and can be photographed from five angles.
 
 **The rooftop (4.84.0).** The Digivice warps to Passion's rooftop, a frame from https://rooftop.jamesdare.com.

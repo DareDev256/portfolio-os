@@ -3,14 +3,19 @@
 ---
 
 title: Passion OS Changelog
-version: 4.85.0
-last_updated: 2026-12-07
+version: 4.86.0
+last_updated: 2026-12-09
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.86.0 — 2026-12-09 · Lighter on a phone
+
+- The studio's shadow map redraws ten times a second instead of every frame, roughly halving draw calls.
+- 3D models, set geometry, textures and screen footage are kept by the browser for a day (`/james-mock/*`, `/assets/studio/*.{bin,gltf,webp,mp4}`).
 
 ## 4.85.0 — 2026-12-07 · He is the star
 

@@ -131,6 +131,11 @@ Object.assign(key.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, n
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 scene.add(key);
+// 4.86.0: one casting light over a near-still set, so its shadow map is redrawn
+// ten times a second instead of every frame (it was 38 to 52% of all draw calls).
+renderer.shadowMap.autoUpdate = false;
+const SHADOW_STEP = 0.1;
+let shadowAge = SHADOW_STEP;
 const rim = new THREE.DirectionalLight(0xffffff, 0.6);
 rim.position.set(8, 6, -6);
 scene.add(rim);
@@ -1442,6 +1447,11 @@ function frame() {
         acc = 0;
         drawMonitor(t);
         drawDigivice(t);
+    }
+    shadowAge += dt;
+    if (shadowAge >= SHADOW_STEP) {
+        shadowAge = 0;
+        renderer.shadowMap.needsUpdate = true;
     }
     if (!james?.stage?.(camera, dt)) renderer.render(scene, camera);
     if (shotPending) { printPolaroid(shotPending); shotPending = 0; } // read the frame in the task that drew it

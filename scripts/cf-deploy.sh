@@ -18,7 +18,8 @@ import json
 v=json.load(open('vercel.json')); out=[]; glob=None
 for blk in v['headers']:
     src=blk['source']
-    path={'/sw.js':'/sw.js','/data/(.*)':'/data/*'}.get(src,'/*' if src.startswith('/((?!passion') else None)
+    path={'/sw.js':'/sw.js','/data/(.*)':'/data/*','/james-mock/(.*)':'/james-mock/*',
+          **{f'/assets/studio/(.*).{e}':f'/assets/studio/*.{e}' for e in ('bin','gltf','webp','mp4')}}.get(src,'/*' if src.startswith('/((?!passion') else None)
     if path is None: raise SystemExit('unknown header source: '+src)
     if path=='/*': glob=blk['headers']
     out.append(path); out+= [f"  {h['key']}: {h['value']}" for h in blk['headers']]
