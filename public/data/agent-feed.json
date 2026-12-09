@@ -1,8 +1,8 @@
 {
-  "recordedAt": "2026-12-07T14:42:17Z",
+  "recordedAt": "2026-12-09T14:42:19Z",
   "task": "Fact-check the three numbers on the jamesdare.com homepage (GitHub stars, forks, PyPI version) against the live GitHub API and PyPI.",
   "model": "Haiku 5.5",
-  "durationSec": 23.8,
+  "durationSec": 24.0,
   "playbackSec": 17.7,
   "exitCode": 0
 }
