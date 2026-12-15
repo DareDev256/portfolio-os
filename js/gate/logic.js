@@ -65,13 +65,13 @@ export function windowPose(tab, w, h, safeTop = 0) {
     const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
         const top = (tab === 'work' ? Math.min(h * .389, 330) : tab === 'computer' ? h * .244 : 148) + safeTop;
-        const fraction = tab === 'contact' ? .48 : tab === 'home' ? .38 : tab === 'photo' ? .23 : tab === 'work' ? .46 : large ? .43 : .33;
+        const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .38 : tab === 'photo' ? .23 : tab === 'work' ? .46 : large ? .43 : .33;
         const height = Math.max(40, Math.min(h - top - 115, Math.max(165, h * fraction)));
         return [x, top + height / 2, w - 30, height, 0, 0];
     }
     const homeHeight = Math.min(510, h * .64);
     const height = tab === 'home' ? homeHeight : large ? Math.max(homeHeight + 18, h * .49)
-        : tab === 'photo' ? 246 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'build' ? .51 : .445));
+        : tab === 'photo' ? 246 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
     const width = large ? Math.min(w * .55, 790)
         : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
             : tab === 'contact' ? Math.min(470, w * .36)

@@ -1,7 +1,7 @@
+import { openWindow, closeWindow, windowClosing } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { parseCrew, textOf } from '../studio/slates.js';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, CREW_CAST } from './content.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, CREW_CAST, CREW_ROLES } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), mute = $('gate-mute'), chime = systemChime();
@@ -26,19 +26,25 @@ const actions = (...nodes) => element('div', { class: 'actions' }, ...nodes);
 const message = (text) => element('p', { role: 'status' }, text);
 const json = (url) => fetch(url).then((res) => res.ok ? res.json() : null).catch(() => null);
 
-let tab = tabId(location.hash), index = 0, ready = false, scene, figures, crew, rows = [];
+let tab = tabId(location.hash), index = 0, ready = false, scene, figures, rows = [];
 let revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
 let tourAt = -1, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
-let wipeMotion, openMotion;
-let drawCount = 0, walkSkipped = false, homeOpen = false;
-const settings = $('settings-sheet'), settingsButton = $('gate-settings');
+let pendingTab, windowNeedsOpen = false, focusWindow = false;
+const homeDetail = $('home-detail'), detailTitle = $('home-detail-title');
+let detailAnchor, tickerAt = null, tickers = [];
+let drawCount = 0, walkSkipped = false, homeOpen = false, lowEffects = false;
+const settings = $('settings-sheet'), settingsButton = $('gate-settings'), lookButton = $('gate-look');
 const settingsOptions = settings.querySelector('.settings-options');
 const soundOption = button('Sound on', toggleSound, { 'aria-label': 'Mute system chime in settings', 'aria-pressed': 'false' });
-const lookOption = button('Free look', () => {
-    settings.close();
+const lookOption = button('Free look', toggleLook, { 'aria-pressed': 'false', 'aria-keyshortcuts': 'F' });
+lookButton.addEventListener('click', toggleLook);
+
+function toggleLook() {
+    if (room) return;
+    dismissSettings();
     setFree(!free);
-}, { 'aria-pressed': 'false' });
+}
 
 function toggleSound() {
     const off = chime.toggle();
@@ -49,20 +55,30 @@ function toggleSound() {
 }
 mute.addEventListener('click', toggleSound);
 settingsOptions.append(...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
-    settings.close();
+    dismissSettings();
     go(id, { event });
 })), link('Résumé ↗', '/cv'), soundOption, lookOption);
 settingsButton.addEventListener('click', openSettings);
 function openSettings() {
     showCharacterMenu(false);
+    dismissDetail();
     settingsButton.focus({ preventScroll: true });
-    settings.showModal();
+    if (!settings.open) settings.showModal();
+    openWindow(settings, $('settings-title'));
 }
+function dismissSettings() {
+    if (settings.open && !windowClosing(settings)) closeWindow(settings, () => settings.close());
+}
+$('settings-close').addEventListener('click', dismissSettings);
+settings.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    dismissSettings();
+});
 settings.addEventListener('click', (event) => {
     if (event.target === settings) {
         const bounds = settings.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right ||
-            event.clientY < bounds.top || event.clientY > bounds.bottom) settings.close();
+            event.clientY < bounds.top || event.clientY > bounds.bottom) dismissSettings();
     }
 });
 const walkIn = !reduce && tab === 'home' && (() => {
@@ -87,8 +103,7 @@ window.__gate = {
 };
 const tabButtons = new Map(TABS.map(([id, title], i) => {
     const node = button('', (event) => {
-        go(id, { event });
-        if (id === 'work' && event.detail) panel.focus({ preventScroll: true });
+        go(id, { event, focus: id === 'work' && !!event.detail });
     }, { id: `tab-${id}`, role: 'tab', 'aria-controls': panel.id });
     node.replaceChildren(element('small', { 'aria-hidden': 'true' }, number(i)), title);
     tabBar.append(node);
@@ -104,59 +119,154 @@ function activity() {
 function openHome(event) {
     if (homeOpen) return;
     homeOpen = true;
-    panel.classList.add('boot');
     chime.play(event);
 }
 
 menu.append(button('Home', (event) => {
-    go('home', { event });
-    panel.focus({ preventScroll: true });
+    go('home', { event, focus: true });
 }), button('Settings', openSettings, { 'aria-haspopup': 'dialog', 'aria-controls': settings.id }));
 function showCharacterMenu(open, restoreFocus = false) {
-    menu.hidden = !open;
     hint.setAttribute('aria-expanded', String(open));
-    if (open) menu.firstElementChild.focus({ preventScroll: true });
-    else if (restoreFocus) hint.focus({ preventScroll: true });
+    if (open) {
+        if (!menu.hidden && !windowClosing(menu)) return;
+        menu.hidden = menu.inert = false;
+        openWindow(menu);
+        menu.firstElementChild.focus({ preventScroll: true });
+    } else {
+        if (menu.hidden || windowClosing(menu)) return;
+        if (restoreFocus) hint.focus({ preventScroll: true });
+        menu.inert = true;
+        closeWindow(menu, () => { menu.hidden = true; });
+    }
 }
 function tapJames(event) {
-    if (menu.hidden && tab === 'home') {
+    const open = menu.hidden || windowClosing(menu);
+    if (open && tab === 'home') {
         openHome(event);
         showPanel();
         drawTour();
     }
-    showCharacterMenu(menu.hidden, menu.contains(document.activeElement));
+    showCharacterMenu(open, menu.contains(document.activeElement));
     schedule();
 }
 hint.addEventListener('click', tapJames);
 throneEntry.addEventListener('click', (event) => {
-    go('on-set', { event });
-    panel.focus({ preventScroll: true });
+    go('on-set', { event, focus: true });
 });
 addEventListener('click', (event) => {
     if (!menu.hidden && !menu.contains(event.target) && event.target !== hint && event.target !== canvas)
         showCharacterMenu(false);
 });
 
+const detailKeys = ['Role', 'Base', 'Craft'];
+const homeCopy = new Map(HOME);
+function positionHomeDetail() {
+    if (homeDetail.hidden) return;
+    const [x, y, width, height] = windowTo;
+    const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
+    homeDetail.style.maxWidth = '';
+    if (narrow) {
+        const top = y + height / 2 + 10;
+        homeDetail.style.top = `${top}px`;
+        homeDetail.style.left = '15px';
+        homeDetail.style.maxHeight = `${Math.max(65, tabBar.getBoundingClientRect().top - top - 10)}px`;
+    } else {
+        // Choose the side with room for the panel and its perspective edge.
+        const edge = x + width / 2 + 14;
+        const available = innerWidth - 14 - edge;
+        const right = available >= 184;
+        if (right) homeDetail.style.maxWidth = `${available}px`;
+        homeDetail.style.left = `${right ? edge : x - width / 2 - 20 - homeDetail.offsetWidth}px`;
+        homeDetail.style.top = `${Math.max(118, y - height * (right ? .24 : .42))}px`;
+        homeDetail.style.maxHeight = '';
+    }
+}
+function dismissDetail(restoreFocus = false) {
+    if (!detailAnchor) return;
+    detailAnchor.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) detailAnchor.focus({ preventScroll: true });
+    detailAnchor = null;
+    homeDetail.inert = true;
+    closeWindow(homeDetail, () => {
+        homeDetail.hidden = true;
+        resizeWindow(true);
+        schedule();
+    });
+}
+function showDetail(control, key, value) {
+    if (detailAnchor === control) {
+        dismissDetail(true);
+        return;
+    }
+    detailAnchor?.setAttribute('aria-expanded', 'false');
+    detailAnchor = control;
+    control.setAttribute('aria-expanded', 'true');
+    detailTitle.textContent = key;
+    $('home-detail-copy').textContent = value;
+    homeDetail.hidden = homeDetail.inert = false;
+    resizeWindow(true);
+    schedule();
+    openWindow(homeDetail, detailTitle);
+    $('home-detail-close').focus({ preventScroll: true });
+}
+$('home-detail-close').addEventListener('click', () => dismissDetail(true));
+addEventListener('click', (event) => {
+    if (detailAnchor && !homeDetail.contains(event.target) && !detailAnchor.contains(event.target)) dismissDetail();
+});
+
 function home() {
-    const bio = element('dl', { class: 'home-bio' }, ...HOME.flatMap(([key, value]) => [
-        element('dt', {}, key), element('dd', {}, value),
-    ]));
-    body.replaceChildren(bio);
+    let updates = body.querySelector('.home-updates');
+    if (!updates) {
+        const summary = element('dl', { class: 'home-bio' }, ...HOME.filter(([key]) => !detailKeys.includes(key))
+            .flatMap(([key, value]) => [element('dt', {}, key), element('dd', {}, value)]));
+        const chips = element('div', { class: 'home-chips actions' }, ...detailKeys
+            .map((key) => button(key, (event) => showDetail(event.currentTarget, key, homeCopy.get(key)), {
+                class: 'action system-row', 'aria-controls': 'home-detail', 'aria-expanded': 'false', 'aria-haspopup': 'dialog',
+            })));
+        updates = element('div', { class: 'home-updates' });
+        body.replaceChildren(summary, chips, updates);
+    }
     const feed = activity();
-    if (feed) body.append(feed);
-    if (!ready) body.append(message('Opening the gate…'));
-    else if (assetError) body.append(link('Open the Monitor ↗', '/monitor'));
+    updates.replaceChildren(...(feed ? [feed] : []));
+    if (!ready) updates.append(message('Opening the gate…'));
+    else if (assetError) updates.append(link('Open the Monitor ↗', '/monitor'));
+    if (!panel.hidden) startTickers(updates.querySelectorAll('time'));
+}
+
+function startTickers(nodes) {
+    if (reduce || document.hidden || lowEffects) return;
+    for (const ticker of tickers) ticker.node.textContent = ticker.label;
+    tickers = [...nodes].flatMap((node) => {
+        const label = node.textContent;
+        const match = label.match(/^(\d+)([mhd] ago)?$/);
+        if (!match) return [];
+        if (!node.hasAttribute('aria-hidden')) node.setAttribute('aria-label', label);
+        return [{ node, label, value: Number(match[1]), suffix: match[2] ?? '', digits: match[1].length }];
+    });
+    tickerAt = time;
+}
+function tickNumbers() {
+    if (tickerAt === null) return;
+    const progress = Math.min(1, (time - tickerAt) / .36);
+    const finished = progress >= 1 || lowEffects;
+    for (const { node, label, value, suffix, digits } of tickers) {
+        const next = finished ? label : String(Math.round(value * (1 - (1 - progress) ** 3))).padStart(digits, '0') + suffix;
+        if (node.textContent !== next) node.textContent = next;
+    }
+    if (finished) {
+        tickerAt = null;
+        tickers = [];
+    }
 }
 
 const castLabelBox = $('crew-names');
-const castLabels = CREW_CAST.map((name) => element('span', {}, name));
+const castLabels = CREW_CAST.map(({ name }) => element('span', {}, name));
 castLabelBox.append(...castLabels);
-let figuresTask, crewTask, crewIndex = 0, reelPlaying = false, reelTimer;
+let figuresTask, crewIndex = -1, crewActor = -1, reelPlaying = false, reelTimer;
 function requestFigures() {
     if (!figuresTask) figuresTask = json('/data/figures.json').then((data) => {
         figures = data;
         if (tab === 'work') work();
-        if (tab === 'crew') showCrew();
     });
 }
 function work() {
@@ -206,48 +316,35 @@ function selectProject(target, focus = false, preserveFocus = false) {
     }
 }
 function showCrew() {
-    requestFigures();
-    if (!crewTask) {
-        crewTask = fetch('/monitor', { headers: { Accept: 'text/html' } })
-            .then((r) => r.ok ? r.text() : '')
-            .then((html) => parseCrew(new DOMParser().parseFromString(html, 'text/html')))
-            .catch(() => [])
-            .then((list) => { crew = list; if (tab === 'crew') showCrew(); });
+    const controls = [];
+    function group(title, entries) {
+        const tiles = entries.map(({ name, tool, job, actor }, i) => {
+            const index = controls.length + i;
+            const tile = button('', () => {
+                crewIndex = index;
+                crewActor = actor;
+                controls.forEach((node, j) => node.setAttribute('aria-pressed', String(index === j)));
+                castLabels.forEach((node, j) => node.classList.toggle('is-selected', actor === j));
+                scene?.focusCrew(actor);
+            }, { class: 'action system-row', 'aria-pressed': String(index === crewIndex) });
+            tile.replaceChildren(element('strong', {}, name),
+                ...(tool ? [element('small', {}, tool)] : []), element('span', {}, job));
+            return tile;
+        });
+        controls.push(...tiles);
+        return element('section', { class: 'crew-group', 'aria-label': title },
+            element('h3', {}, title), element('div', { class: 'crew-cards' }, ...tiles));
     }
-    if (!crew?.length) {
-        body.replaceChildren(crew ? link('Open the Monitor ↗', '/monitor') : message('Calling the crew…'));
-        return;
-    }
-    const details = element('article', { class: 'crew-detail', 'aria-live': 'polite' });
-    const list = element('div', { class: 'crew-cards', role: 'group', 'aria-label': 'Crew roster' });
-    const controls = crew.map(({ role, scene, tint }, i) => {
-        const tile = button('', () => select(i), { 'aria-pressed': 'false', 'aria-controls': 'crew-detail' });
-        tile.replaceChildren(element('small', {}, role), element('strong', {}, scene));
-        tile.style.setProperty('--crew-tint', tint);
-        return tile;
-    });
-    function select(i, focus = false) {
-        crewIndex = i;
-        const member = crew[i];
-        controls.forEach((node, j) => node.setAttribute('aria-pressed', String(i === j)));
-        details.replaceChildren(element('p', { class: 'readout' }, member.role), element('h3', {}, member.scene),
-            ...[textOf(member.what, figures?.figures), textOf(member.call, figures?.figures)].filter(Boolean)
-                .map((line) => element('p', {}, line)),
-            link('On the Monitor ↗', `/monitor#${member.id}`));
-        const control = controls[i];
-        if (focus) control.focus({ preventScroll: true });
-        if (control.offsetLeft < list.scrollLeft || control.offsetLeft + control.offsetWidth > list.scrollLeft + list.clientWidth)
-            list.scrollLeft = control.offsetLeft;
-    }
-    list.addEventListener('keydown', (event) => {
-        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const roster = element('div', { class: 'crew-roster' },
+        group('Working roles', CREW_ROLES), group('On stage', CREW_CAST.map((member, actor) => ({ ...member, actor }))));
+    roster.addEventListener('keydown', (event) => {
+        const current = controls.indexOf(event.target);
+        if (current < 0 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
-        select(wrapIndex(controls.indexOf(event.target) + (event.key === 'ArrowRight' ? 1 : -1), crew.length), true);
+        controls[wrapIndex(current + (event.key === 'ArrowRight' ? 1 : -1), controls.length)].focus();
     });
-    details.id = 'crew-detail';
-    list.append(...controls);
-    body.replaceChildren(list, details);
-    select(crewIndex);
+    body.replaceChildren(roster);
+    if (crewActor >= 0) scene?.focusCrew(crewActor);
 }
 
 function choiceButtons(choices, run, selected = '', command = '') {
@@ -278,13 +375,58 @@ function choiceButtons(choices, run, selected = '', command = '') {
     return row;
 }
 
+const channelArt = {
+    book: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18m-12 5 2 2 4-4',
+    whatsapp: 'M5 17 3.5 21l4.3-1.1A9 9 0 1 0 5 17Zm4-8c1.3 3 2.4 4.1 5.4 5.5l1.4-1.3 1.3.9c.6.5-1.1 2.1-2.2 1.9-3.6-.5-6.7-3.6-7.3-7.1-.2-1.1 1.3-2.7 1.8-2l.9 1.3L9 9Z',
+    resume: 'M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6',
+    github: 'M8 20H5a2 2 0 0 1-2-2v-1m13 4v-3.5c0-1.2-.5-1.9-1-2.4 3-.4 5-1.7 5-5a4.5 4.5 0 0 0-1.1-3c.2-.9.1-2.1-.2-3.1-1.5 0-2.6.7-3.3 1.1a12 12 0 0 0-6.8 0C7.9 4.7 6.8 4 5.3 4 5 5 4.9 6.2 5.1 7.1A4.5 4.5 0 0 0 4 10.1c0 3.3 2 4.6 5 5-.6.5-1 1.3-1 2.4V21',
+    studio: 'm12 3 2.6 5.6 6.1.8-4.5 4.4 1.2 6.2L12 17l-5.4 3 1.2-6.2-4.5-4.4 6.1-.8L12 3Z',
+};
+function decorateChannel(node, icon) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const path = document.createElementNS(ns, 'path');
+    for (const [key, value] of Object.entries({
+        viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.65',
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false',
+    })) svg.setAttribute(key, value);
+    path.setAttribute('d', channelArt[icon]);
+    svg.append(path);
+    node.classList.add('action', 'comm-tile', 'system-row');
+    node.prepend(element('span', { class: 'comm-icon', 'aria-hidden': 'true' }, svg));
+    return node;
+}
+
 function showContact() {
     if (contact.childElementCount) return;
-    contact.append(actions(link('Book a call ↗', '/book'), link('Résumé ↗', '/cv'),
-        link('GitHub ↗', 'https://github.com/DareDev256'), link('S-Tier ↗', 'https://stiersolutions.ca')));
-    contact.append(element('div', { 'data-book-intro': '', 'data-site': 'jamesdare', 'data-theme': 'dark' }, message('Checking times…')));
+    const book = decorateChannel(link('Book a call', '/book'), 'book');
+    const tiles = element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Contact channels' },
+        book, decorateChannel(link('Résumé', '/cv'), 'resume'),
+        decorateChannel(link('GitHub', 'https://github.com/DareDev256'), 'github'),
+        decorateChannel(link('S-Tier', 'https://stiersolutions.ca'), 'studio'));
+    const host = element('div', {
+        class: 'comm-widget', 'data-book-intro': '', 'data-site': 'jamesdare', 'data-theme': 'dark',
+    }, message('Checking times…'));
+    contact.append(element('div', { class: 'comm-channel' }, host, tiles));
+    const observer = new MutationObserver(() => {
+        const box = host.querySelector('.bk');
+        const whatsapp = box?.querySelector('a.wa');
+        if (!whatsapp) return;
+        observer.disconnect();
+        const whatsappRow = whatsapp.parentElement;
+        const availability = box.querySelector('div');
+        availability.classList.add('comm-availability');
+        book.after(decorateChannel(whatsapp, 'whatsapp'));
+        whatsapp.classList.remove('wa');
+        whatsappRow.remove();
+        availability.before(tiles);
+    });
+    observer.observe(host, { childList: true });
     const widget = element('script', { src: '/booking/widget.js' });
-    widget.addEventListener('error', () => contact.querySelector('[data-book-intro]').replaceChildren(link('Book a call ↗', '/book')));
+    widget.addEventListener('error', () => {
+        observer.disconnect();
+        host.remove();
+    });
     document.head.append(widget);
 }
 
@@ -322,8 +464,7 @@ function render() {
     const tabIndex = TABS.findIndex(([id]) => id === tab);
     const label = TABS[tabIndex]?.[1] ?? SETTINGS_SCENES.find(([id]) => id === tab)?.[1] ?? 'Passion';
     document.body.dataset.tab = tab;
-    showPanel();
-    if (tab !== 'home') panel.classList.remove('boot');
+
     panel.setAttribute('aria-labelledby', tabIndex < 0 ? 'window-title' : `tab-${tab}`);
     $('window-kicker').textContent = tabIndex < 0 ? 'Character file' : `${number(tabIndex)} / ${label}`;
     $('window-title').textContent = label;
@@ -397,7 +538,6 @@ function tour(stop) {
         else index = project;
     }
     go(id, { touring: true });
-    $('tour-controls').querySelector('button')?.focus();
 }
 function endTour() {
     tourAt = -1;
@@ -406,32 +546,38 @@ function endTour() {
 }
 $('tour').addEventListener('click', () => tourAt < 0 ? tour(0) : endTour());
 
-function showPanel() {
-    panel.hidden = tab === 'passion' || (tab === 'home' && !homeOpen);
+function panelVisible(id) {
+    return id !== 'passion' && (id !== 'home' || homeOpen);
+}
+
+function showPanel(reopen = false) {
+    const wasHidden = panel.hidden;
+    panel.hidden = !panelVisible(tab);
     panel.inert = panel.hidden || free || !!room;
+    if (!panel.hidden && (reopen || wasHidden)) windowNeedsOpen = true;
 }
 
-function animateTab() {
-    if (reduce) return;
-    wipeMotion?.cancel();
-    openMotion?.cancel();
-    wipeMotion = $('shadow-wipe').animate([
-        { transform: 'translateX(-105%) skewX(-14deg)', opacity: .16 },
-        { transform: 'translateX(-30%) skewX(-7deg)', opacity: .84, offset: .41 },
-        { transform: 'translateX(109%) skewX(9deg)', opacity: .03 },
-    ], { duration: 310, easing: 'cubic-bezier(.25,.67,.31,1)' });
-    if (!panel.hidden) {
-        openMotion = scroll.animate([
-            { opacity: 0, transform: 'translateX(8px) scaleY(.96)', offset: 0 },
-            { opacity: .47, transform: 'translateX(-4px)', offset: .38 },
-            { opacity: .78, transform: 'translateX(2px)', offset: .59 },
-            { opacity: 1, transform: 'none', offset: .76 },
-            { opacity: 1, transform: 'none' },
-        ], { duration: 330, easing: 'steps(1, end)' });
+function go(id, options = {}) {
+    if (id !== tab) dismissDetail();
+    const { force } = options;
+    if (force || free || panel.hidden || id === tab) {
+        pendingTab = null;
+        activateTab(id, options);
+        return;
     }
+    pendingTab = [id, options];
+    if (windowClosing(panel)) return;
+    panel.inert = true;
+    closeWindow(panel, () => {
+        const next = pendingTab;
+        pendingTab = null;
+        if (next) activateTab(...next);
+        else showPanel();
+    });
 }
 
-function go(id, { historyMode = 'push', touring = false, force = false, event } = {}) {
+function activateTab(id, { historyMode = 'push', touring = false, force = false, event, focus = false } = {}) {
+    focusWindow = focus;
     if (id === 'home' && event) openHome(event);
     showCharacterMenu(false);
     if (!touring) tourAt = -1;
@@ -457,7 +603,8 @@ function go(id, { historyMode = 'push', touring = false, force = false, event } 
     if (historyMode === 'push' && tabId(location.hash) !== id) history.pushState(null, '', `#${id}`);
     if (id === 'passion') enterRoof();
     render();
-    if (previous !== id && id !== 'passion') animateTab();
+    showPanel(previous !== id);
+    if (touring) $('tour-controls').querySelector('button')?.focus();
     scroll.scrollTop = 0;
     resizeWindow();
     if (['work', 'computer', 'photo', 'on-set', 'build'].includes(id) && scene) {
@@ -476,15 +623,20 @@ function go(id, { historyMode = 'push', touring = false, force = false, event } 
 }
 
 function setFree(active) {
+    if (free === active) return;
     free = active;
     canvas.classList.toggle('free', free);
     canvas.classList.remove('rift-hover');
     document.body.classList.toggle('free-look-active', free);
-    lookOption.setAttribute('aria-pressed', String(free));
+    for (const control of [lookButton, lookOption]) control.setAttribute('aria-pressed', String(free));
     lookOption.textContent = free ? 'Exit free look' : 'Free look';
     $('roam-hint').hidden = !free;
-    if (free) showCharacterMenu(false);
-    showPanel();
+    if (free) {
+        showCharacterMenu(false);
+        dismissDetail();
+        if (!panel.hidden && !windowClosing(panel)) closeWindow(panel);
+    }
+    showPanel(!free);
     scene?.controls(free);
     if (free) scene?.prepare('on-set').then(schedule).catch((error) => console.warn('Throne unavailable', error));
     schedule();
@@ -494,9 +646,9 @@ addEventListener('hashchange', () => go(tabId(location.hash), { historyMode: 'no
 addEventListener('popstate', () => go(tabId(location.hash), { historyMode: 'none' }));
 let secretProgress = 0;
 addEventListener('keydown', (event) => {
-    if (settings.open) return;
-    if (event.key === 'Escape') {
-        if (!menu.hidden) showCharacterMenu(false, true);
+    if (event.key === 'Escape' && !settings.open) {
+        if (detailAnchor) dismissDetail(true);
+        else if (!menu.hidden) showCharacterMenu(false, true);
         else if (room) go('home');
         else if (tourAt >= 0) endTour();
         else setFree(!free);
@@ -504,6 +656,12 @@ addEventListener('keydown', (event) => {
     }
     if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey ||
         event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (!room && event.key.toLowerCase() === 'f') {
+        if (!event.repeat) toggleLook();
+        event.preventDefault();
+        return;
+    }
+    if (settings.open) return;
     if (event.key.length === 1 && !event.repeat && !room) {
         const key = event.key.toLowerCase();
         secretProgress = key === 'passion'[secretProgress] ? secretProgress + 1 : Number(key === 'p');
@@ -548,7 +706,7 @@ for (const surface of [canvas, panel]) {
     }, { passive: true });
     surface.addEventListener('touchcancel', () => { touch = null; });
 }
-addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') scene?.point(event.clientX); }, { passive: true });
+addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') scene?.point(event.clientX, event.clientY); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => scene?.point(null));
 let drag = null, dragged = false;
 canvas.addEventListener('pointerdown', (event) => {
@@ -583,11 +741,19 @@ canvas.addEventListener('click', (event) => {
     }
 });
 
-function resizeWindow() {
+function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     const headerBottom = narrow ? $('cf').getBoundingClientRect().bottom : 0;
     windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136));
-    if (!windowFrom) windowFrom = windowTo.map((value) => ({ value, velocity: 0 }));
+    if (narrow && tab === 'home' && !homeDetail.hidden) {
+        const originalHeight = windowTo[3];
+        windowTo[3] = Math.min(originalHeight, 204);
+        windowTo[1] -= (originalHeight - windowTo[3]) / 2;
+    }
+    if (!windowFrom || (fitDetail && narrow && tab === 'home')) {
+        windowFrom = windowTo.map((value) => ({ value, velocity: 0 }));
+    }
+    positionHomeDetail();
 }
 let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {
@@ -596,7 +762,7 @@ function drawWindow(dt) {
     const offset = scene?.screenOffset(tab) ?? 0;
     const arriving = Math.abs(offset) > innerWidth * .45;
     const opacity = spring(alpha, free || arriving ? 0 : 1, reduce ? 1 : dt, 12);
-    if (!panel.hidden) panel.inert = free || !!room || arriving;
+    if (!panel.hidden) panel.inert = free || !!room || arriving || windowClosing(panel);
     const style = panel.style;
     // Layout is only updated while the spring moves. Text stays real DOM text at every size.
     const set = (key, value) => { if (style[key] !== value) style[key] = value; };
@@ -604,7 +770,18 @@ function drawWindow(dt) {
     set('width', `${width.toFixed(2)}px`); set('height', `${height.toFixed(2)}px`);
     set('transform', `translate(-50%, -50%) perspective(520px) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`);
     set('opacity', opacity.toFixed(3));
-    set('visibility', free && opacity < .002 ? 'hidden' : 'visible');
+    set('visibility', free && opacity < .002 && !windowClosing(panel) ? 'hidden' : 'visible');
+    if (!panel.inert && Math.abs(offset) < innerWidth * .12) {
+        if (windowNeedsOpen) {
+            windowNeedsOpen = false;
+            openWindow(panel, $('window-title'));
+            startTickers([...tabBar.querySelectorAll('small'), ...(!body.hidden ? body.querySelectorAll('time') : [])]);
+        }
+        if (focusWindow) {
+            focusWindow = false;
+            panel.focus({ preventScroll: true });
+        }
+    }
 }
 
 function schedule() {
@@ -621,6 +798,10 @@ function frame(ms) {
         photoSave = null;
         const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, frameMs);
         if (image) capture(image);
+        if (!lowEffects && scene.info().lowEffects) {
+            lowEffects = true;
+            document.body.classList.add('gate-low-effects');
+        }
         const place = (node, marker) => {
             if (!marker) return;
             node.style.left = `${marker.x.toFixed(1)}px`;
@@ -644,6 +825,7 @@ function frame(ms) {
         drawCount++;
     }
     drawWindow(dt);
+    tickNumbers();
     if (!reduce) schedule();
 }
 function resize() {

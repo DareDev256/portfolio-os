@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.90.0
+version: 4.91.0
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,16 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.91.0 — 2026-12-15 · System windows, a real crew, bots that look around
+
+- Every window opens like a System panel: a line draws, the panel unfolds, corners draw in, the title decodes, rows stagger in. 440 ms open, 170 ms close, a fade for reduced motion.
+- Home: Role, Base and Craft open their own detail panels. More life at rest: breathing, hood sway, head turns toward the pointer, Stormy's own clips, faint floor scan, drifting dust.
+- Crew: rebuilt around the real working roles (Orchestrator, Builder, Second opinion, Local runner) and the on-stage cast. No counts. Selecting a card highlights that character.
+- Shadowbots turn toward the pointer, patrol, scan, hop and blink on their own timing.
+- Contact: custom SVG icons instead of glyphs, and Talk to James is a comm channel panel.
+- Free look has its own HUD button and the F key.
+- Measured on the GPU: 60 fps, 4 to 17 draw calls per scene, worst frame 17 ms.
 
 ## 4.90.0 — 2026-12-15 · One menu, hidden Passion, crew from the floor
 

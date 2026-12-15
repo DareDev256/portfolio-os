@@ -37,6 +37,7 @@ export function createScene(canvas, reduce, walkIn) {
 
     const jamesSlot = new T.Group(), knightSlot = new T.Group(), dogSlot = new T.Group();
     const shades = [props.robot(), props.robot()];
+    const shadeMotion = shades.map(() => ({ value: 0, velocity: 0 }));
     const helper = props.helperBot();
     const crewSlots = [knightSlot, ...shades.map(({ root }) => root), helper];
     const floorMarks = crewSlots.map(() => props.blob());
@@ -44,8 +45,11 @@ export function createScene(canvas, reduce, walkIn) {
     const fade = { value: walkIn ? 0 : 1 };
     const budget = frameBudget();
     let crewAt = null, castReady = false, patrolTime = 0;
-    let buildAt = null, welding = null;
-    let gazeX = null;
+    let buildAt = null, welding = null, crewActor = -1, reactionAt = null;
+    let gazeX = null, gazeY = null;
+    const glance = { value: 0, velocity: 0 }, glancePitch = { value: 0, velocity: 0 };
+    const parallaxX = { value: 0, velocity: 0 }, parallaxY = { value: 0, velocity: 0 };
+    const floorScan = { value: -1 };
     const keyboard = props.keyboard();
     const aura = makeAura(T);
     const faded = new WeakSet();
@@ -66,7 +70,7 @@ export function createScene(canvas, reduce, walkIn) {
         walkPending = false;
         arrivedAt = lastT;
     }
-    const contact = props.blob(), dogContact = props.blob();
+    const contact = props.blob(floorScan), dogContact = props.blob();
     const knightDesk = new T.Group();
     cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
     jamesSlot.add(aura.root);
@@ -372,7 +376,7 @@ export function createScene(canvas, reduce, walkIn) {
             shades.forEach((robot, i) => {
                 const object = actors[i];
                 object.updateMatrixWorld(true);
-                const motion = { value: new T.Vector3() };
+                const reach = { value: 0 }, eye = { value: 1 };
                 const bodies = [];
                 object.traverse((o) => { if (o.isMesh) bodies.push(o); });
                 bodies.forEach((mesh) => {
@@ -380,29 +384,32 @@ export function createScene(canvas, reduce, walkIn) {
                     mesh.geometry.computeBoundingBox();
                     const { min, max } = mesh.geometry.boundingBox;
                     const midX = ((min.x + max.x) * .5).toFixed(7);
-                    const midZ = ((min.z + max.z) * .5).toFixed(7);
                     const lowY = min.y.toFixed(7), range = (max.y - min.y).toFixed(7);
-                    // The override is one rigid mesh. Articulate its head and narrow antenna
-                    // relative to their original pivots in both the body and outline passes.
-                    const attachMotion = (material) => {
+                    // Build's existing weld reach uses the same deformation in the body and ink.
+                    const attachWeld = (material, body = false) => {
                         const compile = material.onBeforeCompile, key = material.customProgramCacheKey();
                         material.onBeforeCompile = (shader, renderer) => {
                             compile.call(material, shader, renderer);
-                            shader.uniforms.gateBotMotion = motion;
-                            shader.vertexShader = 'uniform vec3 gateBotMotion;\n' + shader.vertexShader
+                            shader.uniforms.gateReach = reach;
+                            shader.vertexShader = 'uniform float gateReach;\n' + shader.vertexShader
                                 .replace('#include <project_vertex>', `
-                                    float level = (position.y - ${lowY}) / ${range};
-                                    float turn = gateBotMotion.x * smoothstep(.55, .67, level);
-                                    float cs = cos(turn), sn = sin(turn);
-                                    vec2 off = transformed.xz - vec2(${midX}, ${midZ});
-                                    transformed.xz = vec2(cs * off.x + sn * off.y, -sn * off.x + cs * off.y) + vec2(${midX}, ${midZ});
-                                    transformed.x += gateBotMotion.y * ${range} * smoothstep(.84, .99, level) * .12;
-                                    float hand = smoothstep(.12, .26, abs(position.x - ${midX}) / ${range})
-                                        * smoothstep(.23, .44, level) * (1. - smoothstep(.47, .62, level));
-                                    transformed.z += gateBotMotion.z * ${range} * .20 * hand;
-                                    transformed.y += gateBotMotion.z * ${range} * .16 * hand;
+                                    if (gateReach > 0.) {
+                                        float level = (position.y - ${lowY}) / ${range};
+                                        float hand = smoothstep(.12, .26, abs(position.x - ${midX}) / ${range})
+                                            * smoothstep(.23, .44, level) * (1. - smoothstep(.47, .62, level));
+                                        transformed.z += gateReach * ${range} * .20 * hand;
+                                        transformed.y += gateReach * ${range} * .16 * hand;
+                                    }
                                     #include <project_vertex>
                                 `);
+                            if (body) {
+                                shader.uniforms.gateEye = eye;
+                                shader.vertexShader = 'varying float gateBotHeight;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+                                    #include <begin_vertex>
+                                    gateBotHeight = (position.y - ${lowY}) / ${range};
+                                `);
+                                shader.fragmentShader = 'uniform float gateEye; varying float gateBotHeight;\n' + shader.fragmentShader;
+                            }
                         };
                         material.customProgramCacheKey = () => `${key}-gate-bot-${lowY}-${range}`;
                     };
@@ -411,11 +418,14 @@ export function createScene(canvas, reduce, walkIn) {
                         shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
                             #include <emissivemap_fragment>
                             float violet = smoothstep(.027, .18, diffuseColor.b - diffuseColor.g);
-                            totalEmissiveRadiance += violet * vec3(.84, .17, 1.65);
+                            float eyeMask = smoothstep(.56, .62, gateBotHeight) * (1. - smoothstep(.83, .87, gateBotHeight));
+                            float blink = mix(1., gateEye, eyeMask);
+                            totalEmissiveRadiance += violet * blink * vec3(.84, .17, 1.65);
+                            diffuseColor.rgb *= mix(1., blink, violet * eyeMask * .75);
                         `).replace('#include <dithering_fragment>', `
                             #include <dithering_fragment>
                             float shadow = smoothstep(-.62, .8, normalize(vNormal).x);
-                            gl_FragColor.rgb *= mix(.36, 1., shadow);
+                            gl_FragColor.rgb *= mix(.36, 1., shadow) * mix(1., blink, violet * eyeMask * .72);
                         `);
                     };
                     mesh.material = shade;
@@ -425,13 +435,15 @@ export function createScene(canvas, reduce, walkIn) {
                         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${width.toFixed(6)};`);
                     };
                     edge.customProgramCacheKey = () => `gate-caution-${width.toFixed(6)}`;
-                    [shade, edge].forEach(attachMotion);
+                    attachWeld(shade, true);
+                    attachWeld(edge);
                     mesh.add(new T.Mesh(mesh.geometry, edge));
                 });
                 fadeCrew(object, i + 1);
                 robot.root.clear();
                 robot.root.add(object);
-                robot.animate = (yaw, sway, reach) => motion.value.set(yaw, sway, reach);
+                robot.animate = (_yaw, _sway, amount) => { reach.value = amount; };
+                robot.blink = (amount) => { eye.value = amount; };
             });
         }),
     ]).then((results) => {
@@ -443,7 +455,8 @@ export function createScene(canvas, reduce, walkIn) {
 
     function select(next) {
         tab = next;
-        crewAt = null;
+        crewAt = reactionAt = null;
+        crewActor = -1;
         throneAt = null;
         buildAt = null;
         welding = null;
@@ -552,13 +565,15 @@ export function createScene(canvas, reduce, walkIn) {
         if (ray.ray.intersectsBox(dogHit)) dog.greet();
     }
 
-    function placeShades(time, trip) {
+    function placeShades(dt, trip) {
         for (const [i, robot] of shades.entries()) {
             const direction = i ? 1 : -1;
             const crossing = i ? trip > .50 && trip < .78 : trip > .24 && trip < .52;
             const { root } = robot;
             root.visible = crossing || (trip <= (i ? .50 : .24) && trip > -.28);
             if (!root.visible) continue;
+            root.rotation.x = root.rotation.z = 0;
+            robot.blink(1);
             if (crossing) {
                 root.position.set(i ? 6.5 : 3.75, i ? -.60 : -.95, i ? 2.62 : 2.48);
                 root.scale.setScalar(i ? .76 : .81);
@@ -583,15 +598,20 @@ export function createScene(canvas, reduce, walkIn) {
                 at(root, x, phone ? .745 : .71, -.68, phone ? .305 : .42);
                 root.rotation.y = -direction * .30;
             }
-            root.rotation.z = 0;
-            if (!crossing && tab === 'home' && !free) {
-                patrol(robot, i, time);
-                if (!walkPending && cast.visible) shadeFoot(root, floorMarks[i + 1], fade.value * .7);
-            } else robot.animate(0, 0, 0);
+            robot.animate(0, 0, 0);
+            if (!crossing && !free && cast.visible) {
+                const ground = root.position.y;
+                patrol(robot, i, dt, phone ? (i ? .91 : .10) : (i ? .872 : .247), tab === 'home' ? 1 : .25);
+                if (tab === 'home' && !walkPending) {
+                    shadeFoot(root, floorMarks[i + 1], fade.value * .7);
+                    floorMarks[i + 1].position.y = ground - .013;
+                }
+            }
         }
     }
 
     function shadeFoot(robot, mark, opacity) {
+        mark.material.color.setHex(0xffffff);
         mark.position.copy(robot.position);
         mark.position.y -= .013;
         mark.material.opacity = opacity;
@@ -599,35 +619,68 @@ export function createScene(canvas, reduce, walkIn) {
         mark.visible = opacity > .001;
     }
 
-    function patrol(robot, i, time, radius = 1) {
-        const { root } = robot;
-        const phase = patrolTime * .43 + i * 2.6;
-        root.position.x += Math.sin(phase) * (phone ? .080 : .24) * radius;
-        root.position.z += (1 - Math.cos(phase)) * .063 * radius;
+    function patrol(robot, i, dt, screenX, radius) {
         if (reduce || budget.low) return;
-        root.position.y += (.5 + .5 * Math.sin(patrolTime * 7.2 + i)) * .013;
-        const botX = root.position.x - camera.position.x;
-        const aim = T.MathUtils.clamp((gazeX === null ? .48 : gazeX) - botX / 2, -.55, .55);
-        const scan = Math.max(0, Math.sin(time * .59 + i * 2)) ** 18;
-        robot.animate(aim * (1 - scan) - .52 * scan, Math.sin(time * 3.4 + i) * .23, 0);
+        const { root } = robot;
+        const t = patrolTime;
+        const phase = t * (i ? .31 : .39) + (i ? 2.5 : .2);
+        const stride = Math.sin(phase);
+        root.position.x += stride * (phone ? .10 : .27) * radius;
+        root.position.z += (1 - Math.cos(phase)) * .070 * radius;
+
+        const sweep = Math.sin(t * (i ? .82 : .68) + i * 2.3);
+        const scanning = Math.max(0, Math.sin(t * (i ? .41 : .36) + i * 1.1)) ** 6;
+        const aim = gazeX === null ? 1.39 : (gazeX + 1);
+        const focus = T.MathUtils.clamp((aim - screenX * 2) * .97, -.78, .78);
+        const turn = Math.cos(phase) * .32 + focus * (1 - .72 * scanning) + sweep * .45 * scanning;
+        root.rotation.y = spring(shadeMotion[i], turn, dt, 5);
+
+        const hop = Math.max(0, Math.sin(t * (i ? .88 : 1.14) + (i ? 2.6 : .5))) ** 29;
+        const aerial = Math.sin(t * (i ? 3.8 : 4.6) + i * 1.8);
+        root.position.y += hop * root.scale.y * .12 + (1 + aerial) * .005 * radius;
+        root.rotation.x = hop * -.086 + aerial * .024 * (1 + scanning);
+        root.rotation.z = sweep * .12 * scanning + aerial * .025;
+        robot.animate(0, aerial * .12, 0);
+
+        const blink = ((t + (i ? 3.1 : 1.5)) % (i ? 6.7 : 4.9)) / .17;
+        robot.blink(blink < 1 ? 1 - .97 * Math.sin(Math.PI * blink) ** .65 : 1);
     }
 
-    function placeCrew(time) {
+    function focusCrew(actor) {
+        crewActor = actor;
+        reactionAt = null;
+    }
+
+    function placeCrew(time, dt) {
         const x = phone ? [.163, .39, .62, .84] : [.19, .30, .41, .52];
         const scales = phone ? [.57, .32, .34, .28] : [1.21, .68, .74, .51];
         for (const [i, slot] of crewSlots.entries()) {
             const foot = floorMarks[i];
             at(slot, x[i], phone ? .809 : .777, i % 2 ? .03 : -.12, scales[i]);
             if (i) slot.rotation.y = (1.8 - i) * .23;
+            slot.rotation.x = slot.rotation.z = 0;
+            const ground = slot.position.y;
             if (i === 1 || i === 2) {
-                shades[i - 1].animate(0, 0, 0);
-                if (reduce || time - crewAt > i * .25 + .62) patrol(shades[i - 1], i - 1, time, phone ? .30 : .48);
+                const shade = shades[i - 1];
+                shade.blink(1);
+                shade.animate(0, 0, 0);
+                if (time - crewAt > i * .25 + .62) patrol(shade, i - 1, dt, x[i], phone ? .30 : .48);
             }
             foot.position.copy(slot.position);
-            foot.scale.set(scales[i] * .95, scales[i] * 1.12, 1);
+            foot.position.y = ground;
+            const selected = i === crewActor;
+            foot.scale.set(scales[i] * (selected ? 1.28 : .95), scales[i] * (selected ? 1.42 : 1.12), 1);
+            foot.material.color.setHex(selected ? 0xe5b9ff : 0xffffff);
             const reach = crewRise[i].update(slot, time - crewAt, i * .25, renderer.getPixelRatio(), reduce, budget.low);
             foot.visible = slot.visible;
-            foot.material.opacity = reach * .84;
+            foot.material.opacity = reach * (selected ? 1 : .73);
+            if (selected && reach === 1 && !reduce && !budget.low) {
+                reactionAt ??= time;
+                const phase = Math.min(1, (time - reactionAt) / .76);
+                const turn = Math.sin(Math.PI * phase);
+                slot.rotation.y += turn * (i % 2 ? -.29 : .29);
+                slot.rotation.z += turn * Math.sin(phase * Math.PI * 4) * .075;
+            }
         }
     }
 
@@ -648,6 +701,14 @@ export function createScene(canvas, reduce, walkIn) {
         const trip = step(travel, moveTo, 4.6);
         const lit = step(crewLight, tab === 'crew' ? 1 : 0, 5);
         const inCrew = tab === 'crew';
+        const homeIdle = tab === 'home' && !free && !walkPending && !reduce && !budget.low;
+        const follow = homeIdle && gazeX !== null;
+        const headYaw = step(glance, follow ? T.MathUtils.clamp((gazeX + .16) * .25, -.25, .25) : 0, 6);
+        const headPitch = step(glancePitch, follow ? T.MathUtils.clamp((gazeY + .17) * .13, -.13, .13) : 0, 6);
+        const nudgeX = step(parallaxX, follow ? gazeX * .049 : 0, 4);
+        const nudgeY = step(parallaxY, follow ? -gazeY * .029 : 0, 4);
+        const scan = patrolTime % 6;
+        floorScan.value = homeIdle && scan < 1.4 ? scan * .37 : -1;
         fade.value = arrived;
         const theta = step(turns, tab === 'crew' ? -.68 : .03, 7);
         const homeCameraX = step(orbitX, orbit[0], 9), homeCameraY = step(orbitY, orbit[1], 9);
@@ -693,7 +754,7 @@ export function createScene(canvas, reduce, walkIn) {
         helper.visible = false;
         if (inCrew) {
             if (crewAt === null && castReady && Math.abs(viewX) < .8) crewAt = time;
-            if (crewAt !== null && cast.visible) placeCrew(time);
+            if (crewAt !== null && cast.visible) placeCrew(time, dt);
             else {
                 crewSlots.forEach((slot) => { slot.visible = false; });
                 floorMarks.forEach((floor) => { floor.visible = false; });
@@ -707,7 +768,7 @@ export function createScene(canvas, reduce, walkIn) {
                 reveal.floor.value = -100;
                 energy.value = 0;
             });
-            placeShades(time, viewX / TRAVEL);
+            placeShades(dt, viewX / TRAVEL);
             if (!arrived) shades.forEach(({ root }) => { root.visible = false; });
         }
         if (walkPending) {
@@ -717,7 +778,8 @@ export function createScene(canvas, reduce, walkIn) {
         contact.material.opacity = walkPending ? .56 * T.MathUtils.smoothstep(u, .09, .6) : 1;
         const power = walkPending ? T.MathUtils.smoothstep(u, .015, .22) :
             arrivedAt === null ? .065 : .065 + .68 * Math.exp(-(time - arrivedAt) * 3.3);
-        aura.update(time, walkPending, power, renderer.getPixelRatio(), reduce, budget.low);
+        aura.update(time, walkPending, walkPending ? power : homeIdle ? .082 : 0,
+            renderer.getPixelRatio(), reduce, budget.low, walkPending ? 0 : arrived);
         aura.root.visible &&= tab === 'home' && !!current;
         if (cast.visible) {
             if (current && jamesSlot.visible) {
@@ -743,6 +805,7 @@ export function createScene(canvas, reduce, walkIn) {
                     jamesSlot.add(current.man);
                 } else if (!reduce && !walkPending) {
                     current.breathe(time);
+                    if (homeIdle) current.settle(time, headYaw, headPitch);
                 }
                 current.man.rotation.y = tab === 'build' ? .67 : walkPending ? 0 : .065;
                 if (styleChair) {
@@ -777,7 +840,7 @@ export function createScene(canvas, reduce, walkIn) {
         // The same path is sampled in reverse on exit, even if interrupted partway through.
         const corridor = Math.abs(Math.sin(Math.PI * trip));
         const camX = viewX, camY = homeCameraY + corridor * .23;
-        camera.position.set(camX, camY, DISTANCE - corridor * 1.1);
+        camera.position.set(camX + nudgeX, camY + nudgeY, DISTANCE - corridor * 1.1);
         target.set(camX, camY - homeCameraY * .35, 0);
         if (photoView > 0) {
             photoTarget.copy(stage.photo.root.position);
@@ -802,10 +865,13 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     return {
-        load, resize, select, prepare, action, controls, draw, greet, roam, skipWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, crewMarkers,
+        load, resize, select, prepare, action, controls, draw, greet, roam, skipWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, crewMarkers, focusCrew,
         shot(name) { photoShot = name; },
         resetTiming() { budget.reset(); },
-        point(x) { gazeX = x === null ? null : x / width * 2 - 1; },
+        point(x, y) {
+            gazeX = x === null ? null : x / width * 2 - 1;
+            gazeY = x === null ? null : y / height * 2 - 1;
+        },
         info() {
             return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio(),
                 width, height, travel: travel.value, free, walking: walkPending, lowEffects: budget.low, frameTime: budget.average };

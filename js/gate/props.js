@@ -33,16 +33,30 @@ export function makeProps(T) {
     }
     const contact = glowTexture([[0, '#64279e68'], [.28, '#431d6c43'], [1, '#2a124000']]);
 
-    function blob() {
-        const mesh = new T.Mesh(new T.PlaneGeometry(1, 1),
-            new T.MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false }));
+    function blob(scan) {
+        const material = new T.MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false });
+        if (scan) {
+            material.customProgramCacheKey = () => 'gate-floor-scan';
+            material.onBeforeCompile = (shader) => {
+                shader.uniforms.scanPhase = scan;
+                shader.fragmentShader = 'uniform float scanPhase;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+                    #include <map_fragment>
+                    float radius = length(vMapUv - .5);
+                    float edge = abs(radius - scanPhase);
+                    float ring = (1. - smoothstep(.007, .032, edge)) * (1. - smoothstep(.28, .48, radius));
+                    diffuseColor.rgb += vec3(.22, .07, .40) * ring;
+                    diffuseColor.a += .13 * ring;
+                `);
+            };
+        }
+        const mesh = new T.Mesh(new T.PlaneGeometry(1, 1), material);
         mesh.rotation.x = -Math.PI / 2;
         return mesh;
     }
 
     const violet = flat('#e9bfff'), silhouette = lit('#210f37');
     const visor = lit('#0a080f'), darkJoint = lit('#171027');
-    function bake(object) {
+    function bake(object, eye) {
         object.updateMatrixWorld(true);
         const pieces = [];
         const inverse = object.matrixWorld.clone().invert();
@@ -62,11 +76,17 @@ export function makeProps(T) {
         pieces.forEach((part) => part.dispose());
         const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, emissive: '#0c0516' });
         material.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+            if (eye) shader.uniforms.botEye = eye;
+            shader.fragmentShader = (eye ? 'uniform float botEye;\n' : '') + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
                 #include <emissivemap_fragment>
-                totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.48, .85, diffuseColor.b) * .45;
+                float glow = smoothstep(.48, .85, diffuseColor.b);
+                totalEmissiveRadiance += diffuseColor.rgb * glow * .45 * ${eye ? 'botEye' : '1.'};
+            `).replace('#include <dithering_fragment>', `
+                #include <dithering_fragment>
+                ${eye ? 'gl_FragColor.rgb *= mix(1., botEye, glow);' : ''}
             `);
         };
+        material.customProgramCacheKey = () => `gate-baked-${!!eye}`;
         return new T.Mesh(geometry, material);
     }
     const body = () => buildBody(T, RoundedBoxGeometry, { body: silhouette, visor, steel: darkJoint }, violet);
@@ -79,7 +99,8 @@ export function makeProps(T) {
         root.remove(head, ...rig.arms);
         const chassis = bake(root);
         root.clear();
-        const face = bake(head);
+        const eye = { value: 1 };
+        const face = bake(head, eye);
         head.clear();
         head.add(face);
         const bob = new T.Group();
@@ -100,6 +121,7 @@ export function makeProps(T) {
         });
         return {
             root,
+            blink(amount) { eye.value = amount; },
             animate(yaw, sway, reach) {
                 head.rotation.y = yaw;
                 bob.rotation.z = sway;

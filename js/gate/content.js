@@ -62,7 +62,19 @@ export const THRONE = {
     what: 'After hours the director takes the other chair. Every agent on this set answers to one person.',
     call: 'Arise.',
 };
-export const CREW_CAST = ['PiKnight', 'Shadowbot I', 'Shadowbot II', 'Helper bot'];
+// The stage figures give each working role a visible counterpart on the Crew tab.
+export const CREW_ROLES = [
+    { name: 'Orchestrator', tool: 'Claude', job: 'Plans the work and coordinates handoffs.', actor: 3 },
+    { name: 'Builder', tool: 'Codex', job: 'Implements changes and runs the checks.', actor: 1 },
+    { name: 'Second opinion', tool: 'Gemini', job: 'Reviews decisions and surfaces alternatives.', actor: 2 },
+    { name: 'Local runner', tool: 'pi', job: 'Runs tasks on the local machine.', actor: 0 },
+];
+export const CREW_CAST = [
+    { name: 'PiKnight', job: 'Types at the floating violet keyboard.' },
+    { name: 'Shadowbot I', job: 'Patrols stage left and welds in Build.' },
+    { name: 'Shadowbot II', job: 'Patrols stage right and welds in Build.' },
+    { name: 'Helper bot', job: 'Joins the Crew lineup with its lit visor.' },
+];
 
 export const COMPUTER = [
     {

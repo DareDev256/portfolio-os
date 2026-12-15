@@ -43,10 +43,10 @@ export function makeAura(T) {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute('position', new T.BufferAttribute(seeds, 3));
     const material = new T.ShaderMaterial({
-        uniforms: { clock: { value: 0 }, power: { value: 0 }, pixelScale: { value: 1 } },
+        uniforms: { clock: { value: 0 }, power: { value: 0 }, pixelScale: { value: 1 }, dust: { value: 0 } },
         transparent: true, depthWrite: false, blending: T.AdditiveBlending,
         vertexShader: `
-            uniform float clock, power, pixelScale;
+            uniform float clock, power, pixelScale, dust;
             varying float alpha;
             varying float shape;
             void main() {
@@ -54,11 +54,15 @@ export function makeAura(T) {
                 float angle = position.y * 6.283 + .7 * age;
                 float spread = (.16 + .58 * position.z) * (1. - .26 * age);
                 vec3 p = vec3(cos(angle) * spread, .02 + age * (1.67 - position.z * .62), sin(angle) * spread);
+                float drift = fract(position.x + clock * (.034 + .025 * position.z));
+                vec3 floating = vec3((position.y - .5) * 4.5 + .16 * sin(clock * .42 + angle),
+                    .10 + drift * 2.08, 1.8 * (position.z - .5));
+                p = mix(p, floating, dust);
                 vec4 mv = modelViewMatrix * vec4(p, 1.);
                 gl_Position = projectionMatrix * mv;
                 gl_PointSize = max(1., (1. + position.z * 2.6) * pixelScale * 4.5 / -mv.z);
                 shape = position.y;
-                alpha = power * sin(age * 3.14159) * (.12 + .66 * position.z);
+                alpha = power * mix(sin(age * 3.14159), sin(drift * 3.14159) * .73, dust) * (.12 + .66 * position.z);
             }`,
         fragmentShader: `
             varying float alpha, shape;
@@ -103,11 +107,12 @@ export function makeAura(T) {
     root.visible = false;
     return {
         root,
-        update(time, active, power, pixelRatio, still, low = false) {
+        update(time, active, power, pixelRatio, still, low = false, dust = 0) {
             root.visible = !low && power > .001;
             if (!root.visible) return;
             material.uniforms.clock.value = still ? 0 : time;
             material.uniforms.power.value = power;
+            material.uniforms.dust.value = dust;
             material.uniforms.pixelScale.value = pixelRatio;
             smoke.visible = active;
         },

@@ -325,6 +325,15 @@ export function makeModels(T) {
             B.Head?.rotateY(Math.sin(time * .82) * .039);
             B.Head?.rotateZ(Math.sin(time * 1.17) * .016);
         };
+        if (hood) figure.settle = (time, yaw, pitch) => {
+            const shift = Math.sin(time * .69) * .022 + Math.sin(time * .33) * .011;
+            B.Spine.rotateZ(shift);
+            B.Spine1.rotateZ(-shift * .35);
+            B.Spine2.rotateY(Math.sin(time * 1.09 + .6) * .021);
+            B.Neck.rotateZ(-shift * .5);
+            B.Head.rotateY(yaw);
+            B.Head.rotateX(pitch + Math.sin(time * 1.41 - .8) * .017);
+        };
         figure.pose('stand');
         return figure;
     }
