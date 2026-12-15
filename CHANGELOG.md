@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.91.0
+version: 4.92.0
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,16 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.92.0 — 2026-12-15 · Gray theme, minimize, Vegapunk by the throne
+
+- Theme: a Dark / Gray toggle in the HUD and in Settings, remembered between visits. Every scene reads in gray.
+- Windows minimize to a small pill (header button or a tap on empty stage) and expand again.
+- Home replays the walk-out on every visit, skipped when frames are slow or he just walked.
+- Dr. Vegapunk leaves Work and hangs as an Inspiration frame beside the throne.
+- Crew shows role names only (Orchestrator, Builder, Second opinion, Local runner); the stage row is names only.
+- Computer: the camera dives into the screen and James OS opens inside; Back or Esc returns. If the frame cannot load it opens /os.
+- Measured on the GPU: 60 fps, 6 to 17 draw calls per scene, worst frame 17 ms.
 
 ## 4.91.0 — 2026-12-15 · System windows, a real crew, bots that look around
 

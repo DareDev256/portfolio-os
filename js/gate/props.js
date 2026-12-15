@@ -32,9 +32,23 @@ export function makeProps(T) {
         return new T.CanvasTexture(c);
     }
     const contact = glowTexture([[0, '#64279e68'], [.28, '#431d6c43'], [1, '#2a124000']]);
+    let grayContact, gray = false;
+    const shadows = [];
+
+    function shadowTexture() {
+        if (!gray) return contact;
+        grayContact ??= glowTexture([[0, '#222328a9'], [.28, '#292a306a'], [1, '#34353b00']]);
+        return grayContact;
+    }
+
+    function setTheme(useGray) {
+        gray = useGray;
+        for (const shadow of shadows) shadow.map = shadowTexture();
+    }
 
     function blob(scan) {
-        const material = new T.MeshBasicMaterial({ map: contact, transparent: true, depthWrite: false });
+        const material = new T.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false });
+        shadows.push(material);
         if (scan) {
             material.customProgramCacheKey = () => 'gate-floor-scan';
             material.onBeforeCompile = (shader) => {
@@ -233,5 +247,5 @@ export function makeProps(T) {
         }
         return throne;
     }
-    return { blob, robot, helperBot, keyboard, buildBay, throne, chair };
+    return { blob, robot, helperBot, keyboard, buildBay, throne, chair, setTheme };
 }

@@ -11,9 +11,16 @@ export function makeModels(T) {
     ramp.minFilter = ramp.magFilter = T.NearestFilter;
     ramp.unpackAlignment = 1;
     ramp.needsUpdate = true;
+    const outlines = new Map();
+    let gray = false;
+    function setTheme(useGray) {
+        gray = useGray;
+        for (const [ink, color] of outlines) ink.color.set(gray ? '#25232a' : color);
+    }
 
     function inkHull(mesh, width, scale, color) {
-        const ink = new T.MeshBasicMaterial({ color, side: T.BackSide });
+        const ink = new T.MeshBasicMaterial({ color: gray ? '#25232a' : color, side: T.BackSide });
+        outlines.set(ink, color);
         ink.onBeforeCompile = (shader) => {
             shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
                 `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)};`);
@@ -351,5 +358,5 @@ export function makeModels(T) {
             return null;
         }
     }
-    return { james, prop, dog, optional };
+    return { james, prop, dog, optional, setTheme };
 }

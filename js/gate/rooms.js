@@ -13,6 +13,20 @@ function texture(T, width, height, paint) {
     return map;
 }
 
+function wallTheme(wall) {
+    const gray = { value: 0 };
+    wall.material.onBeforeCompile = (shader) => {
+        shader.uniforms.grayWall = gray;
+        shader.fragmentShader = 'uniform float grayWall;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+            #include <map_fragment>
+            float luminance = dot(diffuseColor.rgb, vec3(.2126, .7152, .0722));
+            vec3 neutral = vec3(.27, .28, .30) + luminance * 2.2;
+            diffuseColor.rgb = mix(diffuseColor.rgb, neutral, grayWall);
+        `);
+    };
+    return (useGray) => { gray.value = Number(useGray); };
+}
+
 export async function makeWork(T) {
     const root = new T.Group();
     const wall = panel(T, '#fff');
@@ -45,7 +59,8 @@ export async function makeWork(T) {
     const screen = panel(T, '#20172c', new T.BoxGeometry(1, 1, .075));
     root.add(wall, frame, plaque, screen);
     return {
-        root,
+        root, plaque,
+        setTheme: wallTheme(wall),
         fit(place, w, h, phone, view) {
             place(wall, w / 2, h / 2, w * 1.14, h * 1.02, WALL_Z);
             const tall = phone ? Math.min(h * .192, 170) : Math.min(h * .425, w * .29);
@@ -104,7 +119,8 @@ export function makeComputer(T, figure) {
     figure.man.rotation.y = .10;
     root.add(wall, chassis, status, figure.man);
     return {
-        root, figure,
+        root, figure, chassis,
+        setTheme: wallTheme(wall),
         fit(place, w, h, phone, [x, y, width, height]) {
             const border = phone ? 12 : 23;
             place(wall, w / 2, h / 2, w * 1.17, h * 1.04, WALL_Z);

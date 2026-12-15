@@ -5,7 +5,7 @@ function lightPools(T, width, height, onFloor) {
         transparent: true,
         depthWrite: false,
         blending: T.AdditiveBlending,
-        uniforms: { falloff: { value: onFloor ? 1. : .74 } },
+        uniforms: { falloff: { value: onFloor ? 1. : .74 }, gray: { value: false } },
         vertexShader: `
             varying vec2 poolUV;
             void main() {
@@ -16,13 +16,15 @@ function lightPools(T, width, height, onFloor) {
         fragmentShader: `
             varying vec2 poolUV;
             uniform float falloff;
+            uniform bool gray;
             void main() {
                 vec2 p = poolUV;
                 float pink = 1.0 - smoothstep(0.02, 0.35, length((p - vec2(0.39, 0.5)) * vec2(1.0, falloff)));
                 float blue = 1.0 - smoothstep(0.03, 0.35, length((p - vec2(0.61, 0.5)) * vec2(1.0, falloff)));
                 float edge = smoothstep(0.0, 0.18, min(p.y, 1.0 - p.y));
                 vec3 color = vec3(0.16, 0.027, 0.093) * pink * pink + vec3(0.029, 0.05, 0.14) * blue * blue;
-                gl_FragColor = vec4(color * edge, 1.0);
+                float glow = max(pink * pink, blue * blue) * edge;
+                gl_FragColor = gray ? vec4(.52, .24, .84, glow * .26) : vec4(color * edge, 1.0);
             }
         `,
     });
@@ -63,18 +65,28 @@ export async function makePhoto(T, models, reduce) {
     floor.position.set(.09, -.013, -.14);
     floor.renderOrder = -1;
     root.add(floor);
-    for (const [x, color] of [[-.9, '#ff489f'], [.99, '#47c9ff']]) {
+    const lightColors = ['#ff489f', '#47c9ff'];
+    const lights = [-.9, .99].map((x, index) => {
+        const color = lightColors[index];
         const light = new T.PointLight(color, 2.1, 3.2, 1.6);
         light.position.set(x, 1.35, .1);
         root.add(light);
-    }
+        return light;
+    });
 
     let watching = false;
     const tick = rig && makeShoot(T, {
         rig, poseHim: him.pose, aimCamera, flashAt: camera, reduce, watching: () => watching, onFlash: flashScreen,
     });
     return {
-        root,
+        root, subjects: [her, him.man, camera],
+        setTheme(gray) {
+            for (const { material } of [backdrop, floor]) {
+                material.uniforms.gray.value = gray;
+                material.blending = gray ? T.NormalBlending : T.AdditiveBlending;
+            }
+            lights.forEach((light, index) => light.color.set(gray ? '#af75ff' : lightColors[index]));
+        },
         update(t, isWatching) {
             watching = isWatching;
             tick?.(t);
@@ -87,11 +99,18 @@ export async function makePhoto(T, models, reduce) {
     };
 }
 
-export function savePhoto(canvas) {
+export function savePhoto(canvas, theme) {
     const copy = document.createElement('canvas');
     copy.width = canvas.width;
     copy.height = canvas.height;
     const ctx = copy.getContext('2d');
+    if (theme === 'gray') {
+        const ground = ctx.createLinearGradient(0, 0, 0, copy.height);
+        ground.addColorStop(0, '#8a8d94');
+        ground.addColorStop(1, '#c9cbd0');
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, 0, copy.width, copy.height);
+    }
     ctx.drawImage(canvas, 0, 0);
     const unit = Math.max(copy.width, copy.height) / 100;
     ctx.font = `900 italic ${unit * 3}px Archivo, sans-serif`;
@@ -100,7 +119,7 @@ export function savePhoto(canvas) {
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = '#05040c';
     ctx.fillText('JAMES', unit * 2.5, copy.height - unit * 3.4);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = theme === 'gray' ? '#222127' : '#fff';
     ctx.font = `600 ${unit * 1.4}px "JetBrains Mono", monospace`;
     ctx.fillText('jamesdare.com', unit * 1.5, copy.height - unit);
     copy.toBlob((blob) => {

@@ -17,12 +17,13 @@ const SHOT_VIEW = {
 export function createScene(canvas, reduce, walkIn) {
     let renderer;
     try {
-        renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     } catch {
         return null;
     }
     renderer.setClearColor('#000000', 1);
     const world = new T.Scene();
+    world.fog = new T.Fog('#000000', 6.2, 20);
     const camera = new T.PerspectiveCamera(FOV, 1, .08, 34);
     const white = new T.DirectionalLight('#fff1f6', 1.65);
     const rim = new T.DirectionalLight('#a447ff', 1.55);
@@ -32,6 +33,22 @@ export function createScene(canvas, reduce, walkIn) {
     world.add(white, rim, fill);
     const models = makeModels(T);
     const props = makeProps(T);
+    const botOutlines = [];
+    let gray = false;
+    function setTheme(theme) {
+        gray = theme === 'gray';
+        renderer.setClearAlpha(gray ? 0 : 1);
+        world.fog.color.set(gray ? '#a6a8af' : '#000000');
+        white.color.set(gray ? '#f8f8ff' : '#fff1f6');
+        fill.color.set(gray ? '#eef0fa' : '#dbc9ef');
+        fill.groundColor.set(gray ? '#696a76' : '#35134f');
+        models.setTheme(gray);
+        props.setTheme(gray);
+        for (const edge of botOutlines) edge.color.set(gray ? '#242329' : '#ffd400');
+        stage.work?.setTheme(gray);
+        stage.computer?.setTheme(gray);
+        stage.photo?.setTheme(gray);
+    }
     const cast = new T.Group();
     world.add(cast);
 
@@ -64,11 +81,16 @@ export function createScene(canvas, reduce, walkIn) {
         const { reveal, energy } = crewRise[index];
         fadeCompany(group, reveal, energy);
     }
-    let walkPending = walkIn, walkingAt = null, arrivedAt = null;
+    let walkPending = walkIn, walkingAt = null, arrivedAt = null, lastWalkStart = -Infinity;
     function skipWalk() {
         if (!walkPending) return;
         walkPending = false;
         arrivedAt = lastT;
+    }
+    function replayWalk() {
+        if (walkPending || reduce || budget.low || performance.now() - lastWalkStart < 4000) return;
+        walkPending = true;
+        walkingAt = arrivedAt = null;
     }
     const contact = props.blob(floorScan), dogContact = props.blob();
     const knightDesk = new T.Group();
@@ -147,6 +169,17 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     const throneBounds = new T.Box3(), screen = new T.Vector3();
+    const propBounds = new T.Box3();
+    function hitStageProp(x, y) {
+        const visible = cast.visible ? [knightSlot, ...shades.map(({ root }) => root), helper, stage.build?.root] : [];
+        if (stage.throne?.visible) visible.push(stage.throne);
+        if (stage.photo?.root.visible) visible.push(...stage.photo.subjects);
+        if (stage.work?.root.visible) visible.push(stage.work.plaque);
+        if (stage.computer?.root.visible) visible.push(stage.computer.figure.man);
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        return visible.some((object) => object?.visible && ray.ray.intersectsBox(propBounds.setFromObject(object)));
+    }
     function crewMarkers() {
         if (tab !== 'crew' || free || crewAt === null || !cast.visible) return [];
         return floorMarks.map((floor, i) => {
@@ -163,6 +196,14 @@ export function createScene(canvas, reduce, walkIn) {
         screen.set(0, .24, .42);
         stage.throne.localToWorld(screen).project(camera);
         if (Math.abs(screen.x) > .77 || Math.abs(screen.y) > .9) return null;
+        return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
+    }
+    function inspirationMarker() {
+        if (!stage.throne?.visible || tab !== 'on-set' || free || Math.abs(travel.value + 1) > .05) return null;
+        const planeZ = -.75;
+        const span = 2 * (DISTANCE - planeZ) * Math.tan(T.MathUtils.degToRad(FOV / 2));
+        screen.set(-TRAVEL + (phone ? .337 : -.293) * span * camera.aspect, (phone ? -.18 : .018) * span, planeZ);
+        screen.project(camera);
         return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
     }
     function hitThrone(x, y) {
@@ -186,6 +227,9 @@ export function createScene(canvas, reduce, walkIn) {
     const stage = { photo: null, throne: null, build: null, work: null, computer: null };
     const travel = { value: 0, velocity: 0 };
     const photoBlend = { value: 0, velocity: 0 };
+    const computerBlend = { value: 0, velocity: 0 };
+    const monitorCenter = new T.Vector3(), monitorCamera = new T.Vector3();
+    let diving = false;
     const roomOffset = new T.Vector3();
     let safeTop = 0;
     function fitRooms() {
@@ -205,6 +249,12 @@ export function createScene(canvas, reduce, walkIn) {
         if (id !== 'work' && id !== 'computer') return 0;
         roomOffset.set(TRAVEL * DESTINATION[id], 0, -.31).project(camera);
         return width * roomOffset.x / 2;
+    }
+    function hitComputer(x, y) {
+        if (free || tab !== 'computer' || !stage.computer?.root.visible) return false;
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        return ray.intersectObject(stage.computer.chassis, false).length > 0;
     }
     const crewLight = { value: 0, velocity: 0 };
     const turns = { value: 0, velocity: 0 };
@@ -430,7 +480,8 @@ export function createScene(canvas, reduce, walkIn) {
                     };
                     mesh.material = shade;
                     const width = .012 / mesh.getWorldScale(new T.Vector3()).x;
-                    const edge = new T.MeshBasicMaterial({ color: '#ffd400', side: T.BackSide, toneMapped: false });
+                    const edge = new T.MeshBasicMaterial({ color: gray ? '#242329' : '#ffd400', side: T.BackSide, toneMapped: false });
+                    botOutlines.push(edge);
                     edge.onBeforeCompile = (shader) => {
                         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${width.toFixed(6)};`);
                     };
@@ -454,6 +505,7 @@ export function createScene(canvas, reduce, walkIn) {
     });
 
     function select(next) {
+        const returningHome = next === 'home' && tab !== 'home';
         tab = next;
         crewAt = reactionAt = null;
         crewActor = -1;
@@ -461,6 +513,7 @@ export function createScene(canvas, reduce, walkIn) {
         buildAt = null;
         welding = null;
         if (next !== 'home') skipWalk();
+        else if (returningHome) replayWalk();
         if (next === 'photo') photoShot = 'main';
         move = null;
         setPose('stand');
@@ -473,6 +526,7 @@ export function createScene(canvas, reduce, walkIn) {
                 const { makeWork, makeComputer } = await import('./rooms.js');
                 const room = id === 'work' ? await makeWork(T) : makeComputer(T, await models.james('james-j4', 1.62, false, true));
                 stage[id] = room;
+                room.setTheme(gray);
                 room.root.position.x = TRAVEL * DESTINATION[id];
                 world.add(room.root);
                 fitRooms();
@@ -483,6 +537,7 @@ export function createScene(canvas, reduce, walkIn) {
                 const { makePhoto } = await import('./sets.js');
                 const photo = await makePhoto(T, models, reduce);
                 stage.photo = photo;
+                photo.setTheme(gray);
                 world.add(photo.root);
             });
         }
@@ -558,11 +613,13 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     function greet(x, y) {
-        if (!dog || reduce || free || !cast.visible || !dogSlot.visible || Math.abs(travel.value) > .13) return;
+        if (!dog || free || !cast.visible || !dogSlot.visible || Math.abs(travel.value) > .13) return false;
         cursor.set(2 * x / width - 1, 1 - 2 * y / height);
         ray.setFromCamera(cursor, camera);
         dogHit.copy(dog.bounds).applyMatrix4(dog.group.matrixWorld);
-        if (ray.ray.intersectsBox(dogHit)) dog.greet();
+        if (!ray.ray.intersectsBox(dogHit)) return false;
+        if (!reduce) dog.greet();
+        return true;
     }
 
     function placeShades(dt, trip) {
@@ -688,7 +745,11 @@ export function createScene(canvas, reduce, walkIn) {
         lastT = time;
         budget.sample(frameMs);
         if (!budget.low && !reduce) patrolTime += dt;
-        if (walkPending && current && walkingAt === null) walkingAt = time;
+        if (budget.low || free) skipWalk();
+        if (walkPending && current && walkingAt === null && Math.abs(travel.value) < .13) {
+            walkingAt = time;
+            lastWalkStart = performance.now();
+        }
         const elapsed = walkingAt === null ? 0 : time - walkingAt;
         if (walkPending && elapsed >= 2.55) skipWalk();
         const u = Math.min(1, elapsed / 2.55);
@@ -857,6 +918,19 @@ export function createScene(canvas, reduce, walkIn) {
             else camera.setViewOffset(width, height, width * (phone ? 0 : .105) * photoView,
                 -height * (phone ? .155 : .047) * photoView, width, height);
         }
+        const monitorView = budget.low
+            ? (computerBlend.velocity = 0, computerBlend.value = Number(diving))
+            : step(computerBlend, Number(diving), 13);
+        if (stage.computer && monitorView > 0) {
+            const { chassis } = stage.computer;
+            chassis.getWorldPosition(monitorCenter);
+            monitorCenter.z += .071;
+            const halfHeight = Math.min(chassis.scale.y, chassis.scale.x / camera.aspect) / 2;
+            const distance = halfHeight / Math.tan(T.MathUtils.degToRad(FOV / 2));
+            monitorCamera.copy(monitorCenter).z += distance * .98;
+            camera.position.lerp(monitorCamera, monitorView);
+            target.lerp(monitorCenter, monitorView);
+        }
         camera.lookAt(target);
         viewPlaced = true;
         renderer.render(world, camera);
@@ -865,7 +939,9 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     return {
-        load, resize, select, prepare, action, controls, draw, greet, roam, skipWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, crewMarkers, focusCrew,
+        load, resize, select, prepare, action, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
+        dive(active) { diving = active; },
+        diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },
         shot(name) { photoShot = name; },
         resetTiming() { budget.reset(); },
         point(x, y) {
@@ -874,7 +950,8 @@ export function createScene(canvas, reduce, walkIn) {
         },
         info() {
             return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio(),
-                width, height, travel: travel.value, free, walking: walkPending, lowEffects: budget.low, frameTime: budget.average };
+                width, height, travel: travel.value, free, walking: walkPending, dive: computerBlend.value,
+                lowEffects: budget.low, frameTime: budget.average };
         },
     };
 }

@@ -68,6 +68,7 @@
     <header id="cf">
         <h1 class="cf-tag">Character file · No.02<b>James</b></h1>
         <div class="cf-tools">
+            <button id="gate-theme" type="button" aria-pressed="false"><span aria-hidden="true">◐</span> Theme</button>
             <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet">Settings</button>
             <button id="gate-look" type="button" aria-pressed="false" aria-keyshortcuts="F">Free look</button>
             <button id="gate-mute" type="button" aria-pressed="false" aria-label="Mute system chime">Sound on</button>
@@ -104,6 +105,13 @@
         <button id="throne-entry" class="james-hint" type="button" hidden>On Set ↗</button>
         <div id="crew-names" hidden></div>
         <section id="roof" aria-label="Passion’s rooftop" hidden></section>
+        <section id="computer-view" aria-label="James OS" hidden>
+            <div id="computer-screen"></div>
+            <div class="computer-tools">
+                <button id="computer-back" type="button" aria-keyshortcuts="Escape">‹ Back</button>
+                <a href="/monitor">Monitor ↗</a>
+            </div>
+        </section>
     </main>
     <nav class="cf-tabs" id="tabs" role="tablist" aria-label="Character file"></nav>
     <dialog class="system-window" id="settings-sheet" aria-labelledby="settings-title">

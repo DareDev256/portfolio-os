@@ -1,7 +1,7 @@
-import { openWindow, closeWindow, windowClosing } from './window-motion.js';
+import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, CREW_CAST, CREW_ROLES } from './content.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), mute = $('gate-mute'), chime = systemChime();
@@ -31,17 +31,76 @@ let revision = 0, assetError = false, actionVersion = 0, prepared = false, free 
 let tourAt = -1, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
 let pendingTab, windowNeedsOpen = false, focusWindow = false;
+let computerMode, osFrame, osTimeout, computerAnchor;
+const computerView = $('computer-view'), computerBack = $('computer-back'), computerScreen = $('computer-screen');
 const homeDetail = $('home-detail'), detailTitle = $('home-detail-title');
 let detailAnchor, tickerAt = null, tickers = [];
-let drawCount = 0, walkSkipped = false, homeOpen = false, lowEffects = false;
+let drawCount = 0, homeOpen = false, lowEffects = false;
 const settings = $('settings-sheet'), settingsButton = $('gate-settings'), lookButton = $('gate-look');
 const settingsOptions = settings.querySelector('.settings-options');
+function pillBounds() {
+    const hud = $('cf').querySelector('.cf-tools').getBoundingClientRect();
+    return { top: Math.max(hud.bottom, $('cf').querySelector('.cf-tag').getBoundingClientRect().bottom),
+        bottom: tabBar.getBoundingClientRect().top };
+}
+const panelMin = minimizable(panel, $('window-title'), {
+    bounds: pillBounds,
+    collapse: () => { panel.hidden = true; },
+    expand: () => {
+        setFree(false);
+        focusWindow = true;
+        showPanel(true);
+        schedule();
+    },
+});
+const detailMin = minimizable(homeDetail, detailTitle, {
+    bounds: pillBounds,
+    collapse: () => {
+        homeDetail.hidden = true;
+        resizeWindow(true);
+        schedule();
+    },
+    expand: (control) => {
+        homeDetail.hidden = homeDetail.inert = false;
+        resizeWindow(true);
+        openWindow(homeDetail, detailTitle);
+        control.focus({ preventScroll: true });
+        schedule();
+    },
+});
+const settingsMin = minimizable(settings, $('settings-title'), {
+    bounds: pillBounds,
+    collapse: () => settings.close(),
+    expand: (control) => {
+        openSettings();
+        control.focus({ preventScroll: true });
+    },
+});
 const soundOption = button('Sound on', toggleSound, { 'aria-label': 'Mute system chime in settings', 'aria-pressed': 'false' });
 const lookOption = button('Free look', toggleLook, { 'aria-pressed': 'false', 'aria-keyshortcuts': 'F' });
 lookButton.addEventListener('click', toggleLook);
 
+const themeButton = $('gate-theme');
+const themeChoices = ['Dark', 'Gray'].map((label) => button(label, () => setTheme(label.toLowerCase())));
+let theme = 'dark';
+function setTheme(value, remember = true) {
+    theme = value === 'gray' ? 'gray' : 'dark';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'gray' ? '#8a8d94' : '#000000';
+    themeButton.setAttribute('aria-pressed', String(theme === 'gray'));
+    themeChoices.forEach((control) => control.setAttribute('aria-pressed', String(control.textContent.toLowerCase() === theme)));
+    if (remember) {
+        try { localStorage.setItem('gate-theme', theme); } catch { /* Storage can be unavailable. */ }
+    }
+    scene?.setTheme(theme);
+    schedule();
+}
+themeButton.addEventListener('click', () => setTheme(theme === 'dark' ? 'gray' : 'dark'));
+try { theme = localStorage.getItem('gate-theme'); } catch { /* Use the default. */ }
+setTheme(theme, false);
+
 function toggleLook() {
-    if (room) return;
+    if (room || computerMode) return;
     dismissSettings();
     setFree(!free);
 }
@@ -57,12 +116,15 @@ mute.addEventListener('click', toggleSound);
 settingsOptions.append(...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
     dismissSettings();
     go(id, { event });
-})), link('Résumé ↗', '/cv'), soundOption, lookOption);
+})), link('Résumé ↗', '/cv'), soundOption, lookOption,
+element('fieldset', { class: 'theme-options' }, element('legend', {}, 'Theme'), ...themeChoices));
 settingsButton.addEventListener('click', openSettings);
 function openSettings() {
     showCharacterMenu(false);
     dismissDetail();
     settingsButton.focus({ preventScroll: true });
+    settingsMin.reset();
+    settings.inert = false;
     if (!settings.open) settings.showModal();
     openWindow(settings, $('settings-title'));
 }
@@ -78,23 +140,9 @@ settings.addEventListener('click', (event) => {
     if (event.target === settings) {
         const bounds = settings.getBoundingClientRect();
         if (event.clientX < bounds.left || event.clientX > bounds.right ||
-            event.clientY < bounds.top || event.clientY > bounds.bottom) dismissSettings();
+            event.clientY < bounds.top || event.clientY > bounds.bottom) settingsMin.hide();
     }
 });
-const walkIn = !reduce && tab === 'home' && (() => {
-    const replay = new URLSearchParams(location.search).has('walkin');
-    try {
-        const first = !sessionStorage.getItem('gate-walkin');
-        sessionStorage.setItem('gate-walkin', '1');
-        return replay || first;
-    } catch {
-        return true;
-    }
-})();
-addEventListener('click', () => {
-    walkSkipped = true;
-    scene?.skipWalk();
-}, { capture: true });
 window.__gate = {
     get tab() { return tab; },
     get ready() { return ready; },
@@ -160,6 +208,19 @@ addEventListener('click', (event) => {
 
 const detailKeys = ['Role', 'Base', 'Craft'];
 const homeCopy = new Map(HOME);
+const inspiration = button('', (event) => showDetail(event.currentTarget, INSPIRATION.title, `${INSPIRATION.line} ${INSPIRATION.detail}`), {
+    id: 'throne-inspiration', class: 'inspiration-frame', hidden: '',
+    'aria-controls': homeDetail.id, 'aria-expanded': 'false', 'aria-haspopup': 'dialog',
+});
+inspiration.append(element('strong', {}, INSPIRATION.title), element('span', {}, INSPIRATION.line));
+panel.parentElement.append(inspiration);
+
+function loadInspiration() {
+    if (inspiration.querySelector('img')) return;
+    const art = element('img', { src: INSPIRATION.art, alt: '', decoding: 'async' });
+    art.addEventListener('error', () => art.remove(), { once: true });
+    inspiration.prepend(art);
+}
 function positionHomeDetail() {
     if (homeDetail.hidden) return;
     const [x, y, width, height] = windowTo;
@@ -186,6 +247,7 @@ function dismissDetail(restoreFocus = false) {
     detailAnchor.setAttribute('aria-expanded', 'false');
     if (restoreFocus) detailAnchor.focus({ preventScroll: true });
     detailAnchor = null;
+    detailMin.reset();
     homeDetail.inert = true;
     closeWindow(homeDetail, () => {
         homeDetail.hidden = true;
@@ -198,6 +260,7 @@ function showDetail(control, key, value) {
         dismissDetail(true);
         return;
     }
+    detailMin.reset();
     detailAnchor?.setAttribute('aria-expanded', 'false');
     detailAnchor = control;
     control.setAttribute('aria-expanded', 'true');
@@ -211,7 +274,9 @@ function showDetail(control, key, value) {
 }
 $('home-detail-close').addEventListener('click', () => dismissDetail(true));
 addEventListener('click', (event) => {
-    if (detailAnchor && !homeDetail.contains(event.target) && !detailAnchor.contains(event.target)) dismissDetail();
+    if (detailAnchor && !detailMin.minimized && event.target !== canvas &&
+        !event.target.closest?.('.window-pill') && !homeDetail.contains(event.target) &&
+        !detailAnchor.contains(event.target)) dismissDetail();
 });
 
 function home() {
@@ -318,7 +383,7 @@ function selectProject(target, focus = false, preserveFocus = false) {
 function showCrew() {
     const controls = [];
     function group(title, entries) {
-        const tiles = entries.map(({ name, tool, job, actor }, i) => {
+        const tiles = entries.map(({ name, job, actor }, i) => {
             const index = controls.length + i;
             const tile = button('', () => {
                 crewIndex = index;
@@ -327,13 +392,12 @@ function showCrew() {
                 castLabels.forEach((node, j) => node.classList.toggle('is-selected', actor === j));
                 scene?.focusCrew(actor);
             }, { class: 'action system-row', 'aria-pressed': String(index === crewIndex) });
-            tile.replaceChildren(element('strong', {}, name),
-                ...(tool ? [element('small', {}, tool)] : []), element('span', {}, job));
+            tile.replaceChildren(element('strong', {}, name), ...(job ? [element('span', {}, job)] : []));
             return tile;
         });
         controls.push(...tiles);
         return element('section', { class: 'crew-group', 'aria-label': title },
-            element('h3', {}, title), element('div', { class: 'crew-cards' }, ...tiles));
+            element('h3', {}, title), element('div', { class: entries === CREW_ROLES ? 'crew-cards' : 'crew-cards stage-cards' }, ...tiles));
     }
     const roster = element('div', { class: 'crew-roster' },
         group('Working roles', CREW_ROLES), group('On stage', CREW_CAST.map((member, actor) => ({ ...member, actor }))));
@@ -460,6 +524,72 @@ addEventListener('message', (event) => {
     if (event.data?.her === 'home') go('home');
 });
 
+function enterComputer(event) {
+    if (!prepared || computerMode || tab !== 'computer') return;
+    computerAnchor = event.currentTarget === canvas ? body.querySelector('#computer-enter') : event.currentTarget;
+    computerMode = 'entering';
+    document.body.classList.add('computer-diving');
+    panel.inert = true;
+    scene.dive(true);
+    schedule();
+}
+
+function mountComputer() {
+    computerMode = 'inside';
+    computerView.hidden = false;
+    computerBack.focus({ preventScroll: true });
+    lastFrame = 0;
+    scene.resetTiming();
+    const iframe = element('iframe', { src: '/os', title: 'James OS' });
+    osFrame = iframe;
+    const fallback = () => {
+        if (osFrame === iframe) location.assign('/os');
+    };
+    osTimeout = setTimeout(fallback, 4000);
+    iframe.addEventListener('error', fallback, { once: true });
+    iframe.addEventListener('load', () => {
+        if (osFrame !== iframe) return;
+        try {
+            const child = iframe.contentWindow;
+            if (!/^\/os\/?$/.test(child.location.pathname) || !child.document.getElementById('desktop')) {
+                fallback();
+                return;
+            }
+            clearTimeout(osTimeout);
+            child.addEventListener('keydown', (event) => {
+                if (event.key !== 'Escape') return;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                leaveComputer();
+            }, { capture: true });
+        } catch {
+            fallback();
+        }
+    });
+    computerScreen.append(iframe);
+}
+
+function leaveComputer() {
+    if (!computerMode || computerMode === 'leaving') return;
+    clearTimeout(osTimeout);
+    osFrame = null;
+    computerScreen.replaceChildren();
+    computerView.hidden = true;
+    computerMode = 'leaving';
+    scene.dive(false);
+    schedule();
+}
+
+function finishComputer() {
+    computerMode = null;
+    document.body.classList.remove('computer-diving');
+    showPanel(true);
+    drawWindow(0);
+    if (tab === 'computer' && !panel.inert) computerAnchor?.focus({ preventScroll: true });
+    computerAnchor = null;
+}
+computerBack.addEventListener('click', leaveComputer);
+
 function render() {
     const tabIndex = TABS.findIndex(([id]) => id === tab);
     const label = TABS[tabIndex]?.[1] ?? SETTINGS_SCENES.find(([id]) => id === tab)?.[1] ?? 'Passion';
@@ -479,11 +609,17 @@ function render() {
     if (tab === 'work') work();
     if (tab === 'crew') showCrew();
     if (tab === 'computer') {
-        body.replaceChildren(element('div', { class: 'computer-entries' }, ...COMPUTER.map(({ title, href, art }) =>
-            element('a', { class: 'computer-entry', href },
-                element('img', { src: art, alt: '', decoding: 'async' }),
-                element('span', {}, title, element('i', { 'aria-hidden': 'true' }, '↗')),
-            ))));
+        const [os, monitor] = COMPUTER;
+        const preview = ({ title, art }) => [
+            element('img', { src: art, alt: '', decoding: 'async' }),
+            element('span', {}, title, element('i', { 'aria-hidden': 'true' }, '↗')),
+        ];
+        const disabled = prepared ? {} : { disabled: '' };
+        const screen = button('', enterComputer, { class: 'computer-entry', ...disabled });
+        screen.append(...preview(os));
+        body.replaceChildren(element('div', { class: 'computer-entries' }, screen,
+            element('a', { class: 'computer-entry', href: monitor.href }, ...preview(monitor))),
+        actions(button('Enter', enterComputer, { id: 'computer-enter', ...disabled })));
     }
     if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => scene?.action(id, valid), 'j4'));
     if (tab === 'moves') body.replaceChildren(choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
@@ -500,7 +636,10 @@ function render() {
         : message('Opening the shoot…'));
     if (tab === 'on-set') {
         body.replaceChildren(element('p', {}, THRONE.what), element('p', {}, THRONE.call));
-        if (!prepared) body.append(message('Opening the throne…'));
+        if (prepared) loadInspiration();
+        else body.append(message('Opening the throne…'));
+    } else {
+        inspiration.hidden = true;
     }
     if (tab === 'build') {
         $('window-title').textContent = 'PiKnight · PROTO 01';
@@ -552,15 +691,16 @@ function panelVisible(id) {
 
 function showPanel(reopen = false) {
     const wasHidden = panel.hidden;
-    panel.hidden = !panelVisible(tab);
-    panel.inert = panel.hidden || free || !!room;
+    panel.hidden = !panelVisible(tab) || (panelMin.minimized && !windowClosing(panel));
+    panel.inert = panel.hidden || free || !!room || !!computerMode;
     if (!panel.hidden && (reopen || wasHidden)) windowNeedsOpen = true;
 }
 
 function go(id, options = {}) {
+    if (id !== 'computer') leaveComputer();
     if (id !== tab) dismissDetail();
     const { force } = options;
-    if (force || free || panel.hidden || id === tab) {
+    if (force || free || panel.hidden || panelMin.minimized || id === tab) {
         pendingTab = null;
         activateTab(id, options);
         return;
@@ -584,12 +724,20 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     if (!force && revision && id === tab) {
         if (id === 'passion') enterRoof();
         if (free) setFree(false);
+        if (id === 'home' && event) scene?.replayWalk();
         showPanel();
         drawTour();
         schedule();
         return;
     }
     const previous = tab;
+    if (id !== previous) {
+        panelMin.reset();
+        if (settingsMin.minimized) {
+            settingsMin.reset();
+            settings.close();
+        }
+    }
     const token = ++revision;
     prepared = false;
     tab = id;
@@ -646,6 +794,13 @@ addEventListener('hashchange', () => go(tabId(location.hash), { historyMode: 'no
 addEventListener('popstate', () => go(tabId(location.hash), { historyMode: 'none' }));
 let secretProgress = 0;
 addEventListener('keydown', (event) => {
+    if (computerMode) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            leaveComputer();
+        }
+        return;
+    }
     if (event.key === 'Escape' && !settings.open) {
         if (detailAnchor) dismissDetail(true);
         else if (!menu.hidden) showCharacterMenu(false, true);
@@ -716,7 +871,10 @@ canvas.addEventListener('pointerdown', (event) => {
     drag = { originX: event.clientX, originY: event.clientY, x: event.clientX, y: event.clientY };
 });
 canvas.addEventListener('pointermove', (event) => {
-    if (!free) return;
+    if (!free) {
+        canvas.classList.toggle('computer-hover', !!scene?.hitComputer(event.clientX, event.clientY));
+        return;
+    }
     if (!drag) {
         canvas.classList.toggle('rift-hover', !!scene?.hitRift(event.clientX, event.clientY));
         return;
@@ -730,14 +888,18 @@ canvas.addEventListener('pointermove', (event) => {
 });
 canvas.addEventListener('lostpointercapture', () => { drag = null; });
 canvas.addEventListener('click', (event) => {
-    if (free) {
+    if (computerMode) return;
+    if (prepared && scene?.hitComputer(event.clientX, event.clientY)) enterComputer(event);
+    else if (free) {
         if (dragged) return;
         if (scene?.hitRift(event.clientX, event.clientY)) go('passion', { event });
         else if (scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
     } else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
     else {
         showCharacterMenu(false);
-        scene?.greet(event.clientX, event.clientY);
+        if (scene?.greet(event.clientX, event.clientY) || scene?.hitStageProp(event.clientX, event.clientY)) return;
+        if (!homeDetail.hidden && !detailMin.minimized) detailMin.hide();
+        else if (!panel.hidden && !panelMin.minimized) panelMin.hide();
     }
 });
 
@@ -761,8 +923,9 @@ function drawWindow(dt) {
         reduce ? windowTo[i] : spring(channel, windowTo[i], dt, 9.5));
     const offset = scene?.screenOffset(tab) ?? 0;
     const arriving = Math.abs(offset) > innerWidth * .45;
-    const opacity = spring(alpha, free || arriving ? 0 : 1, reduce ? 1 : dt, 12);
-    if (!panel.hidden) panel.inert = free || !!room || arriving || windowClosing(panel);
+    const fade = free || arriving || !!computerMode;
+    const opacity = reduce || lowEffects ? (alpha.value = Number(!fade)) : spring(alpha, Number(!fade), dt, 12);
+    if (!panel.hidden) panel.inert = free || !!room || !!computerMode || arriving || windowClosing(panel);
     const style = panel.style;
     // Layout is only updated while the spring moves. Text stays real DOM text at every size.
     const set = (key, value) => { if (style[key] !== value) style[key] = value; };
@@ -770,7 +933,7 @@ function drawWindow(dt) {
     set('width', `${width.toFixed(2)}px`); set('height', `${height.toFixed(2)}px`);
     set('transform', `translate(-50%, -50%) perspective(520px) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`);
     set('opacity', opacity.toFixed(3));
-    set('visibility', free && opacity < .002 && !windowClosing(panel) ? 'hidden' : 'visible');
+    set('visibility', fade && opacity < .002 && !windowClosing(panel) ? 'hidden' : 'visible');
     if (!panel.inert && Math.abs(offset) < innerWidth * .12) {
         if (windowNeedsOpen) {
             windowNeedsOpen = false;
@@ -785,7 +948,7 @@ function drawWindow(dt) {
 }
 
 function schedule() {
-    if (!frameId && !document.hidden && !room && windowFrom) frameId = requestAnimationFrame(frame);
+    if (!frameId && !document.hidden && !room && computerMode !== 'inside' && windowFrom) frameId = requestAnimationFrame(frame);
 }
 function frame(ms) {
     frameId = 0;
@@ -797,11 +960,13 @@ function frame(ms) {
         const capture = photoSave;
         photoSave = null;
         const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, frameMs);
-        if (image) capture(image);
+        if (image) capture(image, theme);
         if (!lowEffects && scene.info().lowEffects) {
             lowEffects = true;
             document.body.classList.add('gate-low-effects');
         }
+        if (computerMode === 'entering' && scene.diveAt(1)) mountComputer();
+        if (computerMode === 'leaving' && scene.diveAt(0)) finishComputer();
         const place = (node, marker) => {
             if (!marker) return;
             node.style.left = `${marker.x.toFixed(1)}px`;
@@ -816,6 +981,9 @@ function frame(ms) {
         const throne = free && scene.throneMarker();
         throneEntry.hidden = !throne;
         place(throneEntry, throne);
+        const plaque = prepared && scene.inspirationMarker();
+        inspiration.hidden = !plaque;
+        place(inspiration, plaque);
         const names = scene.crewMarkers();
         castLabelBox.hidden = !names.length;
         castLabels.forEach((label, i) => {
@@ -826,12 +994,13 @@ function frame(ms) {
     }
     drawWindow(dt);
     tickNumbers();
-    if (!reduce) schedule();
+    if (!reduce || computerMode === 'entering' || computerMode === 'leaving') schedule();
 }
 function resize() {
     resizeWindow();
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     scene?.resize(innerWidth, innerHeight, narrow ? Math.max(0, $('cf').getBoundingClientRect().bottom - 136) : 0);
+    for (const window of [panelMin, detailMin, settingsMin]) window.position();
     schedule();
 }
 addEventListener('resize', resize);
@@ -858,8 +1027,9 @@ async function start() {
     }
     try {
         const { createScene } = await import('./scene.js');
-        scene = createScene(canvas, reduce, walkIn && !walkSkipped);
+        scene = createScene(canvas, reduce, !reduce && tab === 'home');
         if (!scene) { location.replace('/monitor'); return; }
+        scene.setTheme(theme);
         resize();
         go(tab, { historyMode: 'none', force: true, touring: tourAt >= 0 });
         assetError = !(await scene.load);

@@ -56,3 +56,61 @@ export function closeWindow(node, onEnd) {
 export function windowClosing(node) {
     return node.dataset.windowMotion === 'close';
 }
+
+export function minimizable(node, title, { bounds, collapse, expand }) {
+    const header = title.closest('header');
+    const minimize = document.createElement('button');
+    const pill = document.createElement('button');
+    minimize.type = pill.type = 'button';
+    minimize.className = 'window-minimize';
+    minimize.setAttribute('aria-label', 'Minimize window');
+    minimize.textContent = '−';
+    pill.className = 'window-pill';
+    pill.setAttribute('aria-controls', node.id);
+    pill.setAttribute('aria-expanded', 'false');
+    pill.hidden = true;
+    header.append(minimize);
+    document.querySelector('main').append(pill);
+
+    let minimized = false, anchor;
+    function position() {
+        if (!anchor || pill.hidden) return;
+        const { top, bottom } = bounds();
+        const gap = 12;
+        const right = Math.max(gap, Math.min(innerWidth - pill.offsetWidth - gap, innerWidth * anchor.right));
+        const y = Math.max(top + gap, Math.min(bottom - pill.offsetHeight - gap, innerHeight * anchor.top));
+        pill.style.right = `${right}px`;
+        pill.style.top = `${y}px`;
+    }
+    function hide() {
+        if (minimized || node.hidden || windowClosing(node)) return;
+        const rect = node.getBoundingClientRect();
+        anchor = { top: rect.top / innerHeight, right: (innerWidth - rect.right) / innerWidth };
+        minimized = true;
+        node.inert = true;
+        if (node.contains(document.activeElement)) document.activeElement.blur();
+        closeWindow(node, () => {
+            collapse();
+            pill.textContent = `${title.textContent} ↗`;
+            pill.setAttribute('aria-label', `Expand ${title.textContent}`);
+            pill.hidden = false;
+            position();
+            pill.focus({ preventScroll: true });
+        });
+    }
+    function reset() {
+        if (!minimized) return;
+        stop(node);
+        minimized = false;
+        pill.hidden = true;
+    }
+    header.classList.add('minimizable-header');
+    header.addEventListener('click', (event) => {
+        if (!event.target.closest('button, a') || minimize.contains(event.target)) hide();
+    });
+    pill.addEventListener('click', () => {
+        reset();
+        expand(minimize);
+    });
+    return { hide, reset, position, get minimized() { return minimized; } };
+}

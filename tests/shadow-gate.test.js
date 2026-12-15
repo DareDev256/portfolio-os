@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, spring, frameBudget, activityRows, relativeAge } from '../js/gate/logic.js';
-import { PROJECTS } from '../js/gate/content.js';
+import { CREW_CAST, CREW_ROLES, INSPIRATION, PROJECTS, WORK_PROJECTS } from '../js/gate/content.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
 import { existsSync } from 'node:fs';
@@ -25,12 +25,28 @@ describe('Shadow Gate navigation', () => {
 
     it('exposes every cleared gate and recent ship with checked-in art and a link', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual(
-            [...GATES, ...SHIPS, { id: 'gold' }, { id: 'vegapunk' }].map((project) => project.id),
+            [...GATES, ...SHIPS, { id: 'gold' }].map((project) => project.id),
         );
         for (const { link, art } of PROJECTS) {
             expect(link.href).toMatch(/^(https:\/\/|\/)/);
             expect(existsSync(`public${art}`), art).toBe(true);
         }
+    });
+
+    it('places the inspiration art at the throne outside the Work reel', () => {
+        expect(WORK_PROJECTS.some(({ art }) => art === INSPIRATION.art)).toBe(false);
+        expect(existsSync(`public${INSPIRATION.art}`)).toBe(true);
+        expect(INSPIRATION.line).toBe('One mind, many bodies.');
+    });
+
+    it('lists the Crew by role and matches each card to a stage character', () => {
+        expect(CREW_CAST).toEqual(['PiKnight', 'Shadowbot I', 'Shadowbot II', 'Helper bot'].map((name) => ({ name })));
+        expect(CREW_ROLES).toEqual([
+            { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
+            { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
+            { name: 'Second opinion', job: 'Reviews decisions and surfaces alternatives', actor: 2 },
+            { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
+        ]);
     });
 });
 

@@ -30,11 +30,6 @@ export const PROJECTS = [
         detail: () => ['Certified Canadian Gold single · Casper TNG, Dope Boy.'],
         link: { href: `${wall}gold-face.webp`, text: 'View the plaque' },
     },
-    {
-        id: 'vegapunk', title: 'Dr. Vegapunk', type: 'Inspo', art: `${wall}vegapunk.webp`,
-        detail: () => ['One mind, many bodies. Vegapunk splits his genius across six satellites, each carrying part of the work. This set runs on the same idea: one director, a crew of agents.'],
-        link: { href: `${wall}vegapunk.webp`, text: 'View the poster' },
-    },
 ];
 
 const WORK_CLIPS = {
@@ -62,18 +57,24 @@ export const THRONE = {
     what: 'After hours the director takes the other chair. Every agent on this set answers to one person.',
     call: 'Arise.',
 };
+export const INSPIRATION = {
+    title: 'Inspiration',
+    art: `${wall}vegapunk.webp`,
+    line: 'One mind, many bodies.',
+    detail: 'Vegapunk splits his genius across six satellites, each carrying part of the work. This set runs on the same idea: one director, a crew of agents.',
+};
 // The stage figures give each working role a visible counterpart on the Crew tab.
 export const CREW_ROLES = [
-    { name: 'Orchestrator', tool: 'Claude', job: 'Plans the work and coordinates handoffs.', actor: 3 },
-    { name: 'Builder', tool: 'Codex', job: 'Implements changes and runs the checks.', actor: 1 },
-    { name: 'Second opinion', tool: 'Gemini', job: 'Reviews decisions and surfaces alternatives.', actor: 2 },
-    { name: 'Local runner', tool: 'pi', job: 'Runs tasks on the local machine.', actor: 0 },
+    { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
+    { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
+    { name: 'Second opinion', job: 'Reviews decisions and surfaces alternatives', actor: 2 },
+    { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
 ];
 export const CREW_CAST = [
-    { name: 'PiKnight', job: 'Types at the floating violet keyboard.' },
-    { name: 'Shadowbot I', job: 'Patrols stage left and welds in Build.' },
-    { name: 'Shadowbot II', job: 'Patrols stage right and welds in Build.' },
-    { name: 'Helper bot', job: 'Joins the Crew lineup with its lit visor.' },
+    { name: 'PiKnight' },
+    { name: 'Shadowbot I' },
+    { name: 'Shadowbot II' },
+    { name: 'Helper bot' },
 ];
 
 export const COMPUTER = [
