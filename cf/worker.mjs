@@ -73,6 +73,7 @@ export default {
 
     // vercel.json redirects
     if (p === '/studio' || p.startsWith('/studio/')) return Response.redirect(new URL('/', url), 308);
+    if (p === '/gate' || p.startsWith('/gate/')) return Response.redirect(new URL('/', url), 307);
     if (p === '/cv') return Response.redirect(new URL('/resume/JamesOlusoga-AI-Engineer.pdf', url), 307);
 
     // The proxied dashboard names a few of its files from the site root; none of them exist here.
