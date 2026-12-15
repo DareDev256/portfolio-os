@@ -14,14 +14,15 @@
  * the middleware, so every environment serves what production serves.
  * `/os` is the Passion OS desktop and `/coldopen` the method page (4.21.0).
  */
-export const SERVED = { 'studio/index.html': 'index.html', 'index.html': 'monitor/index.html' };
+export const SERVED = { 'gate/index.html': 'index.html', 'index.html': 'monitor/index.html', 'studio/index.html': 'old/index.html' };
 
 /** Rename the emitted HTML so the studio is the home page and the Monitor sits at /monitor. */
 export function promoteStudio() {
     const route = (req, _res, next) => {
         const [path, query = ''] = req.url.split('?');
         const q = query ? `?${query}` : '';
-        if (path === '/' || path === '/index.html') req.url = `/studio/index.html${q}`;
+        if (path === '/' || path === '/index.html') req.url = `/gate/index.html${q}`;
+        else if (path === '/old' || path === '/old/') req.url = `/studio/index.html${q}`;
         else if (path === '/monitor' || path === '/monitor/') req.url = `/index.html${q}`;
         next();
     };

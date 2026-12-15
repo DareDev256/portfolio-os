@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.87.0
+version: 4.88.0
 last_updated: 2026-12-14
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-14
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.88.0 — 2026-12-14 · The gate is home
+
+- `/` is the shadow gate, marked under construction with a system glitch. `/gate` redirects to it.
+- The studio is hidden at `/old`, unlinked and noindex.
+- Work links to every project on `/monitor`.
 
 ## 4.87.0 — 2026-12-14 · Shadow gate (preview at /gate)
 

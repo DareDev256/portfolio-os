@@ -82,6 +82,7 @@ function work() {
             element('img', { src: project.art, alt: project.title, decoding: 'async' }), details),
         closer,
         element('a', { href: '/monitor#reel', class: 'reel-link' }, 'Play the reel ↗'),
+        element('a', { href: '/monitor', class: 'reel-link' }, 'All projects ↗'),
     );
     const adjacent = [-1, 1, 2].map((offset) => wrapIndex(index + offset, PROJECTS.length));
     cards.replaceChildren(...adjacent.map((i) => {

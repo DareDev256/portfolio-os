@@ -26,6 +26,7 @@ const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const parse = (html) => new DOMParser().parseFromString(html, 'text/html');
 const home = parse(read('index.html'));
 const studio = parse(read('studio/index.html'));
+const gate = parse(read('gate/index.html')); // the home page since 4.88.0
 const figs = JSON.parse(read('public/data/figures.json'));
 const crew = parseCrew(home);
 
@@ -171,7 +172,7 @@ describe('terminal', () => {
         const vite = read('vite.config.js');
         const internal = [...LINKS.map(([, u]) => u), ...Object.values(OPEN)].filter((u) => u.startsWith('/')).map((u) => u.split(/[?#]/)[0]);
         // Served path -> source file (4.69.0: the studio is /, the Monitor /monitor).
-        const pages = { '/': 'studio/index.html', '/monitor': 'index.html', '/os': 'os/index.html' };
+        const pages = { '/': 'gate/index.html', '/monitor': 'index.html', '/os': 'os/index.html' };
         for (const p of internal) {
             expect(pages[p], `${p} is not a known page`).toBeDefined();
             expect(vite).toContain(`'${pages[p]}'`);
@@ -180,9 +181,11 @@ describe('terminal', () => {
 });
 
 describe('the way in and out', () => {
-    it('builds the studio and serves it at /, the Monitor at /monitor (4.69.0)', () => {
+    it('builds the gate and serves it at /, the Monitor at /monitor, the studio hidden at /old (4.88.0)', () => {
         expect(read('vite.config.js')).toContain("studio: resolve(import.meta.dirname, 'studio/index.html')");
-        expect(SERVED).toEqual({ 'studio/index.html': 'index.html', 'index.html': 'monitor/index.html' });
+        expect(read('vite.config.js')).toContain("gate: resolve(import.meta.dirname, 'gate/index.html')");
+        expect(SERVED).toEqual({ 'gate/index.html': 'index.html', 'index.html': 'monitor/index.html', 'studio/index.html': 'old/index.html' });
+        expect(studio.querySelector('meta[name=robots]').getAttribute('content')).toBe('noindex');
         const v = JSON.parse(read('vercel.json'));
         // Old /studio links land on the home page; nothing still rewrites to a /studio file the build no longer ships.
         expect(v.redirects).toContainEqual({ source: '/studio', destination: '/', permanent: true });
@@ -194,29 +197,29 @@ describe('the way in and out', () => {
         expect(legacy.destination).toBe('/monitor/index.html');
     });
 
-    it('swaps the two pages in the bundle, and refuses a bundle missing either', () => {
+    it('moves the three pages in the bundle, and refuses a bundle missing any', () => {
         const gen = promoteStudio().generateBundle.handler;
-        const bundle = { 'index.html': { fileName: 'index.html', who: 'monitor' }, 'studio/index.html': { fileName: 'studio/index.html', who: 'studio' }, 'os/index.html': { fileName: 'os/index.html', who: 'os' } };
+        const bundle = { 'index.html': { fileName: 'index.html', who: 'monitor' }, 'studio/index.html': { fileName: 'studio/index.html', who: 'studio' }, 'os/index.html': { fileName: 'os/index.html', who: 'os' }, 'gate/index.html': { fileName: 'gate/index.html', who: 'gate' } };
         gen.call({ error: (m) => { throw new Error(m); } }, {}, bundle);
-        expect(Object.keys(bundle).sort()).toEqual(['index.html', 'monitor/index.html', 'os/index.html']);
-        expect(bundle['index.html']).toMatchObject({ who: 'studio', fileName: 'index.html' });
+        expect(Object.keys(bundle).sort()).toEqual(['index.html', 'monitor/index.html', 'old/index.html', 'os/index.html']);
+        expect(bundle['index.html']).toMatchObject({ who: 'gate', fileName: 'index.html' });
         expect(bundle['monitor/index.html']).toMatchObject({ who: 'monitor', fileName: 'monitor/index.html' });
         const half = { 'index.html': { fileName: 'index.html' } };
         expect(() => gen.call({ error: (m) => { throw new Error(m); } }, {}, half)).toThrow(/must all be in the bundle/);
     });
 
     it('is the indexable home page, with the Monitor\'s identity and no typed figure', () => {
-        expect(studio.querySelector('meta[name=robots]')).toBeNull();
-        expect(studio.querySelector('link[rel=canonical]').getAttribute('href')).toBe('https://www.jamesdare.com');
+        expect(gate.querySelector('meta[name=robots]')).toBeNull();
+        expect(gate.querySelector('link[rel=canonical]').getAttribute('href')).toBe('https://www.jamesdare.com');
         const ld = (doc) => JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
-        const { name, ...rest } = ld(studio);
+        const { name, ...rest } = ld(gate);
         const { name: legal, ...monitorRest } = ld(home);
         expect(name).toBe('James');
         expect(legal).not.toBe(name);
         expect(rest).toEqual(monitorRest);
-        expect(studio.querySelector('meta[name=description]').getAttribute('content')).not.toMatch(/\d/);
-        const og = studio.querySelector('meta[property="og:image"]').getAttribute('content');
-        expect(og).toBe('https://www.jamesdare.com/thumbnails/og-studio.jpg');
+        expect(gate.querySelector('meta[name=description]').getAttribute('content')).not.toMatch(/\d/);
+        const og = gate.querySelector('meta[property="og:image"]').getAttribute('content');
+        expect(og).toBe('https://www.jamesdare.com/thumbnails/og-gate.jpg');
         expect(existsSync(resolve(root, 'public', new URL(og).pathname.slice(1)))).toBe(true);
         // The Monitor moved: its canonical says where it lives now.
         expect(home.querySelector('link[rel=canonical]').getAttribute('href')).toBe('https://www.jamesdare.com/monitor');

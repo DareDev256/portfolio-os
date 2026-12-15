@@ -16,7 +16,7 @@
     "html_handling": "auto-trailing-slash",
     "run_worker_first": [
       "/api/*",
-      "/studio", "/studio/*", "/cv",
+      "/studio", "/studio/*", "/gate", "/gate/*", "/cv",
       "/passion", "/passion/*",
       "/manifest.json", "/pact-icon.svg", "/favicon-16.png", "/favicon-32.png", "/favicon-180.png", "/boot/passion-intro.mp4",
       "/book", "/os", "/os/*", "/coldopen", "/coldopen/*", "/monitor", "/monitor/*",

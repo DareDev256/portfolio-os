@@ -230,8 +230,23 @@ export function createScene(canvas, reduce) {
         }),
         models.optional('/assets/gate/shadowbot.glb', 1.53).then((gl) => {
             if (!gl) return;
+            // Caution edges while the site is under construction: a yellow back-face hull per mesh.
+            const bodies = [];
+            gl.scene.updateMatrixWorld(true);
+            gl.scene.traverse((o) => { if (o.isMesh) bodies.push(o); });
+            bodies.forEach((o) => {
+                const width = .012 / o.getWorldScale(new T.Vector3()).x;
+                const edge = new T.MeshBasicMaterial({ color: '#ffd400', side: T.BackSide, toneMapped: false });
+                edge.onBeforeCompile = (shader) => {
+                    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${width.toFixed(6)};`);
+                };
+                edge.customProgramCacheKey = () => `gate-caution-${width.toFixed(6)}`;
+                const hull = new T.Mesh(o.geometry, edge);
+                hull.name = 'caution';
+                o.add(hull);
+            });
             gl.scene.traverse((mesh) => {
-                if (!mesh.isMesh || !mesh.material.map) return;
+                if (!mesh.isMesh || mesh.name === 'caution' || !mesh.material.map) return;
                 const { map } = mesh.material;
                 mesh.material.dispose();
                 const shade = new T.MeshStandardMaterial({ map, roughness: .9 });
