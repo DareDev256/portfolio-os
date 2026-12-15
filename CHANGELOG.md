@@ -3,14 +3,25 @@
 ---
 
 title: Passion OS Changelog
-version: 4.89.0
-last_updated: 2026-12-14
+version: 4.90.0
+last_updated: 2026-12-15
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.90.0 — 2026-12-15 · One menu, hidden Passion, crew from the floor
+
+- Tab bar is Home, Work, Crew, Contact, Build. Style, Moves, Photo, The Throne, Computer, Résumé, Sound and Free look sit in one Settings sheet; old hashes still open their scenes.
+- Timbs removed from Style; the model stays on disk, parked in docs/ARCHIVE.md.
+- Passion has no tab, no menu entry and no link. It opens from a rift in Free look, by typing "passion", or by the #passion hash.
+- Computer: the camera travels to a set-like wall with a large screen (James OS, Monitor) and the hooded James leaning on it, foot up. Loads only when opened.
+- Crew and the throne rise out of the floor with the walk-in's shadow dissolve, smoke and shards, staggered, every time the tab opens.
+- Shadowbots patrol and turn their heads; James breathes; tab changes use a short glitch wipe. A frame-time guard drops smoke and wandering if frames run past 22 ms.
+- Build: a procedural PROTO 01 (five meshes) assembles in the bay.
+- Measured locally on the GPU: 60 fps, 4 to 18 draw calls per scene, worst frame 17 ms, first load 4.5 MB.
 
 ## 4.89.0 — 2026-12-14 · Out of the shadows
 

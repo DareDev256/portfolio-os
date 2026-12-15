@@ -58,36 +58,61 @@ export async function makeWork(T) {
     };
 }
 
-export function makeComputer(T) {
+export function makeComputer(T, figure) {
     const root = new T.Group();
-    const chassis = panel(T, '#211a2d', new T.BoxGeometry(1, 1, .14));
-    const stem = panel(T, '#181421', new T.BoxGeometry(1, 1, .18));
-    const base = panel(T, '#241a33', new T.BoxGeometry(1, 1, .27));
-    const light = panel(T, '#be91ff');
+    const chassis = panel(T, '#35303e', new T.BoxGeometry(1, 1, .14));
     const wall = panel(T, '#fff');
-    wall.material.map = texture(T, 640, 480, (ctx, w, h) => {
-        const falloff = ctx.createRadialGradient(w * .5, h * .58, 10, w * .5, h * .54, h * .67);
-        falloff.addColorStop(0, '#221730'); falloff.addColorStop(.6, '#0c0912'); falloff.addColorStop(1, '#000');
-        ctx.fillStyle = falloff;
+    wall.material.map = texture(T, 960, 640, (ctx, w, h) => {
+        const floor = h * .91;
+        ctx.fillStyle = '#100f14';
         ctx.fillRect(0, 0, w, h);
-        ctx.strokeStyle = '#8355ad2e';
-        const seam = h * .81;
-        ctx.beginPath(); ctx.moveTo(0, seam); ctx.lineTo(w, seam); ctx.stroke();
-        for (let i = -5; i <= 5; i++) {
-            ctx.beginPath(); ctx.moveTo(w * .5 + i * 29, seam); ctx.lineTo(w * .5 + i * 118, h); ctx.stroke();
+        for (let y = 0; y < floor; y += 117) {
+            for (let x = -120; x < w; x += 241) {
+                const left = x + (y % 2) * 83;
+                const tone = 26 + Math.round(7 * Math.sin(x * .024 + y));
+                ctx.fillStyle = `rgb(${tone}, ${tone - 1}, ${tone + 5})`;
+                ctx.fillRect(left + 2, y + 2, 237, 113);
+                ctx.fillStyle = '#90879c20';
+                ctx.fillRect(left + 2, y + 2, 237, 1);
+                for (const inset of [11, 227]) {
+                    ctx.fillStyle = '#0e0c12';
+                    ctx.beginPath();
+                    ctx.arc(left + inset, y + 12, 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
         }
+        for (let i = 0; i < 9500; i++) {
+            const x = (i * 193 + i * i * 7) % w;
+            const y = (i * 63 + i * i * 13) % floor;
+            ctx.fillStyle = i % 2 ? '#d5c7ea11' : '#00000029';
+            ctx.fillRect(x, y, 1 + i % 3, 1);
+        }
+        ctx.fillStyle = '#08070b';
+        ctx.fillRect(0, floor, w, h - floor);
+        ctx.fillStyle = '#665a733c';
+        ctx.fillRect(0, floor, w, 2);
+        const light = ctx.createRadialGradient(w * .60, h * .43, h * .08, w * .56, h * .48, h * .75);
+        light.addColorStop(0, '#7438a750');
+        light.addColorStop(.55, '#46245e23');
+        light.addColorStop(1, '#000a');
+        ctx.fillStyle = light;
+        ctx.fillRect(0, 0, w, h);
     });
-    root.add(wall, stem, base, chassis, light);
+    const status = panel(T, '#b88aff');
+    figure.pose('wall');
+    figure.man.rotation.y = .10;
+    root.add(wall, chassis, status, figure.man);
     return {
-        root,
+        root, figure,
         fit(place, w, h, phone, [x, y, width, height]) {
-            const border = phone ? 14 : 33, stemHeight = phone ? 49 : 72;
-            const bottom = y + height * .5;
-            place(wall, w / 2, h / 2, w * 1.23, h * 1.1, WALL_Z);
-            place(chassis, x, y + 4, width + border, height + border + 9, -.31);
-            place(stem, x, bottom + stemHeight * .60, width * .17, stemHeight, -.27);
-            place(base, x, bottom + stemHeight + 10, width * .47, phone ? 11 : 18, -.22);
-            place(light, x + width * .444, bottom + border * .40 + 5, phone ? 13 : 23, 2, -.23);
+            const border = phone ? 12 : 23;
+            place(wall, w / 2, h / 2, w * 1.17, h * 1.04, WALL_Z);
+            place(chassis, x, y + 2, width + border, height + border + 4, -.31);
+            place(status, x + width * .43, y + height * .5 + border * .37, phone ? 10 : 19, 2, -.19);
+            const size = phone ? Math.min(.41, w / h * .90) : .98;
+            place(figure.man, phone ? w * .24 : w * .22, h * (phone ? .889 : .846), 1, 1, WALL_Z + size * .34);
+            figure.man.scale.setScalar(size);
         },
     };
 }

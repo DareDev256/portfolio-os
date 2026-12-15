@@ -1,6 +1,6 @@
 import { RoundedBoxGeometry } from '../studio/vendor/RoundedBoxGeometry.js';
 import { mergeGeometries } from '../studio/vendor/BufferGeometryUtils.js';
-import { buildBody, stride } from '../studio/rig.js';
+import { buildBody } from '../studio/rig.js';
 
 export function makeProps(T) {
     const group = () => new T.Group();
@@ -31,7 +31,6 @@ export function makeProps(T) {
         g.fillRect(0, 0, 64, 64);
         return new T.CanvasTexture(c);
     }
-    const aura = glowTexture([[0, '#e9ccff'], [.22, '#b866ffb5'], [1, '#8a28ff00']]);
     const contact = glowTexture([[0, '#64279e68'], [.28, '#431d6c43'], [1, '#2a124000']]);
 
     function blob() {
@@ -41,37 +40,17 @@ export function makeProps(T) {
         return mesh;
     }
 
-    const violet = flat('#f4d7ff'), silhouette = lit('#0c0714', '#0b0312'), darkJoint = lit('#10091c', '#080310');
-    const visor = lit('#0a080f');
-    const yellow = flat('#ffe342');
-    function robot() {
-        const rig = buildBody(T, RoundedBoxGeometry, {
-            body: silhouette, visor, steel: darkJoint,
-        }, violet);
-        const { a, head } = rig;
-        a.name = 'Shadow robot';
-        rig.belt.material = darkJoint;
-        rig.bulb.material = silhouette;
-        for (const x of [-.08, .08]) {
-            const sprite = new T.Sprite(new T.SpriteMaterial({
-                map: aura, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-            }));
-            sprite.position.set(x, -.005, .252);
-            sprite.scale.setScalar(.19);
-            head.add(sprite);
-        }
-        return { root: a, head, step: (phase, amount) => stride(rig, phase, amount) };
-    }
-
-    function helperBot() {
-        const { root } = robot();
-        root.updateMatrixWorld(true);
+    const violet = flat('#e9bfff'), silhouette = lit('#210f37');
+    const visor = lit('#0a080f'), darkJoint = lit('#171027');
+    function bake(object) {
+        object.updateMatrixWorld(true);
         const pieces = [];
-        root.traverse((mesh) => {
+        const inverse = object.matrixWorld.clone().invert();
+        object.traverse((mesh) => {
             if (!mesh.isMesh) return;
             const source = mesh.geometry;
             const part = source.index ? source.toNonIndexed() : source.clone();
-            part.applyMatrix4(mesh.matrixWorld);
+            part.applyMatrix4(inverse.clone().multiply(mesh.matrixWorld));
             part.deleteAttribute('uv');
             const color = mesh.material.color;
             const colors = new Float32Array(part.attributes.position.count * 3);
@@ -81,7 +60,57 @@ export function makeProps(T) {
         });
         const geometry = mergeGeometries(pieces);
         pieces.forEach((part) => part.dispose());
-        return new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, emissive: '#080411' }));
+        const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, emissive: '#0c0516' });
+        material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+                #include <emissivemap_fragment>
+                totalEmissiveRadiance += diffuseColor.rgb * smoothstep(.48, .85, diffuseColor.b) * .45;
+            `);
+        };
+        return new T.Mesh(geometry, material);
+    }
+    const body = () => buildBody(T, RoundedBoxGeometry, { body: silhouette, visor, steel: darkJoint }, violet);
+    function robot() {
+        const rig = body();
+        const { a: root, head, bulb } = rig;
+        root.name = 'Shadow robot';
+        const antenna = head.children.at(-2);
+        head.remove(bulb, antenna);
+        root.remove(head, ...rig.arms);
+        const chassis = bake(root);
+        root.clear();
+        const face = bake(head);
+        head.clear();
+        head.add(face);
+        const bob = new T.Group();
+        bob.position.y = .20;
+        antenna.position.y -= .20;
+        bulb.position.y -= .20;
+        bob.add(antenna, bulb);
+        const aerial = bake(bob);
+        bob.clear();
+        bob.add(aerial);
+        head.add(bob);
+        root.add(chassis, head);
+        rig.arms.forEach((arm) => {
+            const shell = bake(arm);
+            arm.clear();
+            arm.add(shell);
+            root.add(arm);
+        });
+        return {
+            root,
+            animate(yaw, sway, reach) {
+                head.rotation.y = yaw;
+                bob.rotation.z = sway;
+                rig.arms[0].rotation.x = -reach;
+                rig.arms[1].rotation.x = -.62 * reach;
+            },
+        };
+    }
+
+    function helperBot() {
+        return bake(body().a);
     }
 
     function keyboard() {
@@ -114,7 +143,7 @@ export function makeProps(T) {
         return { root, update };
     }
 
-    async function buildBay() {
+    function buildBay() {
         const root = group();
         const base = lit('#201a2b', '#0c0911');
         box(root, base, 2.08, .17, .80, 0, .085, .05, .02);
@@ -135,23 +164,6 @@ export function makeProps(T) {
         map.colorSpace = T.SRGBColorSpace;
         add(root, new T.PlaneGeometry(2.07, .087), new T.MeshBasicMaterial({ map }), 0, .116, .455);
 
-        const art = await new T.TextureLoader().loadAsync('/assets/gate/proto01.webp');
-        art.colorSpace = T.SRGBColorSpace;
-        const height = 1.72, width = height * art.image.width / art.image.height;
-        const card = group();
-        card.position.set(0, .25 + height / 2, .065);
-        card.rotation.y = -.12;
-        const display = new T.MeshBasicMaterial({ map: art, toneMapped: false });
-        display.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-                #include <map_fragment>
-                float line = .5 + .5 * cos(vMapUv.y * 1150.);
-                diffuseColor.rgb *= .86 + .14 * line;
-            `);
-        };
-        add(card, new T.PlaneGeometry(width + .034, height + .034), yellow, 0, 0, 0);
-        add(card, new T.PlaneGeometry(width, height), display, 0, 0, .006);
-        root.add(card);
         return root;
     }
 
@@ -184,7 +196,20 @@ export function makeProps(T) {
             box(root, frame, .14, .56, .16, x, .60, .17, .02);
             ball(root, edge, .10, x, 2.14, -.42);
         }
-        return root;
+        // All chair pieces are static and share one of three surfaces.
+        const throne = group();
+        root.updateMatrixWorld(true);
+        for (const material of [frame, cushion, edge]) {
+            const parts = root.children.filter((mesh) => mesh.material === material).map((mesh) => {
+                const source = mesh.geometry;
+                const part = source.index ? source.toNonIndexed() : source.clone();
+                source.dispose();
+                return part.applyMatrix4(mesh.matrixWorld);
+            });
+            throne.add(new T.Mesh(mergeGeometries(parts), material));
+            parts.forEach((part) => part.dispose());
+        }
+        return throne;
     }
     return { blob, robot, helperBot, keyboard, buildBay, throne, chair };
 }

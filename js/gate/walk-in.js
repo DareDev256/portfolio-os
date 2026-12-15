@@ -5,9 +5,23 @@ export function dissolve(material, visibility, energy = { value: 0 }) {
     material.onBeforeCompile = (shader, renderer) => {
         compile.call(material, shader, renderer);
         Object.assign(shader.uniforms, { gateReveal: visibility, gateEnergy: energy });
+        if (visibility.floor) {
+            shader.uniforms.gateFloor = visibility.floor;
+            shader.vertexShader = 'varying float gateWorldY;\n' + shader.vertexShader.replace('#include <project_vertex>', `
+                #include <project_vertex>
+                vec4 gatePosition = vec4(transformed, 1.);
+                #ifdef USE_INSTANCING
+                    gatePosition = instanceMatrix * gatePosition;
+                #endif
+                gateWorldY = (modelMatrix * gatePosition).y;
+            `);
+            shader.fragmentShader = 'varying float gateWorldY; uniform float gateFloor;\n' + shader.fragmentShader;
+        }
+        const floorClip = visibility.floor ? 'if (gateWorldY < gateFloor) discard;' : '';
         shader.fragmentShader = 'uniform float gateReveal, gateEnergy;\n'
             + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
                 #include <clipping_planes_fragment>
+                ${floorClip}
                 vec2 tile = floor(gl_FragCoord.xy / 3.);
                 float tileRank = fract(52.9829189 * fract(dot(tile, vec2(.06711056, .00583715))));
                 if (tileRank >= gateReveal && gateReveal < 1.) discard;
@@ -17,7 +31,7 @@ export function dissolve(material, visibility, energy = { value: 0 }) {
                     gl_FragColor.rgb += gateEnergy * vec3(.39, .105, .79);
             `);
     };
-    material.customProgramCacheKey = () => `${key}-gate-dissolve`;
+    material.customProgramCacheKey = () => `${key}-gate-dissolve${visibility.floor ? '-floor' : ''}`;
     material.needsUpdate = true;
 }
 
@@ -57,48 +71,71 @@ export function makeAura(T) {
     const points = new T.Points(geometry, material);
     points.frustumCulled = false;
     root.add(points);
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 64;
-    const ctx = canvas.getContext('2d');
-    const cloud = ctx.createRadialGradient(32, 32, 2, 32, 32, 31);
-    cloud.addColorStop(0, '#12091ee0');
-    cloud.addColorStop(.37, '#1f10339c');
-    cloud.addColorStop(.72, '#22113940');
-    cloud.addColorStop(1, '#12051d00');
-    ctx.fillStyle = cloud;
-    ctx.fillRect(0, 0, 64, 64);
-    const map = new T.CanvasTexture(canvas);
-    map.colorSpace = T.SRGBColorSpace;
-    const smoke = Array.from({ length: 7 }, (_, i) => {
-        const sprite = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false }));
-        root.add(sprite);
-        return { sprite, offset: i / 7 };
+    // The ten soft puffs are a single point draw, even during overlapping entrances.
+    const smokeGeometry = new T.BufferGeometry();
+    smokeGeometry.setAttribute('position', new T.Float32BufferAttribute(
+        Array.from({ length: 10 }, (_, i) => [i / 10, i * 2.39996, (i % 3) / 3]).flat(), 3));
+    const smokeMaterial = new T.ShaderMaterial({
+        uniforms: material.uniforms, transparent: true, depthWrite: false,
+        vertexShader: `
+            uniform float clock, power, pixelScale;
+            varying float alpha;
+            void main() {
+                float age = fract(clock * .74 + position.x);
+                vec3 p = vec3(cos(position.y) * (.19 + .64 * age),
+                    .04 + age * .48, sin(position.y) * (.16 + .46 * age));
+                vec4 mv = modelViewMatrix * vec4(p, 1.);
+                gl_Position = projectionMatrix * mv;
+                gl_PointSize = (29. + age * 103.) * pixelScale / max(1., -mv.z / 3.);
+                alpha = power * sin(age * 3.14159) * (.48 + .2 * position.z);
+            }`,
+        fragmentShader: `
+            varying float alpha;
+            void main() {
+                vec2 p = (gl_PointCoord - .5) * vec2(2., 2.9);
+                float edge = 1. - smoothstep(.12, .96, length(p));
+                gl_FragColor = vec4(.096, .037, .154, edge * edge * alpha);
+            }`,
     });
-    let total = 0, samples = 0, low = false;
+    const smoke = new T.Points(smokeGeometry, smokeMaterial);
+    smoke.frustumCulled = false;
+    root.add(smoke);
+    root.visible = false;
     return {
         root,
-        update(time, frameMs, active, power, pixelRatio, still) {
-            root.visible = power > .001;
+        update(time, active, power, pixelRatio, still, low = false) {
+            root.visible = !low && power > .001;
             if (!root.visible) return;
-            if (active && frameMs > 0 && !low) {
-                total += frameMs;
-                if (++samples >= 12 && total / samples > 22) low = true;
-            }
-            geometry.setDrawRange(0, low ? count / 2 : count);
             material.uniforms.clock.value = still ? 0 : time;
             material.uniforms.power.value = power;
             material.uniforms.pixelScale.value = pixelRatio;
-            for (const { sprite, offset } of smoke) {
-                sprite.visible = active && !low;
-                if (!sprite.visible) continue;
-                const age = (time * .76 + offset) % 1;
-                const angle = offset * Math.PI * 8;
-                sprite.position.set(Math.cos(angle) * (.15 + .62 * age), .045 + .26 * age, Math.sin(angle) * (.15 + .48 * age));
-                sprite.scale.set(.31 + .62 * age, .18 + .34 * age, 1);
-                sprite.material.opacity = Math.sin(age * Math.PI) * power * .78;
-            }
+            smoke.visible = active;
         },
-        get low() { return low; },
+    };
+}
+
+export function makeRise(T, root, height, reveal = { value: 1 }, energy = { value: 0 }) {
+    const aura = makeAura(T);
+    const landing = new T.Vector3();
+    reveal.floor ??= { value: -100 };
+    root.add(aura.root);
+    return {
+        root: aura.root, reveal, energy,
+        update(actor, elapsed, delay, pixelRatio, still, low) {
+            const t = still ? 1 : Math.min(1, Math.max(0, (elapsed - delay) / .62));
+            const reach = T.MathUtils.smoothstep(t, 0, 1);
+            actor.visible = t > 0;
+            reveal.floor.value = t < 1 ? actor.getWorldPosition(landing).y - .004 : -100;
+            actor.position.y -= height * (1 - reach) * actor.scale.y;
+            reveal.value = T.MathUtils.smoothstep(t, .025, .93);
+            const power = Math.sin(t * Math.PI);
+            energy.value = power * (.85 + .15 * Math.sin(elapsed * 62));
+            aura.root.position.copy(actor.position);
+            aura.root.position.y += height * (1 - reach) * actor.scale.y;
+            aura.root.scale.copy(actor.scale);
+            aura.update(elapsed, true, power, pixelRatio, still, low);
+            return t;
+        },
     };
 }
 

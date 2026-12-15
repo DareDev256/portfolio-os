@@ -45,7 +45,7 @@ export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
     .map((project) => ({ ...project, clip: WORK_CLIPS[project.id] }));
 
 export const STYLE = [
-    ['j4', 'Black Cat 4s'], ['timbs', 'Timbs'],
+    ['j4', 'Black Cat 4s'],
     ['stand', 'On his feet'], ['seated', 'In the chair'],
     ['lean', 'Lean in'], ['crouch', 'Crouch'],
 ];
@@ -59,7 +59,6 @@ export const PHOTO_SHOTS = [
 ];
 export const ROOF = 'https://rooftop.jamesdare.com';
 export const THRONE = {
-    scene: 'The Throne',
     what: 'After hours the director takes the other chair. Every agent on this set answers to one person.',
     call: 'Arise.',
 };

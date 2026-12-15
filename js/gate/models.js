@@ -98,16 +98,13 @@ export function makeModels(T) {
         for (const mesh of meshes) style(mesh, { scale: mesh.getWorldScale(v()).x, width: .002, emission: .35 });
         const mixer = new T.AnimationMixer(root);
         const actions = new Map(gl.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
-        let active, queue = [];
-        function play(name, held = false) {
+        const habits = [['lie', 6.5], ['sit', 3.8], ['happy', 0]];
+        let active, queue = [], idleFor = 0, habit = 0, hold = 0;
+        function play(name) {
             const next = actions.get(name);
             if (!next) return;
             next.reset().setLoop(name === 'idle' ? T.LoopRepeat : T.LoopOnce, Infinity);
             next.clampWhenFinished = true;
-            if (held) {
-                next.time = next.getClip().duration;
-                next.paused = true;
-            }
             if (active && active !== next) next.crossFadeFrom(active, .24, false);
             next.play();
             active = next;
@@ -115,7 +112,11 @@ export function makeModels(T) {
         mixer.addEventListener('finished', ({ action }) => {
             if (action !== active) return;
             const next = queue.shift();
-            play(next ?? 'idle');
+            if (next) play(next);
+            else if (!hold) {
+                idleFor = 0;
+                play('idle');
+            }
         });
         play('idle');
         mixer.update(0);
@@ -131,10 +132,28 @@ export function makeModels(T) {
         return {
             group, bounds,
             greet() {
+                hold = 0;
+                idleFor = 0;
                 queue = TAP_SEQUENCE.slice(1);
                 play(TAP_SEQUENCE[0]);
             },
-            update(dt) { mixer.update(dt); },
+            update(dt) {
+                mixer.update(dt);
+                if (hold && active.time >= active.getClip().duration) {
+                    hold = Math.max(0, hold - dt);
+                    if (!hold) play('idle');
+                }
+                if (active === actions.get('idle')) {
+                    idleFor += dt;
+                    if (idleFor >= 14 + habit * 3) {
+                        const [clip, pause] = habits[habit];
+                        habit = (habit + 1) % habits.length;
+                        hold = pause;
+                        idleFor = 0;
+                        play(clip);
+                    }
+                }
+            },
         };
     }
 
@@ -154,7 +173,7 @@ export function makeModels(T) {
         root.scale.multiplyScalar(height * .97 / wp('HeadTop_End').y);
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
-        const reveal = { value: 1 }, energy = { value: 0 };
+        const reveal = { value: 1, floor: { value: -100 } }, energy = { value: 0 };
         const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .62 : .43, energy, ...(hood ? { line: '#7a35d6', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
@@ -231,12 +250,20 @@ export function makeModels(T) {
         }
         const feet = sides.map(([, sign]) => v(sign * .116 + hips.x, fy, hips.z + .02));
         const poses = {};
-        for (const name of ['stand', 'shootUp', 'crouch', 'seated', 'lean', 'throne']) {
+        for (const name of ['stand', 'shootUp', 'crouch', 'seated', 'lean', 'throne', 'wall']) {
             reset();
             if (['seated', 'lean', 'throne'].includes(name)) {
                 drop(.71);
                 leg('Left', v(hx * 1.6, .35, .40), v(0, 1, .4), v(.25, -.15, 1));
                 leg('Right', v(-hx * 1.6, .35, .40), v(0, 1, .4), v(-.25, -.15, 1));
+            }
+            if (name === 'wall') {
+                drop(hipY - .045);
+                B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').add(v(-.034, 0, .045))));
+                aim(B.Spine, B.Spine1, v(.065, 1, -.29));
+                aim(B.Neck, B.Head, v(.08, 1, .08));
+                leg('Right', v(-.125, fy, .145), v(-.12, 0, 1), v(-.18, -.57, 1));
+                leg('Left', v(.16, .39, -.30), v(.31, 0, 1), v(.10, 1, .21));
             }
             if (name === 'crouch') {
                 drop(hipY * .43);
@@ -290,6 +317,13 @@ export function makeModels(T) {
                     v(sign * .13, 0, 1), v(sign * .10, -.57 - lift * .47 * weight, 1));
             }
             pockets();
+        };
+        figure.breathe = (time) => {
+            const breath = Math.sin(time * 1.55);
+            B.Spine1?.rotateX(breath * .014);
+            B.Spine2?.rotateZ(Math.sin(time * .94) * .009);
+            B.Head?.rotateY(Math.sin(time * .82) * .039);
+            B.Head?.rotateZ(Math.sin(time * 1.17) * .016);
         };
         figure.pose('stand');
         return figure;

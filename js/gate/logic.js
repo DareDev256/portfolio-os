@@ -1,12 +1,17 @@
 export const TABS = [
-    ['home', 'Home'], ['work', 'Work'], ['crew', 'Crew'], ['computer', 'Computer'],
-    ['passion', 'Passion'], ['photo', 'Photo'], ['contact', 'Contact'], ['build', 'Build'],
+    ['home', 'Home'], ['work', 'Work'], ['crew', 'Crew'], ['contact', 'Contact'], ['build', 'Build'],
 ];
-export const CHARACTER_TABS = [['style', 'Style'], ['moves', 'Moves'], ['on-set', 'On Set']];
+export const SETTINGS_SCENES = [
+    ['style', 'Style'], ['moves', 'Moves'], ['photo', 'Photo'], ['on-set', 'The Throne'], ['computer', 'Computer'],
+];
+const SCENES = new Set([...TABS, ...SETTINGS_SCENES].map(([id]) => id));
+SCENES.add('passion');
+const ALIASES = { onset: 'on-set', 'the-throne': 'on-set', throne: 'on-set', resume: 'contact', 'résumé': 'contact' };
 
 export function tabId(value) {
     const id = String(value ?? '').trim().toLowerCase().replace(/^#\/?/, '').replace(/\s+/g, '-');
-    return id === 'onset' ? 'on-set' : [...TABS, ...CHARACTER_TABS].find(([key]) => key === id)?.[0] ?? 'home';
+    if (SCENES.has(id)) return id;
+    return Object.hasOwn(ALIASES, id) ? ALIASES[id] : 'home';
 }
 
 export function wrapIndex(index, length) {
@@ -31,10 +36,33 @@ export function spring(channel, target, dt, rate = 12) {
     return channel.value;
 }
 
+export function frameBudget() {
+    const intervals = [];
+    let total = 0, average = 0, low = false;
+    return {
+        sample(ms) {
+            if (ms <= 0 || low) return;
+            intervals.push(ms);
+            total += ms;
+            while (total - intervals[0] >= 1000) total -= intervals.shift();
+            if (total >= 1000) {
+                average = total / intervals.length;
+                low = average > 22;
+            }
+        },
+        reset() {
+            intervals.length = 0;
+            total = 0;
+        },
+        get average() { return average; },
+        get low() { return low; },
+    };
+}
+
 export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
     const large = ['work', 'computer'].includes(tab);
-    const x = (tab === 'work' && !phone ? .612 : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
+    const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
         const top = (tab === 'work' ? Math.min(h * .389, 330) : tab === 'computer' ? h * .244 : 148) + safeTop;
         const fraction = tab === 'contact' ? .48 : tab === 'home' ? .38 : tab === 'photo' ? .23 : tab === 'work' ? .46 : large ? .43 : .33;

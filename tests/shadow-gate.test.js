@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { TABS, tabId, wrapIndex, swipeDirection, windowPose, spring, activityRows, relativeAge } from '../js/gate/logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, spring, frameBudget, activityRows, relativeAge } from '../js/gate/logic.js';
 import { PROJECTS } from '../js/gate/content.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
 import { existsSync } from 'node:fs';
 
 describe('Shadow Gate navigation', () => {
-    it('shows eight tabs and resolves the hidden destinations from old links', () => {
+    it('shows five tabs and resolves the hidden destinations from old links', () => {
         expect(TABS.map(([id]) => id)).toEqual([
-            'home', 'work', 'crew', 'computer', 'passion', 'photo', 'contact', 'build',
+            'home', 'work', 'crew', 'contact', 'build',
         ]);
-        expect(['#work', 'On Set', '#onset', '#style', '#/moves', 'BUILD', '#unknown'].map(tabId))
-            .toEqual(['work', 'on-set', 'on-set', 'style', 'moves', 'build', 'home']);
+        expect(SETTINGS_SCENES.map(([id]) => id)).toEqual(['style', 'moves', 'photo', 'on-set', 'computer']);
+        expect(['#photo', '#computer', '#passion', '#work', 'On Set', '#onset', '#style', '#/moves', 'BUILD', '#unknown'].map(tabId))
+            .toEqual(['photo', 'computer', 'passion', 'work', 'on-set', 'on-set', 'style', 'moves', 'build', 'home']);
     });
 
     it('wraps in either direction and distinguishes horizontal swipes', () => {
@@ -38,10 +39,10 @@ describe('Shadow Gate window', () => {
         const home = windowPose('home', 1584, 990);
         const work = windowPose('work', 1584, 990);
         expect(work[0]).toBeGreaterThan(792);
-        expect(windowPose('computer', 1584, 990)[0]).toBe(792);
+        expect(windowPose('computer', 1584, 990)[0]).toBeGreaterThan(792);
         expect(work[2]).toBeGreaterThan(home[2]);
         expect(work[3]).toBeGreaterThan(home[3]);
-        for (const [tab] of TABS) {
+        for (const [tab] of [...TABS, ...SETTINGS_SCENES]) {
             const [x, y, w, h, turn] = windowPose(tab, 390, 844);
             expect(x).toBe(195);
             expect(turn).toBe(0);
@@ -49,6 +50,21 @@ describe('Shadow Gate window', () => {
             expect(y - h / 2).toBeGreaterThan(112);
             expect(y + h / 2).toBeLessThan(750);
         }
+    });
+
+    it('drops effects after a sustained slow second, and keeps the downgrade after a pause', () => {
+        const budget = frameBudget();
+        for (let i = 0; i < 80; i++) budget.sample(16);
+        budget.sample(90);
+        expect(budget.low).toBe(false);
+        budget.reset();
+        for (let i = 0; i < 39; i++) budget.sample(25);
+        expect(budget.low).toBe(false);
+        budget.sample(25);
+        expect(budget.average).toBe(25);
+        expect(budget.low).toBe(true);
+        budget.reset();
+        expect(budget.low).toBe(true);
     });
 
     it('springs in either direction and can retarget in flight', () => {

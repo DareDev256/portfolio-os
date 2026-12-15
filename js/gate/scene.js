@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeModels } from './models.js';
 import { makeProps } from './props.js';
-import { spring, windowPose } from './logic.js';
-import { dissolve, makeAura } from './walk-in.js';
+import { frameBudget, spring, windowPose } from './logic.js';
+import { dissolve, makeAura, makeRise } from './walk-in.js';
 
 const TRAVEL = 10;
 const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
@@ -40,23 +40,25 @@ export function createScene(canvas, reduce, walkIn) {
     const helper = props.helperBot();
     const crewSlots = [knightSlot, ...shades.map(({ root }) => root), helper];
     const floorMarks = crewSlots.map(() => props.blob());
-    const crewRise = { value: 0, velocity: 0 };
+    const crewRise = crewSlots.map((_, i) => makeRise(T, world, i ? 1.22 : .85, { value: walkIn ? 0 : 1 }));
     const fade = { value: walkIn ? 0 : 1 };
-    const crewLights = shades.map(() => {
-        const light = new T.PointLight('#cba7ff', 0, 1.7, 2);
-        light.visible = false;
-        world.add(light);
-        return light;
-    });
+    const budget = frameBudget();
+    let crewAt = null, castReady = false, patrolTime = 0;
+    let buildAt = null, welding = null;
+    let gazeX = null;
     const keyboard = props.keyboard();
     const aura = makeAura(T);
     const faded = new WeakSet();
-    function fadeCompany(group) {
+    function fadeCompany(group, reveal = fade, energy) {
         group.traverse(({ material }) => {
             if (!material || faded.has(material)) return;
             faded.add(material);
-            dissolve(material, fade);
+            dissolve(material, reveal, energy);
         });
+    }
+    function fadeCrew(group, index) {
+        const { reveal, energy } = crewRise[index];
+        fadeCompany(group, reveal, energy);
     }
     let walkPending = walkIn, walkingAt = null, arrivedAt = null;
     function skipWalk() {
@@ -68,11 +70,11 @@ export function createScene(canvas, reduce, walkIn) {
     const knightDesk = new T.Group();
     cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
     jamesSlot.add(aura.root);
-    fadeCompany(keyboard.root);
+    fadeCrew(keyboard.root, 0);
     fadeCompany(dogContact);
-    shades.forEach(({ root }) => fadeCompany(root));
+    shades.forEach(({ root }, i) => fadeCrew(root, i + 1));
     world.add(...shades.map((robot) => robot.root), helper, ...floorMarks);
-    fadeCompany(helper);
+    fadeCrew(helper, 3);
     knightSlot.add(knightDesk);
     knightDesk.add(keyboard.root);
     keyboard.root.position.set(.009, .267, .205);
@@ -94,10 +96,57 @@ export function createScene(canvas, reduce, walkIn) {
         return { x: width * (.5 + marker.x * .5), y: height * (.5 - marker.y * .5) };
     }
 
+    // Only materialize the slit while the visitor is exploring the dark left wing.
+    let rift;
+    const riftPlane = new T.Plane(new T.Vector3(0, 0, 1));
+    const riftHit = new T.Vector3();
+    function placeRift(time, viewX) {
+        if (!rift && !free) return;
+        if (!rift) {
+            const material = new T.ShaderMaterial({
+                transparent: true, depthWrite: false,
+                uniforms: { clock: { value: 0 } },
+                vertexShader: `
+                    varying vec2 slit;
+                    void main() {
+                        slit = uv * 2. - 1.;
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+                    }`,
+                fragmentShader: `
+                    uniform float clock;
+                    varying vec2 slit;
+                    void main() {
+                        float y = slit.y;
+                        float x = abs(slit.x - .26 * sin(y * 7. + clock * .8) - .14 * y);
+                        float edge = 1. - smoothstep(.28, 1., abs(y));
+                        float core = exp(-x * 37.) * edge;
+                        float glow = exp(-x * 5.) * edge;
+                        gl_FragColor = vec4(.47, .20, .89, core * .66 + glow * .13);
+                    }`,
+            });
+            rift = new T.Mesh(new T.PlaneGeometry(.40, .87), material);
+            world.add(rift);
+        }
+        at(rift, phone ? .17 : .19, .55, -.75, phone ? .68 : .94);
+        rift.position.x -= TRAVEL;
+        rift.visible = free && Math.abs(viewX + TRAVEL) < 4;
+        rift.material.uniforms.clock.value = reduce ? 0 : time;
+    }
+    function hitRift(x, y) {
+        if (!rift?.visible) return false;
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        riftPlane.constant = -rift.position.z;
+        if (!ray.ray.intersectPlane(riftPlane, riftHit)) return false;
+        return Math.abs(riftHit.x - rift.position.x) < .26 * rift.scale.x &&
+            Math.abs(riftHit.y - rift.position.y) < .49 * rift.scale.y;
+    }
+
     const throneBounds = new T.Box3(), screen = new T.Vector3();
     function crewMarkers() {
-        if (tab !== 'crew' || free || crewRise.value < .68) return [];
-        return floorMarks.map((floor) => {
+        if (tab !== 'crew' || free || crewAt === null || !cast.visible) return [];
+        return floorMarks.map((floor, i) => {
+            if (!reduce && lastT - crewAt < i * .25 + .62) return null;
             screen.copy(floor.position);
             screen.y -= .08;
             screen.z += .14;
@@ -162,7 +211,7 @@ export function createScene(canvas, reduce, walkIn) {
     const photoTarget = new T.Vector3(), photoCamera = new T.Vector3(), target = new T.Vector3();
     let placed = false, viewPlaced = false;
     let free = false, tab = 'home', photoShot = 'main';
-    let knight, current, original, dog, monarch, move, handUniforms, styleChair;
+    let knight, current, dog, seatedJames, throneRise, throneAt, move, handUniforms, styleChair;
     let pose = 'stand', fromPose = pose, poseAt = 0, lastT = 0, photoOffset = 0;
     const cache = new Map();
 
@@ -173,7 +222,6 @@ export function createScene(canvas, reduce, walkIn) {
         }));
         return cache.get(key);
     }
-    const getMonarch = () => once('monarch', () => models.james('monarch', 1.66));
 
     function fitSlots(dt) {
         const frame = frames[tab] ?? frames.home;
@@ -213,8 +261,8 @@ export function createScene(canvas, reduce, walkIn) {
         dogContact.position.y -= .009;
         dogContact.scale.set(phone ? .43 : .67, phone ? .64 : .95, 1);
 
-        if (stage.build) at(stage.build, phone ? .265 : .235, phone ? .817 : .789, -.22, phone ? .41 : .87);
-        if (stage.throne) at(stage.throne, phone ? .5 : .415, phone ? .872 : .827, 0, phone ? .57 : .97);
+        if (stage.build) at(stage.build.root, phone ? .31 : .235, phone ? .817 : .789, -.22, phone ? .41 : .87);
+        if (stage.throne) at(stage.throne, phone ? .5 : .415, phone ? .872 : .827, 0, phone ? .48 : .97);
         if (stage.throne) stage.throne.position.x -= TRAVEL;
         if (stage.photo) {
             const photoScale = phone ? Math.min(.66, camera.aspect * 1.46) : 1;
@@ -303,12 +351,12 @@ export function createScene(canvas, reduce, walkIn) {
 
     const load = Promise.allSettled([
         models.james('james-j4', 1.62, true, true).then((figure) => {
-            current = original = figure;
+            current = figure;
             figure.reveal.value = walkPending ? 0 : 1;
             jamesSlot.add(figure.man);
         }),
         models.prop('piknight', 1.10, true, { rim: .76, emission: .44, animate: flexHands }).then((figure) => {
-            fadeCompany(figure);
+            fadeCrew(figure, 0);
             knight = figure;
             knightDesk.add(figure);
         }),
@@ -319,51 +367,75 @@ export function createScene(canvas, reduce, walkIn) {
         }),
         models.optional('/assets/gate/shadowbot.glb', 1.53).then((gl) => {
             if (!gl) return;
-            // Caution edges while the site is under construction: a yellow back-face hull per mesh.
-            const bodies = [];
-            gl.scene.updateMatrixWorld(true);
-            gl.scene.traverse((o) => { if (o.isMesh) bodies.push(o); });
-            bodies.forEach((o) => {
-                const width = .012 / o.getWorldScale(new T.Vector3()).x;
-                const edge = new T.MeshBasicMaterial({ color: '#ffd400', side: T.BackSide, toneMapped: false });
-                edge.onBeforeCompile = (shader) => {
-                    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${width.toFixed(6)};`);
-                };
-                edge.customProgramCacheKey = () => `gate-caution-${width.toFixed(6)}`;
-                const hull = new T.Mesh(o.geometry, edge);
-                hull.name = 'caution';
-                o.add(hull);
-            });
-            gl.scene.traverse((mesh) => {
-                if (!mesh.isMesh || mesh.name === 'caution' || !mesh.material.map) return;
-                const { map } = mesh.material;
-                mesh.material.dispose();
-                const shade = new T.MeshStandardMaterial({ map, roughness: .9 });
-                shade.onBeforeCompile = (shader) => {
-                    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-                        #include <emissivemap_fragment>
-                        float violet = smoothstep(.027, .18, diffuseColor.b - diffuseColor.g);
-                        totalEmissiveRadiance += violet * vec3(.84, .17, 1.65);
-                    `).replace('#include <dithering_fragment>', `
-                        #include <dithering_fragment>
-                        float shadow = smoothstep(-.62, .8, normalize(vNormal).x);
-                        gl_FragColor.rgb *= mix(.36, 1., shadow);
-                    `);
-                };
-                mesh.material = shade;
-            });
-            fadeCompany(gl.scene);
+            // Each actor needs its own material uniforms so its entrance can run independently.
+            const actors = [gl.scene, gl.scene.clone(true)];
             shades.forEach((robot, i) => {
-                // Keep two independently animated slots with an override as well.
-                const object = i ? gl.scene.clone(true) : gl.scene;
+                const object = actors[i];
+                object.updateMatrixWorld(true);
+                const motion = { value: new T.Vector3() };
+                const bodies = [];
+                object.traverse((o) => { if (o.isMesh) bodies.push(o); });
+                bodies.forEach((mesh) => {
+                    const { map } = mesh.material;
+                    mesh.geometry.computeBoundingBox();
+                    const { min, max } = mesh.geometry.boundingBox;
+                    const midX = ((min.x + max.x) * .5).toFixed(7);
+                    const midZ = ((min.z + max.z) * .5).toFixed(7);
+                    const lowY = min.y.toFixed(7), range = (max.y - min.y).toFixed(7);
+                    // The override is one rigid mesh. Articulate its head and narrow antenna
+                    // relative to their original pivots in both the body and outline passes.
+                    const attachMotion = (material) => {
+                        const compile = material.onBeforeCompile, key = material.customProgramCacheKey();
+                        material.onBeforeCompile = (shader, renderer) => {
+                            compile.call(material, shader, renderer);
+                            shader.uniforms.gateBotMotion = motion;
+                            shader.vertexShader = 'uniform vec3 gateBotMotion;\n' + shader.vertexShader
+                                .replace('#include <project_vertex>', `
+                                    float level = (position.y - ${lowY}) / ${range};
+                                    float turn = gateBotMotion.x * smoothstep(.55, .67, level);
+                                    float cs = cos(turn), sn = sin(turn);
+                                    vec2 off = transformed.xz - vec2(${midX}, ${midZ});
+                                    transformed.xz = vec2(cs * off.x + sn * off.y, -sn * off.x + cs * off.y) + vec2(${midX}, ${midZ});
+                                    transformed.x += gateBotMotion.y * ${range} * smoothstep(.84, .99, level) * .12;
+                                    float hand = smoothstep(.12, .26, abs(position.x - ${midX}) / ${range})
+                                        * smoothstep(.23, .44, level) * (1. - smoothstep(.47, .62, level));
+                                    transformed.z += gateBotMotion.z * ${range} * .20 * hand;
+                                    transformed.y += gateBotMotion.z * ${range} * .16 * hand;
+                                    #include <project_vertex>
+                                `);
+                        };
+                        material.customProgramCacheKey = () => `${key}-gate-bot-${lowY}-${range}`;
+                    };
+                    const shade = new T.MeshStandardMaterial({ map, roughness: .9 });
+                    shade.onBeforeCompile = (shader) => {
+                        shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+                            #include <emissivemap_fragment>
+                            float violet = smoothstep(.027, .18, diffuseColor.b - diffuseColor.g);
+                            totalEmissiveRadiance += violet * vec3(.84, .17, 1.65);
+                        `).replace('#include <dithering_fragment>', `
+                            #include <dithering_fragment>
+                            float shadow = smoothstep(-.62, .8, normalize(vNormal).x);
+                            gl_FragColor.rgb *= mix(.36, 1., shadow);
+                        `);
+                    };
+                    mesh.material = shade;
+                    const width = .012 / mesh.getWorldScale(new T.Vector3()).x;
+                    const edge = new T.MeshBasicMaterial({ color: '#ffd400', side: T.BackSide, toneMapped: false });
+                    edge.onBeforeCompile = (shader) => {
+                        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${width.toFixed(6)};`);
+                    };
+                    edge.customProgramCacheKey = () => `gate-caution-${width.toFixed(6)}`;
+                    [shade, edge].forEach(attachMotion);
+                    mesh.add(new T.Mesh(mesh.geometry, edge));
+                });
+                fadeCrew(object, i + 1);
                 robot.root.clear();
                 robot.root.add(object);
-                if (!gl.animations.length) return;
-                robot.mixer = new T.AnimationMixer(object);
-                robot.mixer.clipAction(gl.animations[0]).play();
+                robot.animate = (yaw, sway, reach) => motion.value.set(yaw, sway, reach);
             });
         }),
     ]).then((results) => {
+        castReady = true;
         const rejected = results.filter((r) => r.status === 'rejected');
         rejected.forEach((r) => console.warn('Gate cast member unavailable', r.reason));
         return rejected.length === 0;
@@ -371,19 +443,22 @@ export function createScene(canvas, reduce, walkIn) {
 
     function select(next) {
         tab = next;
+        crewAt = null;
+        throneAt = null;
+        buildAt = null;
+        welding = null;
         if (next !== 'home') skipWalk();
         if (next === 'photo') photoShot = 'main';
         move = null;
         setPose('stand');
         current?.alive.face('calm');
-        if (next !== 'style') changeFit(original);
     }
 
     async function prepare(id) {
         if (id === 'work' || id === 'computer') {
             return once(id, async () => {
                 const { makeWork, makeComputer } = await import('./rooms.js');
-                const room = id === 'work' ? await makeWork(T) : makeComputer(T);
+                const room = id === 'work' ? await makeWork(T) : makeComputer(T, await models.james('james-j4', 1.62, false, true));
                 stage[id] = room;
                 room.root.position.x = TRAVEL * DESTINATION[id];
                 world.add(room.root);
@@ -400,38 +475,35 @@ export function createScene(canvas, reduce, walkIn) {
         }
         if (id === 'on-set') {
             return once(id, async () => {
-                monarch = await getMonarch();
-                stage.throne = props.throne();
-                const seat = new T.Group();
-                seat.position.set(0, -.025, .18);
-                seat.add(monarch.man);
-                monarch.pose('throne');
-                stage.throne.add(seat);
-                world.add(stage.throne);
+                seatedJames = await models.james('james-j4', 1.62, false, true);
+                const throne = props.throne();
+                throneRise = makeRise(T, world, 1.37, seatedJames.reveal, seatedJames.energy);
+                fadeCompany(throne, seatedJames.reveal, seatedJames.energy);
+                seatedJames.man.position.set(0, -.025, .18);
+                seatedJames.pose('throne');
+                throne.add(seatedJames.man);
+                stage.throne = throne;
+                throne.visible = false;
+                world.add(throne);
             });
         }
         if (id === 'build') {
             return once(id, async () => {
-                stage.build = await props.buildBay();
-                cast.add(stage.build);
+                const { makePrototype } = await import('./prototype.js');
+                const prototype = makePrototype(T);
+                const bay = props.buildBay();
+                bay.add(prototype.root);
+                stage.build = { root: bay, update: prototype.update };
+                cast.add(bay);
             });
         }
-    }
-
-    function changeFit(figure) {
-        if (!figure || current === figure) return;
-        current?.man.removeFromParent();
-        current = figure;
-        jamesSlot.add(figure.man);
     }
 
     async function action(id, stillCurrent = () => true) {
         await load;
         if (!stillCurrent()) return;
-        if (id === 'timbs' || id === 'j4') {
-            const figure = id === 'timbs' ? await once('timbs', () => models.james('james', 1.62, true, true)) : original;
-            if (stillCurrent()) changeFit(figure);
-        } else if (['stand', 'crouch', 'lean', 'seated'].includes(id)) {
+        if (id === 'j4') { setPose('stand'); return; }
+        if (['stand', 'crouch', 'lean', 'seated'].includes(id)) {
             if (!styleChair && (id === 'lean' || id === 'seated')) {
                 styleChair = props.chair();
                 jamesSlot.add(styleChair);
@@ -480,67 +552,89 @@ export function createScene(canvas, reduce, walkIn) {
         if (ray.ray.intersectsBox(dogHit)) dog.greet();
     }
 
-    function placeShades(time, dt, trip, lit) {
+    function placeShades(time, trip) {
         for (const [i, robot] of shades.entries()) {
             const direction = i ? 1 : -1;
             const crossing = i ? trip > .50 && trip < .78 : trip > .24 && trip < .52;
-            const { root, head } = robot;
-            const light = crewLights[i];
+            const { root } = robot;
             root.visible = crossing || (trip <= (i ? .50 : .24) && trip > -.28);
-            light.visible = root.visible && !crossing && lit > .015;
             if (!root.visible) continue;
             if (crossing) {
                 root.position.set(i ? 6.5 : 3.75, i ? -.60 : -.95, i ? 2.62 : 2.48);
                 root.scale.setScalar(i ? .76 : .81);
                 root.rotation.y = i ? -.72 : .67;
             } else if (tab === 'build' && stage.build) {
-                root.position.copy(stage.build.position);
-                root.position.x += direction * stage.build.scale.x * .76;
-                root.position.y += stage.build.scale.y * .17;
-                root.position.z += stage.build.scale.z * .25;
-                root.scale.setScalar(stage.build.scale.x * .44);
-                root.rotation.y = -direction * .57;
+                const bay = stage.build.root;
+                const working = welding?.side === i;
+                const cycle = working ? welding.cycle : 0;
+                const reach = T.MathUtils.smoothstep(cycle, .12, .55) * (1 - T.MathUtils.smoothstep(cycle, .62, 1.22));
+                root.position.copy(bay.position);
+                root.position.x += direction * bay.scale.x * ((phone ? .66 : .78) - .20 * reach);
+                root.position.y += bay.scale.y * .17;
+                root.position.z += bay.scale.z * (.27 - .12 * reach);
+                root.scale.setScalar(bay.scale.x * .52);
+                root.rotation.y = -direction * (1.04 + .27 * reach);
+                root.rotation.z = -direction * .095 * reach;
+                robot.animate(-direction * .32 * reach, Math.sin(cycle * 13) * .2 * reach, reach);
+                shadeFoot(root, floorMarks[i + 1], .72);
+                continue;
             } else {
                 const x = phone ? (i ? .91 : .10) : (i ? .872 : .247);
-                const cx = phone ? (i ? .865 : .145) : (i ? .58 : .238);
-                const y = phone ? .745 : .71;
-                const size = phone ? .305 : .42;
-                at(root, T.MathUtils.lerp(x, cx, lit), y + lit * (phone ? .07 : .105), -.68 + lit * .95, size + .13 * lit);
-                root.rotation.y = -direction * (.30 + lit * .12);
+                at(root, x, phone ? .745 : .71, -.68, phone ? .305 : .42);
+                root.rotation.y = -direction * .30;
             }
-            if (!reduce) {
-                const base = root.position.y;
-                robot.step(time * 7.5 + i * 2, Math.sin(lit * Math.PI));
-                root.position.y = base + root.position.y + Math.sin(time * 1.2 + i) * .008;
-                head.rotation.y = Math.sin(time * .9 + i) * .18;
-                robot.mixer?.update(dt);
-            }
-            light.position.copy(root.position);
-            light.position.x -= direction * .22;
-            light.position.y += .45;
-            light.position.z += .52;
-            light.intensity = lit * 1.8;
+            root.rotation.z = 0;
+            if (!crossing && tab === 'home' && !free) {
+                patrol(robot, i, time);
+                if (!walkPending && cast.visible) shadeFoot(root, floorMarks[i + 1], fade.value * .7);
+            } else robot.animate(0, 0, 0);
         }
     }
 
-    function placeCrew(time, rise) {
-        const x = phone ? [.17, .39, .61, .82] : [.19, .30, .41, .52];
-        const scales = phone ? [.62, .36, .39, .28] : [1.21, .68, .74, .51];
+    function shadeFoot(robot, mark, opacity) {
+        mark.position.copy(robot.position);
+        mark.position.y -= .013;
+        mark.material.opacity = opacity;
+        mark.scale.set(robot.scale.x * 1.08, robot.scale.y * 1.18, 1);
+        mark.visible = opacity > .001;
+    }
+
+    function patrol(robot, i, time, radius = 1) {
+        const { root } = robot;
+        const phase = patrolTime * .43 + i * 2.6;
+        root.position.x += Math.sin(phase) * (phone ? .080 : .24) * radius;
+        root.position.z += (1 - Math.cos(phase)) * .063 * radius;
+        if (reduce || budget.low) return;
+        root.position.y += (.5 + .5 * Math.sin(patrolTime * 7.2 + i)) * .013;
+        const botX = root.position.x - camera.position.x;
+        const aim = T.MathUtils.clamp((gazeX === null ? .48 : gazeX) - botX / 2, -.55, .55);
+        const scan = Math.max(0, Math.sin(time * .59 + i * 2)) ** 18;
+        robot.animate(aim * (1 - scan) - .52 * scan, Math.sin(time * 3.4 + i) * .23, 0);
+    }
+
+    function placeCrew(time) {
+        const x = phone ? [.163, .39, .62, .84] : [.19, .30, .41, .52];
+        const scales = phone ? [.57, .32, .34, .28] : [1.21, .68, .74, .51];
         for (const [i, slot] of crewSlots.entries()) {
-            const reach = T.MathUtils.smoothstep(rise, i * .07, .97);
             const foot = floorMarks[i];
             at(slot, x[i], phone ? .809 : .777, i % 2 ? .03 : -.12, scales[i]);
+            if (i) slot.rotation.y = (1.8 - i) * .23;
+            if (i === 1 || i === 2) {
+                shades[i - 1].animate(0, 0, 0);
+                if (reduce || time - crewAt > i * .25 + .62) patrol(shades[i - 1], i - 1, time, phone ? .30 : .48);
+            }
             foot.position.copy(slot.position);
             foot.scale.set(scales[i] * .95, scales[i] * 1.12, 1);
+            const reach = crewRise[i].update(slot, time - crewAt, i * .25, renderer.getPixelRatio(), reduce, budget.low);
+            foot.visible = slot.visible;
             foot.material.opacity = reach * .84;
-            slot.visible = reach > .01;
-            slot.position.y -= (.48 + .54 * scales[i]) * (1 - reach);
-            if (i) slot.rotation.y = (1.8 - i) * .23 + (reduce ? 0 : Math.sin(time * 1.5 + i) * .045);
         }
     }
 
     function draw(time, dt, save = false, frameMs = 0) {
         lastT = time;
+        budget.sample(frameMs);
+        if (!budget.low && !reduce) patrolTime += dt;
         if (walkPending && current && walkingAt === null) walkingAt = time;
         const elapsed = walkingAt === null ? 0 : time - walkingAt;
         if (walkPending && elapsed >= 2.55) skipWalk();
@@ -553,35 +647,69 @@ export function createScene(canvas, reduce, walkIn) {
         const step = (state, target, rate) => reduce || !viewPlaced ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
         const trip = step(travel, moveTo, 4.6);
         const lit = step(crewLight, tab === 'crew' ? 1 : 0, 5);
-        const rise = step(crewRise, tab === 'crew' ? 1 : 0, 4.7);
         const inCrew = tab === 'crew';
-        fade.value = inCrew ? T.MathUtils.smoothstep(rise, .06, .85) : arrived;
+        fade.value = arrived;
         const theta = step(turns, tab === 'crew' ? -.68 : .03, 7);
         const homeCameraX = step(orbitX, orbit[0], 9), homeCameraY = step(orbitY, orbit[1], 9);
         fitSlots(dt);
 
         const viewX = TRAVEL * trip + homeCameraX;
+        placeRift(time, viewX);
         const photoVisible = !!stage.photo && Math.abs(viewX - TRAVEL) < 6.6;
         stage.photo?.setVisible(photoVisible);
-        if (stage.throne) stage.throne.visible = Math.abs(viewX + TRAVEL) < 6.6;
+        if (stage.throne) {
+            const distance = Math.abs(viewX + TRAVEL);
+            throneRise.root.visible = false;
+            stage.throne.visible = distance < 6.6;
+            if (stage.throne.visible) {
+                const still = free || tab !== 'on-set' || reduce;
+                if (!still && throneAt === null && distance < .85) throneAt = time;
+                if (!reduce) {
+                    seatedJames.pose('throne');
+                    seatedJames.breathe(time);
+                }
+                throneRise.update(stage.throne, throneAt === null ? 0 : time - throneAt, 0, renderer.getPixelRatio(), still, budget.low);
+            }
+        }
         for (const id of ['work', 'computer']) {
             if (stage[id]) stage[id].root.visible = Math.abs(viewX - TRAVEL * DESTINATION[id]) < 7.4;
         }
+        if (stage.computer?.root.visible && !reduce) {
+            const { figure } = stage.computer;
+            figure.pose('wall');
+            figure.breathe(time);
+        }
         cast.visible = Math.abs(viewX) < 6.6;
-        if (stage.build) stage.build.visible = tab === 'build';
+        if (stage.build) {
+            stage.build.root.visible = tab === 'build';
+            if (tab === 'build' && cast.visible && !free) {
+                if (buildAt === null && Math.abs(viewX) < .8) buildAt = time;
+                welding = stage.build.update(buildAt === null ? -1 : time - buildAt, reduce, budget.low);
+            }
+        }
         jamesSlot.visible = contact.visible = !inCrew;
         dogSlot.visible = dogContact.visible = !inCrew && tab !== 'build' && arrived > 0;
         knightSlot.visible = !inCrew && tab !== 'build' && arrived > 0;
-        helper.visible = tab === 'build' && !!stage.build && cast.visible;
-        if (helper.visible) {
-            at(helper, phone ? .34 : .35, phone ? .83 : .79, .14, phone ? .29 : .52);
-            helper.rotation.y = .2;
+        helper.visible = false;
+        if (inCrew) {
+            if (crewAt === null && castReady && Math.abs(viewX) < .8) crewAt = time;
+            if (crewAt !== null && cast.visible) placeCrew(time);
+            else {
+                crewSlots.forEach((slot) => { slot.visible = false; });
+                floorMarks.forEach((floor) => { floor.visible = false; });
+                crewRise.forEach(({ root }) => { root.visible = false; });
+            }
+        } else {
+            floorMarks.forEach((floor) => { floor.visible = false; });
+            crewRise.forEach(({ root, reveal, energy }) => {
+                root.visible = false;
+                reveal.value = arrived;
+                reveal.floor.value = -100;
+                energy.value = 0;
+            });
+            placeShades(time, viewX / TRAVEL);
+            if (!arrived) shades.forEach(({ root }) => { root.visible = false; });
         }
-        floorMarks.forEach((floor) => { floor.visible = inCrew && rise > .01; });
-        placeShades(time, dt, viewX / TRAVEL, lit);
-        if (inCrew && cast.visible) placeCrew(time, rise);
-        else if (inCrew) floorMarks.forEach((floor) => { floor.visible = false; });
-        else if (!arrived) shades.forEach(({ root }) => { root.visible = false; });
         if (walkPending) {
             jamesSlot.position.z -= (2.28 - walked) * jamesSlot.scale.x;
             contact.position.z -= (2.28 - walked) * jamesSlot.scale.x;
@@ -589,7 +717,7 @@ export function createScene(canvas, reduce, walkIn) {
         contact.material.opacity = walkPending ? .56 * T.MathUtils.smoothstep(u, .09, .6) : 1;
         const power = walkPending ? T.MathUtils.smoothstep(u, .015, .22) :
             arrivedAt === null ? .065 : .065 + .68 * Math.exp(-(time - arrivedAt) * 3.3);
-        aura.update(time, frameMs, walkPending, power, renderer.getPixelRatio(), reduce);
+        aura.update(time, walkPending, power, renderer.getPixelRatio(), reduce, budget.low);
         aura.root.visible &&= tab === 'home' && !!current;
         if (cast.visible) {
             if (current && jamesSlot.visible) {
@@ -614,9 +742,7 @@ export function createScene(canvas, reduce, walkIn) {
                     }
                     jamesSlot.add(current.man);
                 } else if (!reduce && !walkPending) {
-                    const breath = Math.sin(time * 1.55) * .017;
-                    current.B.Spine1?.rotateX(breath);
-                    current.B.Head?.rotateY(.08 + Math.sin(time * .85) * .065);
+                    current.breathe(time);
                 }
                 current.man.rotation.y = tab === 'build' ? .67 : walkPending ? 0 : .065;
                 if (styleChair) {
@@ -676,11 +802,13 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     return {
-        load, resize, select, prepare, action, controls, draw, greet, roam, skipWalk, screenOffset, hitJames, jamesMarker, hitThrone, throneMarker, crewMarkers,
+        load, resize, select, prepare, action, controls, draw, greet, roam, skipWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, crewMarkers,
         shot(name) { photoShot = name; },
+        resetTiming() { budget.reset(); },
+        point(x) { gazeX = x === null ? null : x / width * 2 - 1; },
         info() {
             return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio(),
-                width, height, travel: travel.value, free, walking: walkPending, lowEffects: aura.low };
+                width, height, travel: travel.value, free, walking: walkPending, lowEffects: budget.low, frameTime: budget.average };
         },
     };
 }

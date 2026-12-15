@@ -1,6 +1,6 @@
 import { systemChime } from './chime.js';
 import { parseCrew, textOf } from '../studio/slates.js';
-import { TABS, CHARACTER_TABS, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
 import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, CREW_CAST } from './content.js';
 
 const $ = (id) => document.getElementById(id);
@@ -30,11 +30,40 @@ let tab = tabId(location.hash), index = 0, ready = false, scene, figures, crew, 
 let revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
 let tourAt = -1, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
+let wipeMotion, openMotion;
 let drawCount = 0, walkSkipped = false, homeOpen = false;
-mute.addEventListener('click', () => {
+const settings = $('settings-sheet'), settingsButton = $('gate-settings');
+const settingsOptions = settings.querySelector('.settings-options');
+const soundOption = button('Sound on', toggleSound, { 'aria-label': 'Mute system chime in settings', 'aria-pressed': 'false' });
+const lookOption = button('Free look', () => {
+    settings.close();
+    setFree(!free);
+}, { 'aria-pressed': 'false' });
+
+function toggleSound() {
     const off = chime.toggle();
-    mute.setAttribute('aria-pressed', String(off));
-    mute.textContent = off ? 'Sound off' : 'Sound on';
+    for (const control of [mute, soundOption]) {
+        control.setAttribute('aria-pressed', String(off));
+        control.textContent = off ? 'Sound off' : 'Sound on';
+    }
+}
+mute.addEventListener('click', toggleSound);
+settingsOptions.append(...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
+    settings.close();
+    go(id, { event });
+})), link('Résumé ↗', '/cv'), soundOption, lookOption);
+settingsButton.addEventListener('click', openSettings);
+function openSettings() {
+    showCharacterMenu(false);
+    settingsButton.focus({ preventScroll: true });
+    settings.showModal();
+}
+settings.addEventListener('click', (event) => {
+    if (event.target === settings) {
+        const bounds = settings.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) settings.close();
+    }
 });
 const walkIn = !reduce && tab === 'home' && (() => {
     const replay = new URLSearchParams(location.search).has('walkin');
@@ -79,11 +108,10 @@ function openHome(event) {
     chime.play(event);
 }
 
-const characterChoices = [['home', 'Home'], ...CHARACTER_TABS.slice(0, 2), ['on-set', 'Settings']];
-menu.append(...characterChoices.map(([id, label]) => button(label, (event) => {
-    go(id, { event });
+menu.append(button('Home', (event) => {
+    go('home', { event });
     panel.focus({ preventScroll: true });
-}, { ...(id === 'on-set' ? { 'aria-label': 'Settings · On Set' } : {}) })));
+}), button('Settings', openSettings, { 'aria-haspopup': 'dialog', 'aria-controls': settings.id }));
 function showCharacterMenu(open, restoreFocus = false) {
     menu.hidden = !open;
     hint.setAttribute('aria-expanded', String(open));
@@ -263,10 +291,10 @@ function showContact() {
 function enterRoof() {
     if (room) return;
     roomReady = false;
+    lastFrame = 0;
+    scene?.resetTiming();
     room = element('iframe', { title: 'Passion’s rooftop', src: `${ROOF}/?room=1#world`, allow: 'autoplay; encrypted-media; fullscreen' });
-    const tools = element('div', { class: 'roof-tools' },
-        button('‹ Studio · Esc', () => go('home')),
-        element('a', { href: `${ROOF}/?warp=1#world` }, 'Open rooftop ↗'));
+    const tools = element('div', { class: 'roof-tools' }, button('‹ Studio · Esc', () => go('home')));
     roof.replaceChildren(room, tools);
     roof.hidden = false;
     panel.inert = true;
@@ -292,13 +320,14 @@ addEventListener('message', (event) => {
 
 function render() {
     const tabIndex = TABS.findIndex(([id]) => id === tab);
-    const label = TABS[tabIndex]?.[1] ?? CHARACTER_TABS.find(([id]) => id === tab)[1];
+    const label = TABS[tabIndex]?.[1] ?? SETTINGS_SCENES.find(([id]) => id === tab)?.[1] ?? 'Passion';
     document.body.dataset.tab = tab;
     showPanel();
     if (tab !== 'home') panel.classList.remove('boot');
     panel.setAttribute('aria-labelledby', tabIndex < 0 ? 'window-title' : `tab-${tab}`);
     $('window-kicker').textContent = tabIndex < 0 ? 'Character file' : `${number(tabIndex)} / ${label}`;
     $('window-title').textContent = label;
+    $('tour').hidden = tab !== 'home' || tourAt >= 0;
     contact.hidden = tab !== 'contact';
     body.hidden = tab === 'contact';
     for (const [id, node] of tabButtons) {
@@ -317,7 +346,6 @@ function render() {
     }
     if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => scene?.action(id, valid), 'j4'));
     if (tab === 'moves') body.replaceChildren(choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
-    if (tab === 'passion') body.replaceChildren(actions(button('Enter the rooftop', enterRoof), link('Open rooftop ↗', `${ROOF}/?warp=1#world`)));
     if (tab === 'contact') showContact();
     if (tab === 'photo') body.replaceChildren(prepared
         ? choiceButtons([...PHOTO_SHOTS, ['save', 'Save photo']], async (id) => {
@@ -330,8 +358,7 @@ function render() {
         }, 'main', 'save')
         : message('Opening the shoot…'));
     if (tab === 'on-set') {
-        body.replaceChildren(element('p', { class: 'readout' }, THRONE.scene),
-            element('p', {}, THRONE.what), element('p', {}, THRONE.call));
+        body.replaceChildren(element('p', {}, THRONE.what), element('p', {}, THRONE.call));
         if (!prepared) body.append(message('Opening the throne…'));
     }
     if (tab === 'build') {
@@ -346,11 +373,12 @@ function render() {
 }
 
 // The tour only enters a stop when a visitor advances to it.
-const TOUR = [['home'], ...WORK_PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['computer'], ['contact']];
+const TOUR = [['home'], ...WORK_PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['contact']];
 function drawTour() {
     const controls = $('tour-controls');
     controls.hidden = tourAt < 0;
     $('tour').setAttribute('aria-pressed', String(tourAt >= 0));
+    $('tour').hidden = tab !== 'home' || tourAt >= 0;
     if (tourAt < 0) { controls.replaceChildren(); return; }
     const floating = tab === 'home' && !homeOpen;
     const parent = floating ? panel.parentElement : scroll;
@@ -374,13 +402,33 @@ function tour(stop) {
 function endTour() {
     tourAt = -1;
     drawTour();
-    $('tour').focus();
+    (tab === 'home' ? $('tour') : tabButtons.get(tab) ?? settingsButton).focus();
 }
 $('tour').addEventListener('click', () => tourAt < 0 ? tour(0) : endTour());
 
 function showPanel() {
-    panel.hidden = tab === 'home' && !homeOpen;
+    panel.hidden = tab === 'passion' || (tab === 'home' && !homeOpen);
     panel.inert = panel.hidden || free || !!room;
+}
+
+function animateTab() {
+    if (reduce) return;
+    wipeMotion?.cancel();
+    openMotion?.cancel();
+    wipeMotion = $('shadow-wipe').animate([
+        { transform: 'translateX(-105%) skewX(-14deg)', opacity: .16 },
+        { transform: 'translateX(-30%) skewX(-7deg)', opacity: .84, offset: .41 },
+        { transform: 'translateX(109%) skewX(9deg)', opacity: .03 },
+    ], { duration: 310, easing: 'cubic-bezier(.25,.67,.31,1)' });
+    if (!panel.hidden) {
+        openMotion = scroll.animate([
+            { opacity: 0, transform: 'translateX(8px) scaleY(.96)', offset: 0 },
+            { opacity: .47, transform: 'translateX(-4px)', offset: .38 },
+            { opacity: .78, transform: 'translateX(2px)', offset: .59 },
+            { opacity: 1, transform: 'none', offset: .76 },
+            { opacity: 1, transform: 'none' },
+        ], { duration: 330, easing: 'steps(1, end)' });
+    }
 }
 
 function go(id, { historyMode = 'push', touring = false, force = false, event } = {}) {
@@ -409,6 +457,7 @@ function go(id, { historyMode = 'push', touring = false, force = false, event } 
     if (historyMode === 'push' && tabId(location.hash) !== id) history.pushState(null, '', `#${id}`);
     if (id === 'passion') enterRoof();
     render();
+    if (previous !== id && id !== 'passion') animateTab();
     scroll.scrollTop = 0;
     resizeWindow();
     if (['work', 'computer', 'photo', 'on-set', 'build'].includes(id) && scene) {
@@ -429,8 +478,10 @@ function go(id, { historyMode = 'push', touring = false, force = false, event } 
 function setFree(active) {
     free = active;
     canvas.classList.toggle('free', free);
-    $('look').setAttribute('aria-pressed', String(free));
-    $('look').textContent = free ? 'Exit free look · Esc' : 'Free look · Esc';
+    canvas.classList.remove('rift-hover');
+    document.body.classList.toggle('free-look-active', free);
+    lookOption.setAttribute('aria-pressed', String(free));
+    lookOption.textContent = free ? 'Exit free look' : 'Free look';
     $('roam-hint').hidden = !free;
     if (free) showCharacterMenu(false);
     showPanel();
@@ -438,11 +489,12 @@ function setFree(active) {
     if (free) scene?.prepare('on-set').then(schedule).catch((error) => console.warn('Throne unavailable', error));
     schedule();
 }
-$('look').addEventListener('click', () => setFree(!free));
 
 addEventListener('hashchange', () => go(tabId(location.hash), { historyMode: 'none' }));
 addEventListener('popstate', () => go(tabId(location.hash), { historyMode: 'none' }));
+let secretProgress = 0;
 addEventListener('keydown', (event) => {
+    if (settings.open) return;
     if (event.key === 'Escape') {
         if (!menu.hidden) showCharacterMenu(false, true);
         else if (room) go('home');
@@ -450,8 +502,19 @@ addEventListener('keydown', (event) => {
         else setFree(!free);
         return;
     }
-    if (event.defaultPrevented || !['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.metaKey || event.ctrlKey ||
+    if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey ||
         event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (event.key.length === 1 && !event.repeat && !room) {
+        const key = event.key.toLowerCase();
+        secretProgress = key === 'passion'[secretProgress] ? secretProgress + 1 : Number(key === 'p');
+        if (secretProgress === 'passion'.length) {
+            secretProgress = 0;
+            showCharacterMenu(false);
+            go('passion', { event });
+            return;
+        }
+    }
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
     if (free) {
@@ -485,24 +548,34 @@ for (const surface of [canvas, panel]) {
     }, { passive: true });
     surface.addEventListener('touchcancel', () => { touch = null; });
 }
+addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') scene?.point(event.clientX); }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => scene?.point(null));
 let drag = null, dragged = false;
 canvas.addEventListener('pointerdown', (event) => {
     if (!free) return;
     dragged = false;
     canvas.setPointerCapture(event.pointerId);
-    drag = [event.clientX, event.clientY];
+    drag = { originX: event.clientX, originY: event.clientY, x: event.clientX, y: event.clientY };
 });
 canvas.addEventListener('pointermove', (event) => {
-    if (!free || !drag) return;
-    dragged ||= Math.abs(event.clientX - drag[0]) + Math.abs(event.clientY - drag[1]) > 2;
-    scene?.controls(true, event.clientX - drag[0], event.clientY - drag[1]);
+    if (!free) return;
+    if (!drag) {
+        canvas.classList.toggle('rift-hover', !!scene?.hitRift(event.clientX, event.clientY));
+        return;
+    }
+    dragged ||= Math.abs(event.clientX - drag.originX) + Math.abs(event.clientY - drag.originY) > 5;
+    if (!dragged) return;
+    scene?.controls(true, event.clientX - drag.x, event.clientY - drag.y);
     schedule();
-    drag = [event.clientX, event.clientY];
+    drag.x = event.clientX;
+    drag.y = event.clientY;
 });
 canvas.addEventListener('lostpointercapture', () => { drag = null; });
 canvas.addEventListener('click', (event) => {
     if (free) {
-        if (!dragged && scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
+        if (dragged) return;
+        if (scene?.hitRift(event.clientX, event.clientY)) go('passion', { event });
+        else if (scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
     } else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
     else {
         showCharacterMenu(false);
@@ -564,7 +637,10 @@ function frame(ms) {
         place(throneEntry, throne);
         const names = scene.crewMarkers();
         castLabelBox.hidden = !names.length;
-        names.forEach((mark, i) => place(castLabels[i], mark));
+        castLabels.forEach((label, i) => {
+            label.hidden = !names[i];
+            place(label, names[i]);
+        });
         drawCount++;
     }
     drawWindow(dt);
@@ -581,6 +657,7 @@ document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
         cancelAnimationFrame(frameId);
         frameId = lastFrame = 0;
+        scene?.resetTiming();
     } else schedule();
 });
 canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); location.replace('/monitor'); });
