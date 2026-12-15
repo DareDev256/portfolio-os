@@ -1,0 +1,250 @@
+import { GLTFLoader } from '../studio/vendor/GLTFLoader.js';
+import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
+import { STORMY_URL, TAP_SEQUENCE } from '../studio/stormy.js';
+import { bringAlive } from '../studio/alive.js';
+
+export function makeModels(T) {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
+    const ramp = new T.DataTexture(new Uint8Array([92, 136, 188, 255]), 4, 1, T.RedFormat);
+    ramp.minFilter = ramp.magFilter = T.NearestFilter;
+    ramp.unpackAlignment = 1;
+    ramp.needsUpdate = true;
+
+    function inkHull(mesh, width, scale, color) {
+        const ink = new T.MeshBasicMaterial({ color, side: T.BackSide });
+        ink.onBeforeCompile = (shader) => {
+            shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
+                `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)};`);
+        };
+        ink.customProgramCacheKey = () => `gate-width-${width / scale}`;
+        let hull;
+        if (mesh.isSkinnedMesh) {
+            hull = new T.SkinnedMesh(mesh.geometry, ink);
+            hull.bind(mesh.skeleton, mesh.bindMatrix);
+            hull.bindMode = mesh.bindMode;
+            mesh.frustumCulled = hull.frustumCulled = false;
+            hull.position.copy(mesh.position);
+            hull.quaternion.copy(mesh.quaternion);
+            hull.scale.copy(mesh.scale);
+            mesh.parent.add(hull);
+        } else {
+            hull = new T.Mesh(mesh.geometry, ink);
+            mesh.add(hull);
+        }
+        return { ink, hull };
+    }
+
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1 } = {}) {
+        const source = mesh.material;
+        const map = source.map;
+        mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
+            emissiveIntensity: emission, color: source.color });
+        source.dispose();
+        mesh.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', `
+                #include <dithering_fragment>
+                float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
+                float side = .16 + .84 * smoothstep(-.3, .85, -normalize(vNormal).x);
+                gl_FragColor.rgb += rim * side * vec3(.69, .17, 1.) * ${rim.toFixed(3)};
+            `);
+        };
+        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}`;
+        return inkHull(mesh, width, scale, '#130b1a');
+    }
+
+    function fit(object, size, byHeight = true) {
+        const b = new T.Box3().setFromObject(object);
+        const s = b.getSize(v());
+        object.scale.multiplyScalar(size / (byHeight ? s.y : Math.max(s.x, s.z)));
+        b.setFromObject(object);
+        const center = b.getCenter(v());
+        object.position.add(v(-center.x, -b.min.y, -center.z));
+    }
+
+    async function prop(name, size, byHeight = true, options = {}) {
+        const object = (await loader.loadAsync(`/james-mock/${name}.glb`)).scene;
+        fit(object, size, byHeight);
+        const group = new T.Group();
+        group.add(object);
+        const meshes = [];
+        object.updateMatrixWorld(true);
+        object.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
+        for (const mesh of meshes) {
+            const scale = mesh.getWorldScale(v()).x;
+            if (options.outline === false) {
+                const { map } = mesh.material;
+                mesh.material.dispose();
+                mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#fff', emissiveMap: map, emissiveIntensity: .35 });
+            } else {
+                const layers = style(mesh, { ...options, scale });
+                options.animate?.(mesh, layers, group);
+            }
+        }
+        return group;
+    }
+
+    async function dog() {
+        const gl = await loader.loadAsync(STORMY_URL);
+        const root = gl.scene;
+        fit(root, .47);
+        const group = new T.Group();
+        group.add(root);
+        const meshes = [];
+        root.updateMatrixWorld(true);
+        root.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
+        for (const mesh of meshes) style(mesh, { scale: mesh.getWorldScale(v()).x, width: .002, emission: .35 });
+        const mixer = new T.AnimationMixer(root);
+        const actions = new Map(gl.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
+        let active, queue = [];
+        function play(name, held = false) {
+            const next = actions.get(name);
+            if (!next) return;
+            next.reset().setLoop(name === 'idle' ? T.LoopRepeat : T.LoopOnce, Infinity);
+            next.clampWhenFinished = true;
+            if (held) {
+                next.time = next.getClip().duration;
+                next.paused = true;
+            }
+            if (active && active !== next) next.crossFadeFrom(active, .24, false);
+            next.play();
+            active = next;
+        }
+        mixer.addEventListener('finished', ({ action }) => {
+            if (action !== active) return;
+            const next = queue.shift();
+            play(next ?? 'idle');
+        });
+        play('idle');
+        mixer.update(0);
+        root.updateMatrixWorld(true);
+        // The bind pose is standing. Ground and hit-test the evaluated idle pose.
+        const bounds = new T.Box3();
+        for (const mesh of meshes) {
+            if (mesh.isSkinnedMesh) mesh.computeBoundingBox();
+            bounds.union((mesh.boundingBox ?? mesh.geometry.boundingBox).clone().applyMatrix4(mesh.matrixWorld));
+        }
+        root.position.y -= bounds.min.y;
+        bounds.translate(v(0, -bounds.min.y, 0)).expandByScalar(.018);
+        return {
+            group, bounds,
+            greet() {
+                queue = TAP_SEQUENCE.slice(1);
+                play(TAP_SEQUENCE[0]);
+            },
+            update(dt) { mixer.update(dt); },
+        };
+    }
+
+    async function james(name, height = 1.62, face = false) {
+        const root = (await loader.loadAsync(`/james-mock/${name}.glb`)).scene;
+        const man = new T.Group();
+        man.add(root);
+        const B = {};
+        let skin;
+        root.traverse((o) => {
+            if (o.name.startsWith('mixamorig')) B[o.name.replace(/^mixamorig:?/, '')] = o;
+            if (o.isSkinnedMesh) skin = o;
+        });
+        const wp = (n) => B[n].getWorldPosition(v());
+        const front = wp('LeftToeBase').sub(wp('LeftFoot'));
+        root.rotateY(-Math.atan2(front.x, front.z));
+        root.scale.multiplyScalar(height * .97 / wp('HeadTop_End').y);
+        root.updateMatrixWorld(true);
+        root.position.y -= new T.Box3().setFromObject(root, true).min.y;
+        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: .43 });
+        const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
+        const reset = () => {
+            for (const [bone, q, p] of rest) {
+                bone.quaternion.copy(q);
+                bone.position.copy(p);
+            }
+        };
+        const hipY = wp('Hips').y, hx = Math.abs(wp('LeftUpLeg').x), fy = wp('LeftFoot').y;
+
+        function aim(bone, child, direction) {
+            const to = child.getWorldPosition(v()).sub(bone.getWorldPosition(v())).normalize();
+            const q = new T.Quaternion().setFromUnitVectors(to, direction.clone().normalize());
+            q.multiply(bone.getWorldQuaternion(new T.Quaternion()));
+            bone.quaternion.copy(bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));
+        }
+        function reach(a, b, c, target, pole) {
+            const base = a.getWorldPosition(v()), elbow = b.getWorldPosition(v());
+            const l1 = base.distanceTo(elbow), l2 = elbow.distanceTo(c.getWorldPosition(v()));
+            const u = target.clone().sub(base);
+            const d = T.MathUtils.clamp(u.length(), Math.abs(l1 - l2) + .001, l1 + l2 - .001);
+            u.normalize();
+            const cosine = (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d);
+            pole.addScaledVector(u, -pole.dot(u)).normalize();
+            aim(a, b, u.clone().multiplyScalar(cosine).addScaledVector(pole, Math.sqrt(1 - cosine ** 2)));
+            aim(b, c, base.addScaledVector(u, d).sub(b.getWorldPosition(v())));
+        }
+        function limb(side, target, pole, direction, arm = true) {
+            const [a, b, c, d] = (arm ? ['Arm', 'ForeArm', 'Hand', 'HandMiddle1'] : ['UpLeg', 'Leg', 'Foot', 'ToeBase']).map((suffix) => B[side + suffix]);
+            reach(a, b, c, target, pole);
+            aim(c, d, direction);
+        }
+        const arm = (side, ...args) => limb(side, ...args);
+        const leg = (side, ...args) => limb(side, ...args, false);
+        const drop = (y) => B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').setY(y)));
+        const snap = () => ({ hip: B.Hips.position.clone(), q: Object.values(B).map((bone) => bone.quaternion.clone()) });
+
+        const figure = { man, B, skin, ink, reset, hipY };
+        if (face) figure.alive = bringAlive(T, figure);
+        const poses = {};
+        for (const name of ['stand', 'shootUp', 'crouch', 'seated', 'lean', 'throne']) {
+            reset();
+            if (['seated', 'lean', 'throne'].includes(name)) {
+                drop(.71);
+                leg('Left', v(hx * 1.6, .35, .40), v(0, 1, .4), v(.25, -.15, 1));
+                leg('Right', v(-hx * 1.6, .35, .40), v(0, 1, .4), v(-.25, -.15, 1));
+            }
+            if (name === 'crouch') {
+                drop(hipY * .43);
+                leg('Left', v(hx * 2.1, fy, .2), v(.35, 1, .8), v(.35, -.12, 1));
+                leg('Right', v(-hx * 2.1, fy, .2), v(-.35, 1, .8), v(-.35, -.12, 1));
+            }
+            if (name === 'shootUp') {
+                const head = wp('Head');
+                arm('Left', v(.1, head.y - .13, head.z + .27), v(1, -.6, 0), v(-.7, .5, .3));
+                arm('Right', v(-.1, head.y - .13, head.z + .27), v(-1, -.6, 0), v(.7, .5, .3));
+            } else if (['crouch', 'lean', 'throne'].includes(name)) {
+                if (name === 'lean') B.Spine.rotateX(.18);
+                for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
+                    const knee = wp(side + 'Leg');
+                    arm(side, knee.add(v(0, .06, -.03)), v(sign, -.3, -.2), v(0, -.7, .6));
+                }
+            } else {
+                const chest = wp('Spine2');
+                arm('Left', chest.clone().add(v(-.055, -.06, .17)), v(1, -.55, .15), v(-.55, .2, -1));
+                arm('Right', chest.clone().add(v(.055, -.11, .14)), v(-1, -.55, .15), v(.55, .05, -1));
+            }
+            for (const side of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) {
+                for (const i of [1, 2, 3]) B[side + 'Hand' + f + i]?.rotateX(.43);
+            }
+            poses[name] = snap();
+        }
+        figure.pose = (from, to = from, weight = 1) => {
+            const a = poses[from], b = poses[to];
+            B.Hips.position.copy(a.hip).lerp(b.hip, weight);
+            rest.forEach(([bone], i) => bone.quaternion.copy(a.q[i]).slerp(b.q[i], weight));
+        };
+        figure.pose('stand');
+        return figure;
+    }
+
+    async function optional(url, size) {
+        // An absent override is expected. A HEAD also avoids parsing any HTML fallback.
+        try {
+            const response = await fetch(url, { method: 'HEAD' });
+            if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return null;
+            const gl = await loader.loadAsync(url);
+            fit(gl.scene, size);
+            return gl;
+        } catch (error) {
+            console.warn(`Gate could not open ${url}`, error);
+            return null;
+        }
+    }
+    return { james, prop, dog, optional };
+}

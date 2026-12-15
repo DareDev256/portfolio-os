@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { TABS, tabId, wrapIndex, swipeDirection, windowPose, spring, activityRows, relativeAge } from '../js/gate/logic.js';
+import { PROJECTS } from '../js/gate/content.js';
+import { GATES } from '../js/studio/slates.js';
+import { SHIPS } from '../js/studio/ships.js';
+import { existsSync } from 'node:fs';
+
+describe('Shadow Gate navigation', () => {
+    it('keeps the studio order and ends with Build', () => {
+        expect(TABS.map(([id]) => id)).toEqual([
+            'home', 'work', 'crew', 'computer', 'style', 'passion', 'moves', 'photo', 'contact', 'on-set', 'build',
+        ]);
+        expect(['#work', 'On Set', '#onset', 'BUILD', '#unknown'].map(tabId))
+            .toEqual(['work', 'on-set', 'on-set', 'build', 'home']);
+    });
+
+    it('wraps in either direction and distinguishes horizontal swipes', () => {
+        expect(wrapIndex(-1, 8)).toBe(7);
+        expect(wrapIndex(8, 8)).toBe(0);
+        expect(wrapIndex(2, 0)).toBe(0);
+        expect([swipeDirection(-85, 20), swipeDirection(96, 26), swipeDirection(80, 71), swipeDirection(12, 0)])
+            .toEqual([1, -1, 0, 0]);
+    });
+
+    it('exposes every cleared gate and recent ship with checked-in art and a link', () => {
+        expect(PROJECTS.map((project) => project.id)).toEqual(
+            [...GATES, ...SHIPS, { id: 'gold' }, { id: 'vegapunk' }].map((project) => project.id),
+        );
+        for (const { link, art } of PROJECTS) {
+            expect(link.href).toMatch(/^(https:\/\/|\/)/);
+            expect(existsSync(`public${art}`), art).toBe(true);
+        }
+    });
+});
+
+describe('Shadow Gate window', () => {
+    it('grows and centers for desktop Work and Computer and clears the phone HUD', () => {
+        const home = windowPose('home', 1584, 990);
+        const work = windowPose('work', 1584, 990);
+        expect(work).toEqual(windowPose('computer', 1584, 990));
+        expect(work[0]).toBe(792);
+        expect(work[2]).toBeGreaterThan(home[2]);
+        expect(work[3]).toBeGreaterThan(home[3]);
+        for (const [tab] of TABS) {
+            const [x, y, w, h, turn] = windowPose(tab, 390, 844);
+            expect(x).toBe(195);
+            expect(turn).toBe(0);
+            expect(x - w / 2).toBeGreaterThanOrEqual(10);
+            expect(y - h / 2).toBeGreaterThan(112);
+            expect(y + h / 2).toBeLessThan(750);
+        }
+    });
+
+    it('springs in either direction and can retarget in flight', () => {
+        const channel = { value: 220, velocity: 0 };
+        const opening = spring(channel, 600, 1 / 60);
+        expect(opening).toBeGreaterThan(220);
+        expect(opening).toBeLessThan(600);
+        expect(channel.velocity).toBeGreaterThan(0);
+        for (let i = 0; i < 100; i++) spring(channel, 220, 1 / 60);
+        expect(channel).toEqual({ value: 220, velocity: 0 });
+    });
+});
+
+describe('Shadow Gate latest activity', () => {
+    const latest = { task: 'Recorded task', recordedAt: '2026-12-09T14:42:19Z' };
+    const recent = { events: [
+        { label: 'Older scheduled job', at: '2026-12-09T13:00:06Z' },
+        { label: 'Newer scheduled job', at: '2026-12-09T14:15:28Z' },
+        { label: 'Date unavailable' },
+    ] };
+    it('uses the singleton feed and time-stamped activity without making up rows', () => {
+        expect(activityRows(latest, recent).map((row) => row.text)).toEqual([
+            'Recorded task', 'Newer scheduled job', 'Older scheduled job',
+        ]);
+        expect(activityRows(null, null)).toEqual([]);
+    });
+
+    it('handles future feeds, retaining the newest occurrence of a task', () => {
+        const older = { ...latest, recordedAt: '2026-12-08T11:00:00Z' };
+        expect(activityRows({ events: [older, latest] }, null)).toEqual([{ at: latest.recordedAt, text: latest.task }]);
+        expect(relativeAge(latest.recordedAt, Date.parse('2026-12-14T14:42:19Z'))).toBe('5d ago');
+    });
+});

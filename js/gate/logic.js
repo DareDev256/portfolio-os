@@ -1,0 +1,75 @@
+export const TABS = [
+    ['home', 'Home'], ['work', 'Work'], ['crew', 'Crew'], ['computer', 'Computer'],
+    ['style', 'Style'], ['passion', 'Passion'], ['moves', 'Moves'], ['photo', 'Photo'],
+    ['contact', 'Contact'], ['on-set', 'On Set'], ['build', 'Build'],
+];
+
+export function tabId(value) {
+    const id = String(value ?? '').trim().toLowerCase().replace(/^#\/?/, '').replace(/\s+/g, '-');
+    return id === 'onset' ? 'on-set' : TABS.find(([key]) => key === id)?.[0] ?? 'home';
+}
+
+export function wrapIndex(index, length) {
+    return length ? ((index % length) + length) % length : 0;
+}
+
+export function swipeDirection(dx, dy) {
+    return Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 ? -Math.sign(dx) : 0;
+}
+
+// Closed-form damped spring. Every channel keeps its velocity when a new tab arrives.
+export function spring(channel, target, dt, rate = 12) {
+    const offset = channel.value - target;
+    const slope = channel.velocity + rate * offset;
+    const decay = Math.exp(-rate * dt);
+    channel.value = target + (offset + slope * dt) * decay;
+    channel.velocity = (channel.velocity - rate * slope * dt) * decay;
+    if (Math.abs(channel.value - target) < 0.001 && Math.abs(channel.velocity) < 0.01) {
+        channel.value = target;
+        channel.velocity = 0;
+    }
+    return channel.value;
+}
+
+export function windowPose(tab, w, h, safeTop = 0) {
+    const phone = w <= 760 || w / h < 0.8;
+    const large = ['work', 'computer'].includes(tab);
+    const x = (large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
+    if (phone) {
+        const top = 148 + safeTop;
+        const fraction = tab === 'contact' ? .48 : tab === 'home' ? .38 : tab === 'photo' ? .23 : large ? .34 : .33;
+        const height = Math.max(40, Math.min(h - top - 90, Math.max(165, h * fraction)));
+        return [x, top + height / 2, w - 30, height, 0, 0];
+    }
+    const homeHeight = Math.min(510, h * .64);
+    const height = tab === 'home' ? homeHeight : large ? Math.max(homeHeight + 18, h * .49)
+        : tab === 'photo' ? 246 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'build' ? .51 : .445));
+    const width = large ? Math.min(w * .50, 730)
+        : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
+            : tab === 'contact' ? Math.min(470, w * .36)
+                : Math.min(390, w * (tab === 'build' ? .235 : .278));
+    return [x, h * (large ? .458 : tab === 'photo' ? .43 : .467), width, height, large ? 0 : -9, large || tab === 'home' ? 0 : -2];
+}
+
+export function activityRows(feed, activity, limit = 3) {
+    const feedRows = Array.isArray(feed) ? feed : feed?.events ?? [feed];
+    const normalize = (rows) => rows.flatMap((row) => {
+        const at = row?.recordedAt ?? row?.at;
+        const text = row?.task ?? row?.label;
+        return typeof text === 'string' && Number.isFinite(Date.parse(at)) ? [{ at, text }] : [];
+    });
+    const byDate = (a, b) => Date.parse(b.at) - Date.parse(a.at);
+    const recorded = normalize(feedRows).sort(byDate);
+    const recent = normalize(activity?.events ?? []).sort(byDate);
+    const unique = new Map();
+    for (const row of [...recorded, ...recent]) if (!unique.has(row.text)) unique.set(row.text, row);
+    return [...unique.values()].slice(0, limit).sort(byDate);
+}
+
+export function relativeAge(at, now = Date.now()) {
+    const mins = Math.max(0, Math.floor((now - Date.parse(at)) / 60_000));
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    if (mins < 1440) return `${Math.floor(mins / 60)}h ago`;
+    return `${Math.floor(mins / 1440)}d ago`;
+}

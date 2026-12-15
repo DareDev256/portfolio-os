@@ -3,14 +3,20 @@
 ---
 
 title: Passion OS Changelog
-version: 4.86.0
-last_updated: 2026-12-09
+version: 4.87.0
+last_updated: 2026-12-14
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.87.0 — 2026-12-14 · Shadow gate (preview at /gate)
+
+- A new, lighter home on black: the director, Stormy, PiKnight at a keyboard, two shadow robots and one window that grows with each tab. Scenes load only when opened.
+- Measured on an M2 Pro in Chromium: 60 fps and about 12 draw calls a frame, about 4 MB on first load.
+- Noindex, and the home page is unchanged.
 
 ## 4.86.0 — 2026-12-09 · Lighter on a phone
 
