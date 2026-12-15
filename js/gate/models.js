@@ -2,6 +2,7 @@ import { GLTFLoader } from '../studio/vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
 import { STORMY_URL, TAP_SEQUENCE } from '../studio/stormy.js';
 import { bringAlive } from '../studio/alive.js';
+import { dissolve, makeHood } from './walk-in.js';
 
 export function makeModels(T) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -35,22 +36,23 @@ export function makeModels(T) {
         return { ink, hull };
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1 } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a' } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
             emissiveIntensity: emission, color: source.color });
         source.dispose();
         mesh.material.onBeforeCompile = (shader) => {
-            shader.fragmentShader = shader.fragmentShader.replace('#include <dithering_fragment>', `
+            shader.uniforms.gateRim = energy;
+            shader.fragmentShader = 'uniform float gateRim;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
                 float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
                 float side = .16 + .84 * smoothstep(-.3, .85, -normalize(vNormal).x);
-                gl_FragColor.rgb += rim * side * vec3(.69, .17, 1.) * ${rim.toFixed(3)};
+                gl_FragColor.rgb += rim * side * vec3(.69, .17, 1.) * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
         mesh.material.customProgramCacheKey = () => `gate-rim-${rim}`;
-        return inkHull(mesh, width, scale, '#130b1a');
+        return inkHull(mesh, width, scale, line);
     }
 
     function fit(object, size, byHeight = true) {
@@ -136,7 +138,7 @@ export function makeModels(T) {
         };
     }
 
-    async function james(name, height = 1.62, face = false) {
+    async function james(name, height = 1.62, face = false, hood = false) {
         const root = (await loader.loadAsync(`/james-mock/${name}.glb`)).scene;
         const man = new T.Group();
         man.add(root);
@@ -152,7 +154,8 @@ export function makeModels(T) {
         root.scale.multiplyScalar(height * .97 / wp('HeadTop_End').y);
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
-        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: .43 });
+        const reveal = { value: 1 }, energy = { value: 0 };
+        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .62 : .43, energy, ...(hood ? { line: '#7a35d6', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
             for (const [bone, q, p] of rest) {
@@ -160,7 +163,8 @@ export function makeModels(T) {
                 bone.position.copy(p);
             }
         };
-        const hipY = wp('Hips').y, hx = Math.abs(wp('LeftUpLeg').x), fy = wp('LeftFoot').y;
+        const hips = wp('Hips'), hipY = hips.y, hx = Math.abs(wp('LeftUpLeg').x), fy = wp('LeftFoot').y;
+        const sides = [['Left', 1], ['Right', -1]];
 
         function aim(bone, child, direction) {
             const to = child.getWorldPosition(v()).sub(bone.getWorldPosition(v())).normalize();
@@ -189,8 +193,43 @@ export function makeModels(T) {
         const drop = (y) => B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').setY(y)));
         const snap = () => ({ hip: B.Hips.position.clone(), q: Object.values(B).map((bone) => bone.quaternion.clone()) });
 
-        const figure = { man, B, skin, ink, reset, hipY };
+        function pockets() {
+            const hip = wp('Hips');
+            for (const [side, sign] of sides) {
+                const pocket = hip.clone().add(v(sign * .116, -.050, .043));
+                arm(side, pocket, v(sign * .93, .06, -.57), v(-sign * .32, -1, -.38));
+            }
+        }
+        const figure = { man, B, skin, ink, reset, hipY, reveal, energy };
         if (face) figure.alive = bringAlive(T, figure);
+        if (hood) {
+            const cut = skin.worldToLocal(wp('Neck')).y - .008;
+            const { index, attributes } = skin.geometry;
+            const hooded = [], tucked = [];
+            const fingerBones = new Set(skin.skeleton.bones.flatMap((bone, i) => /Hand/.test(bone.name) ? [i] : []));
+            const hand = (vertex) => {
+                let weight = 0;
+                for (let j = 0; j < 4; j++) {
+                    if (fingerBones.has(attributes.skinIndex.getComponent(vertex, j)))
+                        weight += attributes.skinWeight.getComponent(vertex, j);
+                }
+                return weight > .55;
+            };
+            for (let i = 0; i < index.count; i += 3) {
+                const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
+                if (Math.max(attributes.position.getY(a), attributes.position.getY(b), attributes.position.getY(c)) >= cut) continue;
+                hooded.push(a, b, c);
+                if (Number(hand(a)) + Number(hand(b)) + Number(hand(c)) < 2) tucked.push(a, b, c);
+            }
+            const extended = new T.BufferAttribute(new index.array.constructor(hooded), 1);
+            const inside = new T.BufferAttribute(new index.array.constructor(tucked), 1);
+            figure.hands = (moving) => skin.geometry.setIndex(moving ? extended : inside);
+            figure.hands(false);
+            dissolve(skin.material, reveal, energy);
+            dissolve(ink, reveal, energy);
+            makeHood(T, B.Head, reveal, energy);
+        }
+        const feet = sides.map(([, sign]) => v(sign * .116 + hips.x, fy, hips.z + .02));
         const poses = {};
         for (const name of ['stand', 'shootUp', 'crouch', 'seated', 'lean', 'throne']) {
             reset();
@@ -208,6 +247,12 @@ export function makeModels(T) {
                 const head = wp('Head');
                 arm('Left', v(.1, head.y - .13, head.z + .27), v(1, -.6, 0), v(-.7, .5, .3));
                 arm('Right', v(-.1, head.y - .13, head.z + .27), v(-1, -.6, 0), v(.7, .5, .3));
+            } else if (hood) {
+                if (name === 'lean') B.Spine.rotateX(.18);
+                pockets();
+                if (name === 'stand') sides.forEach(([side, sign], i) => {
+                    leg(side, feet[i], v(sign * .12, 0, 1), v(sign * .10, -.57, 1));
+                });
             } else if (['crouch', 'lean', 'throne'].includes(name)) {
                 if (name === 'lean') B.Spine.rotateX(.18);
                 for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
@@ -228,6 +273,23 @@ export function makeModels(T) {
             const a = poses[from], b = poses[to];
             B.Hips.position.copy(a.hip).lerp(b.hip, weight);
             rest.forEach(([bone], i) => bone.quaternion.copy(a.q[i]).slerp(b.q[i], weight));
+        };
+        if (hood) figure.walk = (distance, weight) => {
+            const phase = distance / 1.12;
+            const swing = Math.sin(phase * Math.PI * 2);
+            B.Hips.rotateY(swing * .075 * weight);
+            B.Spine.rotateY(-swing * .064 * weight);
+            B.Spine1.rotateX(.06 * weight);
+            drop(hipY - (.04 + .023 * Math.cos(phase * Math.PI * 4)) * weight);
+            for (const [i, [side, sign]] of sides.entries()) {
+                const progress = (phase + i * .5) % 1;
+                const swingT = T.MathUtils.clamp((progress - .55) / .45, 0, 1);
+                const lift = Math.sin(swingT * Math.PI);
+                const stride = progress < .55 ? .308 - progress * 1.12 : -.308 + .616 * T.MathUtils.smoothstep(swingT, 0, 1);
+                leg(side, feet[i].clone().add(v(0, lift * .105 * weight, stride * weight)),
+                    v(sign * .13, 0, 1), v(sign * .10, -.57 - lift * .47 * weight, 1));
+            }
+            pockets();
         };
         figure.pose('stand');
         return figure;

@@ -73,9 +73,10 @@
             <button id="tour" type="button" aria-pressed="false">Tour</button>
         </nav>
         <button class="free-look" id="look" type="button" aria-pressed="false">Free look · Esc</button>
+        <button class="gate-mute" id="gate-mute" type="button" aria-pressed="false" aria-label="Mute system chime">Sound on</button>
     </header>
     <main aria-label="Shadow Gate">
-        <section class="gate-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file">
+        <section class="gate-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">
                 <header class="window-title">
                     <p id="window-kicker">01 / HOME</p>
@@ -89,7 +90,11 @@
                 <div id="tour-controls" hidden></div>
             </div>
         </section>
-        <div id="wall-cards" aria-label="Projects on the wall" hidden></div>
+        <button id="james-hint" class="james-hint" type="button" aria-controls="james-menu" aria-expanded="false" aria-label="Open James’s character menu" hidden>Tap him</button>
+        <nav id="james-menu" aria-label="James’s character menu" hidden></nav>
+        <p id="roam-hint" hidden>Drag or use ← →</p>
+        <button id="throne-entry" class="james-hint" type="button" hidden>On Set ↗</button>
+        <div id="crew-names" hidden></div>
         <section id="roof" aria-label="Passion’s rooftop" hidden></section>
     </main>
     <nav class="cf-tabs" id="tabs" role="tablist" aria-label="Character file"></nav>

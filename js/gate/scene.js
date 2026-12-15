@@ -1,9 +1,11 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeModels } from './models.js';
 import { makeProps } from './props.js';
-import { spring } from './logic.js';
+import { spring, windowPose } from './logic.js';
+import { dissolve, makeAura } from './walk-in.js';
 
 const TRAVEL = 10;
+const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
 const FOV = 34;
 const DISTANCE = 5;
 // Azimuth, camera rise and distance from the pair.
@@ -12,7 +14,7 @@ const SHOT_VIEW = {
     side: [-.90, .16, 5.35], back: [2.63, .19, 5.35],
 };
 
-export function createScene(canvas, reduce) {
+export function createScene(canvas, reduce, walkIn) {
     let renderer;
     try {
         renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -35,6 +37,11 @@ export function createScene(canvas, reduce) {
 
     const jamesSlot = new T.Group(), knightSlot = new T.Group(), dogSlot = new T.Group();
     const shades = [props.robot(), props.robot()];
+    const helper = props.helperBot();
+    const crewSlots = [knightSlot, ...shades.map(({ root }) => root), helper];
+    const floorMarks = crewSlots.map(() => props.blob());
+    const crewRise = { value: 0, velocity: 0 };
+    const fade = { value: walkIn ? 0 : 1 };
     const crewLights = shades.map(() => {
         const light = new T.PointLight('#cba7ff', 0, 1.7, 2);
         light.visible = false;
@@ -42,15 +49,75 @@ export function createScene(canvas, reduce) {
         return light;
     });
     const keyboard = props.keyboard();
+    const aura = makeAura(T);
+    const faded = new WeakSet();
+    function fadeCompany(group) {
+        group.traverse(({ material }) => {
+            if (!material || faded.has(material)) return;
+            faded.add(material);
+            dissolve(material, fade);
+        });
+    }
+    let walkPending = walkIn, walkingAt = null, arrivedAt = null;
+    function skipWalk() {
+        if (!walkPending) return;
+        walkPending = false;
+        arrivedAt = lastT;
+    }
     const contact = props.blob(), dogContact = props.blob();
     const knightDesk = new T.Group();
     cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
-    world.add(...shades.map((robot) => robot.root));
+    jamesSlot.add(aura.root);
+    fadeCompany(keyboard.root);
+    fadeCompany(dogContact);
+    shades.forEach(({ root }) => fadeCompany(root));
+    world.add(...shades.map((robot) => robot.root), helper, ...floorMarks);
+    fadeCompany(helper);
     knightSlot.add(knightDesk);
     knightDesk.add(keyboard.root);
     keyboard.root.position.set(.009, .267, .205);
     keyboard.root.rotation.x = .09;
     const ray = new T.Raycaster(), cursor = new T.Vector2(), dogHit = new T.Box3();
+    const jamesBounds = new T.Box3(new T.Vector3(-.30, .02, -.26), new T.Vector3(.30, 1.72, .26));
+    const jamesHit = new T.Box3(), marker = new T.Vector3();
+    const canTapJames = () => !!current && cast.visible && jamesSlot.visible && !walkPending && Math.abs(travel.value) < .13;
+    function hitJames(x, y) {
+        if (!canTapJames()) return false;
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        return ray.ray.intersectsBox(jamesHit.copy(jamesBounds).applyMatrix4(jamesSlot.matrixWorld));
+    }
+    function jamesMarker(y) {
+        if (!canTapJames()) return null;
+        marker.set(0, y, .24);
+        jamesSlot.localToWorld(marker).project(camera);
+        return { x: width * (.5 + marker.x * .5), y: height * (.5 - marker.y * .5) };
+    }
+
+    const throneBounds = new T.Box3(), screen = new T.Vector3();
+    function crewMarkers() {
+        if (tab !== 'crew' || free || crewRise.value < .68) return [];
+        return floorMarks.map((floor) => {
+            screen.copy(floor.position);
+            screen.y -= .08;
+            screen.z += .14;
+            screen.project(camera);
+            return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
+        });
+    }
+    function throneMarker() {
+        if (!stage.throne?.visible || !free) return null;
+        screen.set(0, .24, .42);
+        stage.throne.localToWorld(screen).project(camera);
+        if (Math.abs(screen.x) > .77 || Math.abs(screen.y) > .9) return null;
+        return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
+    }
+    function hitThrone(x, y) {
+        if (!throneMarker()) return false;
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        return ray.ray.intersectsBox(throneBounds.setFromObject(stage.throne));
+    }
 
     let width = 1, height = 1, phone = false;
     const at = (slot, x, y, z = 0, scale = 1) => {
@@ -60,14 +127,32 @@ export function createScene(canvas, reduce) {
     };
     const frames = {
         home: [[.413, .826, 0], [.542, .74, -.18], [.324, .842, 0]],
-        work: [[.25, .842, -.35, .76], [.74, .784, -.40, .75], [.185, .843, -.10, .78]],
-        computer: [[.173, .825, -.25, .84], [.822, .787, -.3, .77], [.099, .825, -.25, .8]],
-        crew: [[.353, .824, -.10, .88], [.51, .770, -.25, .88], [.278, .818, .14, .84]],
         build: [[.451, .854, 0, .94], [.58, .744, -.1, .98], [.368, .854, 0, .86]],
     };
     const slots = [jamesSlot, knightSlot, dogSlot];
-    const stage = { photo: null, throne: null, build: null };
+    const stage = { photo: null, throne: null, build: null, work: null, computer: null };
     const travel = { value: 0, velocity: 0 };
+    const photoBlend = { value: 0, velocity: 0 };
+    const roomOffset = new T.Vector3();
+    let safeTop = 0;
+    function fitRooms() {
+        for (const id of ['work', 'computer']) {
+            const room = stage[id];
+            if (!room) continue;
+            const place = (mesh, x, y, w, h, z) => {
+                const span = 2 * (DISTANCE - z) * Math.tan(T.MathUtils.degToRad(FOV / 2));
+                const unit = span / height;
+                mesh.position.set((x - width / 2) * unit, (height / 2 - y) * unit, z);
+                mesh.scale.set(w * unit, h * unit, 1);
+            };
+            room.fit(place, width, height, phone, windowPose(id, width, height, safeTop));
+        }
+    }
+    function screenOffset(id) {
+        if (id !== 'work' && id !== 'computer') return 0;
+        roomOffset.set(TRAVEL * DESTINATION[id], 0, -.31).project(camera);
+        return width * roomOffset.x / 2;
+    }
     const crewLight = { value: 0, velocity: 0 };
     const turns = { value: 0, velocity: 0 };
     const orbitX = { value: 0, velocity: 0 }, orbitY = { value: 0, velocity: 0 };
@@ -96,9 +181,8 @@ export function createScene(canvas, reduce) {
             let [x, y, z, scale = 1] = frame[i];
             if (phone) {
                 x = [.42, .74, .198][i];
-                y = [.88, .826, .893][i];
-                scale *= [.56, .55, .57][i];
-                if (tab === 'work') y -= .079;
+                y = [.853, .812, .869][i];
+                scale *= [.53, .55, .57][i];
                 if (tab === 'build') {
                     x = [.67, .86, .49][i];
                     scale *= .72;
@@ -139,8 +223,9 @@ export function createScene(canvas, reduce) {
         }
     }
 
-    function resize(w, h) {
+    function resize(w, h, top = 0) {
         width = w;
+        safeTop = top;
         height = h;
         phone = w <= 760 || w / h < .8;
         camera.aspect = w / h;
@@ -152,6 +237,7 @@ export function createScene(canvas, reduce) {
         camera.clearViewOffset();
         photoOffset = 0;
         placed = viewPlaced = false;
+        fitRooms();
     }
 
     function flexHands(mesh, { ink }, group) {
@@ -216,15 +302,18 @@ export function createScene(canvas, reduce) {
     }
 
     const load = Promise.allSettled([
-        models.james('james-j4', 1.62, true).then((figure) => {
+        models.james('james-j4', 1.62, true, true).then((figure) => {
             current = original = figure;
+            figure.reveal.value = walkPending ? 0 : 1;
             jamesSlot.add(figure.man);
         }),
         models.prop('piknight', 1.10, true, { rim: .76, emission: .44, animate: flexHands }).then((figure) => {
+            fadeCompany(figure);
             knight = figure;
             knightDesk.add(figure);
         }),
         models.dog().then((figure) => {
+            fadeCompany(figure.group);
             dog = figure;
             dogSlot.add(dog.group);
         }),
@@ -263,6 +352,7 @@ export function createScene(canvas, reduce) {
                 };
                 mesh.material = shade;
             });
+            fadeCompany(gl.scene);
             shades.forEach((robot, i) => {
                 // Keep two independently animated slots with an override as well.
                 const object = i ? gl.scene.clone(true) : gl.scene;
@@ -281,6 +371,7 @@ export function createScene(canvas, reduce) {
 
     function select(next) {
         tab = next;
+        if (next !== 'home') skipWalk();
         if (next === 'photo') photoShot = 'main';
         move = null;
         setPose('stand');
@@ -289,6 +380,16 @@ export function createScene(canvas, reduce) {
     }
 
     async function prepare(id) {
+        if (id === 'work' || id === 'computer') {
+            return once(id, async () => {
+                const { makeWork, makeComputer } = await import('./rooms.js');
+                const room = id === 'work' ? await makeWork(T) : makeComputer(T);
+                stage[id] = room;
+                room.root.position.x = TRAVEL * DESTINATION[id];
+                world.add(room.root);
+                fitRooms();
+            });
+        }
         if (id === 'photo') {
             return once(id, async () => {
                 const { makePhoto } = await import('./sets.js');
@@ -328,7 +429,7 @@ export function createScene(canvas, reduce) {
         await load;
         if (!stillCurrent()) return;
         if (id === 'timbs' || id === 'j4') {
-            const figure = id === 'timbs' ? await once('timbs', () => models.james('james', 1.62, true)) : original;
+            const figure = id === 'timbs' ? await once('timbs', () => models.james('james', 1.62, true, true)) : original;
             if (stillCurrent()) changeFit(figure);
         } else if (['stand', 'crouch', 'lean', 'seated'].includes(id)) {
             if (!styleChair && (id === 'lean' || id === 'seated')) {
@@ -336,16 +437,16 @@ export function createScene(canvas, reduce) {
                 jamesSlot.add(styleChair);
             }
             setPose(id);
-        } else if (['wink', 'happy', 'chill', 'calm'].includes(id)) {
-            move = null;
-            current?.alive.face(id);
-        } else {
+        } else if (!reduce) {
             const clips = await once('moves', async () => {
                 const response = await fetch('/assets/studio/james-moves.json');
                 if (!response.ok) throw new Error('Moves unavailable');
                 return response.json();
             });
-            if (stillCurrent()) move = { clip: clips[id], t: lastT };
+            if (stillCurrent() && clips[id]) {
+                const clip = clips[id];
+                move = { clip, t: lastT, end: (clip.frames - 1) / clip.fps };
+            }
         }
     }
 
@@ -358,8 +459,17 @@ export function createScene(canvas, reduce) {
     function controls(isFree, dx = 0, dy = 0) {
         free = isFree;
         if (!free) { orbit.fill(0); return; }
-        orbit[0] = T.MathUtils.clamp(orbit[0] + dx * .005, -1.3, 1.3);
+        const origin = DESTINATION[tab] ?? 0;
+        orbit[0] = T.MathUtils.clamp(orbit[0] - dx * (15 / width),
+            TRAVEL * (DESTINATION.computer - origin), TRAVEL * (DESTINATION.work - origin));
         orbit[1] = T.MathUtils.clamp(orbit[1] + dy * .005, -.55, .55);
+    }
+
+    function roam(direction) {
+        const origin = DESTINATION[tab] ?? 0;
+        const from = origin + orbit[0] / TRAVEL;
+        const next = direction < 0 ? Math.ceil(from - .04) - 1 : Math.floor(from + .04) + 1;
+        orbit[0] = (T.MathUtils.clamp(next, DESTINATION.computer, DESTINATION.work) - origin) * TRAVEL;
     }
 
     function greet(x, y) {
@@ -391,10 +501,9 @@ export function createScene(canvas, reduce) {
                 root.scale.setScalar(stage.build.scale.x * .44);
                 root.rotation.y = -direction * .57;
             } else {
-                const large = tab === 'work' || tab === 'computer';
-                const x = phone ? (i ? .91 : .10) : large ? (i ? .927 : .064) : (i ? .872 : .247);
+                const x = phone ? (i ? .91 : .10) : (i ? .872 : .247);
                 const cx = phone ? (i ? .865 : .145) : (i ? .58 : .238);
-                const y = phone ? .745 : large ? .675 : .71;
+                const y = phone ? .745 : .71;
                 const size = phone ? .305 : .42;
                 at(root, T.MathUtils.lerp(x, cx, lit), y + lit * (phone ? .07 : .105), -.68 + lit * .95, size + .13 * lit);
                 root.rotation.y = -direction * (.30 + lit * .12);
@@ -414,47 +523,105 @@ export function createScene(canvas, reduce) {
         }
     }
 
-    function draw(time, dt, save = false) {
+    function placeCrew(time, rise) {
+        const x = phone ? [.17, .39, .61, .82] : [.19, .30, .41, .52];
+        const scales = phone ? [.62, .36, .39, .28] : [1.21, .68, .74, .51];
+        for (const [i, slot] of crewSlots.entries()) {
+            const reach = T.MathUtils.smoothstep(rise, i * .07, .97);
+            const foot = floorMarks[i];
+            at(slot, x[i], phone ? .809 : .777, i % 2 ? .03 : -.12, scales[i]);
+            foot.position.copy(slot.position);
+            foot.scale.set(scales[i] * .95, scales[i] * 1.12, 1);
+            foot.material.opacity = reach * .84;
+            slot.visible = reach > .01;
+            slot.position.y -= (.48 + .54 * scales[i]) * (1 - reach);
+            if (i) slot.rotation.y = (1.8 - i) * .23 + (reduce ? 0 : Math.sin(time * 1.5 + i) * .045);
+        }
+    }
+
+    function draw(time, dt, save = false, frameMs = 0) {
         lastT = time;
-        const moveTo = tab === 'photo' ? 1 : tab === 'on-set' ? -1 : 0;
+        if (walkPending && current && walkingAt === null) walkingAt = time;
+        const elapsed = walkingAt === null ? 0 : time - walkingAt;
+        if (walkPending && elapsed >= 2.55) skipWalk();
+        const u = Math.min(1, elapsed / 2.55);
+        const progress = u * (1.18 - .18 * u ** 5);
+        const walked = 2.28 * progress;
+        const strideWeight = T.MathUtils.smoothstep(u, 0, .13) * (1 - T.MathUtils.smoothstep(u, .81, 1));
+        const arrived = walkPending ? 0 : arrivedAt === null ? 1 : T.MathUtils.smoothstep(time - arrivedAt, 0, .64);
+        const moveTo = DESTINATION[tab] ?? 0;
         const step = (state, target, rate) => reduce || !viewPlaced ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
         const trip = step(travel, moveTo, 4.6);
         const lit = step(crewLight, tab === 'crew' ? 1 : 0, 5);
+        const rise = step(crewRise, tab === 'crew' ? 1 : 0, 4.7);
+        const inCrew = tab === 'crew';
+        fade.value = inCrew ? T.MathUtils.smoothstep(rise, .06, .85) : arrived;
         const theta = step(turns, tab === 'crew' ? -.68 : .03, 7);
         const homeCameraX = step(orbitX, orbit[0], 9), homeCameraY = step(orbitY, orbit[1], 9);
         fitSlots(dt);
 
-        const photoVisible = !!stage.photo && (tab === 'photo' || trip > .28);
+        const viewX = TRAVEL * trip + homeCameraX;
+        const photoVisible = !!stage.photo && Math.abs(viewX - TRAVEL) < 6.6;
         stage.photo?.setVisible(photoVisible);
-        if (stage.throne) stage.throne.visible = tab === 'on-set' || trip < -.28;
-        cast.visible = Math.abs(trip) < .66;
+        if (stage.throne) stage.throne.visible = Math.abs(viewX + TRAVEL) < 6.6;
+        for (const id of ['work', 'computer']) {
+            if (stage[id]) stage[id].root.visible = Math.abs(viewX - TRAVEL * DESTINATION[id]) < 7.4;
+        }
+        cast.visible = Math.abs(viewX) < 6.6;
         if (stage.build) stage.build.visible = tab === 'build';
-        dogSlot.visible = dogContact.visible = knightSlot.visible = tab !== 'build';
-        placeShades(time, dt, trip, lit);
+        jamesSlot.visible = contact.visible = !inCrew;
+        dogSlot.visible = dogContact.visible = !inCrew && tab !== 'build' && arrived > 0;
+        knightSlot.visible = !inCrew && tab !== 'build' && arrived > 0;
+        helper.visible = tab === 'build' && !!stage.build && cast.visible;
+        if (helper.visible) {
+            at(helper, phone ? .34 : .35, phone ? .83 : .79, .14, phone ? .29 : .52);
+            helper.rotation.y = .2;
+        }
+        floorMarks.forEach((floor) => { floor.visible = inCrew && rise > .01; });
+        placeShades(time, dt, viewX / TRAVEL, lit);
+        if (inCrew && cast.visible) placeCrew(time, rise);
+        else if (inCrew) floorMarks.forEach((floor) => { floor.visible = false; });
+        else if (!arrived) shades.forEach(({ root }) => { root.visible = false; });
+        if (walkPending) {
+            jamesSlot.position.z -= (2.28 - walked) * jamesSlot.scale.x;
+            contact.position.z -= (2.28 - walked) * jamesSlot.scale.x;
+        }
+        contact.material.opacity = walkPending ? .56 * T.MathUtils.smoothstep(u, .09, .6) : 1;
+        const power = walkPending ? T.MathUtils.smoothstep(u, .015, .22) :
+            arrivedAt === null ? .065 : .065 + .68 * Math.exp(-(time - arrivedAt) * 3.3);
+        aura.update(time, frameMs, walkPending, power, renderer.getPixelRatio(), reduce);
+        aura.root.visible &&= tab === 'home' && !!current;
         if (cast.visible) {
-            if (current) {
+            if (current && jamesSlot.visible) {
                 const mix = reduce ? 1 : Math.min(1, (time - poseAt) / .46);
                 current.man.position.y = 0;
                 current.pose(fromPose, pose, mix);
-                current.man.rotation.y = tab === 'build' ? .67 : .66;
-                if (styleChair) {
-                    styleChair.visible = tab === 'style' && (pose === 'lean' || pose === 'seated');
-                    styleChair.rotation.y = current.man.rotation.y;
-                }
-                if (move?.clip) {
-                    // The existing retargeter expects its armature in the original coordinate frame.
-                    // Evaluate it detached, then apply the responsive placement to its parent.
-                    const turn = current.man.rotation.y;
+                current.man.rotation.y = 0;
+                current.reveal.value = walkPending ? T.MathUtils.smoothstep(u, .035, .79) : 1;
+                current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
+                const isStriding = walkPending && walkingAt !== null;
+                if (move && time - move.t >= move.end) move = null;
+                current.hands?.(!!move);
+                if (isStriding || move) {
+                    // Both solvers use the original rig frame, before responsive cast placement.
                     current.man.removeFromParent();
-                    current.man.rotation.y = 0;
-                    const elapsed = reduce ? .45 : time - move.t;
-                    current.alive.dance(move.clip, elapsed, Math.min(1, elapsed / .45), 0);
-                    current.man.rotation.y = turn;
+                    if (isStriding) current.walk(walked, strideWeight);
+                    else {
+                        const elapsed = time - move.t;
+                        const fadeIn = T.MathUtils.smoothstep(elapsed, 0, .24);
+                        const fadeOut = 1 - T.MathUtils.smoothstep(elapsed, Math.max(.24, move.end - .42), move.end);
+                        current.alive.dance(move.clip, elapsed, Math.min(fadeIn, fadeOut), 0);
+                    }
                     jamesSlot.add(current.man);
-                } else if (!reduce) {
+                } else if (!reduce && !walkPending) {
                     const breath = Math.sin(time * 1.55) * .017;
                     current.B.Spine1?.rotateX(breath);
                     current.B.Head?.rotateY(.08 + Math.sin(time * .85) * .065);
+                }
+                current.man.rotation.y = tab === 'build' ? .67 : walkPending ? 0 : .065;
+                if (styleChair) {
+                    styleChair.visible = tab === 'style' && (pose === 'lean' || pose === 'seated');
+                    styleChair.rotation.y = current.man.rotation.y;
                 }
                 current.alive.eyes(time * 1000, reduce);
             }
@@ -475,16 +642,17 @@ export function createScene(canvas, reduce) {
             }
         }
         if (photoVisible && Math.abs(trip - 1) < .12) stage.photo.update(time * 1000, tab === 'photo');
-        const photoView = photoVisible ? T.MathUtils.smoothstep(trip, .67, .98) : 0;
+        const photoMix = step(photoBlend, tab === 'photo' && !free ? 1 : 0, 7);
+        const photoView = photoVisible ? photoMix * (1 - T.MathUtils.smoothstep(Math.abs(trip - 1), .02, .32)) : 0;
         const view = SHOT_VIEW[photoShot];
         for (let i = 0; i < 3; i++) step(angles[i], view[i], 7);
         const [yaw, up, distance] = angles.map((angle) => angle.value);
         // The camera travels past the edge of the cast before the shoot or throne comes into view.
         // The same path is sampled in reverse on exit, even if interrupted partway through.
-        const corridor = Math.sin(Math.PI * Math.abs(trip));
-        const camX = TRAVEL * trip + homeCameraX, camY = homeCameraY + corridor * .23;
+        const corridor = Math.abs(Math.sin(Math.PI * trip));
+        const camX = viewX, camY = homeCameraY + corridor * .23;
         camera.position.set(camX, camY, DISTANCE - corridor * 1.1);
-        target.set(camX - homeCameraX * .25, camY - homeCameraY * .35, 0);
+        target.set(camX, camY - homeCameraY * .35, 0);
         if (photoView > 0) {
             photoTarget.copy(stage.photo.root.position);
             photoTarget.x -= stage.photo.root.scale.x * .08;
@@ -508,11 +676,11 @@ export function createScene(canvas, reduce) {
     }
 
     return {
-        load, resize, select, prepare, action, controls, draw, greet,
+        load, resize, select, prepare, action, controls, draw, greet, roam, skipWalk, screenOffset, hitJames, jamesMarker, hitThrone, throneMarker, crewMarkers,
         shot(name) { photoShot = name; },
         info() {
             return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio(),
-                width, height, travel: travel.value, free };
+                width, height, travel: travel.value, free, walking: walkPending, lowEffects: aura.low };
         },
     };
 }

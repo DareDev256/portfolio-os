@@ -1,4 +1,5 @@
 import { RoundedBoxGeometry } from '../studio/vendor/RoundedBoxGeometry.js';
+import { mergeGeometries } from '../studio/vendor/BufferGeometryUtils.js';
 import { buildBody, stride } from '../studio/rig.js';
 
 export function makeProps(T) {
@@ -60,6 +61,27 @@ export function makeProps(T) {
             head.add(sprite);
         }
         return { root: a, head, step: (phase, amount) => stride(rig, phase, amount) };
+    }
+
+    function helperBot() {
+        const { root } = robot();
+        root.updateMatrixWorld(true);
+        const pieces = [];
+        root.traverse((mesh) => {
+            if (!mesh.isMesh) return;
+            const source = mesh.geometry;
+            const part = source.index ? source.toNonIndexed() : source.clone();
+            part.applyMatrix4(mesh.matrixWorld);
+            part.deleteAttribute('uv');
+            const color = mesh.material.color;
+            const colors = new Float32Array(part.attributes.position.count * 3);
+            for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+            part.setAttribute('color', new T.BufferAttribute(colors, 3));
+            pieces.push(part);
+        });
+        const geometry = mergeGeometries(pieces);
+        pieces.forEach((part) => part.dispose());
+        return new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, emissive: '#080411' }));
     }
 
     function keyboard() {
@@ -164,5 +186,5 @@ export function makeProps(T) {
         }
         return root;
     }
-    return { blob, robot, keyboard, buildBay, throne, chair };
+    return { blob, robot, helperBot, keyboard, buildBay, throne, chair };
 }

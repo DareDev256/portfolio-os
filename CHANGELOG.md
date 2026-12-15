@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.88.0
+version: 4.89.0
 last_updated: 2026-12-14
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-14
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.89.0 — 2026-12-14 · Out of the shadows
+
+- He walks in from the dark, hood up and hands in his pockets. Tap him for Home, Style and Moves.
+- Eight tabs; On Set is found through settings or free look. Crew rises from the floor, Work has a trophy wall and a screen, Computer is a big screen.
+- 16 draw calls and 60 fps in Chromium on an M2 Pro.
 
 ## 4.88.0 — 2026-12-14 · The gate is home
 

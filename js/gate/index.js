@@ -1,10 +1,12 @@
-import { parseCrew } from '../studio/slates.js';
-import { TABS, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
-import { HOME, PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE } from './content.js';
+import { systemChime } from './chime.js';
+import { parseCrew, textOf } from '../studio/slates.js';
+import { TABS, CHARACTER_TABS, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, CREW_CAST } from './content.js';
 
 const $ = (id) => document.getElementById(id);
+const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), mute = $('gate-mute'), chime = systemChime();
 const canvas = $('gl'), panel = $('gate-window'), body = $('window-content'), scroll = panel.firstElementChild;
-const tabBar = $('tabs'), cards = $('wall-cards'), contact = $('contact'), roof = $('roof');
+const tabBar = $('tabs'), contact = $('contact'), roof = $('roof');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const reduce = motion.matches;
 const number = (i) => String(i + 1).padStart(2, '0');
@@ -28,7 +30,26 @@ let tab = tabId(location.hash), index = 0, ready = false, scene, figures, crew, 
 let revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
 let tourAt = -1, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
-let drawCount = 0;
+let drawCount = 0, walkSkipped = false, homeOpen = false;
+mute.addEventListener('click', () => {
+    const off = chime.toggle();
+    mute.setAttribute('aria-pressed', String(off));
+    mute.textContent = off ? 'Sound off' : 'Sound on';
+});
+const walkIn = !reduce && tab === 'home' && (() => {
+    const replay = new URLSearchParams(location.search).has('walkin');
+    try {
+        const first = !sessionStorage.getItem('gate-walkin');
+        sessionStorage.setItem('gate-walkin', '1');
+        return replay || first;
+    } catch {
+        return true;
+    }
+})();
+addEventListener('click', () => {
+    walkSkipped = true;
+    scene?.skipWalk();
+}, { capture: true });
 window.__gate = {
     get tab() { return tab; },
     get ready() { return ready; },
@@ -37,7 +58,7 @@ window.__gate = {
 };
 const tabButtons = new Map(TABS.map(([id, title], i) => {
     const node = button('', (event) => {
-        go(id);
+        go(id, { event });
         if (id === 'work' && event.detail) panel.focus({ preventScroll: true });
     }, { id: `tab-${id}`, role: 'tab', 'aria-controls': panel.id });
     node.replaceChildren(element('small', { 'aria-hidden': 'true' }, number(i)), title);
@@ -51,6 +72,43 @@ function activity() {
         element('li', {}, element('span', {}, text), element('time', { datetime: at }, relativeAge(at))))) : null;
 }
 
+function openHome(event) {
+    if (homeOpen) return;
+    homeOpen = true;
+    panel.classList.add('boot');
+    chime.play(event);
+}
+
+const characterChoices = [['home', 'Home'], ...CHARACTER_TABS.slice(0, 2), ['on-set', 'Settings']];
+menu.append(...characterChoices.map(([id, label]) => button(label, (event) => {
+    go(id, { event });
+    panel.focus({ preventScroll: true });
+}, { ...(id === 'on-set' ? { 'aria-label': 'Settings · On Set' } : {}) })));
+function showCharacterMenu(open, restoreFocus = false) {
+    menu.hidden = !open;
+    hint.setAttribute('aria-expanded', String(open));
+    if (open) menu.firstElementChild.focus({ preventScroll: true });
+    else if (restoreFocus) hint.focus({ preventScroll: true });
+}
+function tapJames(event) {
+    if (menu.hidden && tab === 'home') {
+        openHome(event);
+        showPanel();
+        drawTour();
+    }
+    showCharacterMenu(menu.hidden, menu.contains(document.activeElement));
+    schedule();
+}
+hint.addEventListener('click', tapJames);
+throneEntry.addEventListener('click', (event) => {
+    go('on-set', { event });
+    panel.focus({ preventScroll: true });
+});
+addEventListener('click', (event) => {
+    if (!menu.hidden && !menu.contains(event.target) && event.target !== hint && event.target !== canvas)
+        showCharacterMenu(false);
+});
+
 function home() {
     const bio = element('dl', { class: 'home-bio' }, ...HOME.flatMap(([key, value]) => [
         element('dt', {}, key), element('dd', {}, value),
@@ -62,46 +120,65 @@ function home() {
     else if (assetError) body.append(link('Open the Monitor ↗', '/monitor'));
 }
 
-let figuresTask, crewTask;
-function work() {
-    const project = PROJECTS[index];
+const castLabelBox = $('crew-names');
+const castLabels = CREW_CAST.map((name) => element('span', {}, name));
+castLabelBox.append(...castLabels);
+let figuresTask, crewTask, crewIndex = 0, reelPlaying = false, reelTimer;
+function requestFigures() {
     if (!figuresTask) figuresTask = json('/data/figures.json').then((data) => {
         figures = data;
         if (tab === 'work') work();
+        if (tab === 'crew') showCrew();
     });
+}
+function work() {
+    const project = WORK_PROJECTS[index];
+    requestFigures();
+    window.clearTimeout(reelTimer);
     const related = project.id === 'g-wiki' ? [link('Watch Me Play Online ↗', 'https://www.youtube.com/channel/UCcqHLdd8nF3PVMWpvTxiCIQ')] : [];
-    const details = element('div', {}, element('p', { class: 'readout' }, project.type),
+    const details = element('div', { class: 'project-copy' }, element('p', { class: 'readout' }, project.type),
         element('h3', {}, project.title), ...project.detail(figures).map((line) => element('p', {}, line)),
         actions(link(`${project.link.text} ↗`, project.link.href), ...related));
+    const media = project.clip
+        ? element('video', { poster: project.art, preload: 'none', playsinline: '', muted: '',
+            'aria-label': `${project.title} project clip` })
+        : element('img', { src: project.art, alt: project.title, decoding: 'async' });
+    if (project.clip && reelPlaying) {
+        media.muted = true;
+        media.src = project.clip;
+        media.play().catch(() => {});
+    }
+    if (reelPlaying) reelTimer = window.setTimeout(() => selectProject(index + 1, false, true), 9500);
     const prev = button('← Prev', () => selectProject(index - 1, true), { 'aria-label': 'Previous project' });
     const next = button('Next →', () => selectProject(index + 1, true), { 'aria-label': 'Next project' });
-    const closer = actions(prev, element('output', {}, `${number(index)} / ${PROJECTS.length}`), next);
+    const play = button(reelPlaying ? 'Pause' : 'Play', () => {
+        reelPlaying = !reelPlaying;
+        work();
+        body.querySelector('[data-play]').focus({ preventScroll: true });
+    }, { 'aria-label': reelPlaying ? 'Pause project reel' : 'Play project reel', 'data-play': '' });
+    const closer = actions(prev, play, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next);
     closer.classList.add('project-nav');
     body.replaceChildren(
-        element('article', { class: 'project', 'aria-live': 'polite' },
-            element('img', { src: project.art, alt: project.title, decoding: 'async' }), details),
-        closer,
-        element('a', { href: '/monitor#reel', class: 'reel-link' }, 'Play the reel ↗'),
+        element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
+            element('div', { class: 'project-screen' }, media, closer), details),
+        element('a', { href: '/monitor#reel', class: 'reel-link' }, 'Full reel ↗'),
         element('a', { href: '/monitor', class: 'reel-link' }, 'All projects ↗'),
     );
-    const adjacent = [-1, 1, 2].map((offset) => wrapIndex(index + offset, PROJECTS.length));
-    cards.replaceChildren(...adjacent.map((i) => {
-        const entry = PROJECTS[i];
-        const card = button('', () => selectProject(i, true), {
-            class: 'wall-card', 'aria-label': `Open ${entry.title}`,
-        });
-        card.replaceChildren(element('img', { src: entry.art, alt: '', decoding: 'async' }), element('span', {}, entry.title));
-        return card;
-    }));
 }
-function selectProject(target, focus = false) {
-    const before = document.activeElement?.getAttribute('aria-label');
-    index = wrapIndex(target, PROJECTS.length);
+function selectProject(target, focus = false, preserveFocus = false) {
+    const before = document.activeElement;
+    const label = before?.getAttribute('aria-label');
+    const keep = preserveFocus && body.contains(before);
+    index = wrapIndex(target, WORK_PROJECTS.length);
     work();
     scroll.scrollTop = 0;
-    if (focus) (before && body.querySelector(`[aria-label="${before === 'Previous project' ? 'Previous project' : 'Next project'}"]`) || panel).focus({ preventScroll: true });
+    if (focus || keep) {
+        const control = label && [...body.querySelectorAll('button')].find((node) => node.getAttribute('aria-label') === label);
+        (control || panel).focus({ preventScroll: true });
+    }
 }
 function showCrew() {
+    requestFigures();
     if (!crewTask) {
         crewTask = fetch('/monitor', { headers: { Accept: 'text/html' } })
             .then((r) => r.ok ? r.text() : '')
@@ -113,12 +190,36 @@ function showCrew() {
         body.replaceChildren(crew ? link('Open the Monitor ↗', '/monitor') : message('Calling the crew…'));
         return;
     }
-    const list = element('ul', { class: 'crew-list' }, ...crew.map((member) => {
-        const role = element('small', {}, member.role);
-        role.style.setProperty('--crew-tint', member.tint);
-        return element('li', {}, element('a', { href: `/monitor#${member.id}` }, role, member.scene));
-    }));
-    body.replaceChildren(list);
+    const details = element('article', { class: 'crew-detail', 'aria-live': 'polite' });
+    const list = element('div', { class: 'crew-cards', role: 'group', 'aria-label': 'Crew roster' });
+    const controls = crew.map(({ role, scene, tint }, i) => {
+        const tile = button('', () => select(i), { 'aria-pressed': 'false', 'aria-controls': 'crew-detail' });
+        tile.replaceChildren(element('small', {}, role), element('strong', {}, scene));
+        tile.style.setProperty('--crew-tint', tint);
+        return tile;
+    });
+    function select(i, focus = false) {
+        crewIndex = i;
+        const member = crew[i];
+        controls.forEach((node, j) => node.setAttribute('aria-pressed', String(i === j)));
+        details.replaceChildren(element('p', { class: 'readout' }, member.role), element('h3', {}, member.scene),
+            ...[textOf(member.what, figures?.figures), textOf(member.call, figures?.figures)].filter(Boolean)
+                .map((line) => element('p', {}, line)),
+            link('On the Monitor ↗', `/monitor#${member.id}`));
+        const control = controls[i];
+        if (focus) control.focus({ preventScroll: true });
+        if (control.offsetLeft < list.scrollLeft || control.offsetLeft + control.offsetWidth > list.scrollLeft + list.clientWidth)
+            list.scrollLeft = control.offsetLeft;
+    }
+    list.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        select(wrapIndex(controls.indexOf(event.target) + (event.key === 'ArrowRight' ? 1 : -1), crew.length), true);
+    });
+    details.id = 'crew-detail';
+    list.append(...controls);
+    body.replaceChildren(list, details);
+    select(crewIndex);
 }
 
 function choiceButtons(choices, run, selected = '', command = '') {
@@ -191,22 +292,18 @@ addEventListener('message', (event) => {
 
 function render() {
     const tabIndex = TABS.findIndex(([id]) => id === tab);
-    const label = TABS[tabIndex][1];
+    const label = TABS[tabIndex]?.[1] ?? CHARACTER_TABS.find(([id]) => id === tab)[1];
     document.body.dataset.tab = tab;
-    panel.setAttribute('aria-labelledby', `tab-${tab}`);
-    $('window-kicker').textContent = `${number(tabIndex)} / ${label}`;
+    showPanel();
+    if (tab !== 'home') panel.classList.remove('boot');
+    panel.setAttribute('aria-labelledby', tabIndex < 0 ? 'window-title' : `tab-${tab}`);
+    $('window-kicker').textContent = tabIndex < 0 ? 'Character file' : `${number(tabIndex)} / ${label}`;
     $('window-title').textContent = label;
     contact.hidden = tab !== 'contact';
     body.hidden = tab === 'contact';
-    cards.hidden = tab !== 'work' || free;
     for (const [id, node] of tabButtons) {
         node.setAttribute('aria-selected', String(id === tab));
-        node.tabIndex = id === tab ? 0 : -1;
-    }
-    const selected = tabButtons.get(tab);
-    const bounds = tabBar.getBoundingClientRect(), target = selected.getBoundingClientRect();
-    if (target.left < bounds.left || target.right > bounds.right) {
-        tabBar.scrollLeft += (target.left + target.width / 2) - (bounds.left + bounds.width / 2);
+        node.tabIndex = id === tab || (tabIndex < 0 && id === 'home') ? 0 : -1;
     }
     if (tab === 'home') home();
     if (tab === 'work') work();
@@ -218,7 +315,7 @@ function render() {
                 element('span', {}, title, element('i', { 'aria-hidden': 'true' }, '↗')),
             ))));
     }
-    if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => id === 'on-set' ? go(id) : scene?.action(id, valid), 'j4'));
+    if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => scene?.action(id, valid), 'j4'));
     if (tab === 'moves') body.replaceChildren(choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
     if (tab === 'passion') body.replaceChildren(actions(button('Enter the rooftop', enterRoof), link('Open rooftop ↗', `${ROOF}/?warp=1#world`)));
     if (tab === 'contact') showContact();
@@ -249,12 +346,16 @@ function render() {
 }
 
 // The tour only enters a stop when a visitor advances to it.
-const TOUR = [['home'], ...PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['computer'], ['contact']];
+const TOUR = [['home'], ...WORK_PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['computer'], ['contact']];
 function drawTour() {
     const controls = $('tour-controls');
     controls.hidden = tourAt < 0;
     $('tour').setAttribute('aria-pressed', String(tourAt >= 0));
     if (tourAt < 0) { controls.replaceChildren(); return; }
+    const floating = tab === 'home' && !homeOpen;
+    const parent = floating ? panel.parentElement : scroll;
+    if (controls.parentElement !== parent) parent.append(controls);
+    controls.classList.toggle('tour-float', floating);
     controls.replaceChildren(element('p', { class: 'readout' }, `Tour ${tourAt + 1} / ${TOUR.length}`),
         actions(...(tourAt ? [button('Back', () => tour(tourAt - 1))] : []),
             ...(tourAt < TOUR.length - 1 ? [button('Next', () => tour(tourAt + 1))] : []),
@@ -263,7 +364,10 @@ function drawTour() {
 function tour(stop) {
     tourAt = stop;
     const [id, project] = TOUR[tourAt];
-    if (project !== undefined) index = project;
+    if (project !== undefined) {
+        if (tab === 'work') selectProject(project);
+        else index = project;
+    }
     go(id, { touring: true });
     $('tour-controls').querySelector('button')?.focus();
 }
@@ -274,18 +378,31 @@ function endTour() {
 }
 $('tour').addEventListener('click', () => tourAt < 0 ? tour(0) : endTour());
 
-function go(id, { historyMode = 'push', touring = false, force = false } = {}) {
+function showPanel() {
+    panel.hidden = tab === 'home' && !homeOpen;
+    panel.inert = panel.hidden || free || !!room;
+}
+
+function go(id, { historyMode = 'push', touring = false, force = false, event } = {}) {
+    if (id === 'home' && event) openHome(event);
+    showCharacterMenu(false);
     if (!touring) tourAt = -1;
     if (!force && revision && id === tab) {
         if (id === 'passion') enterRoof();
         if (free) setFree(false);
+        showPanel();
         drawTour();
+        schedule();
         return;
     }
     const previous = tab;
     const token = ++revision;
     prepared = false;
     tab = id;
+    if (previous === 'work' && id !== 'work') {
+        reelPlaying = false;
+        window.clearTimeout(reelTimer);
+    }
     if (previous === 'passion' && id !== 'passion') leaveRoof();
     setFree(false);
     scene?.select(id);
@@ -294,7 +411,7 @@ function go(id, { historyMode = 'push', touring = false, force = false } = {}) {
     render();
     scroll.scrollTop = 0;
     resizeWindow();
-    if (['photo', 'on-set', 'build'].includes(id) && scene) {
+    if (['work', 'computer', 'photo', 'on-set', 'build'].includes(id) && scene) {
         scene.prepare(id).then(() => {
             if (token !== revision) return;
             prepared = true;
@@ -313,10 +430,12 @@ function setFree(active) {
     free = active;
     canvas.classList.toggle('free', free);
     $('look').setAttribute('aria-pressed', String(free));
-    $('look').textContent = free ? 'Character file · Esc' : 'Free look · Esc';
-    cards.hidden = tab !== 'work' || free;
-    panel.inert = free || !!room;
+    $('look').textContent = free ? 'Exit free look · Esc' : 'Free look · Esc';
+    $('roam-hint').hidden = !free;
+    if (free) showCharacterMenu(false);
+    showPanel();
     scene?.controls(free);
+    if (free) scene?.prepare('on-set').then(schedule).catch((error) => console.warn('Throne unavailable', error));
     schedule();
 }
 $('look').addEventListener('click', () => setFree(!free));
@@ -325,19 +444,26 @@ addEventListener('hashchange', () => go(tabId(location.hash), { historyMode: 'no
 addEventListener('popstate', () => go(tabId(location.hash), { historyMode: 'none' }));
 addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-        if (room) go('home');
+        if (!menu.hidden) showCharacterMenu(false, true);
+        else if (room) go('home');
         else if (tourAt >= 0) endTour();
         else setFree(!free);
         return;
     }
-    if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.metaKey || event.ctrlKey ||
+    if (event.defaultPrevented || !['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.metaKey || event.ctrlKey ||
         event.target.closest?.('input, textarea, select, [contenteditable]')) return;
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
-    if (tab === 'work' && !tabBar.contains(event.target) && !free) {
+    if (free) {
+        scene?.roam(direction);
+        schedule();
+    } else if (menu.contains(event.target)) {
+        const options = [...menu.children];
+        options[wrapIndex(options.indexOf(event.target) + direction, options.length)].focus();
+    } else if (tab === 'work' && !tabBar.contains(event.target)) {
         selectProject(index + direction, tab === 'work' && panel.contains(event.target));
     } else {
-        const tabIndex = TABS.findIndex(([id]) => id === tab);
+        const tabIndex = Math.max(0, TABS.findIndex(([id]) => id === tab));
         const target = TABS[wrapIndex(tabIndex + direction, TABS.length)][0];
         go(target);
         if (tabBar.contains(event.target)) tabButtons.get(target).focus({ preventScroll: true });
@@ -355,24 +481,33 @@ for (const surface of [canvas, panel]) {
         touch = null;
         if (!dir) return;
         if (tab === 'work') selectProject(index + dir);
-        else if (surface === canvas) go(TABS[wrapIndex(TABS.findIndex(([id]) => id === tab) + dir, TABS.length)][0]);
+        else if (surface === canvas) go(TABS[wrapIndex(Math.max(0, TABS.findIndex(([id]) => id === tab)) + dir, TABS.length)][0]);
     }, { passive: true });
     surface.addEventListener('touchcancel', () => { touch = null; });
 }
-let drag = null;
+let drag = null, dragged = false;
 canvas.addEventListener('pointerdown', (event) => {
     if (!free) return;
+    dragged = false;
     canvas.setPointerCapture(event.pointerId);
     drag = [event.clientX, event.clientY];
 });
 canvas.addEventListener('pointermove', (event) => {
     if (!free || !drag) return;
+    dragged ||= Math.abs(event.clientX - drag[0]) + Math.abs(event.clientY - drag[1]) > 2;
     scene?.controls(true, event.clientX - drag[0], event.clientY - drag[1]);
+    schedule();
     drag = [event.clientX, event.clientY];
 });
 canvas.addEventListener('lostpointercapture', () => { drag = null; });
 canvas.addEventListener('click', (event) => {
-    if (!free) scene?.greet(event.clientX, event.clientY);
+    if (free) {
+        if (!dragged && scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
+    } else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
+    else {
+        showCharacterMenu(false);
+        scene?.greet(event.clientX, event.clientY);
+    }
 });
 
 function resizeWindow() {
@@ -385,11 +520,14 @@ let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {
     const [x, y, width, height, rotateY, rotateZ] = windowFrom.map((channel, i) =>
         reduce ? windowTo[i] : spring(channel, windowTo[i], dt, 9.5));
-    const opacity = spring(alpha, free ? 0 : 1, reduce ? 1 : dt, 12);
+    const offset = scene?.screenOffset(tab) ?? 0;
+    const arriving = Math.abs(offset) > innerWidth * .45;
+    const opacity = spring(alpha, free || arriving ? 0 : 1, reduce ? 1 : dt, 12);
+    if (!panel.hidden) panel.inert = free || !!room || arriving;
     const style = panel.style;
     // Layout is only updated while the spring moves. Text stays real DOM text at every size.
     const set = (key, value) => { if (style[key] !== value) style[key] = value; };
-    set('left', `${x.toFixed(2)}px`); set('top', `${y.toFixed(2)}px`);
+    set('left', `${(x + offset).toFixed(2)}px`); set('top', `${y.toFixed(2)}px`);
     set('width', `${width.toFixed(2)}px`); set('height', `${height.toFixed(2)}px`);
     set('transform', `translate(-50%, -50%) perspective(520px) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`);
     set('opacity', opacity.toFixed(3));
@@ -401,22 +539,41 @@ function schedule() {
 }
 function frame(ms) {
     frameId = 0;
-    const dt = lastFrame ? Math.min(.05, (ms - lastFrame) / 1000) : .016;
+    const frameMs = lastFrame ? ms - lastFrame : 0;
+    const dt = frameMs ? Math.min(.05, frameMs / 1000) : .016;
     lastFrame = ms;
     time += dt;
-    drawWindow(dt);
     if (scene) {
         const capture = photoSave;
         photoSave = null;
-        const image = scene.draw(time, dt, capture && tab === 'photo' && prepared);
+        const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, frameMs);
         if (image) capture(image);
+        const place = (node, marker) => {
+            if (!marker) return;
+            node.style.left = `${marker.x.toFixed(1)}px`;
+            node.style.top = `${marker.y.toFixed(1)}px`;
+        };
+        const anchor = !free && scene.jamesMarker(.19);
+        hint.hidden = !anchor;
+        hint.textContent = homeOpen || tab !== 'home' ? 'James' : 'Tap him';
+        if (!anchor && !menu.hidden) showCharacterMenu(false);
+        place(hint, anchor);
+        if (!menu.hidden) place(menu, scene.jamesMarker(.97));
+        const throne = free && scene.throneMarker();
+        throneEntry.hidden = !throne;
+        place(throneEntry, throne);
+        const names = scene.crewMarkers();
+        castLabelBox.hidden = !names.length;
+        names.forEach((mark, i) => place(castLabels[i], mark));
         drawCount++;
     }
+    drawWindow(dt);
     if (!reduce) schedule();
 }
 function resize() {
-    scene?.resize(innerWidth, innerHeight);
     resizeWindow();
+    const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
+    scene?.resize(innerWidth, innerHeight, narrow ? Math.max(0, $('cf').getBoundingClientRect().bottom - 136) : 0);
     schedule();
 }
 addEventListener('resize', resize);
@@ -442,7 +599,7 @@ async function start() {
     }
     try {
         const { createScene } = await import('./scene.js');
-        scene = createScene(canvas, reduce);
+        scene = createScene(canvas, reduce, walkIn && !walkSkipped);
         if (!scene) { location.replace('/monitor'); return; }
         resize();
         go(tab, { historyMode: 'none', force: true, touring: tourAt >= 0 });

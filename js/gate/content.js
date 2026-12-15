@@ -37,14 +37,20 @@ export const PROJECTS = [
     },
 ];
 
+const WORK_CLIPS = {
+    'g-fcp': '/assets/studio/wall/fcp.mp4',
+    'g-wiki': '/assets/studio/feeds/site-ninonline-v2.mp4',
+};
+export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
+    .map((project) => ({ ...project, clip: WORK_CLIPS[project.id] }));
+
 export const STYLE = [
-    ['j4', 'Black Cat 4s'], ['timbs', 'Timbs'], ['on-set', 'Trench · throne'],
+    ['j4', 'Black Cat 4s'], ['timbs', 'Timbs'],
     ['stand', 'On his feet'], ['seated', 'In the chair'],
     ['lean', 'Lean in'], ['crouch', 'Crouch'],
 ];
 export const MOVES = [
     ['bodyroll', 'Body roll'], ['armpump', 'Arm pump'], ['hipreach', 'Reach'],
-    ['wink', 'Wink'], ['happy', 'Happy'], ['chill', 'Chill'], ['calm', 'Calm'],
 ];
 
 export const PHOTO_SHOTS = [
@@ -57,6 +63,8 @@ export const THRONE = {
     what: 'After hours the director takes the other chair. Every agent on this set answers to one person.',
     call: 'Arise.',
 };
+export const CREW_CAST = ['PiKnight', 'Shadowbot I', 'Shadowbot II', 'Helper bot'];
+
 export const COMPUTER = [
     {
         title: 'James OS', href: '/os',

@@ -6,12 +6,12 @@ import { SHIPS } from '../js/studio/ships.js';
 import { existsSync } from 'node:fs';
 
 describe('Shadow Gate navigation', () => {
-    it('keeps the studio order and ends with Build', () => {
+    it('shows eight tabs and resolves the hidden destinations from old links', () => {
         expect(TABS.map(([id]) => id)).toEqual([
-            'home', 'work', 'crew', 'computer', 'style', 'passion', 'moves', 'photo', 'contact', 'on-set', 'build',
+            'home', 'work', 'crew', 'computer', 'passion', 'photo', 'contact', 'build',
         ]);
-        expect(['#work', 'On Set', '#onset', 'BUILD', '#unknown'].map(tabId))
-            .toEqual(['work', 'on-set', 'on-set', 'build', 'home']);
+        expect(['#work', 'On Set', '#onset', '#style', '#/moves', 'BUILD', '#unknown'].map(tabId))
+            .toEqual(['work', 'on-set', 'on-set', 'style', 'moves', 'build', 'home']);
     });
 
     it('wraps in either direction and distinguishes horizontal swipes', () => {
@@ -34,11 +34,11 @@ describe('Shadow Gate navigation', () => {
 });
 
 describe('Shadow Gate window', () => {
-    it('grows and centers for desktop Work and Computer and clears the phone HUD', () => {
+    it('gives Work and Computer large screens and clears the phone HUD', () => {
         const home = windowPose('home', 1584, 990);
         const work = windowPose('work', 1584, 990);
-        expect(work).toEqual(windowPose('computer', 1584, 990));
-        expect(work[0]).toBe(792);
+        expect(work[0]).toBeGreaterThan(792);
+        expect(windowPose('computer', 1584, 990)[0]).toBe(792);
         expect(work[2]).toBeGreaterThan(home[2]);
         expect(work[3]).toBeGreaterThan(home[3]);
         for (const [tab] of TABS) {
