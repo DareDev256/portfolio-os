@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.92.0
+version: 4.93.0
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.93.0 — 2026-12-15 · The Spirit
+
+- A ghost-flame Spirit floats beside James: it bobs, sways, breathes and pulses on each tab change. One sprite, one draw call; it holds still when frames are slow or reduced motion is on.
+- Crew gets a fifth lane, Spirit ("Imagines the wild option and tries to break the work"). Selecting its card makes the Spirit flare on stage.
+- Measured on the GPU: 60 fps, 14 to 19 draw calls, worst frame 17 ms.
 
 ## 4.92.0 — 2026-12-15 · Gray theme, minimize, Vegapunk by the throne
 

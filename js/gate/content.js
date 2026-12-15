@@ -69,6 +69,7 @@ export const CREW_ROLES = [
     { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
     { name: 'Second opinion', job: 'Reviews decisions and surfaces alternatives', actor: 2 },
     { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
+    { name: 'Spirit', job: 'Imagines the wild option and tries to break the work', actor: 4 },
 ];
 export const CREW_CAST = [
     { name: 'PiKnight' },

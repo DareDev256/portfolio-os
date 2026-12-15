@@ -3,6 +3,7 @@ import { makeModels } from './models.js';
 import { makeProps } from './props.js';
 import { frameBudget, spring, windowPose } from './logic.js';
 import { dissolve, makeAura, makeRise } from './walk-in.js';
+import { makeSpirit } from './spirit.js';
 
 const TRAVEL = 10;
 const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
@@ -95,6 +96,9 @@ export function createScene(canvas, reduce, walkIn) {
     const contact = props.blob(floorScan), dogContact = props.blob();
     const knightDesk = new T.Group();
     cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
+    const spirit = makeSpirit(T);
+    cast.add(spirit.sprite);
+    const spiritTarget = new T.Vector3(), crewAnchor = new T.Object3D();
     jamesSlot.add(aura.root);
     fadeCrew(keyboard.root, 0);
     fadeCompany(dogContact);
@@ -506,6 +510,7 @@ export function createScene(canvas, reduce, walkIn) {
 
     function select(next) {
         const returningHome = next === 'home' && tab !== 'home';
+        spirit.pulse();
         tab = next;
         crewAt = reactionAt = null;
         crewActor = -1;
@@ -930,6 +935,15 @@ export function createScene(canvas, reduce, walkIn) {
             monitorCamera.copy(monitorCenter).z += distance * .98;
             camera.position.lerp(monitorCamera, monitorView);
             target.lerp(monitorCenter, monitorView);
+        }
+        {
+            const withJames = ['home', 'contact', 'style', 'moves', 'on-set'].includes(tab) && jamesSlot.visible && arrived > 0 && !walkPending;
+            const size = phone ? .34 : .5;
+            if (inCrew) { at(crewAnchor, phone ? .91 : .365, phone ? .615 : .325, .1, 1); spiritTarget.copy(crewAnchor.position); }
+            else spiritTarget.set(phone ? jamesBounds.min.x - .1 : jamesBounds.min.x - .5, phone ? jamesBounds.max.y * 1.06 : jamesBounds.max.y * .86, .1).multiplyScalar(jamesSlot.scale.x).add(jamesSlot.position);
+            spirit.update({ target: spiritTarget, size: inCrew ? (phone ? .3 : .55) : size * jamesSlot.scale.x * 1.6,
+                visible: cast.visible && !free && (inCrew ? crewAt !== null : withJames), flaring: inCrew && crewActor === 4,
+                time, dt, reduce, low: budget.low });
         }
         camera.lookAt(target);
         viewPlaced = true;
