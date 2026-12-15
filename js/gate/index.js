@@ -28,7 +28,7 @@ const json = (url) => fetch(url).then((res) => res.ok ? res.json() : null).catch
 
 let tab = tabId(location.hash), index = 0, ready = false, scene, figures, rows = [];
 let revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
-let tourAt = -1, room = null, roomReady = false;
+let tourAt = -1, tourTimer = 0, tourPaused = false, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
 let pendingTab, windowNeedsOpen = false, focusWindow = false;
 let computerMode, osFrame, osTimeout, computerAnchor;
@@ -642,9 +642,9 @@ function render() {
         inspiration.hidden = true;
     }
     if (tab === 'build') {
-        $('window-title').textContent = 'PiKnight · PROTO 01';
+        $('window-title').textContent = 'pi.exe · PROTO 01';
         body.replaceChildren(element('p', { class: 'build-label' }, 'IN THE WORKS'),
-            element('p', {}, 'A new body for PiKnight, being prototyped.'));
+            element('p', {}, 'A new body for pi.exe, being prototyped.'));
         const feed = activity();
         if (feed) body.append(feed);
         if (!prepared) body.append(message('Opening the build bay…'));
@@ -652,20 +652,40 @@ function render() {
     drawTour();
 }
 
-// The tour only enters a stop when a visitor advances to it.
-const TOUR = [['home'], ...WORK_PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['contact']];
+// The tour plays itself: each stop holds for a few seconds, the camera drifts, and a caption names it.
+// A visitor can pause, step back or forward, or leave at any time.
+const TOUR = [['home'], ...WORK_PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['build'], ['on-set'], ['contact']];
+const TOUR_HOLD = [5200, 4200, 4200, 4200, 6200, 6500, 5200, 6000];
+const TOUR_LINE = {
+    home: 'Home. He walks out of the dark.',
+    crew: 'Crew. The roles that run the work, and Rogue.',
+    build: 'Build. pi.exe gets a new body.',
+    'on-set': 'The throne. Where the director sits after hours.',
+    contact: 'Contact. Say hello.',
+};
+function tourCaption() {
+    const [id, project] = TOUR[tourAt];
+    return id === 'work' ? `Work. ${WORK_PROJECTS[project]?.title ?? 'Selected projects'}` : TOUR_LINE[id];
+}
+function armTour(ms) {
+    clearTimeout(tourTimer);
+    if (tourPaused || tourAt < 0) return;
+    tourTimer = setTimeout(() => (tourAt < TOUR.length - 1 ? tour(tourAt + 1) : endTour()), ms);
+}
 function drawTour() {
     const controls = $('tour-controls');
     controls.hidden = tourAt < 0;
     $('tour').setAttribute('aria-pressed', String(tourAt >= 0));
     $('tour').hidden = tab !== 'home' || tourAt >= 0;
     if (tourAt < 0) { controls.replaceChildren(); return; }
-    const floating = tab === 'home' && !homeOpen;
-    const parent = floating ? panel.parentElement : scroll;
+    const floating = true;
+    const parent = panel.parentElement;
     if (controls.parentElement !== parent) parent.append(controls);
     controls.classList.toggle('tour-float', floating);
     controls.replaceChildren(element('p', { class: 'readout' }, `Tour ${tourAt + 1} / ${TOUR.length}`),
+        element('p', { class: 'readout' }, tourCaption()),
         actions(...(tourAt ? [button('Back', () => tour(tourAt - 1))] : []),
+            button(tourPaused ? 'Play' : 'Pause', () => { tourPaused = !tourPaused; armTour(2500); drawTour(); }),
             ...(tourAt < TOUR.length - 1 ? [button('Next', () => tour(tourAt + 1))] : []),
             button('Exit tour', endTour)));
 }
@@ -676,10 +696,15 @@ function tour(stop) {
         if (tab === 'work') selectProject(project);
         else index = project;
     }
+    scene?.cinema(true);
+    armTour(TOUR_HOLD[tourAt] ?? 5000);
     go(id, { touring: true });
 }
 function endTour() {
+    clearTimeout(tourTimer);
+    tourPaused = false;
     tourAt = -1;
+    scene?.cinema(false);
     drawTour();
     (tab === 'home' ? $('tour') : tabButtons.get(tab) ?? settingsButton).focus();
 }
@@ -720,6 +745,7 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     focusWindow = focus;
     if (id === 'home' && event) openHome(event);
     showCharacterMenu(false);
+    if (!touring && tourAt >= 0) { clearTimeout(tourTimer); scene?.cinema(false); }
     if (!touring) tourAt = -1;
     if (!force && revision && id === tab) {
         if (id === 'passion') enterRoof();

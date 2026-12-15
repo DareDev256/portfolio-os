@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.93.0
+version: 4.94.0
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.94.0 — 2026-12-15 · Rogue in 3D, pi.exe, a tour that plays itself
+
+- Rogue is now a 3D character built in code: a flame body with shader eyes and a violet core, and two plaited braids that dangle and lag behind it with real physics. Three draw calls.
+- On Build, Rogue orbits the prototype with a scan ring sweeping up and down it.
+- Names: the fifth Crew lane is Dark Shadow, its stage character is Rogue, and PiKnight is now pi.exe everywhere on the page.
+- The tour plays itself: Home, three Work stops, Crew, Build, the throne and Contact, with a caption per stop, a slow camera drift, and Pause, Back, Next and Exit controls pinned above the tab bar.
+- Measured on the GPU: 60 fps, 16 to 20 draw calls, worst frame 17 ms.
 
 ## 4.93.0 — 2026-12-15 · The Spirit
 

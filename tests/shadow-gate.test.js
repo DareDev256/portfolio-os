@@ -40,13 +40,13 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('lists the Crew by role and matches each card to a stage character', () => {
-        expect(CREW_CAST).toEqual(['PiKnight', 'Shadowbot I', 'Shadowbot II', 'Helper bot'].map((name) => ({ name })));
+        expect(CREW_CAST).toEqual(['pi.exe', 'Shadowbot I', 'Shadowbot II', 'Helper bot', 'Rogue'].map((name) => ({ name })));
         expect(CREW_ROLES).toEqual([
             { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
             { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
             { name: 'Second opinion', job: 'Reviews decisions and surfaces alternatives', actor: 2 },
             { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
-            { name: 'Spirit', job: 'Imagines the wild option and tries to break the work', actor: 4 },
+            { name: 'Dark Shadow', job: 'Imagines the wild option and tries to break the work', actor: 4 },
         ]);
     });
 });

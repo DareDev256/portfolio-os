@@ -307,15 +307,18 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
     #roam-hint { top: calc(146px + env(safe-area-inset-top)); }
 }
 #tour-controls.tour-float {
-    position: fixed; z-index: 3; top: 34%; right: 18%; padding: 12px; margin: 0;
+    position: fixed; z-index: 4; top: auto; right: auto; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+    width: max-content; max-width: min(92vw, 660px); padding: 10px 14px; margin: 0;
     border: 1px solid #9872be; background: #10091de8;
 }
+#tour-controls.tour-float .readout { margin: 0; }
 .tour-float .action {
     min-height: 44px; padding: 7px 12px; border: 1px solid #9774bb; color: #f4e7ff;
     background: #271638; font: 800 13px var(--display);
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    #tour-controls.tour-float { top: calc(154px + env(safe-area-inset-top)); right: 15px; }
+    #tour-controls.tour-float { top: auto; right: auto; bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 
 

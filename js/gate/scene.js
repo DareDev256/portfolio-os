@@ -97,8 +97,10 @@ export function createScene(canvas, reduce, walkIn) {
     const knightDesk = new T.Group();
     cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
     const spirit = makeSpirit(T);
-    cast.add(spirit.sprite);
-    const spiritTarget = new T.Vector3(), crewAnchor = new T.Object3D();
+    cast.add(spirit.object);
+    const spiritTarget = new T.Vector3(), crewAnchor = new T.Object3D(), buildCenter = new T.Vector3();
+    let cinemaOn = false, spiritSize = .5;
+    const cinemaBlend = { value: 0, velocity: 0 };
     jamesSlot.add(aura.root);
     fadeCrew(keyboard.root, 0);
     fadeCompany(dogContact);
@@ -193,8 +195,13 @@ export function createScene(canvas, reduce, walkIn) {
             screen.z += .14;
             screen.project(camera);
             return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
-        });
+        }).concat([(() => {
+            if (!reduce && lastT - crewAt < 4 * .25 + .62) return null;
+            spirit.labelPoint(screen).project(camera);
+            return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
+        })()]);
     }
+    function cinema(on) { cinemaOn = !!on; }
     function throneMarker() {
         if (!stage.throne?.visible || !free) return null;
         screen.set(0, .24, .42);
@@ -901,7 +908,10 @@ export function createScene(canvas, reduce, walkIn) {
         const photoView = photoVisible ? photoMix * (1 - T.MathUtils.smoothstep(Math.abs(trip - 1), .02, .32)) : 0;
         const view = SHOT_VIEW[photoShot];
         for (let i = 0; i < 3; i++) step(angles[i], view[i], 7);
-        const [yaw, up, distance] = angles.map((angle) => angle.value);
+        const [yaw0, up0, distance0] = angles.map((angle) => angle.value);
+        const drift = reduce ? 0 : step(cinemaBlend, cinemaOn && !free ? 1 : 0, 2.2);
+        const yaw = yaw0 + drift * Math.sin(time * .33) * .12, up = up0 + drift * Math.sin(time * .21) * .05;
+        const distance = distance0 * (1 - drift * .07 * (.5 + .5 * Math.sin(time * .27)));
         // The camera travels past the edge of the cast before the shoot or throne comes into view.
         // The same path is sampled in reverse on exit, even if interrupted partway through.
         const corridor = Math.abs(Math.sin(Math.PI * trip));
@@ -938,12 +948,29 @@ export function createScene(canvas, reduce, walkIn) {
         }
         {
             const withJames = ['home', 'contact', 'style', 'moves', 'on-set'].includes(tab) && jamesSlot.visible && arrived > 0 && !walkPending;
-            const size = phone ? .34 : .5;
-            if (inCrew) { at(crewAnchor, phone ? .91 : .365, phone ? .615 : .325, .1, 1); spiritTarget.copy(crewAnchor.position); }
-            else spiritTarget.set(phone ? jamesBounds.min.x - .1 : jamesBounds.min.x - .5, phone ? jamesBounds.max.y * 1.06 : jamesBounds.max.y * .86, .1).multiplyScalar(jamesSlot.scale.x).add(jamesSlot.position);
-            spirit.update({ target: spiritTarget, size: inCrew ? (phone ? .3 : .55) : size * jamesSlot.scale.x * 1.6,
-                visible: cast.visible && !free && (inCrew ? crewAt !== null : withJames), flaring: inCrew && crewActor === 4,
-                time, dt, reduce, low: budget.low });
+            const onBuild = tab === 'build' && stage.build?.root.visible && arrived > 0;
+            let scan = null, show = withJames;
+            if (inCrew) {
+                at(crewAnchor, phone ? .91 : .365, phone ? .615 : .325, .1, 1);
+                spiritTarget.copy(crewAnchor.position);
+                spiritSize = phone ? .2 : .36;
+                show = crewAt !== null;
+            } else if (onBuild) {
+                const sc = stage.build.root.scale.x;
+                buildCenter.copy(stage.build.root.position);
+                buildCenter.y += .85 * sc;
+                const a = time * 1.15;
+                spiritTarget.set(buildCenter.x + Math.cos(a) * .95 * sc, buildCenter.y + Math.sin(a * .8) * .32 * sc, buildCenter.z + Math.sin(a) * .6 * sc + .3);
+                spiritSize = .44 * sc;
+                scan = { center: buildCenter, scale: sc, sweep: (time * .45) % 1 };
+                show = true;
+            } else {
+                spiritTarget.set(phone ? jamesBounds.min.x - .1 : jamesBounds.min.x - .5, phone ? jamesBounds.max.y * 1.06 : jamesBounds.max.y * .86, .1)
+                    .multiplyScalar(jamesSlot.scale.x).add(jamesSlot.position);
+                spiritSize = (phone ? .34 : .5) * jamesSlot.scale.x * .95;
+            }
+            spirit.update({ target: spiritTarget, size: spiritSize, visible: cast.visible && !free && show, flaring: inCrew && crewActor === 4,
+                time, dt, reduce, low: budget.low, scan });
         }
         camera.lookAt(target);
         viewPlaced = true;
@@ -953,7 +980,7 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     return {
-        load, resize, select, prepare, action, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
+        load, resize, select, prepare, action, cinema, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
         dive(active) { diving = active; },
         diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },
         shot(name) { photoShot = name; },
