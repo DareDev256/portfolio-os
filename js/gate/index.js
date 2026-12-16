@@ -1,6 +1,7 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
+import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
 import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES } from './content.js';
 
 const $ = (id) => document.getElementById(id);
@@ -446,7 +447,7 @@ const channelArt = {
     github: 'M8 20H5a2 2 0 0 1-2-2v-1m13 4v-3.5c0-1.2-.5-1.9-1-2.4 3-.4 5-1.7 5-5a4.5 4.5 0 0 0-1.1-3c.2-.9.1-2.1-.2-3.1-1.5 0-2.6.7-3.3 1.1a12 12 0 0 0-6.8 0C7.9 4.7 6.8 4 5.3 4 5 5 4.9 6.2 5.1 7.1A4.5 4.5 0 0 0 4 10.1c0 3.3 2 4.6 5 5-.6.5-1 1.3-1 2.4V21',
     studio: 'm12 3 2.6 5.6 6.1.8-4.5 4.4 1.2 6.2L12 17l-5.4 3 1.2-6.2-4.5-4.4 6.1-.8L12 3Z',
 };
-function decorateChannel(node, icon) {
+function channelIcon(icon) {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
     const path = document.createElementNS(ns, 'path');
@@ -456,42 +457,50 @@ function decorateChannel(node, icon) {
     })) svg.setAttribute(key, value);
     path.setAttribute('d', channelArt[icon]);
     svg.append(path);
-    node.classList.add('action', 'comm-tile', 'system-row');
-    node.prepend(element('span', { class: 'comm-icon', 'aria-hidden': 'true' }, svg));
+    return element('span', { class: 'comm-icon', 'aria-hidden': 'true' }, svg);
+}
+function channel(text, href, icon) {
+    const node = link(text, href);
+    node.classList.add('comm-tile', 'system-row');
+    node.prepend(channelIcon(icon));
     return node;
 }
 
+// Contact asks for a time over WhatsApp; the live calendar stays one tap away at /book.
 function showContact() {
     if (contact.childElementCount) return;
-    const book = decorateChannel(link('Book a call', '/book'), 'book');
-    const tiles = element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Contact channels' },
-        book, decorateChannel(link('Résumé', '/cv'), 'resume'),
-        decorateChannel(link('GitHub', 'https://github.com/DareDev256'), 'github'),
-        decorateChannel(link('S-Tier', 'https://stiersolutions.ca'), 'studio'));
-    const host = element('div', {
-        class: 'comm-widget', 'data-book-intro': '', 'data-site': 'jamesdare', 'data-theme': 'dark',
-    }, message('Checking times…'));
-    contact.append(element('div', { class: 'comm-channel' }, host, tiles));
-    const observer = new MutationObserver(() => {
-        const box = host.querySelector('.bk');
-        const whatsapp = box?.querySelector('a.wa');
-        if (!whatsapp) return;
-        observer.disconnect();
-        const whatsappRow = whatsapp.parentElement;
-        const availability = box.querySelector('div');
-        availability.classList.add('comm-availability');
-        book.after(decorateChannel(whatsapp, 'whatsapp'));
-        whatsapp.classList.remove('wa');
-        whatsappRow.remove();
-        availability.before(tiles);
+    let when = null;
+    const request = element('a', {
+        class: 'action comm-request', 'data-wa': 'request-time', target: '_blank', rel: 'noopener',
+    }, channelIcon('whatsapp'), 'Request a time');
+    const preview = element('p', { class: 'comm-preview', 'aria-live': 'polite' });
+    const draft = () => {
+        request.href = requestHref(when);
+        preview.replaceChildren(element('b', {}, 'Your message'), requestMessage(when).trimEnd() + (when === 'other' ? ' …' : ''));
+        if (!reduce && !lowEffects) preview.animate?.([{ opacity: .25 }, { opacity: 1 }], { duration: 170, easing: 'ease-out' });
+    };
+    const times = CALL_TIMES.map(({ id, label, hours }) => {
+        const chip = button('', () => {
+            when = when === id ? null : id;
+            for (const [i, node] of times.entries()) node.setAttribute('aria-pressed', String(CALL_TIMES[i].id === when));
+            draft();
+        }, { class: 'action comm-time', 'aria-pressed': 'false' });
+        chip.append(element('b', {}, label), element('small', {}, hours));
+        return chip;
     });
-    observer.observe(host, { childList: true });
-    const widget = element('script', { src: '/booking/widget.js' });
-    widget.addEventListener('error', () => {
-        observer.disconnect();
-        host.remove();
-    });
-    document.head.append(widget);
+    // Some in-app browsers drop the WhatsApp hand-off without an error, so the name is always on screen too.
+    const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME} or book a call.`);
+    contact.append(element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
+        element('h3', { id: 'comm-title' }, 'Talk to James'),
+        element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build. Toronto time.'),
+        element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
+        request,
+        element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
+            channel('Book a call', '/book', 'book'), channel('Résumé', '/cv', 'resume'),
+            channel('GitHub', 'https://github.com/DareDev256', 'github'),
+            channel('S-Tier', 'https://stiersolutions.ca', 'studio')),
+        preview, fallback));
+    draft();
 }
 
 function enterRoof() {

@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.94.0
+version: 4.95.0
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.95.0 — 2026-12-15 · Request a time
+
+- Contact: the embedded calendar is replaced by a Request a time button. Pick Weekday, Saturday or Other, see the message, and WhatsApp opens with it already typed. The live calendar stays on `/book`, one tap away.
+- The hours shown are the booking calendar's own (`api/_booking.js`); a test fails if they drift apart.
+- The button uses the WhatsApp username. This tab no longer loads the booking widget, whose WhatsApp link carries a phone number.
+- The whole panel fits the window on desktop, and on a phone the button sits above the fold.
+- Phone tab bar: each tab is as wide as its word, so Contact and Build no longer touch at 390px or 360px.
 
 ## 4.94.0 — 2026-12-15 · Rogue in 3D, pi.exe, a tour that plays itself
 

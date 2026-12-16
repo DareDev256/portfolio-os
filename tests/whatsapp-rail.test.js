@@ -10,7 +10,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { WA_USERNAME, WA_BASE, waHref, buildMessage, initWhatsAppRail } from '../js/whatsapp-rail.js';
+import { WA_USERNAME, WA_BASE, waHref, buildMessage, initWhatsAppRail, CALL_TIMES, requestHref, requestMessage } from '../js/whatsapp-rail.js';
+import { RULES } from '../api/_booking.js';
 
 const HTML = readFileSync(resolve(import.meta.dirname, '../index.html'), 'utf8');
 
@@ -159,5 +160,36 @@ describe('whatsapp rail — behaviour in the page', () => {
         document.body.innerHTML = '<p>no rail here</p>';
         expect(() => initWhatsAppRail(document)).not.toThrow();
         expect(initWhatsAppRail(document)).toEqual([]);
+    });
+});
+
+describe('request a time (the gate Contact tab)', () => {
+    const loc = { hostname: 'www.jamesdare.com' };
+
+    it('types a message that names the site and the time picked', () => {
+        expect(requestMessage(null, loc)).toBe("Hi James, I found you on jamesdare.com. I'd like to request a time for a 15-minute call. What times work for you?");
+        expect(requestMessage('saturday', loc)).toMatch(/call\. Saturday midday works best for me\.$/);
+        expect(requestMessage('other', loc)).toMatch(/The best time for me is $/);
+        expect(requestMessage('nonsense', loc)).toBe(requestMessage(null, loc));
+    });
+
+    it('opens the username link with the whole message in it, never a phone number', () => {
+        for (const id of [null, ...CALL_TIMES.map((t) => t.id)]) {
+            const url = new URL(requestHref(id, loc));
+            expect(`${url.origin}${url.pathname}`).toBe(WA_BASE);
+            expect(url.searchParams.get('text')).toBe(requestMessage(id, loc));
+        }
+        for (const file of ['js/gate/index.js', 'js/gate/content.js', 'gate/index.html']) {
+            expect(readFileSync(resolve(import.meta.dirname, '..', file), 'utf8')).not.toMatch(/wa\.me\/\+?\d/);
+        }
+    });
+
+    it('shows the same hours the booking calendar offers', () => {
+        const clock = (h) => `${h % 12 || 12}${h % 1 ? `:${String(Math.round((h % 1) * 60)).padStart(2, '0')}` : ''}`.replace(/\.\d+/, '');
+        const range = ([from, to]) => `${clock(from)} to ${clock(to)}`;
+        const shown = Object.fromEntries(CALL_TIMES.map(({ id, hours }) => [id, hours.replace(/ ?[ap]m/g, '')]));
+        for (const day of [1, 2, 3, 4, 5]) expect(shown.weekday).toBe(range(RULES.hours[day]));
+        expect(shown.saturday).toBe(range(RULES.hours[6]));
+        expect(RULES.slotMin).toBe(15);
     });
 });

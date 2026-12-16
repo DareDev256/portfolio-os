@@ -108,6 +108,25 @@ export function waHref(surface, doc, loc) {
     return `${WA_BASE}?text=${encodeURIComponent(buildMessage(surface, doc, loc))}`;
 }
 
+/* "Request a time" (the gate's Contact tab, 4.95.0; James picked it over an embedded calendar).
+ * The hours shown are the ones /api/slots offers (api/_booking.js RULES), and
+ * tests/whatsapp-rail.test.js fails if the two ever disagree. The last choice ends mid-sentence
+ * on purpose: WhatsApp leaves the cursor there for the visitor to finish. */
+export const CALL_TIMES = [
+    { id: 'weekday', label: 'Weekday', hours: '4:45 to 7 pm', says: 'A weekday evening works best for me.' },
+    { id: 'saturday', label: 'Saturday', hours: '11 am to 2 pm', says: 'Saturday midday works best for me.' },
+    { id: 'other', label: 'Other', hours: 'You type it', says: 'The best time for me is ' },
+];
+
+export function requestMessage(when, loc = typeof location !== 'undefined' ? location : null) {
+    const choice = CALL_TIMES.find(({ id }) => id === when);
+    return `Hi James, I found you on ${siteName(loc)}. I'd like to request a time for a 15-minute call. ${choice?.says ?? 'What times work for you?'}`;
+}
+
+export function requestHref(when, loc) {
+    return `${WA_BASE}?text=${encodeURIComponent(requestMessage(when, loc))}`;
+}
+
 export function initWhatsAppRail(doc = document) {
     const links = Array.prototype.slice.call(doc.querySelectorAll('[data-wa]'));
     if (!links.length) return links;
