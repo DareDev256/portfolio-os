@@ -3,14 +3,22 @@
 ---
 
 title: Passion OS Changelog
-version: 4.96.1
-last_updated: 2026-12-15
+version: 4.97.0
+last_updated: 2026-12-16
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.97.0 — 2026-12-16 · The computer opens wide, and Rogue can drive it
+
+- Computer: opening James OS no longer dives into the monitor. The monitor grows until it fills most of the room, James OS runs live inside it, and the room stays around it. On a phone it fills the width.
+- James steps aside, pi.exe walks over to watch the screen and glances back at you, and Rogue hovers beside it.
+- Rogue offers once to drive: Show me the work, What he does, Reach James. He flies to the icon, the app opens, and he says one line about it. "I'll drive" leaves you alone, and a tap on Rogue brings him back.
+- Back, Escape, and James OS's own "The System" link all return to the room. James OS is unloaded when you leave.
+- If the guide's code cannot load, the computer still works without him.
 
 ## 4.96.1 — 2026-12-15 · No black stage during a deploy
 

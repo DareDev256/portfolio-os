@@ -50,6 +50,8 @@ This repository builds **four** independent pages from one Vite config. Count th
 yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 `build.rollupOptions.input` in that file:
 
+**The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below moved to `/old`. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`).
+
 **Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
 
 **Phone speed (4.86.0).** The studio redraws its shadow ten times a second instead of every frame, and browsers keep the 3D files for a day.
