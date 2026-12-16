@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-16T01:35:52.277Z",
+  "generatedAt": "2026-12-16T14:42:47.786Z",
   "figures": {
     "stars": 186,
     "forks": 32,
-    "installs": "15,752",
+    "installs": "15,798",
     "pypiVersion": "0.41.1",
     "fcpTools": 15,
     "fcpOps": 111,
@@ -11,24 +11,24 @@
     "clientSites": 16,
     "clientSitesUp": 16,
     "wikiShare": "61%",
-    "wikiEdits": "18,482",
-    "wikiTotal": "30,481",
+    "wikiEdits": "18,505",
+    "wikiTotal": "30,504",
     "wikiSince": 2013,
     "wikiReverted": 0,
     "wikiRevertSample": "500",
     "wikiStood": "500",
     "wikiRevertRate": "0.0%",
-    "bibRuns": "8,810",
-    "bibPlayers": "4,389",
-    "bibSurvived": "3,934",
+    "bibRuns": "8,820",
+    "bibPlayers": "4,393",
+    "bibSurvived": "3,942",
     "bibShares": "638",
     "bibCompletion": "45%",
     "bibTopScore": "73,782",
     "bibVersion": "1.26.0",
     "bibBuildHours": 7,
     "bibCommits": 113,
-    "bibAsOf": "Dec 15 2026, 20:18 ET",
-    "bibReadAt": "2026-12-16T01:18:01.000Z",
+    "bibAsOf": "Dec 16 2026, 09:19 ET",
+    "bibReadAt": "2026-12-16T14:19:05.000Z",
     "repos": 198,
     "modules": 97,
     "loc": "63K",
@@ -37,7 +37,7 @@
     "reposArchived": 19,
     "snapshotDate": "26•12•13",
     "snapshotAt": "2026-12-13T14:30:08Z",
-    "siteVersion": "4.94.0",
+    "siteVersion": "4.97.1",
     "passionVersion": "4.94.0"
   },
   "definitions": {
@@ -78,7 +78,7 @@
     "snapshotDate": "when data/system-snapshot.json was last generated — the date every stamp on this page reads from"
   },
   "services": {
-    "checkedAt": "2026-12-16T01:35:52.283Z",
+    "checkedAt": "2026-12-16T14:42:47.798Z",
     "host": "up",
     "services": [
       {
