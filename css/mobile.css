@@ -28,8 +28,15 @@
         letter-spacing: 1px;
     }
 
-    .version {
+    /* No room beside the way out and the clock: the bars sat on top of the
+     * link, and the spaced-out name wrapped into a stack of letters. */
+    .version,
+    .top-bar .hud-mini-bars {
         display: none;
+    }
+
+    .brand {
+        white-space: nowrap;
     }
 
     .top-bar-right {
@@ -340,8 +347,16 @@
         height: 50px;
     }
 
+    .brand {
+        display: none;
+    }
+
     .desktop-icon-label {
         font-size: 10px;
+        letter-spacing: 0.3px;
+        max-width: none;
+        padding: 4px 6px;
+        white-space: nowrap;
     }
 
     .dock-launchers {
@@ -421,5 +436,12 @@
     /* Disable window dragging on touch (always fullscreen) */
     .window-titlebar {
         cursor: default;
+    }
+}
+
+/* The smallest phones have no room for the clock beside the way out; the phone shows its own. */
+@media (max-width: 335px) {
+    .top-bar .time-display {
+        display: none;
     }
 }

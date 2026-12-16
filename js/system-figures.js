@@ -18,6 +18,8 @@
  * different questions, and the page never said so.
  */
 
+import { VERSION } from './version.js';
+
 const SRC = '/data/figures.json';
 
 const manualKeys = new Set();
@@ -49,6 +51,11 @@ fetch(SRC)
         // installs comma-grouped) so the page and the generator cannot disagree
         // about formatting the way they disagreed about the numbers.
         const values = { ...(snap.figures ?? {}) };
+
+        // The version is a fact about this code, not about the day the figures
+        // were generated: James OS said 4.94.0 while 4.97.0 was running.
+        values.siteVersion = VERSION;
+        defs.siteVersion = 'The version of jamesdare.com you are looking at';
 
         // Manual figures are a different KIND of claim — no API can produce
         // them. They still render, but their tooltip says who counted and when,

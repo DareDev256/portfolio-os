@@ -5,6 +5,7 @@
  * before it is echoed back.
  */
 import { fig, GATES } from './slates.js';
+import { VERSION } from '../version.js';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const link = (href, text = href.replace(/^https?:\/\//, '')) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
@@ -65,7 +66,7 @@ export function createTerminal(ctx) {
             case 'neofetch':
                 return out(
                     [
-                        ['OS', `James OS ${fig(f, 'siteVersion')}`],
+                        ['OS', `James OS ${VERSION}`],
                         ['Agent', `Passion ${fig(f, 'passionVersion')}`],
                         ['Repos', fig(f, 'repos')],
                         ['Jobs', `${fig(f, 'jobs')} scheduled`],

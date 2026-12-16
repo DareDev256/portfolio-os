@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.97.0
+version: 4.97.1
 last_updated: 2026-12-16
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-16
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.97.1 — 2026-12-16 · James OS fits a phone
+
+- James OS shows the version that is actually running. It read 4.94.0 from the figures file, which is only rewritten when the figures are.
+- On a phone, the OS name no longer wraps into a stack of letters, the small bars no longer sit on the way out, and each icon's name fits its box.
 
 ## 4.97.0 — 2026-12-16 · The computer opens wide, and Rogue can drive it
 
