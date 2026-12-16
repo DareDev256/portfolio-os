@@ -1,7 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeModels } from './models.js';
 import { makeProps } from './props.js';
-import { frameBudget, spring, windowPose } from './logic.js';
+import { frameBudget, spring, screenPose, windowPose } from './logic.js';
 import { dissolve, makeAura, makeRise } from './walk-in.js';
 import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
@@ -279,8 +279,8 @@ export function createScene(canvas, reduce, walkIn) {
     const travel = { value: 0, velocity: 0 };
     const photoBlend = { value: 0, velocity: 0 };
     const computerBlend = { value: 0, velocity: 0 };
-    const monitorCenter = new T.Vector3(), monitorCamera = new T.Vector3();
-    let diving = false;
+    const glassFade = { value: 1, velocity: 0 }, glassCorner = new T.Vector3();
+    let diving = false, screenOn = false, watching = false;
     const roomOffset = new T.Vector3();
     let safeTop = 0;
     function fitRooms() {
@@ -293,7 +293,12 @@ export function createScene(canvas, reduce, walkIn) {
                 mesh.position.set((x - width / 2) * unit, (height / 2 - y) * unit, z);
                 mesh.scale.set(w * unit, h * unit, 1);
             };
-            room.fit(place, width, height, phone, windowPose(id, width, height, safeTop));
+            let view = windowPose(id, width, height, safeTop);
+            if (id === 'computer') {
+                const wide = screenPose(width, height, safeTop);
+                view = view.map((value, i) => value + (wide[i] - value) * computerBlend.value);
+            }
+            room.fit(place, width, height, phone, view, computerBlend.value);
         }
     }
     function screenOffset(id) {
@@ -326,6 +331,27 @@ export function createScene(canvas, reduce, walkIn) {
             throw error;
         }));
         return cache.get(key);
+    }
+
+    // He stands at the corner of the monitor with his back half to you, reading along.
+    function watchScreen(time) {
+        const open = computerBlend.value;
+        knightSlot.visible = !!knight;
+        if (phone) at(knightSlot, .77, .90, .1, .40);
+        else at(knightSlot, .925 - .70 * open, .865 + .125 * open, .12, .74 + .34 * open);
+        keyboard.root.visible = false;
+        if (!knight) return;
+        knight.begin();
+        if (!reduce) knight.stand(time, 1.1, .8);
+        for (const [side, sign] of [['Left', 1], ['Right', -1]]) knight.turn(`${side}Arm`, 0, 0, sign * .17);
+        // Now and then he checks on you over his shoulder.
+        const glance = reduce ? 0 : ramp(Math.sin(time * .42), .86, .97);
+        // Crossing over, he turns into his walk and takes real steps. Standing, he faces the screen.
+        const going = reduce || phone ? 0 : T.MathUtils.clamp(Math.abs(computerBlend.velocity) * .6, 0, 1);
+        if (going > .02) knight.walk(open * 2.5, going);
+        const facing = T.MathUtils.lerp(-1.15, 2.55, open);
+        knight.root.rotation.y = T.MathUtils.lerp(facing, diving ? -Math.PI / 2 : Math.PI / 2, going);
+        knight.look((open ? -.12 : -.2) + glance * (open > .5 ? -.75 : .7), -.10 * open + glance * .06, reduce ? 0 : Math.sin(time * .9) * .025);
     }
 
     function fitSlots(dt) {
@@ -777,6 +803,18 @@ export function createScene(canvas, reduce, walkIn) {
             figure.breathe(time);
         }
         cast.visible = Math.abs(viewX) < 6.6;
+        const wasOpen = computerBlend.value;
+        step(computerBlend, Number(diving), 9);
+        if (stage.computer) {
+            if (computerBlend.value !== wasOpen) fitRooms();
+            stage.computer.glass.material.opacity = step(glassFade, screenOn ? 0 : 1, 11);
+        }
+        // pi.exe walks over to the computer with you: the same knight, standing in the room instead of the cast.
+        watching = !!stage.computer?.root.visible && !cast.visible;
+        const knightHome = watching ? stage.computer.root : cast;
+        if (knightSlot.parent !== knightHome) knightHome.add(knightSlot);
+        if (watching) watchScreen(time);
+        else if (knight) knight.root.rotation.y = 0;
         if (stage.build) {
             stage.build.root.visible = tab === 'build';
             if (tab === 'build' && cast.visible && !free) {
@@ -904,23 +942,10 @@ export function createScene(canvas, reduce, walkIn) {
             else camera.setViewOffset(width, height, width * (phone ? 0 : .105) * photoView,
                 -height * (phone ? .155 : .047) * photoView, width, height);
         }
-        const monitorView = budget.low
-            ? (computerBlend.velocity = 0, computerBlend.value = Number(diving))
-            : step(computerBlend, Number(diving), 13);
-        if (stage.computer && monitorView > 0) {
-            const { chassis } = stage.computer;
-            chassis.getWorldPosition(monitorCenter);
-            monitorCenter.z += .071;
-            const halfHeight = Math.min(chassis.scale.y, chassis.scale.x / camera.aspect) / 2;
-            const distance = halfHeight / Math.tan(T.MathUtils.degToRad(FOV / 2));
-            monitorCamera.copy(monitorCenter).z += distance * .98;
-            camera.position.lerp(monitorCamera, monitorView);
-            target.lerp(monitorCenter, monitorView);
-        }
         {
             const withJames = ['home', 'contact', 'style', 'moves', 'on-set'].includes(tab) && jamesSlot.visible && arrived > 0 && !walkPending;
             const onBuild = tab === 'build' && stage.build?.root.visible && arrived > 0;
-            const elsewhere = guideSpot && ['work', 'on-set'].includes(tab);
+            const elsewhere = (guideSpot && ['work', 'on-set', 'computer'].includes(tab)) || watching;
             let scan = null, show = withJames || elsewhere, roam = homeIdle;
             const unit = jamesSlot.scale.x;
             spiritSize = (phone ? .34 : .5) * unit * .95;
@@ -953,6 +978,14 @@ export function createScene(canvas, reduce, walkIn) {
                 if (!guideSpot) scan = { center: buildCenter, scale: sc, sweep: (time * .45) % 1 };
                 show = true;
             }
+            if (watching) {
+                const open = computerBlend.value;
+                at(crewAnchor, phone ? .48 : .302 + .633 * open, phone ? .79 - .02 * open : .17 + .23 * open, .4, 1);
+                spots.perch.copy(crewAnchor.position);
+                spots.perch.x += viewX;
+                spiritSize = phone ? .21 : .40;
+                roam = false;
+            }
             if (guideSpot) {
                 at(crewAnchor, guideSpot[0], guideSpot[1], .55, 1);
                 spots.perch.copy(crewAnchor.position);
@@ -978,6 +1011,20 @@ export function createScene(canvas, reduce, walkIn) {
         load, resize, select, prepare, action, cinema, rogue, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
         dive(active) { diving = active; },
         diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },
+        light(on) { screenOn = on; },
+        dark() { return glassFade.value > .98; },
+        // The monitor's glass in page pixels, so the live page can sit exactly behind it.
+        glassBox() {
+            if (!stage.computer) return null;
+            const { glass } = stage.computer, box = [];
+            for (const [x, y] of [[-.5, .5], [.5, -.5], [.5, .5], [-.5, -.5]]) {
+                glassCorner.set(x, y, 0).applyMatrix4(glass.matrixWorld).project(camera);
+                box.push([width * (.5 + glassCorner.x * .5), height * (.5 - glassCorner.y * .5)]);
+            }
+            const xs = box.map(([x]) => x), ys = box.map(([, y]) => y);
+            const left = Math.floor(Math.min(...xs)), top = Math.floor(Math.min(...ys));
+            return { left, top, width: Math.ceil(Math.max(...xs)) - left, height: Math.ceil(Math.max(...ys)) - top };
+        },
         shot(name) { photoShot = name; },
         resetTiming() { budget.reset(); },
         point(x, y) {

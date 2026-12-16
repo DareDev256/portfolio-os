@@ -89,6 +89,14 @@ export function windowPose(tab, w, h, safeTop = 0) {
     return [x, h * (large ? .458 : tab === 'photo' ? .43 : .467), width, height, large ? 0 : -9, large || tab === 'home' ? 0 : -2];
 }
 
+// Where the monitor sits once you are using it. It opens wide, but the room and the crew stay in view.
+export function screenPose(w, h, safeTop = 0) {
+    const phone = w <= 760 || w / h < 0.8;
+    if (phone) return [w * .5, safeTop * .5 + h * .36, w - 20, h * .63, 0, 0];
+    const height = Math.min(h * .765, w * .49);
+    return [w * .575, h * .43, Math.min(w * .77, height * 1.74), height, 0, 0];
+}
+
 export function activityRows(feed, activity, limit = 3) {
     const feedRows = Array.isArray(feed) ? feed : feed?.events ?? [feed];
     const normalize = (rows) => rows.flatMap((row) => {

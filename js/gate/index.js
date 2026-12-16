@@ -32,8 +32,8 @@ let revision = 0, assetError = false, actionVersion = 0, prepared = false, free 
 let tourAt = -1, tourTimer = 0, tourPaused = false, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
 let pendingTab, windowNeedsOpen = false, focusWindow = false;
-let computerMode, osFrame, osTimeout, computerAnchor;
-const computerView = $('computer-view'), computerBack = $('computer-back'), computerScreen = $('computer-screen');
+let computerMode, osFrame, osTimeout, computerAnchor, osGuide;
+const computerView = $('computer-view'), computerBack = $('computer-back'), computerScreen = $('computer-screen'), computerDesk = $('computer-desk'), rogueTap = $('rogue-tap');
 const homeDetail = $('home-detail'), detailTitle = $('home-detail-title');
 let detailAnchor, tickerAt = null, tickers = [];
 let drawCount = 0, homeOpen = false, lowEffects = false;
@@ -538,6 +538,7 @@ function enterComputer(event) {
     computerAnchor = event.currentTarget === canvas ? body.querySelector('#computer-enter') : event.currentTarget;
     computerMode = 'entering';
     document.body.classList.add('computer-diving');
+    hush();
     panel.inert = true;
     scene.dive(true);
     schedule();
@@ -545,10 +546,10 @@ function enterComputer(event) {
 
 function mountComputer() {
     computerMode = 'inside';
-    computerView.hidden = false;
+    computerView.hidden = computerDesk.hidden = computerView.inert = false;
+    document.body.classList.add('computer-live');
+    placeComputer();
     computerBack.focus({ preventScroll: true });
-    lastFrame = 0;
-    scene.resetTiming();
     const iframe = element('iframe', { src: '/os', title: 'James OS' });
     osFrame = iframe;
     const fallback = () => {
@@ -565,6 +566,27 @@ function mountComputer() {
                 return;
             }
             clearTimeout(osTimeout);
+            scene.light(true);
+            schedule();
+            import('./os-guide.js').then(({ makeOsGuide }) => {
+                if (osFrame !== iframe || iframe.contentWindow.document !== child.document) return;
+                dropGuide();
+                osGuide = makeOsGuide({ iframe, hush, button, reduce, quiet: innerHeight < 500,
+                    // He always talks from his own side of the monitor, clear of the pop-ups in James OS.
+                    say: (line, controls, hold) => {
+                        if (!narrowView()) scene.rogue.hold([.935, .40]);
+                        say(line, controls, { hold, spot: [.935, .40], side: 'left' });
+                    },
+                    fly: (x, y, options) => { scene.rogue.visit(x, y, options); schedule(); },
+                    point: (x, y) => scene.point(x, y) });
+            });
+            child.addEventListener('pagehide', dropGuide);
+            // Its own way out leads to this room, so step back into it instead of loading the site in the screen.
+            child.document.querySelector('.top-bar-exit')?.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                leaveComputer();
+            }, { capture: true });
             child.addEventListener('keydown', (event) => {
                 if (event.key !== 'Escape') return;
                 event.preventDefault();
@@ -578,26 +600,56 @@ function mountComputer() {
     computerScreen.append(iframe);
 }
 
+function dropGuide() {
+    osGuide?.stop();
+    osGuide = null;
+}
+
 function leaveComputer() {
     if (!computerMode || computerMode === 'leaving') return;
     clearTimeout(osTimeout);
+    // Inert alone leaves the keyboard inside the page that is closing.
+    osFrame?.blur();
+    window.focus();
     osFrame = null;
-    computerScreen.replaceChildren();
-    computerView.hidden = true;
+    dropGuide();
+    hush();
+    scene.point(null);
     computerMode = 'leaving';
+    computerView.inert = computerDesk.hidden = true;
+    scene.light(false);
     scene.dive(false);
     schedule();
 }
 
+// The live page sits behind the canvas, exactly under the hole in the monitor.
+function placeComputer() {
+    const box = scene.glassBox();
+    for (const side of ['left', 'top', 'width', 'height']) computerView.style[side] = `${box[side]}px`;
+    const at = scene.rogue.marker();
+    rogueTap.hidden = !at;
+    if (!at) return;
+    rogueTap.style.left = `${at.x.toFixed(1)}px`;
+    rogueTap.style.top = `${at.y.toFixed(1)}px`;
+}
+
 function finishComputer() {
     computerMode = null;
-    document.body.classList.remove('computer-diving');
+    computerScreen.replaceChildren();
+    computerView.hidden = true;
+    document.body.classList.remove('computer-diving', 'computer-live');
     showPanel(true);
     drawWindow(0);
     if (tab === 'computer' && !panel.inert) computerAnchor?.focus({ preventScroll: true });
     computerAnchor = null;
 }
 computerBack.addEventListener('click', leaveComputer);
+rogueTap.addEventListener('click', (event) => {
+    scene.rogue.poke();
+    chime.chirp(event);
+    osGuide?.poke();
+    schedule();
+});
 
 function render() {
     const tabIndex = TABS.findIndex(([id]) => id === tab);
@@ -1092,7 +1144,7 @@ function drawWindow(dt) {
 }
 
 function schedule() {
-    if (!frameId && !document.hidden && !room && computerMode !== 'inside' && windowFrom) frameId = requestAnimationFrame(frame);
+    if (!frameId && !document.hidden && !room && windowFrom) frameId = requestAnimationFrame(frame);
 }
 function frame(ms) {
     frameId = 0;
@@ -1110,7 +1162,8 @@ function frame(ms) {
             document.body.classList.add('gate-low-effects');
         }
         if (computerMode === 'entering' && scene.diveAt(1)) mountComputer();
-        if (computerMode === 'leaving' && scene.diveAt(0)) finishComputer();
+        if (computerMode === 'inside' || computerMode === 'leaving') placeComputer();
+        if (computerMode === 'leaving' && scene.diveAt(0) && scene.dark()) finishComputer();
         const place = (node, marker) => {
             if (!marker) return;
             node.style.left = `${marker.x.toFixed(1)}px`;

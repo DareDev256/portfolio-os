@@ -115,19 +115,24 @@ export function makeComputer(T, figure) {
         ctx.fillRect(0, 0, w, h);
     });
     const status = panel(T, '#b88aff');
+    // The glass starts black. Fading it out cuts a hole in the canvas, so the page running behind shows
+    // through and anyone standing in front of the monitor still covers it.
+    const glass = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: '#000', transparent: true, blending: T.NoBlending }));
+    glass.renderOrder = -1;
     figure.pose('wall');
     figure.man.rotation.y = .10;
-    root.add(wall, chassis, status, figure.man);
+    root.add(wall, chassis, glass, status, figure.man);
     return {
-        root, figure, chassis,
+        root, figure, chassis, glass,
         setTheme: wallTheme(wall),
-        fit(place, w, h, phone, [x, y, width, height]) {
+        fit(place, w, h, phone, [x, y, width, height], open = 0) {
             const border = phone ? 12 : 23;
             place(wall, w / 2, h / 2, w * 1.17, h * 1.04, WALL_Z);
             place(chassis, x, y + 2, width + border, height + border + 4, -.31);
+            place(glass, x, y, width, height, -.236);
             place(status, x + width * .43, y + height * .5 + border * .37, phone ? 10 : 19, 2, -.19);
-            const size = phone ? Math.min(.41, w / h * .90) : .98;
-            place(figure.man, phone ? w * .24 : w * .22, h * (phone ? .889 : .846), 1, 1, WALL_Z + size * .34);
+            const size = phone ? Math.min(.41, w / h * .90) * (1 - .13 * open) : .98;
+            place(figure.man, phone ? w * .24 : w * (.22 - .125 * open), h * (phone ? .889 : .846), 1, 1, WALL_Z + size * .34);
             figure.man.scale.setScalar(size);
         },
     };

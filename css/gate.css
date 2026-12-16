@@ -514,11 +514,20 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel 
 .computer-entry { padding: 0; color: inherit; text-align: left; }
 #computer-enter { margin-top: 10px; }
 .computer-diving :is(#cf, .cf-frame, .uc, #tabs, .window-pill, .james-hint, #crew-names, .inspiration-frame, #rogue-says) { visibility: hidden; }
-#computer-view { position: fixed; z-index: 10; inset: 0; background: #090610; }
+/* The live page runs behind the canvas, under a hole in the 3D monitor. */
+/* Isolated, or the body sits over the page and takes every click meant for it. */
+body.computer-live { background: none; isolation: isolate; }
+.computer-live #gl { pointer-events: none; }
+.computer-live #rogue-says { visibility: visible; }
+#computer-view { position: fixed; z-index: -1; background: #090610; }
+#rogue-tap {
+    position: fixed; z-index: 4; width: 84px; height: 84px; translate: -50% -50%; padding: 0;
+    border: 0; border-radius: 50%; background: none;
+}
 #computer-screen, #computer-screen iframe { width: 100%; height: 100%; border: 0; }
 .computer-tools {
-    position: absolute; display: flex; gap: 6px; top: max(10px, env(safe-area-inset-top));
-    left: 50%; translate: -50% 0; white-space: nowrap;
+    position: fixed; z-index: 5; display: flex; gap: 6px; bottom: max(24px, env(safe-area-inset-bottom));
+    left: 57.5%; translate: -50% 0; white-space: nowrap;
 }
 .computer-tools :is(button, a) {
     display: grid; place-items: center; min-height: 44px; padding: 0 12px; color: #f3e7ff;
