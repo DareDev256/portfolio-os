@@ -92,6 +92,7 @@ export function stop() {
     sized?.disconnect();
     // Drop the frame first: the sound stops at once.
     layer.querySelector('iframe').remove();
+    layer.classList.remove('is-running');
     layer.inert = true;
     const done = () => layer.remove();
     if (still() || !layer.animate) done();

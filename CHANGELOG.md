@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.98.1
+version: 4.98.2
 last_updated: 2026-12-16
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-16
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.98.2 — 2026-12-16 · Games at full speed in Safari
+
+- While a game runs, the James OS desktop under it stops drawing. In Safari's engine a Many Roads fight went from 20 to 30 frames a second to a steady 60. Every window and its scroll come back as they were.
+- The James OS desktop can no longer slide sideways when something in it takes focus.
 
 ## 4.98.1 — 2026-12-16 · Many Roads fits the monitor
 
