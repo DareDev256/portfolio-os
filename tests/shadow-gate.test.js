@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, spring, frameBudget, activityRows, relativeAge } from '../js/gate/logic.js';
-import { CREW_CAST, CREW_ROLES, INSPIRATION, PROJECTS, WORK_PROJECTS } from '../js/gate/content.js';
+import { CREW_CAST, CREW_ROLES, INSPIRATION, PROJECTS, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { RADIUS, headSurface, rowEnd } from '../js/gate/rogue-head.js';
+import { makeFlight } from '../js/gate/flight.js';
 
 describe('Shadow Gate navigation', () => {
     it('shows five tabs and resolves the hidden destinations from old links', () => {
@@ -40,13 +42,13 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('lists the Crew by role and matches each card to a stage character', () => {
-        expect(CREW_CAST).toEqual(['pi.exe', 'Shadowbot I', 'Shadowbot II', 'Helper bot', 'Rogue'].map((name) => ({ name })));
+        expect(CREW_CAST).toEqual(['pi.exe', 'Shadowbot I', 'Shadowbot II', 'Shadowbot III', 'Rogue'].map((name) => ({ name })));
         expect(CREW_ROLES).toEqual([
             { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
             { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
             { name: 'Second opinion', job: 'Reviews decisions and surfaces alternatives', actor: 2 },
             { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
-            { name: 'Dark Shadow', job: 'Imagines the wild option and tries to break the work', actor: 4 },
+            { name: 'Rogue', job: 'Imagines the wild option and tries to break the work', actor: 4 },
         ]);
     });
 });
@@ -113,5 +115,72 @@ describe('Shadow Gate latest activity', () => {
         const older = { ...latest, recordedAt: '2026-12-08T11:00:00Z' };
         expect(activityRows({ events: [older, latest] }, null)).toEqual([{ at: latest.recordedAt, text: latest.task }]);
         expect(relativeAge(latest.recordedAt, Date.parse('2026-12-14T14:42:19Z'))).toBe('5d ago');
+    });
+});
+
+// three.js comes from a CDN at run time, so the flight plan gets the few vector methods it uses.
+class Vector3 {
+    constructor(x = 0, y = 0, z = 0) { this.set(x, y, z); }
+    set(x, y, z) { return Object.assign(this, { x, y, z }); }
+    copy({ x, y, z }) { return this.set(x, y, z); }
+    clone() { return new Vector3(this.x, this.y, this.z); }
+}
+
+describe('Rogue', () => {
+    const stops = rogueTour(WORK_PROJECTS);
+    it('tours only tabs that exist, on screen, and ends at Contact', () => {
+        for (const { tab, line, spot, phone } of stops) {
+            expect(tabId(tab)).toBe(tab);
+            expect(line.length).toBeLessThan(80);
+            for (const [x, y] of [spot, phone.spot]) {
+                expect(Math.min(x, y)).toBeGreaterThan(.04);
+                expect(Math.max(x, y)).toBeLessThan(.9);
+            }
+        }
+        expect(stops.at(-1).tab).toBe('contact');
+        expect(stops.filter(({ project }) => project !== undefined).every(({ project, line }) => line.includes(WORK_PROJECTS[project].title))).toBe(true);
+        expect(new Set(ROGUE_LINES.pokes).size).toBe(ROGUE_LINES.pokes.length);
+    });
+
+    it('points only at parts of the page that are there', () => {
+        const page = readFileSync('gate/index.html', 'utf8') + readFileSync('js/gate/index.js', 'utf8');
+        for (const { point } of stops.filter((stop) => stop.point)) {
+            for (const [, name] of point.matchAll(/[#.]([a-z-]+)/g)) expect(page, point).toContain(name);
+        }
+        for (const id of ['rogue-says', 'rogue-name', 'rogue-line', 'rogue-text', 'rogue-ghost', 'rogue-actions'])
+            expect(page).toContain(`id="${id}"`);
+    });
+
+    it('raises two rows out of one head, leaving the face smooth', () => {
+        const { position, base } = headSurface();
+        const lift = { left: 0, right: 0, face: 0 };
+        for (let i = 0; i < position.length; i += 3) {
+            const up = Math.hypot(...position.slice(i, i + 3)) - RADIUS, [x, y, z] = base.slice(i, i + 3);
+            if (z > 0 && y < .1) lift.face = Math.max(lift.face, up);
+            else if (y > .3 && x < -.06) lift.left = Math.max(lift.left, up);
+            else if (y > .3 && x > .06) lift.right = Math.max(lift.right, up);
+        }
+        expect(lift.face).toBeLessThan(.001);
+        expect(Math.min(lift.left, lift.right)).toBeGreaterThan(.04);
+    });
+
+    it('hangs the loose ends from the back of the head, one each side', () => {
+        const [left, right] = [rowEnd(-1), rowEnd(1)];
+        expect(left[0]).toBeCloseTo(-right[0]);
+        for (const [, y, z] of [left, right]) expect(Math.max(y, z)).toBeLessThan(0);
+        expect(Math.hypot(...left)).toBeGreaterThan(RADIUS * .95);
+    });
+
+    it('flies to what you touch, then goes back to his place', () => {
+        const flight = makeFlight({ Vector3 }), v = (x, y, z) => new Vector3(x, y, z);
+        const places = { perch: v(-1, 1, 0), james: v(0, 1, 0), scale: 1 };
+        const at = (time) => flight.update({ time, places, pointer: null, size: .5, calm: true, roam: false }).goal.clone();
+        expect(at(0)).toEqual(places.perch);
+        flight.want(v(2, .5, .5), { time: 1, hold: 2 });
+        expect(at(1.5)).toEqual(v(2, .5, .5));
+        expect(at(3.5)).toEqual(places.perch);
+        flight.want(v(2, .5, .5), { time: 4, hold: 2 });
+        flight.release();
+        expect(at(4.1)).toEqual(places.perch);
     });
 });

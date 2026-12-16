@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.95.0
+version: 4.96.0
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,17 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.96.0 — 2026-12-15 · Rogue guides, the crew moves
+
+- Rogue is a head now, calm half-closed eyes, with haze and smoke coming off him. His two cornrows are raised out of the same surface as his face, with a part down the middle, and the loose ends swing behind him.
+- Rogue flies. He circles James, checks on pi.exe, the dog and the shadowbots, darts to the button under your cursor or the spot you tap, faces where he is going, and drifts back.
+- Rogue gives the tour. On a first visit he offers it once; after that it is in James's menu, the Home window, or a tap on Rogue. Eight stops, a speech bubble with Back, Pause, Next and Exit, and he flies over to whatever he is talking about.
+- The lane called Dark Shadow is now Rogue.
+- The shadowbots and pi.exe have real skeletons. Home: two shadowbots walk in behind James and stand guard. Crew: pi.exe and Rogue in front, three shadowbots in the back, only their eyes lit on black and fully visible on gray. Build: two weld PROTO 01 in turn while the third carries parts. The stand-in robots built in code are gone.
+- pi.exe types with both hands, looks up now and then, and drops the keyboard on Crew until you pick him.
+- The shoot: James wears the black hoodie with the hood on the back half of his head, face showing, and stands beside her so the front shots catch it.
+- Measured headless on this Mac at 1440 by 900: 60 fps on Home and Build.
 
 ## 4.95.0 — 2026-12-15 · Request a time
 

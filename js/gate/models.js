@@ -2,7 +2,8 @@ import { GLTFLoader } from '../studio/vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
 import { STORMY_URL, TAP_SEQUENCE } from '../studio/stormy.js';
 import { bringAlive } from '../studio/alive.js';
-import { dissolve, makeHood } from './walk-in.js';
+import { dissolve, makeHood, makeOpenHood } from './walk-in.js';
+import { solver } from './rig.js';
 
 export function makeModels(T) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -164,7 +165,9 @@ export function makeModels(T) {
         };
     }
 
-    async function james(name, height = 1.62, face = false, hood = false) {
+    // hood: true closes it over his face, 'half' rests it on the back of his head.
+    async function james(name, height = 1.62, face = false, hooding = false) {
+        const hood = hooding === true;
         const root = (await loader.loadAsync(`/james-mock/${name}.glb`)).scene;
         const man = new T.Group();
         man.add(root);
@@ -181,7 +184,7 @@ export function makeModels(T) {
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
         const reveal = { value: 1, floor: { value: -100 } }, energy = { value: 0 };
-        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .62 : .43, energy, ...(hood ? { line: '#7a35d6', width: .006 } : {}) });
+        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .62 : hooding ? .5 : .43, energy, ...(hooding ? { line: '#7a35d6', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
             for (const [bone, q, p] of rest) {
@@ -192,28 +195,7 @@ export function makeModels(T) {
         const hips = wp('Hips'), hipY = hips.y, hx = Math.abs(wp('LeftUpLeg').x), fy = wp('LeftFoot').y;
         const sides = [['Left', 1], ['Right', -1]];
 
-        function aim(bone, child, direction) {
-            const to = child.getWorldPosition(v()).sub(bone.getWorldPosition(v())).normalize();
-            const q = new T.Quaternion().setFromUnitVectors(to, direction.clone().normalize());
-            q.multiply(bone.getWorldQuaternion(new T.Quaternion()));
-            bone.quaternion.copy(bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q));
-        }
-        function reach(a, b, c, target, pole) {
-            const base = a.getWorldPosition(v()), elbow = b.getWorldPosition(v());
-            const l1 = base.distanceTo(elbow), l2 = elbow.distanceTo(c.getWorldPosition(v()));
-            const u = target.clone().sub(base);
-            const d = T.MathUtils.clamp(u.length(), Math.abs(l1 - l2) + .001, l1 + l2 - .001);
-            u.normalize();
-            const cosine = (l1 ** 2 + d ** 2 - l2 ** 2) / (2 * l1 * d);
-            pole.addScaledVector(u, -pole.dot(u)).normalize();
-            aim(a, b, u.clone().multiplyScalar(cosine).addScaledVector(pole, Math.sqrt(1 - cosine ** 2)));
-            aim(b, c, base.addScaledVector(u, d).sub(b.getWorldPosition(v())));
-        }
-        function limb(side, target, pole, direction, arm = true) {
-            const [a, b, c, d] = (arm ? ['Arm', 'ForeArm', 'Hand', 'HandMiddle1'] : ['UpLeg', 'Leg', 'Foot', 'ToeBase']).map((suffix) => B[side + suffix]);
-            reach(a, b, c, target, pole);
-            aim(c, d, direction);
-        }
+        const { aim, limb } = solver(T, B);
         const arm = (side, ...args) => limb(side, ...args);
         const leg = (side, ...args) => limb(side, ...args, false);
         const drop = (y) => B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').setY(y)));
@@ -254,6 +236,25 @@ export function makeModels(T) {
             dissolve(skin.material, reveal, energy);
             dissolve(ink, reveal, energy);
             makeHood(T, B.Head, reveal, energy);
+        }
+        if (hooding === 'half') {
+            // Purple ink belongs to the clothes. His face keeps the dark line the rest of the shoot has.
+            const chin = skin.worldToLocal(wp('Head')).y, before = ink.onBeforeCompile, key = ink.customProgramCacheKey();
+            ink.onBeforeCompile = (shader) => {
+                before(shader);
+                shader.vertexShader = 'varying float gateFace;\n' + shader.vertexShader.replace('#include <project_vertex>',
+                    `#include <project_vertex>\n gateFace = step(${chin.toFixed(5)}, position.y);`);
+                shader.fragmentShader = 'varying float gateFace;\n' + shader.fragmentShader.replace('#include <opaque_fragment>',
+                    '#include <opaque_fragment>\n gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.075, .043, .10), step(.5, gateFace));');
+            };
+            ink.customProgramCacheKey = () => `${key}-face`;
+            // Size it to his head and hair, read from the skin itself in the pose it was bound in.
+            const box = new T.Box3(), point = v(), neck = wp('Neck').y;
+            for (let i = 0; i < skin.geometry.attributes.position.count; i++) {
+                skin.getVertexPosition(i, point).applyMatrix4(skin.matrixWorld);
+                if (point.y > neck + .05) box.expandByPoint(point);
+            }
+            makeOpenHood(T, B.Head, box, neck);
         }
         const feet = sides.map(([, sign]) => v(sign * .116 + hips.x, fy, hips.z + .02));
         const poses = {};
@@ -351,12 +352,12 @@ export function makeModels(T) {
             const response = await fetch(url, { method: 'HEAD' });
             if (!response.ok || response.headers.get('content-type')?.includes('text/html')) return null;
             const gl = await loader.loadAsync(url);
-            fit(gl.scene, size);
+            if (size) fit(gl.scene, size);
             return gl;
         } catch (error) {
             console.warn(`Gate could not open ${url}`, error);
             return null;
         }
     }
-    return { james, prop, dog, optional, setTheme };
+    return { james, prop, dog, optional, style, setTheme };
 }

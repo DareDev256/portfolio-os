@@ -145,6 +145,20 @@ export function makeRise(T, root, height, reveal = { value: 1 }, energy = { valu
 }
 
 // Sewn profile from the raised collar to the opening, with a recessed black lining.
+function hoodCloth(T, energy) {
+    const material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide });
+    material.onBeforeCompile = (shader) => {
+        shader.uniforms.gateHoodRim = energy;
+        shader.fragmentShader = 'uniform float gateHoodRim;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
+            float edge = smoothstep(.39, 1., 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))));
+            float cloth = smoothstep(.001, .012, vColor.b);
+            gl_FragColor.rgb += edge * cloth * vec3(.48,.21,.84) * (.85 + gateHoodRim * .72);
+        `);
+    };
+    material.customProgramCacheKey = () => 'gate-hood';
+    return material;
+}
+
 export function makeHood(T, head, reveal, energy) {
     const group = new T.Group();
     const center = head.getWorldPosition(new T.Vector3());
@@ -181,17 +195,52 @@ export function makeHood(T, head, reveal, energy) {
     geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
-    const material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide });
-    material.onBeforeCompile = (shader) => {
-        shader.uniforms.gateHoodRim = energy;
-        shader.fragmentShader = 'uniform float gateHoodRim;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
-            float edge = smoothstep(.39, 1., 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))));
-            float cloth = smoothstep(.001, .012, vColor.b);
-            gl_FragColor.rgb += edge * cloth * vec3(.48,.21,.84) * (.85 + gateHoodRim * .72);
-        `);
-    };
-    material.customProgramCacheKey = () => 'gate-hood';
+    const material = hoodCloth(T, energy);
     dissolve(material, reveal, energy);
     group.add(new T.Mesh(geometry, material));
+    head.attach(group);
+}
+
+// The same hood pushed back: it covers the rear half of his head, the rim crosses his crown and
+// comes down behind his ears to the collar, so his face and the front of his braids show.
+export function makeOpenHood(T, head, box, neck) {
+    const group = new T.Group(), center = box.getCenter(new T.Vector3()), half = box.getSize(new T.Vector3()).multiplyScalar(.5);
+    group.position.copy(center);
+    const wide = half.x * 1.20, tall = half.y * 1.07, deep = half.z * 1.22, foot = neck - center.y - .012;
+    const ARCH = 40, ROWS = 15, positions = [], colors = [], indices = [];
+    const cloth = new T.Color('#242129');
+    for (let row = -2; row <= ROWS; row++) {
+        const s = Math.max(0, row) / ROWS;
+        for (let i = 0; i <= ARCH; i++) {
+            const side = i / ARCH * 2 - 1, reach = Math.abs(side), sign = Math.sign(side);
+            // Over the top for the first part of the arch, then straight down to the collar.
+            const over = Math.min(1, reach / .62) * Math.PI / 2, down = Math.max(0, (reach - .62) / .38);
+            const rim = half.z * (.10 + .08 * Math.sin(over) + .24 * Math.sin(Math.PI * Math.min(1, down * 1.25) * .62));
+            // Back of the hood: full and slouched, lower than the crown.
+            const back = -deep * (1 - .20 * down), z = rim + (back - rim) * Math.sin(s * Math.PI / 2);
+            const k = Math.max(0, (z - rim * .2) / (back - rim * .2)), round = Math.sqrt(Math.max(0, 1 - Math.max(0, k) ** 2.3));
+            const fold = 1 + .018 * Math.sin(reach * 15 + s * 8) * s + .012 * Math.sin(side * 23 + s * 5);
+            let x = sign * Math.sin(over) * wide * round * fold;
+            let y = Math.cos(over) * tall * (.24 + .76 * round) * fold - s * s * half.y * .13;
+            // The ends draw in and disappear under the collar.
+            x *= 1 - .50 * down ** 1.5;
+            y += (foot - y) * down;
+            // The hem is a rolled edge: out, round, and back inside the hood.
+            const roll = row === -2 ? [.955, -.022] : row === -1 ? [1.035, .010] : row === 0 ? [1.045, -.006] : [1, 0];
+            positions.push(x * roll[0], down > .98 ? y : y * (down > 0 ? 1 : roll[0]), z + roll[1]);
+            const shade = (row === -2 ? .20 : row <= 0 ? 1.08 : .80 + .16 * Math.sin(reach * 15 + s * 8)) * (1 - .22 * down * s);
+            colors.push(cloth.r * shade, cloth.g * shade, cloth.b * shade);
+        }
+    }
+    for (let row = 0; row < ROWS + 2; row++) for (let i = 0; i < ARCH; i++) {
+        const a = row * (ARCH + 1) + i, b = a + ARCH + 1;
+        indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    group.add(new T.Mesh(geometry, hoodCloth(T, { value: 0 })));
     head.attach(group);
 }

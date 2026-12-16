@@ -34,7 +34,7 @@ function lightPools(T, width, height, onFloor) {
 export async function makePhoto(T, models, reduce) {
     const [her, him, camera] = await Promise.all([
         models.prop('sandra', 1.6, true, { outline: false }),
-        models.james('james-shoot'),
+        models.james('james-j4', 1.62, false, 'half'),
         models.prop('a7rv', .27, false),
     ]);
     const root = new T.Group();
@@ -42,8 +42,17 @@ export async function makePhoto(T, models, reduce) {
     const v = () => new T.Vector3();
     her.position.set(.34, 0, -.25);
     her.rotation.y = -.28;
-    him.man.position.set(-.61, 0, .56);
-    him.man.rotation.y = Math.atan2(.95, -.81);
+    // From the front he works beside her, opened up to the lens so his face is in the shot. The side and
+    // back angles were framed over his shoulder, so there he steps out in front of her again.
+    const MARKS = { front: [-.73, -.32, 1.10], over: [-.61, .56, Math.atan2(.95, -.81)] };
+    let mark = 'front';
+    function stand(name) {
+        mark = name;
+        const [x, z, turn] = MARKS[name];
+        him.man.position.set(x, 0, z);
+        him.man.rotation.y = turn;
+    }
+    stand(mark);
     him.pose('shootUp');
     root.add(her, him.man, camera);
     root.updateMatrixWorld(true);
@@ -69,7 +78,8 @@ export async function makePhoto(T, models, reduce) {
     const lights = [-.9, .99].map((x, index) => {
         const color = lightColors[index];
         const light = new T.PointLight(color, 2.1, 3.2, 1.6);
-        light.position.set(x, 1.35, .1);
+        // The pink one stands off him, so it colours the hood's edge and leaves his skin its own colour.
+        light.position.set(index ? x : -1.62, 1.35, index ? .1 : -.25);
         root.add(light);
         return light;
     });
@@ -87,8 +97,16 @@ export async function makePhoto(T, models, reduce) {
             }
             lights.forEach((light, index) => light.color.set(gray ? '#af75ff' : lightColors[index]));
         },
-        update(t, isWatching) {
+        update(t, isWatching, shot) {
             watching = isWatching;
+            const next = shot === 'side' || shot === 'back' ? 'over' : 'front';
+            if (next !== mark) {
+                // The cut between marks is hidden by the camera's own flash.
+                stand(next);
+                him.man.updateMatrixWorld(true);
+                aimCamera();
+                if (isWatching && !reduce) flashScreen();
+            }
             tick?.(t);
         },
         setVisible(visible) {

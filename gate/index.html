@@ -87,7 +87,6 @@
                 </div>
                 <div id="contact" hidden></div>
                 <button class="action" id="tour" type="button" aria-pressed="false" hidden>Tour</button>
-                <div id="tour-controls" hidden></div>
             </div>
         </section>
         <section id="home-detail" class="gate-window system-window" role="dialog" aria-labelledby="home-detail-title" hidden>
@@ -101,6 +100,12 @@
         </section>
         <button id="james-hint" class="james-hint" type="button" aria-controls="james-menu" aria-expanded="false" aria-label="Open James’s character menu" hidden>Tap him</button>
         <nav id="james-menu" class="system-window" aria-label="James’s character menu" hidden></nav>
+        <section id="rogue-says" class="system-window" aria-label="Rogue" hidden>
+            <p id="rogue-name">Rogue</p>
+            <p id="rogue-line" class="sr-only" role="status"></p>
+            <p class="rogue-copy" aria-hidden="true"><span id="rogue-ghost"></span><span id="rogue-text"></span></p>
+            <div id="rogue-actions" class="actions"></div>
+        </section>
         <p id="roam-hint" hidden>Drag or use ← →</p>
         <button id="throne-entry" class="james-hint" type="button" hidden>On Set ↗</button>
         <div id="crew-names" hidden></div>

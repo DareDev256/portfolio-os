@@ -2,7 +2,7 @@ import { openWindow, closeWindow, windowClosing, minimizable } from './window-mo
 import { systemChime } from './chime.js';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES } from './content.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES, ROGUE_LINES, rogueTour } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), mute = $('gate-mute'), chime = systemChime();
@@ -173,7 +173,7 @@ function openHome(event) {
 
 menu.append(button('Home', (event) => {
     go('home', { event, focus: true });
-}), button('Settings', openSettings, { 'aria-haspopup': 'dialog', 'aria-controls': settings.id }));
+}), button('Tour', () => { showCharacterMenu(false); tour(0); }), button('Settings', openSettings, { 'aria-haspopup': 'dialog', 'aria-controls': settings.id }));
 function showCharacterMenu(open, restoreFocus = false) {
     hint.setAttribute('aria-expanded', String(open));
     if (open) {
@@ -661,61 +661,167 @@ function render() {
     drawTour();
 }
 
-// The tour plays itself: each stop holds for a few seconds, the camera drifts, and a caption names it.
-// A visitor can pause, step back or forward, or leave at any time.
-const TOUR = [['home'], ...WORK_PROJECTS.slice(0, 3).map((_, i) => ['work', i]), ['crew'], ['build'], ['on-set'], ['contact']];
-const TOUR_HOLD = [5200, 4200, 4200, 4200, 6200, 6500, 5200, 6000];
-const TOUR_LINE = {
-    home: 'Home. He walks out of the dark.',
-    crew: 'Crew. The roles that run the work, and Rogue.',
-    build: 'Build. pi.exe gets a new body.',
-    'on-set': 'The throne. Where the director sits after hours.',
-    contact: 'Contact. Say hello.',
-};
-function tourCaption() {
-    const [id, project] = TOUR[tourAt];
-    return id === 'work' ? `Work. ${WORK_PROJECTS[project]?.title ?? 'Selected projects'}` : TOUR_LINE[id];
+// Rogue gives the tour. At each stop he darts to the thing he is talking about, then holds beside
+// his speech bubble. It plays itself; a visitor can pause, step back or forward, or leave.
+const TOUR = rogueTour(WORK_PROJECTS);
+const says = $('rogue-says'), saysText = $('rogue-text'), saysActions = $('rogue-actions');
+let saysTimer = 0, sayTyping = 0, visitTimer = 0, pointing = [], pokes = 0;
+const narrowView = () => innerWidth <= 760 || innerWidth / innerHeight < .8;
+function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false } = {}) {
+    clearTimeout(saysTimer);
+    clearInterval(sayTyping);
+    $('rogue-name').textContent = label;
+    // Screen readers get the whole line at once; the typed copy is for the eye.
+    $('rogue-line').textContent = line;
+    if (reduce) saysText.textContent = line;
+    else {
+        let at = 0;
+        saysText.textContent = '';
+        sayTyping = setInterval(() => {
+            at = Math.min(line.length, at + 2);
+            saysText.textContent = line.slice(0, at);
+            if (at === line.length) clearInterval(sayTyping);
+        }, 24);
+    }
+    saysActions.replaceChildren(...controls);
+    const wasHidden = says.hidden || windowClosing(says);
+    says.hidden = says.inert = false;
+    says.dataset.side = side;
+    says.classList.toggle('is-high', high);
+    // The longest state decides the size, so the bubble never grows while he is typing.
+    $('rogue-ghost').textContent = line;
+    const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : scene?.rogue.marker();
+    if (narrowView() || !at) says.style.left = says.style.top = '';
+    else {
+        const { offsetWidth: w, offsetHeight: h } = says, gap = at.r + 22;
+        if (!spot) side = at.x - gap - w > 16 ? 'left' : at.x + gap + w < innerWidth - 16 ? 'right' : 'below';
+        const x = side === 'left' ? at.x - gap - w : side === 'right' ? at.x + gap : at.x - w / 2;
+        const y = side === 'below' ? at.y + gap + 8 : side === 'above' ? at.y - gap - h : at.y - h * .5;
+        says.style.left = `${Math.round(Math.min(innerWidth - w - 16, Math.max(16, x)))}px`;
+        says.style.top = `${Math.round(Math.min(tabBar.getBoundingClientRect().top - h - 12, Math.max(136, y)))}px`;
+    }
+    if (wasHidden) openWindow(says);
+    if (hold) saysTimer = setTimeout(hush, hold);
 }
+function hush() {
+    clearTimeout(saysTimer);
+    clearInterval(sayTyping);
+    if (says.hidden || windowClosing(says)) return;
+    says.inert = true;
+    if (tourAt < 0) scene?.rogue.hold(null);
+    closeWindow(says, () => { says.hidden = true; });
+}
+// Off the tour he only has one good place to talk from while James is standing: up by the hood.
+const PERCH = [.262, .25], PHONE_PERCH = [.2, .45];
+function chat(line, controls, hold) {
+    const standing = ['home', 'contact', 'style', 'moves'].includes(tab);
+    const narrow = narrowView(), spot = standing && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : PERCH) : null;
+    if (spot) scene.rogue.hold(spot);
+    say(line, controls, { spot, hold, high: tab === 'home' });
+}
+// Where he hovers when something on the page has his attention: beside it, never on top of it.
+function visit(node, options) {
+    const box = node.getBoundingClientRect(), away = innerHeight * (narrowView() ? .034 : .048);
+    const frame = node.closest('.gate-window, dialog')?.getBoundingClientRect();
+    let x = box.left - away, y = box.top + box.height / 2;
+    if (node.closest('#tabs')) { x = box.left + box.width / 2; y = tabBar.getBoundingClientRect().top - away * 1.15; }
+    else if (node.closest('#cf')) { x = box.left + box.width / 2; y = box.bottom + away * 1.4; }
+    else if (frame && narrowView()) {
+        // No room beside a full-width window, so he perches on its edge.
+        x = box.left + box.width * .5;
+        y = frame.top > innerHeight * .3 ? frame.top - away * 1.1 : frame.bottom + away * 1.1;
+    } else if (frame) x = frame.left - away * 1.45;
+    scene?.rogue.visit(Math.min(innerWidth - away, Math.max(away, x)), y, options);
+    schedule();
+}
+function offerTour() {
+    if (tab !== 'home' || tourAt >= 0 || homeOpen || free || settings.open || !says.hidden || !scene?.rogue.marker()) return;
+    chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000);
+}
+const remember = () => { try { localStorage.setItem('gate-rogue', '1'); } catch { /* Storage can be unavailable. */ } };
+function pokeRogue(event) {
+    scene.rogue.poke();
+    chime.chirp(event);
+    if (tourAt < 0) chat(ROGUE_LINES.pokes[pokes++ % ROGUE_LINES.pokes.length], [button('Show me around', () => tour(0))], 7000);
+    schedule();
+}
+const REACTS = 'button, a[href], [role=tab]';
+addEventListener('pointerover', (event) => {
+    if (event.pointerType !== 'mouse' || tourAt >= 0 || tab === 'crew') return;
+    const node = event.target.closest?.(REACTS);
+    if (!node || says.contains(node)) return;
+    clearTimeout(visitTimer);
+    // A short wait, so a mouse passing over a button does not send him off.
+    visitTimer = setTimeout(() => { if (node.isConnected) visit(node, { hold: 2.2 }); }, 110);
+}, { passive: true });
+addEventListener('pointerdown', (event) => {
+    if (tourAt >= 0 || tab === 'crew' || says.contains(event.target)) return;
+    const node = event.target.closest?.(REACTS);
+    if (node) visit(node, { hold: 1.2, circle: .05 });
+    else if (event.target === canvas && !scene?.rogue.hit(event.clientX, event.clientY)) scene?.rogue.visit(event.clientX, event.clientY, { hold: 1.5, circle: .07 });
+}, { passive: true });
+
 function armTour(ms) {
     clearTimeout(tourTimer);
     if (tourPaused || tourAt < 0) return;
     tourTimer = setTimeout(() => (tourAt < TOUR.length - 1 ? tour(tourAt + 1) : endTour()), ms);
 }
+function tourControls() {
+    const last = tourAt === TOUR.length - 1;
+    return [...(tourAt ? [button('Back', () => tour(tourAt - 1))] : []),
+        button(tourPaused ? 'Play' : 'Pause', () => { tourPaused = !tourPaused; armTour(2500); saysActions.replaceChildren(...tourControls()); saysActions.children[tourAt ? 1 : 0].focus(); }),
+        last ? button('Done', endTour) : button('Next', () => tour(tourAt + 1), { class: 'action is-next' }),
+        ...(last ? [] : [button('Exit', endTour, { 'aria-label': 'Exit tour' })])];
+}
 function drawTour() {
-    const controls = $('tour-controls');
-    controls.hidden = tourAt < 0;
     $('tour').setAttribute('aria-pressed', String(tourAt >= 0));
     $('tour').hidden = tab !== 'home' || tourAt >= 0;
-    if (tourAt < 0) { controls.replaceChildren(); return; }
-    const floating = true;
-    const parent = panel.parentElement;
-    if (controls.parentElement !== parent) parent.append(controls);
-    controls.classList.toggle('tour-float', floating);
-    controls.replaceChildren(element('p', { class: 'readout' }, `Tour ${tourAt + 1} / ${TOUR.length}`),
-        element('p', { class: 'readout' }, tourCaption()),
-        actions(...(tourAt ? [button('Back', () => tour(tourAt - 1))] : []),
-            button(tourPaused ? 'Play' : 'Pause', () => { tourPaused = !tourPaused; armTour(2500); drawTour(); }),
-            ...(tourAt < TOUR.length - 1 ? [button('Next', () => tour(tourAt + 1))] : []),
-            button('Exit tour', endTour)));
+}
+// Not hidden, and not scrolled out of its window.
+function inSight(node) {
+    const box = node.getBoundingClientRect(), frame = node.closest('.gate-window')?.getBoundingClientRect();
+    const middle = box.top + box.height / 2;
+    return box.width > 0 && (!frame || (middle > frame.top && middle < frame.bottom));
+}
+function showStop() {
+    const { phone, ...stop } = TOUR[tourAt];
+    const { line, spot: place, side, point, high } = narrowView() ? { ...stop, ...phone } : stop;
+    scene?.rogue.hold(place);
+    say(line, tourControls(), { spot: place, side, high, label: `Rogue · ${tourAt + 1} of ${TOUR.length}` });
+    pointing.forEach(clearTimeout);
+    const nodes = point ? [...document.querySelectorAll(point)].filter(inSight) : [];
+    // One thing gets a close look. A row of things gets flown along, one after another.
+    pointing = nodes.slice(0, 6).map((node, i) => {
+        return setTimeout(() => { if (tourAt >= 0 && node.isConnected) visit(node, { hold: nodes.length > 1 ? .75 : 1.9, strong: false, circle: nodes.length > 1 ? 0 : .05 }); }, 1500 + i * 520);
+    });
 }
 function tour(stop) {
+    remember();
     tourAt = stop;
-    const [id, project] = TOUR[tourAt];
+    const { tab: id, project } = TOUR[tourAt];
     if (project !== undefined) {
         if (tab === 'work') selectProject(project);
         else index = project;
     }
     scene?.cinema(true);
-    armTour(TOUR_HOLD[tourAt] ?? 5000);
-    go(id, { touring: true });
+    armTour(3400 + TOUR[tourAt].line.length * 48);
+    if (id === tab) { drawTour(); showStop(); }
+    else go(id, { touring: true });
+    saysActions.querySelector('.is-next')?.focus({ preventScroll: true });
 }
-function endTour() {
+function leaveTour() {
     clearTimeout(tourTimer);
+    pointing.forEach(clearTimeout);
     tourPaused = false;
     tourAt = -1;
     scene?.cinema(false);
+    scene?.rogue.hold(null);
+    hush();
+}
+function endTour() {
+    leaveTour();
     drawTour();
-    (tab === 'home' ? $('tour') : tabButtons.get(tab) ?? settingsButton).focus();
+    (tab === 'home' && !panel.hidden ? $('tour') : tabButtons.get(tab) ?? settingsButton).focus({ preventScroll: true });
 }
 $('tour').addEventListener('click', () => tourAt < 0 ? tour(0) : endTour());
 
@@ -754,8 +860,8 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     focusWindow = focus;
     if (id === 'home' && event) openHome(event);
     showCharacterMenu(false);
-    if (!touring && tourAt >= 0) { clearTimeout(tourTimer); scene?.cinema(false); }
-    if (!touring) tourAt = -1;
+    if (!touring && tourAt >= 0) leaveTour();
+    else if (!touring && id !== tab) hush();
     if (!force && revision && id === tab) {
         if (id === 'passion') enterRoof();
         if (free) setFree(false);
@@ -787,7 +893,7 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     if (id === 'passion') enterRoof();
     render();
     showPanel(previous !== id);
-    if (touring) $('tour-controls').querySelector('button')?.focus();
+    if (touring) showStop();
     scroll.scrollTop = 0;
     resizeWindow();
     if (['work', 'computer', 'photo', 'on-set', 'build'].includes(id) && scene) {
@@ -815,6 +921,8 @@ function setFree(active) {
     lookOption.textContent = free ? 'Exit free look' : 'Free look';
     $('roam-hint').hidden = !free;
     if (free) {
+        if (tourAt >= 0) leaveTour();
+        hush();
         showCharacterMenu(false);
         dismissDetail();
         if (!panel.hidden && !windowClosing(panel)) closeWindow(panel);
@@ -907,7 +1015,7 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 canvas.addEventListener('pointermove', (event) => {
     if (!free) {
-        canvas.classList.toggle('computer-hover', !!scene?.hitComputer(event.clientX, event.clientY));
+        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY)));
         return;
     }
     if (!drag) {
@@ -929,7 +1037,8 @@ canvas.addEventListener('click', (event) => {
         if (dragged) return;
         if (scene?.hitRift(event.clientX, event.clientY)) go('passion', { event });
         else if (scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
-    } else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
+    } else if (scene?.rogue.hit(event.clientX, event.clientY)) pokeRogue(event);
+    else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
     else {
         showCharacterMenu(false);
         if (scene?.greet(event.clientX, event.clientY) || scene?.hitStageProp(event.clientX, event.clientY)) return;
@@ -1036,6 +1145,8 @@ function resize() {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     scene?.resize(innerWidth, innerHeight, narrow ? Math.max(0, $('cf').getBoundingClientRect().bottom - 136) : 0);
     for (const window of [panelMin, detailMin, settingsMin]) window.position();
+    if (tourAt >= 0) showStop();
+    else hush();
     schedule();
 }
 addEventListener('resize', resize);
@@ -1075,5 +1186,9 @@ async function start() {
     ready = true;
     if (tab === 'home') home();
     schedule();
+    let met = null;
+    try { met = localStorage.getItem('gate-rogue'); } catch { /* Offer it again next time. */ }
+    // First visit only, once the walk-in has landed and everyone is standing.
+    if (!met) setTimeout(offerTour, reduce ? 1200 : 6500);
 }
 start();

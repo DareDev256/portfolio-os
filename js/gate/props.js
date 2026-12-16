@@ -1,6 +1,5 @@
 import { RoundedBoxGeometry } from '../studio/vendor/RoundedBoxGeometry.js';
 import { mergeGeometries } from '../studio/vendor/BufferGeometryUtils.js';
-import { buildBody } from '../studio/rig.js';
 
 export function makeProps(T) {
     const group = () => new T.Group();
@@ -66,87 +65,6 @@ export function makeProps(T) {
         const mesh = new T.Mesh(new T.PlaneGeometry(1, 1), material);
         mesh.rotation.x = -Math.PI / 2;
         return mesh;
-    }
-
-    const violet = flat('#e9bfff'), silhouette = lit('#210f37');
-    const visor = lit('#0a080f'), darkJoint = lit('#171027');
-    function bake(object, eye) {
-        object.updateMatrixWorld(true);
-        const pieces = [];
-        const inverse = object.matrixWorld.clone().invert();
-        object.traverse((mesh) => {
-            if (!mesh.isMesh) return;
-            const source = mesh.geometry;
-            const part = source.index ? source.toNonIndexed() : source.clone();
-            part.applyMatrix4(inverse.clone().multiply(mesh.matrixWorld));
-            part.deleteAttribute('uv');
-            const color = mesh.material.color;
-            const colors = new Float32Array(part.attributes.position.count * 3);
-            for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
-            part.setAttribute('color', new T.BufferAttribute(colors, 3));
-            pieces.push(part);
-        });
-        const geometry = mergeGeometries(pieces);
-        pieces.forEach((part) => part.dispose());
-        const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, emissive: '#0c0516' });
-        material.onBeforeCompile = (shader) => {
-            if (eye) shader.uniforms.botEye = eye;
-            shader.fragmentShader = (eye ? 'uniform float botEye;\n' : '') + shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-                #include <emissivemap_fragment>
-                float glow = smoothstep(.48, .85, diffuseColor.b);
-                totalEmissiveRadiance += diffuseColor.rgb * glow * .45 * ${eye ? 'botEye' : '1.'};
-            `).replace('#include <dithering_fragment>', `
-                #include <dithering_fragment>
-                ${eye ? 'gl_FragColor.rgb *= mix(1., botEye, glow);' : ''}
-            `);
-        };
-        material.customProgramCacheKey = () => `gate-baked-${!!eye}`;
-        return new T.Mesh(geometry, material);
-    }
-    const body = () => buildBody(T, RoundedBoxGeometry, { body: silhouette, visor, steel: darkJoint }, violet);
-    function robot() {
-        const rig = body();
-        const { a: root, head, bulb } = rig;
-        root.name = 'Shadow robot';
-        const antenna = head.children.at(-2);
-        head.remove(bulb, antenna);
-        root.remove(head, ...rig.arms);
-        const chassis = bake(root);
-        root.clear();
-        const eye = { value: 1 };
-        const face = bake(head, eye);
-        head.clear();
-        head.add(face);
-        const bob = new T.Group();
-        bob.position.y = .20;
-        antenna.position.y -= .20;
-        bulb.position.y -= .20;
-        bob.add(antenna, bulb);
-        const aerial = bake(bob);
-        bob.clear();
-        bob.add(aerial);
-        head.add(bob);
-        root.add(chassis, head);
-        rig.arms.forEach((arm) => {
-            const shell = bake(arm);
-            arm.clear();
-            arm.add(shell);
-            root.add(arm);
-        });
-        return {
-            root,
-            blink(amount) { eye.value = amount; },
-            animate(yaw, sway, reach) {
-                head.rotation.y = yaw;
-                bob.rotation.z = sway;
-                rig.arms[0].rotation.x = -reach;
-                rig.arms[1].rotation.x = -.62 * reach;
-            },
-        };
-    }
-
-    function helperBot() {
-        return bake(body().a);
     }
 
     function keyboard() {
@@ -247,5 +165,5 @@ export function makeProps(T) {
         }
         return throne;
     }
-    return { blob, robot, helperBot, keyboard, buildBay, throne, chair, setTheme };
+    return { blob, keyboard, buildBay, throne, chair, setTheme };
 }

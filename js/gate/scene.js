@@ -4,11 +4,14 @@ import { makeProps } from './props.js';
 import { frameBudget, spring, windowPose } from './logic.js';
 import { dissolve, makeAura, makeRise } from './walk-in.js';
 import { makeSpirit } from './spirit.js';
+import { makeFlight } from './flight.js';
+import { makeBots, makeKnight, makePart } from './bots.js';
 
 const TRAVEL = 10;
 const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
 const FOV = 34;
 const DISTANCE = 5;
+const BOT = 1.53;
 // Azimuth, camera rise and distance from the pair.
 const SHOT_VIEW = {
     main: [0, .10, 5.15], close: [-.14, .20, 4.45], full: [.05, .17, 5.55],
@@ -34,7 +37,6 @@ export function createScene(canvas, reduce, walkIn) {
     world.add(white, rim, fill);
     const models = makeModels(T);
     const props = makeProps(T);
-    const botOutlines = [];
     let gray = false;
     function setTheme(theme) {
         gray = theme === 'gray';
@@ -45,7 +47,7 @@ export function createScene(canvas, reduce, walkIn) {
         fill.groundColor.set(gray ? '#696a76' : '#35134f');
         models.setTheme(gray);
         props.setTheme(gray);
-        for (const edge of botOutlines) edge.color.set(gray ? '#242329' : '#ffd400');
+        spirit.setTheme(gray);
         stage.work?.setTheme(gray);
         stage.computer?.setTheme(gray);
         stage.photo?.setTheme(gray);
@@ -54,10 +56,13 @@ export function createScene(canvas, reduce, walkIn) {
     world.add(cast);
 
     const jamesSlot = new T.Group(), knightSlot = new T.Group(), dogSlot = new T.Group();
-    const shades = [props.robot(), props.robot()];
-    const shadeMotion = shades.map(() => ({ value: 0, velocity: 0 }));
-    const helper = props.helperBot();
-    const crewSlots = [knightSlot, ...shades.map(({ root }) => root), helper];
+    const channel = () => ({ value: 0, velocity: 0 });
+    // Three rigged shadowbots share one file. The third one only works Crew and Build.
+    const shades = Array.from({ length: 3 }, () => ({
+        root: new T.Group(), bot: null, yaw: channel(), look: channel(), nod: channel(), light: channel(), build: channel(), step: 0, from: null,
+    }));
+    const part = makePart(T);
+    const crewSlots = [knightSlot, ...shades.map(({ root }) => root)];
     const floorMarks = crewSlots.map(() => props.blob());
     const crewRise = crewSlots.map((_, i) => makeRise(T, world, i ? 1.22 : .85, { value: walkIn ? 0 : 1 }));
     const fade = { value: walkIn ? 0 : 1 };
@@ -83,7 +88,9 @@ export function createScene(canvas, reduce, walkIn) {
         fadeCompany(group, reveal, energy);
     }
     let walkPending = walkIn, walkingAt = null, arrivedAt = null, lastWalkStart = -Infinity;
-    function skipWalk() {
+    // The bots are still a few steps behind him when he stops, so they keep walking on their own clock.
+    function skipWalk(finished = false) {
+        if (!finished) walkingAt = null;
         if (!walkPending) return;
         walkPending = false;
         arrivedAt = lastT;
@@ -97,19 +104,21 @@ export function createScene(canvas, reduce, walkIn) {
     const knightDesk = new T.Group();
     cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
     const spirit = makeSpirit(T);
-    cast.add(spirit.object);
+    world.add(spirit.object);
+    const flight = makeFlight(T);
+    const spots = { perch: new T.Vector3(), james: new T.Vector3(), knight: new T.Vector3(), dog: new T.Vector3(), bot: new T.Vector3() };
+    const pointed = new T.Vector3();
+    let guideSpot = null, spiritShown = false;
     const spiritTarget = new T.Vector3(), crewAnchor = new T.Object3D(), buildCenter = new T.Vector3();
     let cinemaOn = false, spiritSize = .5;
     const cinemaBlend = { value: 0, velocity: 0 };
     jamesSlot.add(aura.root);
     fadeCrew(keyboard.root, 0);
     fadeCompany(dogContact);
-    shades.forEach(({ root }, i) => fadeCrew(root, i + 1));
-    world.add(...shades.map((robot) => robot.root), helper, ...floorMarks);
-    fadeCrew(helper, 3);
+    world.add(...shades.map(({ root }) => root), ...floorMarks);
     knightSlot.add(knightDesk);
     knightDesk.add(keyboard.root);
-    keyboard.root.position.set(.009, .267, .205);
+    keyboard.root.position.set(.009, .335, .225);
     keyboard.root.rotation.x = .09;
     const ray = new T.Raycaster(), cursor = new T.Vector2(), dogHit = new T.Box3();
     const jamesBounds = new T.Box3(new T.Vector3(-.30, .02, -.26), new T.Vector3(.30, 1.72, .26));
@@ -177,7 +186,7 @@ export function createScene(canvas, reduce, walkIn) {
     const throneBounds = new T.Box3(), screen = new T.Vector3();
     const propBounds = new T.Box3();
     function hitStageProp(x, y) {
-        const visible = cast.visible ? [knightSlot, ...shades.map(({ root }) => root), helper, stage.build?.root] : [];
+        const visible = cast.visible ? [knightSlot, ...shades.map(({ root }) => root), stage.build?.root] : [];
         if (stage.throne?.visible) visible.push(stage.throne);
         if (stage.photo?.root.visible) visible.push(...stage.photo.subjects);
         if (stage.work?.root.visible) visible.push(stage.work.plaque);
@@ -194,7 +203,9 @@ export function createScene(canvas, reduce, walkIn) {
             screen.y -= .08;
             screen.z += .14;
             screen.project(camera);
-            return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
+            // A name near the edge of a phone stays fully on it.
+            const x = width * (.5 + screen.x * .5);
+            return { x: phone ? T.MathUtils.clamp(x, 36, width - 40) : x, y: height * (.5 - screen.y * .5) };
         }).concat([(() => {
             if (!reduce && lastT - crewAt < 4 * .25 + .62) return null;
             spirit.labelPoint(screen).project(camera);
@@ -202,6 +213,35 @@ export function createScene(canvas, reduce, walkIn) {
         })()]);
     }
     function cinema(on) { cinemaOn = !!on; }
+    // The world point under a screen position, on a plane in front of the cast.
+    function onPlane(x, y, z, out) {
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        const { origin, direction } = ray.ray;
+        return out.copy(direction).multiplyScalar((z - origin.z) / direction.z).add(origin);
+    }
+    const rogue = {
+        // Fly to a screen position and look it over. Used for hovered buttons, taps and the tour.
+        visit(x, y, options = {}) {
+            if (!spiritShown || reduce) return;
+            flight.want(onPlane(x, y, .55, pointed), { time: lastT, size: (phone ? .22 : .30), ...options });
+        },
+        // The tour keeps him at a spot given as a fraction of the screen.
+        hold(spot) { guideSpot = spot; flight.release(); },
+        hit(x, y) {
+            const at = rogue.marker();
+            return !!at && Math.hypot(x - at.x, y - at.y) < Math.max(26, at.r * 1.25);
+        },
+        poke() { spirit.twirl(); },
+        marker() {
+            if (!spiritShown) return null;
+            screen.copy(spirit.position);
+            const away = camera.position.z - screen.z;
+            screen.project(camera);
+            return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5),
+                r: spirit.radius() / (2 * away * Math.tan(T.MathUtils.degToRad(FOV / 2))) * height };
+        },
+    };
     function throneMarker() {
         if (!stage.throne?.visible || !free) return null;
         screen.set(0, .24, .42);
@@ -267,7 +307,6 @@ export function createScene(canvas, reduce, walkIn) {
         ray.setFromCamera(cursor, camera);
         return ray.intersectObject(stage.computer.chassis, false).length > 0;
     }
-    const crewLight = { value: 0, velocity: 0 };
     const turns = { value: 0, velocity: 0 };
     const orbitX = { value: 0, velocity: 0 }, orbitY = { value: 0, velocity: 0 };
     const orbit = [0, 0];
@@ -276,7 +315,8 @@ export function createScene(canvas, reduce, walkIn) {
     const photoTarget = new T.Vector3(), photoCamera = new T.Vector3(), target = new T.Vector3();
     let placed = false, viewPlaced = false;
     let free = false, tab = 'home', photoShot = 'main';
-    let knight, current, dog, seatedJames, throneRise, throneAt, move, handUniforms, styleChair;
+    let knight, current, dog, seatedJames, throneRise, throneAt, move, styleChair;
+    const typing = { value: 1, velocity: 0 }, knightYaw = channel(), knightNod = channel();
     let pose = 'stand', fromPose = pose, poseAt = 0, lastT = 0, photoOffset = 0;
     const cache = new Map();
 
@@ -353,160 +393,31 @@ export function createScene(canvas, reduce, walkIn) {
         fitRooms();
     }
 
-    function flexHands(mesh, { ink }, group) {
-        // Bring the rigid model's lowered hands forward onto the keyboard in its rest pose.
-        const bind = mesh.matrixWorld.clone();
-        const inverse = bind.clone().invert();
-        const press = new T.Vector3(0, -.021, .005).applyMatrix3(new T.Matrix3().setFromMatrix4(inverse));
-        const positions = mesh.geometry.attributes.position;
-        const p = new T.Vector3(), smooth = T.MathUtils.smoothstep;
-        for (let i = 0; i < positions.count; i++) {
-            p.fromBufferAttribute(positions, i).applyMatrix4(bind);
-            const arm = smooth(Math.abs(p.x), .105, .143) * smooth(p.z, -.073, .032)
-                * smooth(p.y, .165, .235) * (1 - smooth(p.y, .27, .432));
-            p.y += .062 * arm;
-            p.z += .148 * arm;
-            p.applyMatrix4(inverse);
-            positions.setXYZ(i, p.x, p.y, p.z);
-        }
-        positions.needsUpdate = true;
-        mesh.geometry.computeBoundingBox();
-        mesh.geometry.computeBoundingSphere();
-        const bounds = new T.Box3().setFromObject(group);
-        const low = bounds.min, high = bounds.max;
-        const keys = { value: new T.Vector2() };
-        // PiKnight ships as one static mesh. Use its rest-space position to move only the
-        // two forward hand areas. Run the exact same deformation in the ink pass.
-        for (const mat of [mesh.material, ink]) {
-            const before = mat.onBeforeCompile, key = mat.customProgramCacheKey.bind(mat);
-            mat.onBeforeCompile = (shader, render) => {
-                before(shader, render);
-                Object.assign(shader.uniforms, { gateKeys: keys, gateTypeBind: { value: bind } });
-                shader.vertexShader = `
-                    uniform vec2 gateKeys;
-                    uniform mat4 gateTypeBind;
-                    varying float gateKnightHeight;
-                    varying float gateKnightFront;
-                ` + shader.vertexShader.replace('#include <begin_vertex>', `
-                    #include <begin_vertex>
-                    vec3 p = (gateTypeBind * vec4(position, 1.)).xyz;
-                    gateKnightHeight = p.y;
-                    gateKnightFront = (p.z - ${low.z.toFixed(5)}) / ${(high.z - low.z).toFixed(5)};
-                    float hand = smoothstep(.10, .138, abs(p.x)) * smoothstep(.09, .175, p.z);
-                    hand *= smoothstep(.225, .28, p.y) * (1. - smoothstep(.335, .417, p.y));
-                    float key = p.x < 0. ? gateKeys.x : gateKeys.y;
-                    transformed += vec3(${press.x.toFixed(6)}, ${press.y.toFixed(6)}, ${press.z.toFixed(6)}) * hand * key;
-                `);
-                shader.fragmentShader = 'varying float gateKnightHeight;\nvarying float gateKnightFront;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
-                    float gateShadow = smoothstep(.015, .24, gateKnightHeight);
-                    gl_FragColor.rgb *= mix(.72, 1., gateShadow);
-                `);
-                if (mat === mesh.material) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-                    #include <emissivemap_fragment>
-                    float eye = smoothstep(.50, .57, gateKnightHeight / ${high.y.toFixed(5)});
-                    eye *= 1. - smoothstep(.69, .74, gateKnightHeight / ${high.y.toFixed(5)});
-                    eye *= smoothstep(.46, .72, gateKnightFront) * smoothstep(.55, .83, diffuseColor.b);
-                    totalEmissiveRadiance += eye * vec3(.45, .12, 1.);
-                `);
-            };
-            mat.customProgramCacheKey = () => `${key()}-gate-type`;
-        }
-        handUniforms = keys.value;
-    }
-
     const load = Promise.allSettled([
         models.james('james-j4', 1.62, true, true).then((figure) => {
             current = figure;
             figure.reveal.value = walkPending ? 0 : 1;
             jamesSlot.add(figure.man);
         }),
-        models.prop('piknight', 1.10, true, { rim: .76, emission: .44, animate: flexHands }).then((figure) => {
-            fadeCrew(figure, 0);
-            knight = figure;
-            knightDesk.add(figure);
+        models.optional('/james-mock/piknight-rig.glb').then((gl) => {
+            if (!gl) return;
+            knight = makeKnight(T, gl.scene, 1.10, models.style);
+            fadeCrew(knight.root, 0);
+            knightDesk.add(knight.root);
         }),
         models.dog().then((figure) => {
             fadeCompany(figure.group);
             dog = figure;
             dogSlot.add(dog.group);
         }),
-        models.optional('/assets/gate/shadowbot.glb', 1.53).then((gl) => {
+        models.optional('/assets/gate/shadowbot-rig.glb').then((gl) => {
             if (!gl) return;
-            // Each actor needs its own material uniforms so its entrance can run independently.
-            const actors = [gl.scene, gl.scene.clone(true)];
-            shades.forEach((robot, i) => {
-                const object = actors[i];
-                object.updateMatrixWorld(true);
-                const reach = { value: 0 }, eye = { value: 1 };
-                const bodies = [];
-                object.traverse((o) => { if (o.isMesh) bodies.push(o); });
-                bodies.forEach((mesh) => {
-                    const { map } = mesh.material;
-                    mesh.geometry.computeBoundingBox();
-                    const { min, max } = mesh.geometry.boundingBox;
-                    const midX = ((min.x + max.x) * .5).toFixed(7);
-                    const lowY = min.y.toFixed(7), range = (max.y - min.y).toFixed(7);
-                    // Build's existing weld reach uses the same deformation in the body and ink.
-                    const attachWeld = (material, body = false) => {
-                        const compile = material.onBeforeCompile, key = material.customProgramCacheKey();
-                        material.onBeforeCompile = (shader, renderer) => {
-                            compile.call(material, shader, renderer);
-                            shader.uniforms.gateReach = reach;
-                            shader.vertexShader = 'uniform float gateReach;\n' + shader.vertexShader
-                                .replace('#include <project_vertex>', `
-                                    if (gateReach > 0.) {
-                                        float level = (position.y - ${lowY}) / ${range};
-                                        float hand = smoothstep(.12, .26, abs(position.x - ${midX}) / ${range})
-                                            * smoothstep(.23, .44, level) * (1. - smoothstep(.47, .62, level));
-                                        transformed.z += gateReach * ${range} * .20 * hand;
-                                        transformed.y += gateReach * ${range} * .16 * hand;
-                                    }
-                                    #include <project_vertex>
-                                `);
-                            if (body) {
-                                shader.uniforms.gateEye = eye;
-                                shader.vertexShader = 'varying float gateBotHeight;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
-                                    #include <begin_vertex>
-                                    gateBotHeight = (position.y - ${lowY}) / ${range};
-                                `);
-                                shader.fragmentShader = 'uniform float gateEye; varying float gateBotHeight;\n' + shader.fragmentShader;
-                            }
-                        };
-                        material.customProgramCacheKey = () => `${key}-gate-bot-${lowY}-${range}`;
-                    };
-                    const shade = new T.MeshStandardMaterial({ map, roughness: .9 });
-                    shade.onBeforeCompile = (shader) => {
-                        shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-                            #include <emissivemap_fragment>
-                            float violet = smoothstep(.027, .18, diffuseColor.b - diffuseColor.g);
-                            float eyeMask = smoothstep(.56, .62, gateBotHeight) * (1. - smoothstep(.83, .87, gateBotHeight));
-                            float blink = mix(1., gateEye, eyeMask);
-                            totalEmissiveRadiance += violet * blink * vec3(.84, .17, 1.65);
-                            diffuseColor.rgb *= mix(1., blink, violet * eyeMask * .75);
-                        `).replace('#include <dithering_fragment>', `
-                            #include <dithering_fragment>
-                            float shadow = smoothstep(-.62, .8, normalize(vNormal).x);
-                            gl_FragColor.rgb *= mix(.36, 1., shadow) * mix(1., blink, violet * eyeMask * .72);
-                        `);
-                    };
-                    mesh.material = shade;
-                    const width = .012 / mesh.getWorldScale(new T.Vector3()).x;
-                    const edge = new T.MeshBasicMaterial({ color: gray ? '#242329' : '#ffd400', side: T.BackSide, toneMapped: false });
-                    botOutlines.push(edge);
-                    edge.onBeforeCompile = (shader) => {
-                        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${width.toFixed(6)};`);
-                    };
-                    edge.customProgramCacheKey = () => `gate-caution-${width.toFixed(6)}`;
-                    attachWeld(shade, true);
-                    attachWeld(edge);
-                    mesh.add(new T.Mesh(mesh.geometry, edge));
-                });
-                fadeCrew(object, i + 1);
-                robot.root.clear();
-                robot.root.add(object);
-                robot.animate = (_yaw, _sway, amount) => { reach.value = amount; };
-                robot.blink = (amount) => { eye.value = amount; };
+            makeBots(T, gl.scene, shades.length, BOT, (object, i) => fadeCrew(object, i + 1)).forEach((bot, i) => {
+                shades[i].bot = bot;
+                shades[i].root.add(bot.root);
             });
+            part.position.set(0, .345 * BOT, .315 * BOT);
+            shades[2].bot.root.add(part);
         }),
     ]).then((results) => {
         castReady = true;
@@ -634,49 +545,126 @@ export function createScene(canvas, reduce, walkIn) {
         return true;
     }
 
+    // One frame of one bot: where it looks, how it steps, how much of it is lit.
+    function moveBot(shade, i, dt, { yaw = 0, look = 0, nod = 0, walking = 0, pose = null, weight = 0, light = 0, building = 0, reveal = 1 }) {
+        const { bot, root } = shade;
+        if (!bot) return;
+        const ease = (state, target, rate) => reduce ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
+        const t = patrolTime;
+        root.rotation.set(0, ease(shade.yaw, yaw, 6), 0);
+        bot.begin();
+        if (!reduce) bot.stand(t, i * 2.3, 1 - walking * .8);
+        if (walking > .001) bot.walk(shade.step, walking);
+        if (pose) bot.blend(pose, weight);
+        bot.look(ease(shade.look, T.MathUtils.clamp(look, -.85, .85), 5), ease(shade.nod, nod, 5), reduce ? 0 : Math.sin(t * .7 + i * 2) * .05);
+        const blink = ((t + [1.5, 3.1, 4.4][i]) % [4.9, 6.7, 5.6][i]) / .17;
+        bot.blink(!reduce && blink < 1 ? 1 - .97 * Math.sin(Math.PI * blink) ** .65 : 1);
+        bot.dress({ light: ease(shade.light, light, 5), building: ease(shade.build, building, 5), gray, camera, reveal });
+    }
+    // Steps follow the ground actually covered, so feet never skate.
+    function cover(shade, distance) {
+        if (shade.from !== null) shade.step += Math.abs(distance - shade.from) / (shade.root.scale.x * BOT * .40);
+        shade.from = distance;
+    }
+    const ramp = (value, from, to) => T.MathUtils.smoothstep(value, from, to);
+    const gazeAt = (screenX) => gazeX === null ? null : T.MathUtils.clamp((gazeX + 1 - screenX * 2) * .95, -.8, .8);
+    const scanning = (i) => Math.sin(patrolTime * [.43, .37, .51][i] + i * 2.3) * .55 * Math.max(0, Math.sin(patrolTime * [.21, .17, .24][i] + i)) ** .5;
+
     function placeShades(dt, trip) {
-        for (const [i, robot] of shades.entries()) {
+        const alive = !reduce && !budget.low;
+        part.visible = false;
+        for (const [i, shade] of shades.entries()) {
             const direction = i ? 1 : -1;
-            const crossing = i ? trip > .50 && trip < .78 : trip > .24 && trip < .52;
-            const { root } = robot;
-            root.visible = crossing || (trip <= (i ? .50 : .24) && trip > -.28);
-            if (!root.visible) continue;
-            root.rotation.x = root.rotation.z = 0;
-            robot.blink(1);
+            const crossing = i < 2 && (i ? trip > .50 && trip < .78 : trip > .24 && trip < .52);
+            const { root } = shade;
+            const building = tab === 'build' && !!stage.build;
+            root.visible = crossing || ((i < 2 ? trip <= (i ? .50 : .24) : building) && trip > -.28);
+            if (!root.visible) { shade.from = null; continue; }
             if (crossing) {
                 root.position.set(i ? 6.5 : 3.75, i ? -.60 : -.95, i ? 2.62 : 2.48);
                 root.scale.setScalar(i ? .76 : .81);
-                root.rotation.y = i ? -.72 : .67;
-            } else if (tab === 'build' && stage.build) {
-                const bay = stage.build.root;
-                const working = welding?.side === i;
-                const cycle = working ? welding.cycle : 0;
-                const reach = T.MathUtils.smoothstep(cycle, .12, .55) * (1 - T.MathUtils.smoothstep(cycle, .62, 1.22));
-                root.position.copy(bay.position);
-                root.position.x += direction * bay.scale.x * ((phone ? .66 : .78) - .20 * reach);
-                root.position.y += bay.scale.y * .17;
-                root.position.z += bay.scale.z * (.27 - .12 * reach);
-                root.scale.setScalar(bay.scale.x * .52);
-                root.rotation.y = -direction * (1.04 + .27 * reach);
-                root.rotation.z = -direction * .095 * reach;
-                robot.animate(-direction * .32 * reach, Math.sin(cycle * 13) * .2 * reach, reach);
-                shadeFoot(root, floorMarks[i + 1], .72);
-                continue;
-            } else {
-                const x = phone ? (i ? .91 : .10) : (i ? .872 : .247);
-                at(root, x, phone ? .745 : .71, -.68, phone ? .305 : .42);
-                root.rotation.y = -direction * .30;
-            }
-            robot.animate(0, 0, 0);
-            if (!crossing && !free && cast.visible) {
-                const ground = root.position.y;
-                patrol(robot, i, dt, phone ? (i ? .91 : .10) : (i ? .872 : .247), tab === 'home' ? 1 : .25);
-                if (tab === 'home' && !walkPending) {
-                    shadeFoot(root, floorMarks[i + 1], fade.value * .7);
-                    floorMarks[i + 1].position.y = ground - .013;
-                }
-            }
+                shade.from = null;
+                moveBot(shade, i, dt, { yaw: i ? -.72 : .67 });
+            } else if (building) placeBuilder(shade, i, direction, dt, alive);
+            else placeGuard(shade, i, direction, dt, alive);
         }
+    }
+
+    // Home: they walk in behind him, take a post on each side, and now and then stretch their legs.
+    function placeGuard(shade, i, direction, dt, alive) {
+        const { root } = shade;
+        const march = walkingAt === null ? Number(!walkPending) : T.MathUtils.clamp((lastT - walkingAt - .22 - i * .16) / 2.85, 0, 1);
+        const gone = 1 - march * (1.16 - .16 * march ** 5);
+        const spread = ramp(march, .45, 1);
+        const post = phone ? (i ? .885 : .115) : .5 + ((i ? .668 : .292) - .5) * Math.min(1.16, 1.6 / camera.aspect);
+        const near = phone ? (i ? .60 : .25) : .5 + ((i ? .515 : .311) - .5) * Math.min(1.16, 1.6 / camera.aspect);
+        const size = phone ? .29 : .44;
+        at(root, near + (post - near) * spread, phone ? .748 : .722, -.86, size);
+        const ground = root.position.y;
+        // A short walk out and back on a long clock.
+        const lap = i ? 19 : 16, clock = (patrolTime + i * 2) % lap;
+        const path = (c) => ramp(c, lap - 8, lap - 6) - ramp(c, lap - 2.2, lap - .2);
+        const strolling = alive && march === 1 && tab === 'home' && !free;
+        const out = strolling ? path(clock) : 0;
+        const speed = strolling ? (path(clock + .04) - path(clock - .04)) / .08 : 0;
+        const reach = (phone ? -.05 : .46) * direction;
+        root.position.x += out * reach;
+        root.position.z -= gone * 1.9 * (phone ? .6 : 1);
+        cover(shade, out * Math.abs(reach) - gone * 1.9 * (phone ? .6 : 1));
+        const stepping = Math.min(1, Math.abs(speed) * 2.4);
+        const marching = march > 0 && march < 1 ? ramp(march, 0, .07) * (1 - ramp(march, .84, 1)) : 0;
+        const gaze = march < 1 ? 0 : gazeAt(post) ?? scanning(i);
+        moveBot(shade, i, dt, {
+            yaw: -direction * .16 * (1 - stepping) * spread + Math.sign(speed * reach) * 1.2 * stepping,
+            look: gaze * (1 - stepping), nod: gazeY === null ? 0 : T.MathUtils.clamp(gazeY * .16, -.14, .14),
+            walking: alive ? Math.max(marching, stepping) : 0, reveal: crewRise[i + 1].reveal.value,
+        });
+        if (tab !== 'home') return;
+        shadeFoot(root, floorMarks[i + 1], crewRise[i + 1].reveal.value * (gray ? .8 : .45));
+        floorMarks[i + 1].position.y = ground - .013;
+    }
+    const marched = (i) => walkingAt === null ? Number(!walkPending) : ramp((lastT - walkingAt - .22 - i * .16) / 2.85, .04, .62);
+
+    // Build: two bots weld PROTO 01 in turns, the third brings parts to the bay.
+    function placeBuilder(shade, i, direction, dt, alive) {
+        const { root } = shade;
+        const bay = stage.build.root, unit = bay.scale.x;
+        root.position.copy(bay.position);
+        root.scale.setScalar(unit * .52);
+        if (i === 2) {
+            const clock = alive ? patrolTime % 12 : 2;
+            const path = (c) => ramp(c, 0, 3.8) - ramp(c, 5.6, 9.4);
+            const place = path(clock), speed = alive ? (path(clock + .04) - path(clock - .04)) / .08 : 0;
+            const stepping = Math.min(1, Math.abs(speed) * 5);
+            const holding = clock < 4.4 ? 1 : clock > 10.2 ? ramp(clock, 10.2, 11) : 1 - ramp(clock, 4.4, 5);
+            const x = -.84 + place * 1.36;
+            root.position.x += x * unit;
+            root.position.z += .74 * unit;
+            cover(shade, x * unit);
+            part.visible = holding > .55;
+            moveBot(shade, i, dt, {
+                yaw: stepping > .12 ? Math.sign(speed) * 1.22 : clock > 3 && clock < 5.6 ? .25 : .7,
+                nod: clock > 3.8 && clock < 5.6 ? -.26 : 0, walking: stepping, pose: 'carry', weight: holding, light: 1, building: 1,
+            });
+        } else {
+            const working = welding?.side === i, cycle = working ? welding.cycle : 0;
+            const reach = ramp(cycle, .12, .55) * (1 - ramp(cycle, 1.30, 1.85));
+            const jolt = cycle > .58 && cycle < .95 ? Math.sin(cycle * 90) * .02 : 0;
+            const x = direction * (.83 - .20 * reach);
+            root.position.x += x * unit;
+            root.position.y += unit * .17;
+            root.position.z += unit * (.29 - .10 * reach);
+            cover(shade, x * unit);
+            const moving = working ? Math.min(1, Math.abs(ramp(cycle + .04, .12, .55) - ramp(cycle - .04, .12, .55)) * 9 + Math.abs(ramp(cycle + .04, 1.3, 1.85) - ramp(cycle - .04, 1.3, 1.85)) * 9) : 0;
+            const idle = patrolTime * .8 + i * 2.1;
+            moveBot(shade, i, dt, {
+                yaw: -direction * (.98 + .30 * reach),
+                look: working ? jolt : Math.sin(idle) * .35 - direction * .1,
+                nod: working ? .05 + jolt : -.20 + Math.sin(idle * .7) * .17,
+                walking: alive ? moving * .8 : 0, pose: 'weld', weight: reach, light: 1, building: 1,
+            });
+        }
+        shadeFoot(root, floorMarks[i + 1], .72);
     }
 
     function shadeFoot(robot, mark, opacity) {
@@ -688,69 +676,45 @@ export function createScene(canvas, reduce, walkIn) {
         mark.visible = opacity > .001;
     }
 
-    function patrol(robot, i, dt, screenX, radius) {
-        if (reduce || budget.low) return;
-        const { root } = robot;
-        const t = patrolTime;
-        const phase = t * (i ? .31 : .39) + (i ? 2.5 : .2);
-        const stride = Math.sin(phase);
-        root.position.x += stride * (phone ? .10 : .27) * radius;
-        root.position.z += (1 - Math.cos(phase)) * .070 * radius;
-
-        const sweep = Math.sin(t * (i ? .82 : .68) + i * 2.3);
-        const scanning = Math.max(0, Math.sin(t * (i ? .41 : .36) + i * 1.1)) ** 6;
-        const aim = gazeX === null ? 1.39 : (gazeX + 1);
-        const focus = T.MathUtils.clamp((aim - screenX * 2) * .97, -.78, .78);
-        const turn = Math.cos(phase) * .32 + focus * (1 - .72 * scanning) + sweep * .45 * scanning;
-        root.rotation.y = spring(shadeMotion[i], turn, dt, 5);
-
-        const hop = Math.max(0, Math.sin(t * (i ? .88 : 1.14) + (i ? 2.6 : .5))) ** 29;
-        const aerial = Math.sin(t * (i ? 3.8 : 4.6) + i * 1.8);
-        root.position.y += hop * root.scale.y * .12 + (1 + aerial) * .005 * radius;
-        root.rotation.x = hop * -.086 + aerial * .024 * (1 + scanning);
-        root.rotation.z = sweep * .12 * scanning + aerial * .025;
-        robot.animate(0, aerial * .12, 0);
-
-        const blink = ((t + (i ? 3.1 : 1.5)) % (i ? 6.7 : 4.9)) / .17;
-        robot.blink(blink < 1 ? 1 - .97 * Math.sin(Math.PI * blink) ** .65 : 1);
-    }
-
     function focusCrew(actor) {
         crewActor = actor;
         reactionAt = null;
     }
 
+    // Crew: pi.exe and Rogue hold the front. The shadowbots stand back in the dark, eyes lit.
     function placeCrew(time, dt) {
-        const x = phone ? [.163, .39, .62, .84] : [.19, .30, .41, .52];
-        const scales = phone ? [.57, .32, .34, .28] : [1.21, .68, .74, .51];
+        part.visible = false;
+        const x = phone ? [.27, .085, .52, .915] : [.19, .062, .318, .498];
+        const y = phone ? [.815, .752, .742, .752] : [.80, .700, .684, .700];
+        const z = [.05, -1.35, -1.6, -1.35];
+        const scales = phone ? [.60, .33, .33, .33] : [1.40, .70, .70, .70];
         for (const [i, slot] of crewSlots.entries()) {
             const foot = floorMarks[i];
-            at(slot, x[i], phone ? .809 : .777, i % 2 ? .03 : -.12, scales[i]);
-            if (i) slot.rotation.y = (1.8 - i) * .23;
-            slot.rotation.x = slot.rotation.z = 0;
+            const selected = i === crewActor;
+            at(slot, x[i], y[i], z[i], scales[i]);
             const ground = slot.position.y;
-            if (i === 1 || i === 2) {
+            if (i) {
                 const shade = shades[i - 1];
-                shade.blink(1);
-                shade.animate(0, 0, 0);
-                if (time - crewAt > i * .25 + .62) patrol(shade, i - 1, dt, x[i], phone ? .30 : .48);
-            }
+                shade.from = null;
+                moveBot(shade, i - 1, dt, {
+                    yaw: (.42 - x[i]) * .7, look: selected ? 0 : gazeAt(x[i]) ?? scanning(i - 1),
+                    pose: 'salute', weight: salute(selected ? time : null), light: selected ? .85 : 0, reveal: crewRise[i].reveal.value,
+                });
+            } else slot.rotation.set(0, 0, 0);
             foot.position.copy(slot.position);
             foot.position.y = ground;
-            const selected = i === crewActor;
             foot.scale.set(scales[i] * (selected ? 1.28 : .95), scales[i] * (selected ? 1.42 : 1.12), 1);
             foot.material.color.setHex(selected ? 0xe5b9ff : 0xffffff);
             const reach = crewRise[i].update(slot, time - crewAt, i * .25, renderer.getPixelRatio(), reduce, budget.low);
             foot.visible = slot.visible;
-            foot.material.opacity = reach * (selected ? 1 : .73);
-            if (selected && reach === 1 && !reduce && !budget.low) {
-                reactionAt ??= time;
-                const phase = Math.min(1, (time - reactionAt) / .76);
-                const turn = Math.sin(Math.PI * phase);
-                slot.rotation.y += turn * (i % 2 ? -.29 : .29);
-                slot.rotation.z += turn * Math.sin(phase * Math.PI * 4) * .075;
-            }
+            foot.material.opacity = reach * (selected ? 1 : i && !gray ? .42 : .73);
         }
+    }
+    function salute(time) {
+        if (time === null || reduce) return 0;
+        reactionAt ??= time;
+        const t = time - reactionAt;
+        return ramp(t, .05, .42) * (1 - ramp(t, 1.5, 2));
     }
 
     function draw(time, dt, save = false, frameMs = 0) {
@@ -763,7 +727,7 @@ export function createScene(canvas, reduce, walkIn) {
             lastWalkStart = performance.now();
         }
         const elapsed = walkingAt === null ? 0 : time - walkingAt;
-        if (walkPending && elapsed >= 2.55) skipWalk();
+        if (walkPending && elapsed >= 2.55) skipWalk(true);
         const u = Math.min(1, elapsed / 2.55);
         const progress = u * (1.18 - .18 * u ** 5);
         const walked = 2.28 * progress;
@@ -772,7 +736,6 @@ export function createScene(canvas, reduce, walkIn) {
         const moveTo = DESTINATION[tab] ?? 0;
         const step = (state, target, rate) => reduce || !viewPlaced ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
         const trip = step(travel, moveTo, 4.6);
-        const lit = step(crewLight, tab === 'crew' ? 1 : 0, 5);
         const inCrew = tab === 'crew';
         const homeIdle = tab === 'home' && !free && !walkPending && !reduce && !budget.low;
         const follow = homeIdle && gazeX !== null;
@@ -783,7 +746,7 @@ export function createScene(canvas, reduce, walkIn) {
         const scan = patrolTime % 6;
         floorScan.value = homeIdle && scan < 1.4 ? scan * .37 : -1;
         fade.value = arrived;
-        const theta = step(turns, tab === 'crew' ? -.68 : .03, 7);
+        const theta = step(turns, tab === 'crew' ? .20 : .03, 7);
         const homeCameraX = step(orbitX, orbit[0], 9), homeCameraY = step(orbitY, orbit[1], 9);
         fitSlots(dt);
 
@@ -824,7 +787,6 @@ export function createScene(canvas, reduce, walkIn) {
         jamesSlot.visible = contact.visible = !inCrew;
         dogSlot.visible = dogContact.visible = !inCrew && tab !== 'build' && arrived > 0;
         knightSlot.visible = !inCrew && tab !== 'build' && arrived > 0;
-        helper.visible = false;
         if (inCrew) {
             if (crewAt === null && castReady && Math.abs(viewX) < .8) crewAt = time;
             if (crewAt !== null && cast.visible) placeCrew(time, dt);
@@ -841,8 +803,8 @@ export function createScene(canvas, reduce, walkIn) {
                 reveal.floor.value = -100;
                 energy.value = 0;
             });
+            if (tab === 'home') [0, 1].forEach((i) => { crewRise[i + 1].reveal.value = marched(i); });
             placeShades(dt, viewX / TRAVEL);
-            if (!arrived) shades.forEach(({ root }) => { root.visible = false; });
         }
         if (walkPending) {
             jamesSlot.position.z -= (2.28 - walked) * jamesSlot.scale.x;
@@ -888,22 +850,31 @@ export function createScene(canvas, reduce, walkIn) {
                 current.alive.eyes(time * 1000, reduce);
             }
             if (knight && knightSlot.visible) {
+                // He types on Home. On Crew he stands ready, and goes back to work when you pick him.
+                const work = step(typing, inCrew && crewActor !== 0 ? 0 : 1, 6);
+                const left = reduce ? 0 : (.5 + .5 * Math.sin(time * 19)) ** 4 * work;
+                const right = reduce ? 0 : (.5 + .5 * Math.sin(time * 23 + 2.1)) ** 4 * work;
+                const glanceUp = work > .5 ? ramp(Math.sin(time * .55), .72, .9) : 1;
+                const gaze = gazeAt(inCrew ? .2 : phone ? .74 : .55) ?? Math.sin(time * .47) * .45;
                 knightDesk.rotation.y = theta;
-                knight.rotation.set(reduce ? 0 : Math.sin(time * 9) * .012, 0, reduce ? 0 : Math.sin(time * 6) * .016);
-            }
-            if (!reduce && handUniforms && knightSlot.visible) {
-                const typing = 1 - lit * .95;
-                const left = (.5 + .5 * Math.sin(time * 19)) ** 4 * typing;
-                const right = (.5 + .5 * Math.sin(time * 23 + 2.1)) ** 4 * typing;
-                handUniforms.set(left, right);
-                keyboard.update(left, right);
+                knight.begin();
+                if (!reduce) knight.stand(time, 1.3, .9);
+                for (const [side, sign] of [['Left', 1], ['Right', -1]]) knight.turn(`${side}Arm`, 0, 0, sign * .17 * (1 - work));
+                knight.blend('type', work);
+                knight.turn('LeftForeArm', left * .10);
+                knight.turn('RightForeArm', right * .10);
+                knight.turn('Spine1', work * .05, reduce ? 0 : (left - right) * .02);
+                knight.look(step(knightYaw, reduce ? 0 : gaze * glanceUp * .8, 5), step(knightNod, work * .20 * (1 - glanceUp), 5), reduce ? 0 : Math.sin(time * 1.3) * .03);
+                keyboard.root.visible = work > .04;
+                keyboard.root.scale.setScalar(Math.max(.001, work));
+                if (!reduce) keyboard.update(left, right);
             }
             if (dog) {
                 if (!reduce && dogSlot.visible) dog.update(dt);
                 dog.group.rotation.y = .96;
             }
         }
-        if (photoVisible && Math.abs(trip - 1) < .12) stage.photo.update(time * 1000, tab === 'photo');
+        if (photoVisible && Math.abs(trip - 1) < .12) stage.photo.update(time * 1000, tab === 'photo', photoShot);
         const photoMix = step(photoBlend, tab === 'photo' && !free ? 1 : 0, 7);
         const photoView = photoVisible ? photoMix * (1 - T.MathUtils.smoothstep(Math.abs(trip - 1), .02, .32)) : 0;
         const view = SHOT_VIEW[photoShot];
@@ -949,28 +920,52 @@ export function createScene(canvas, reduce, walkIn) {
         {
             const withJames = ['home', 'contact', 'style', 'moves', 'on-set'].includes(tab) && jamesSlot.visible && arrived > 0 && !walkPending;
             const onBuild = tab === 'build' && stage.build?.root.visible && arrived > 0;
-            let scan = null, show = withJames;
+            const elsewhere = guideSpot && ['work', 'on-set'].includes(tab);
+            let scan = null, show = withJames || elsewhere, roam = homeIdle;
+            const unit = jamesSlot.scale.x;
+            spiritSize = (phone ? .34 : .5) * unit * .95;
+            spots.scale = unit;
+            spots.perch.set(phone ? jamesBounds.min.x - .1 : jamesBounds.min.x - .5, phone ? jamesBounds.max.y * 1.06 : jamesBounds.max.y * .86, .1)
+                .multiplyScalar(unit).add(jamesSlot.position);
+            spots.james.copy(jamesSlot.position).y += 1.22 * unit;
+            spots.knight.copy(knightSlot.position);
+            spots.knight.x += .34 * knightSlot.scale.x;
+            spots.knight.y += 1.02 * knightSlot.scale.x;
+            spots.knight.z += .42 * knightSlot.scale.x;
+            spots.dog.copy(dogSlot.position);
+            spots.dog.x -= .20 * dogSlot.scale.x;
+            spots.dog.y += .74 * dogSlot.scale.x;
+            spots.dog.z += .22;
+            spots.bot.copy(shades[1].root.position).y += 1.62 * shades[1].root.scale.x;
+            spots.bot.z += .3;
             if (inCrew) {
-                at(crewAnchor, phone ? .91 : .365, phone ? .615 : .325, .1, 1);
-                spiritTarget.copy(crewAnchor.position);
-                spiritSize = phone ? .2 : .36;
+                at(crewAnchor, phone ? .70 : .408, phone ? .70 : .40, .1, 1);
+                spots.perch.copy(crewAnchor.position);
+                spiritSize = phone ? .30 : .62;
                 show = crewAt !== null;
             } else if (onBuild) {
                 const sc = stage.build.root.scale.x;
                 buildCenter.copy(stage.build.root.position);
                 buildCenter.y += .85 * sc;
                 const a = time * 1.15;
-                spiritTarget.set(buildCenter.x + Math.cos(a) * .95 * sc, buildCenter.y + Math.sin(a * .8) * .32 * sc, buildCenter.z + Math.sin(a) * .6 * sc + .3);
+                spots.perch.set(buildCenter.x + Math.cos(a) * .95 * sc, buildCenter.y + Math.sin(a * .8) * .32 * sc, buildCenter.z + Math.sin(a) * .6 * sc + .3);
                 spiritSize = .44 * sc;
-                scan = { center: buildCenter, scale: sc, sweep: (time * .45) % 1 };
+                if (!guideSpot) scan = { center: buildCenter, scale: sc, sweep: (time * .45) % 1 };
                 show = true;
-            } else {
-                spiritTarget.set(phone ? jamesBounds.min.x - .1 : jamesBounds.min.x - .5, phone ? jamesBounds.max.y * 1.06 : jamesBounds.max.y * .86, .1)
-                    .multiplyScalar(jamesSlot.scale.x).add(jamesSlot.position);
-                spiritSize = (phone ? .34 : .5) * jamesSlot.scale.x * .95;
             }
-            spirit.update({ target: spiritTarget, size: spiritSize, visible: cast.visible && !free && show, flaring: inCrew && crewActor === 4,
-                time, dt, reduce, low: budget.low, scan });
+            if (guideSpot) {
+                at(crewAnchor, guideSpot[0], guideSpot[1], .55, 1);
+                spots.perch.copy(crewAnchor.position);
+                spots.perch.x += viewX;
+                spiritSize = phone ? .24 : .40;
+                roam = false;
+            }
+            spiritShown = !free && show && (cast.visible || !!elsewhere);
+            const pointer = gazeX === null || reduce ? null : onPlane((gazeX + 1) * width / 2, (gazeY + 1) * height / 2, 1.1, spiritTarget);
+            const plan = flight.update({ time, places: spots, pointer, size: spiritSize, calm: reduce || budget.low, roam });
+            spirit.update({ target: plan.goal, look: plan.look, rate: onBuild && !guideSpot && plan.still ? 5 : plan.rate, excite: plan.excite,
+                still: plan.still && !onBuild && !guideSpot, size: plan.size, visible: spiritShown, flaring: inCrew && crewActor === 4,
+                time, dt, reduce, low: budget.low, scan, cameraX: viewX });
         }
         camera.lookAt(target);
         viewPlaced = true;
@@ -980,7 +975,7 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     return {
-        load, resize, select, prepare, action, cinema, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
+        load, resize, select, prepare, action, cinema, rogue, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
         dive(active) { diving = active; },
         diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },
         shot(name) { photoShot = name; },
