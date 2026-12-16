@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-06T14:30:08Z",
-  "repos": 145,
-  "scheduledJobs": { "total": 250, "macbook": 241, "macMini": 9 },
+  "generatedAt": "2026-12-13T14:30:08Z",
+  "repos": 198,
+  "scheduledJobs": { "total": 273, "macbook": 264, "macMini": 9 },
   "modules": 97,
   "linesOfCode": 63002,
   "definitions": {
