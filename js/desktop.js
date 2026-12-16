@@ -12,6 +12,8 @@ import { PassionLive } from './passion-live.js';
 import { initAmbientPresence } from './passion-ambient.js';
 import { AmbientSystem } from './ambient-system.js';
 import { initDockMagnify } from './dock-magnify.js';
+import { arcadeContent, play } from './arcade.js';
+import { SHIPS } from './studio/ships.js';
 
 /**
  * Open a lazy-loaded window app.
@@ -88,7 +90,7 @@ export const Desktop = {
     // Row 1: about, portfolio(services), applications(portfolio), resume
     // Row 2: linkedin, github, skills, terminal
     // Row 3: passion, image-generator, portfolio-videos, contact
-    // Row 4: typemaster, settings
+    // Row 4: arcade, settings
     getItem(id) {
         if (!this._itemsMap) {
             this._itemsMap = new Map(this.DESKTOP_ITEMS.map(item => [item.id, item]));
@@ -186,11 +188,11 @@ export const Desktop = {
         },
         // Row 4 — Extras
         {
-            id: 'typemaster',
-            label: 'TYPEMASTER',
-            icon: 'svg:/assets/typemaster.svg',
-            color: '#00ff88',
-            action: () => openExternal('https://passionate-learning.pages.dev/w/keys/'),
+            id: 'arcade',
+            label: 'ARCADE',
+            icon: 'svg:/assets/arcade.svg',
+            color: '#ffd23f',
+            action: () => Desktop.openArcade(),
         },
         {
             id: 'settings',
@@ -233,6 +235,18 @@ export const Desktop = {
 
         // Ambient system telemetry (live CPU, RAM, uptime, visit tracking)
         AmbientSystem.init();
+    },
+
+    /** His games, playable in here. */
+    openArcade() {
+        WindowManager.create({
+            id: 'arcade',
+            title: 'ARCADE',
+            icon: '🕹',
+            content: arcadeContent(),
+            width: 720,
+            height: 524,
+        });
     },
 
     /**
@@ -470,7 +484,7 @@ export const Desktop = {
             // Row 3: Creative work
             const row3 = ['passion', 'image-generator', 'portfolio-videos', 'contact'];
             // Row 4: Extras
-            const row4 = ['typemaster', 'settings'];
+            const row4 = ['arcade', 'settings'];
 
             const allRows = [row1, row2, row3, row4];
             for (let row = 0; row < allRows.length; row++) {
@@ -1279,6 +1293,14 @@ export const Desktop = {
     openApplicationsShowcase() {
         const categories = [
             {
+                name: 'Just shipped',
+                color: '#ffd23f',
+                apps: SHIPS.map(({ id, title, what, link }) => ({
+                    name: title.toUpperCase().replaceAll(' ', '_'), desc: what, status: 'live', link: link.href,
+                    runs: id === 'onelesson' ? 'one-lesson' : null,
+                })),
+            },
+            {
                 name: 'Hackathon',
                 color: '#cc785c',
                 apps: [
@@ -1347,9 +1369,11 @@ export const Desktop = {
                 name: 'Games & Experiments',
                 color: '#00ff88',
                 apps: [
+                    { name: 'MANY_ROADS', desc: 'Real-time grid fights across ten real Toronto places. Free alpha, browser and phone', status: 'live', link: 'https://playmanyroads.com', runs: 'many-roads' },
+                    { name: 'BODIES_IN_BOXES', desc: 'Built for Savv4x. The video plays on top, the run below is scripted from the song', status: 'live', link: 'https://savv4x.com/play' },
+                    { name: 'SPEED_KEYS', desc: 'Typing game for tech words, part of Passionate Learning', status: 'live', link: 'https://passionate-learning.pages.dev/w/keys/', runs: 'speed-keys' },
                     { name: 'VIBE_CODER', desc: 'Vampire survivors-style idle game powered by coding', status: 'private' },
                     { name: 'WHATS_POPPIN', desc: 'Bubble pop game with cultural sauce \u2014 match, combo, dominate', status: 'live', link: 'https://github.com/DareDev256/whats-poppin' },
-                    { name: 'TYPEMASTER', desc: 'Customizable typing game \u2014 fork and add your own curriculum', status: 'private' },
                     { name: 'RED_TEAM_ARENA', desc: 'Break the AI \u2014 learn prompt injection through ethical challenges', status: 'private' },
                     { name: 'NIN_WIKI', desc: 'AI-assisted Nin Online Wiki with approval workflows', status: 'private' },
                 ],
@@ -1409,9 +1433,10 @@ export const Desktop = {
                     launchBtn.style.opacity = '0.3';
                 } else {
                     launchBtn.className = isLive ? 'app-launch-btn--live' : '';
-                    launchBtn.textContent = isLive ? 'LAUNCH' : 'VIEW';
+                    launchBtn.textContent = app.runs ? 'RUN HERE' : isLive ? 'LAUNCH' : 'VIEW';
                     launchBtn.addEventListener('click', () => {
-                        if (app.link) openExternal(app.link);
+                        if (app.runs) play(app.runs, appItem);
+                        else if (app.link) openExternal(app.link);
                     });
                 }
 

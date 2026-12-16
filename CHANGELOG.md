@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.97.1
+version: 4.98.0
 last_updated: 2026-12-16
 
 ---
@@ -11,6 +11,16 @@ last_updated: 2026-12-16
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.98.0 — 2026-12-16 · Play his games on the computer, and Rogue remembers you
+
+- James OS has an Arcade. Many Roads, Speed Keys and One Lesson run live inside the computer, in the room, with sound. Bodies In Boxes opens in its own tab. It takes the place of the TYPEMASTER icon, which only linked out.
+- Each game is the real site in a frame, not a copy. One runs at a time, Close or Escape ends it, and leaving the computer stops it.
+- While a game runs, Rogue moves off the screen and stays quiet, and the room draws at half speed so the game gets the graphics card.
+- `jamesdare.com/#play` opens straight to the Arcade. The Computer tab has "Play his games", and Rogue offers it when you tap him.
+- Rogue remembers returning visitors: how many times they came, when, and the last thing they opened. He greets them once, with one button that takes them back there. It is kept in their own browser only, expires after 180 days, and "Rogue, forget me" in Settings wipes it. The privacy page says so.
+- James OS on a phone: every icon clears the dock, the chat button no longer covers CONNECT, and windows are solid instead of letting the icons behind show through the words.
+- Portfolio in James OS: a Just shipped group on top, and the games that are live now. Vibe Coder's demo and code links answered 404 and are gone.
 
 ## 4.97.1 — 2026-12-16 · James OS fits a phone
 

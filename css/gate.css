@@ -512,7 +512,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel 
 
 #gl.computer-hover { cursor: pointer; }
 .computer-entry { padding: 0; color: inherit; text-align: left; }
-#computer-enter { margin-top: 10px; }
+#window-content .actions:has(> #computer-enter) { margin-top: 10px; }
 .computer-diving :is(#cf, .cf-frame, .uc, #tabs, .window-pill, .james-hint, #crew-names, .inspiration-frame, #rogue-says) { visibility: hidden; }
 /* The live page runs behind the canvas, under a hole in the 3D monitor. */
 /* Isolated, or the body sits over the page and takes every click meant for it. */

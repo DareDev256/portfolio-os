@@ -1,0 +1,48 @@
+/* The Arcade window, and the layer a game runs in (js/arcade.js). */
+
+.arcade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.arcade-card {
+    position: relative; display: grid; align-content: start; padding: 0; overflow: hidden; text-align: left; text-decoration: none;
+    color: #f4f1ff; background: #0c0918; border: 1px solid rgba(255, 210, 63, .28); border-radius: 8px; cursor: pointer; font: inherit;
+    transition: border-color .16s ease-out, transform .16s ease-out;
+}
+.arcade-card img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 4; object-fit: cover; }
+.arcade-copy { display: grid; gap: 3px; padding: 9px 12px 11px; }
+.arcade-copy strong { font: 600 14px/1.2 var(--font-display); letter-spacing: .06em; }
+.arcade-copy span { font: 400 12.5px/1.45 system-ui, sans-serif; color: rgba(244, 241, 255, .76); }
+.arcade-go {
+    position: absolute; top: 10px; right: 10px; padding: 6px 11px; border-radius: 5px; color: #14101f; background: #ffd23f;
+    font: 600 12px/1 var(--font-display); letter-spacing: .04em;
+}
+.arcade-card:is(:hover, :focus-visible) { border-color: #ffd23f; transform: translateY(-2px); outline: 0; }
+.arcade-card:active { transform: scale(.985); }
+
+#play-layer {
+    position: fixed; inset: 0; z-index: 20000; display: grid; grid-template-rows: auto minmax(0, 1fr);
+    background: #07050d; color: #f4f1ff; overflow: hidden; will-change: transform;
+}
+#play-layer header { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 14px; background: #120d20; }
+#play-layer strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px/1 var(--font-display); letter-spacing: .08em; }
+#play-layer header :is(a, button) {
+    display: grid; place-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: #ffd23f; cursor: pointer;
+    text-decoration: none; white-space: nowrap; font: 600 13px/1 var(--font-display);
+}
+#play-layer header :is(a, button):is(:hover, :focus-visible) { color: #fff; outline: 0; text-decoration: underline; text-underline-offset: 4px; }
+.play-stage { position: relative; display: grid; place-items: center; overflow: hidden; }
+.play-stage::before {
+    content: ''; position: absolute; inset: 0; background: var(--art) center / cover; opacity: .38; transition: opacity .25s ease-out;
+}
+.is-running .play-stage::before { opacity: 0; }
+.play-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .25s ease-out; }
+.is-running .play-stage iframe { opacity: 1; }
+.play-wait { position: relative; margin: 0; padding: 9px 14px; border-radius: 6px; background: #07050d; font: 500 14px/1 var(--font-display); }
+
+@media (max-width: 768px) {
+    .arcade { gap: 10px; }
+    .arcade-copy { padding: 9px 10px 11px; }
+    .arcade-copy strong { font-size: 12.5px; }
+    .arcade-copy span { font-size: 12px; }
+    .arcade-go { top: 7px; right: 7px; padding: 5px 8px; }
+}
+@media (max-width: 300px) { .arcade { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .arcade-card, .play-stage::before, .play-stage iframe { transition: none; } }

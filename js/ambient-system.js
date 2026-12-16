@@ -4,6 +4,7 @@
  * Uses weighted random walks for organic-feeling fluctuations.
  */
 import { Notify } from './notifications.js';
+import { asked } from './arcade.js';
 
 const SESSION_START = Date.now();
 const VISITS_KEY = 'passion_os_visits';
@@ -124,7 +125,8 @@ export const AmbientSystem = {
 
         // Welcome toast with visit count (delayed so it doesn't compete with boot)
         const visits = trackVisit();
-        setTimeout(() => {
+        // Someone who came to play is already where they wanted to be.
+        if (!asked(location.search)) setTimeout(() => {
             if (visits === 1) {
                 Notify.info('Welcome to James OS. Press Cmd+K to explore.');
             } else {

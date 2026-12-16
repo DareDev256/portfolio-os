@@ -5,10 +5,12 @@ export const OS_LINES = {
     back: 'Where to?',
     turn: 'All yours again.',
     still: 'You stopped. Want me to drive?',
+    played: 'Had enough? There’s more in here.',
     open: {
         about: 'That one’s him talking about himself.',
         portfolio: 'What he does for people.',
         applications: 'The apps he built. Try to break one.',
+        arcade: 'He made these. Some run right here. Pick one.',
         resume: 'Same guy, on paper.',
         github: 'His code, out in the open.',
         'portfolio-videos': 'That one opens his video site.',
@@ -17,7 +19,7 @@ export const OS_LINES = {
         terminal: 'Type help. Then get curious.',
     },
 };
-export const RIDES = [['applications', 'Show me the work'], ['portfolio', 'What he does'], ['contact', 'Reach James']];
+export const RIDES = [['applications', 'Show me the work'], ['arcade', 'Play something'], ['contact', 'Reach James']];
 const STILL_MS = 25000;
 
 // Page position of something inside the live screen.
@@ -26,9 +28,9 @@ export function onPage(frame, box) {
     return { x: frame.left + (box.left + box.width / 2) * k[0], y: frame.top + (box.top + box.height / 2) * k[1] };
 }
 
-export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, reduce }) {
+export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, reduce, playing = () => {} }) {
     const child = iframe.contentWindow, doc = child.document, heard = new Set(), timers = new Set();
-    let gone = false, driving = false, nudged = false, still = 0, comment = 0;
+    let gone = false, driving = false, nudged = false, busy = false, still = 0, comment = 0;
     const later = (run, ms) => {
         const id = setTimeout(() => { timers.delete(id); if (!gone) run(); }, ms);
         timers.add(id);
@@ -40,11 +42,12 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
     };
     const icon = (id) => doc.querySelector(`.desktop-icon[data-icon-id="${id}"]`);
     const where = (node) => onPage(frame(), node.getBoundingClientRect());
-    const rides = () => RIDES.filter(([id]) => icon(id)).map(([id, label]) => button(label, () => drive(id)));
+    // Nothing that is already open in front of them.
+    const rides = () => RIDES.filter(([id]) => icon(id) && !doc.getElementById(`window-${id}`)).map(([id, label]) => button(label, () => drive(id)));
     const mine = () => button('I’ll drive', hush);
 
     function offer(line = OS_LINES.back) {
-        if (driving) return;
+        if (driving || busy) return;
         clearTimeout(comment);
         say(line, [...rides(), mine()], 15000);
     }
@@ -62,6 +65,7 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
             heard.add(id);
             later(() => {
                 driving = false;
+                if (busy) return;
                 say(`${OS_LINES.open[id] ?? ''} ${OS_LINES.turn}`.trim(), [button('Keep going', () => offer())], 6500);
             }, 1300);
         }, reduce ? 0 : 950);
@@ -72,7 +76,7 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
         timers.delete(still);
         if (nudged || quiet) return;
         still = later(() => {
-            if (driving) return;
+            if (driving || busy) return;
             nudged = true;
             offer(OS_LINES.still);
         }, STILL_MS);
@@ -105,12 +109,27 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
         heard.add(id);
         if (OS_LINES.open[id]) comment = later(() => say(OS_LINES.open[id], [], 4200), 700);
     });
+    // A game is running: he clears the screen and says nothing until it is closed.
+    const game = (id) => {
+        busy = !!id;
+        clearTimeout(comment);
+        hush();
+        playing(id);
+    };
+    // It can be running before he gets here, when the visitor came straight to it.
+    const running = doc.getElementById('play-layer')?.dataset.game;
+    if (running) game(running);
+    on('os:play', ({ detail }) => {
+        const ended = busy && !detail.id;
+        game(detail.id);
+        if (ended && !quiet) comment = later(() => offer(OS_LINES.played), 500);
+    });
     // James OS has its own way in. He waits for the desktop before he opens his mouth, and on a screen
     // too short for his bubble he only speaks when tapped.
     (function ready(tries = 0) {
         if (doc.getElementById('desktop')?.classList.contains('hidden') !== false || !icon('applications')) {
             if (tries < 120) later(() => ready(tries + 1), 500);
-        } else later(() => { if (!heard.size && !quiet) offer(OS_LINES.hello); }, 1600);
+        } else later(() => { if (!heard.size && !quiet && !doc.getElementById('window-arcade')) offer(OS_LINES.hello); }, 1600);
     })();
     return {
         poke: () => offer(),

@@ -92,7 +92,7 @@ Passion OS ships with **21 desktop applications**, each launched from the icon g
 | **DEV_TERMINAL** | Fake terminal with 18 commands (`neofetch`, `cowsay`, `matrix`, etc.) |
 | **Vibe_Coder.exe** | Browser-based game (external deployed project) |
 | **IMG_GEN.ai** | AI image generation tool (external deployed project) |
-| **TYPEMASTER** | Typing speed game (external deployed project) |
+| **ARCADE** | His games, running inside the OS (Many Roads, Speed Keys, One Lesson); Bodies In Boxes opens its own tab |
 | **SHOWCASE.mp4** | Featured video in lightbox viewer |
 | **MUSIC_VIDEOS** | Music video portfolio (external) |
 | **SETTINGS** | Theme, wallpaper, sound, cursor trail toggles |

@@ -6,7 +6,7 @@ export const SETTINGS_SCENES = [
 ];
 const SCENES = new Set([...TABS, ...SETTINGS_SCENES].map(([id]) => id));
 SCENES.add('passion');
-const ALIASES = { onset: 'on-set', 'the-throne': 'on-set', throne: 'on-set', resume: 'contact', 'résumé': 'contact' };
+const ALIASES = { onset: 'on-set', 'the-throne': 'on-set', throne: 'on-set', resume: 'contact', 'résumé': 'contact', play: 'computer' };
 
 export function tabId(value) {
     const id = String(value ?? '').trim().toLowerCase().replace(/^#\/?/, '').replace(/\s+/g, '-');

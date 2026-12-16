@@ -1,6 +1,7 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge, reloadOnce } from './logic.js';
+import { makeMemory, greeting } from './memory.js';
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
 import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES, ROGUE_LINES, rogueTour } from './content.js';
 
@@ -32,7 +33,9 @@ let revision = 0, assetError = false, actionVersion = 0, prepared = false, free 
 let tourAt = -1, tourTimer = 0, tourPaused = false, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
 let pendingTab, windowNeedsOpen = false, focusWindow = false;
-let computerMode, osFrame, osTimeout, computerAnchor, osGuide;
+let computerMode, osFrame, osTimeout, computerAnchor, osGuide, osWants = null, osPlaying = false;
+// jamesdare.com/#play is the link to send: the computer opens with the Arcade up.
+const toPlay = () => /^#\/?play$/i.test(location.hash);
 const computerView = $('computer-view'), computerBack = $('computer-back'), computerScreen = $('computer-screen'), computerDesk = $('computer-desk'), rogueTap = $('rogue-tap');
 const homeDetail = $('home-detail'), detailTitle = $('home-detail-title');
 let detailAnchor, tickerAt = null, tickers = [];
@@ -78,6 +81,15 @@ const settingsMin = minimizable(settings, $('settings-title'), {
     },
 });
 const soundOption = button('Sound on', toggleSound, { 'aria-label': 'Mute system chime in settings', 'aria-pressed': 'false' });
+// What Rogue knows about this visitor, kept in their own browser.
+let store = null;
+try { store = localStorage; } catch { /* He just never remembers. */ }
+const memory = makeMemory(store);
+const forgetOption = button('Rogue, forget me', () => {
+    memory.forget();
+    forgetOption.textContent = 'Forgotten';
+    forgetOption.disabled = true;
+});
 const lookOption = button('Free look', toggleLook, { 'aria-pressed': 'false', 'aria-keyshortcuts': 'F' });
 lookButton.addEventListener('click', toggleLook);
 
@@ -117,7 +129,7 @@ mute.addEventListener('click', toggleSound);
 settingsOptions.append(...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
     dismissSettings();
     go(id, { event });
-})), link('Résumé ↗', '/cv'), soundOption, lookOption,
+})), link('Résumé ↗', '/cv'), soundOption, lookOption, forgetOption,
 element('fieldset', { class: 'theme-options' }, element('legend', {}, 'Theme'), ...themeChoices));
 settingsButton.addEventListener('click', openSettings);
 function openSettings() {
@@ -374,6 +386,7 @@ function selectProject(target, focus = false, preserveFocus = false) {
     const label = before?.getAttribute('aria-label');
     const keep = preserveFocus && body.contains(before);
     index = wrapIndex(target, WORK_PROJECTS.length);
+    if (tourAt < 0 && !reelPlaying) memory.left('project', WORK_PROJECTS[index].id);
     work();
     scroll.scrollTop = 0;
     if (focus || keep) {
@@ -544,13 +557,21 @@ function enterComputer(event) {
     schedule();
 }
 
+// Straight to the computer with something already running on it.
+function playHere(id) {
+    osWants = id;
+    if (tab === 'computer' && prepared) enterComputer({ currentTarget: canvas });
+    else go('computer');
+}
+
 function mountComputer() {
     computerMode = 'inside';
     computerView.hidden = computerDesk.hidden = computerView.inert = false;
     document.body.classList.add('computer-live');
     placeComputer();
     computerBack.focus({ preventScroll: true });
-    const iframe = element('iframe', { src: '/os', title: 'James OS' });
+    const iframe = element('iframe', { src: osWants ? `/os?play=${osWants}` : '/os', title: 'James OS' });
+    osWants = null;
     osFrame = iframe;
     const fallback = () => {
         if (osFrame === iframe) location.assign('/os');
@@ -577,6 +598,13 @@ function mountComputer() {
                         if (!narrowView()) scene.rogue.hold([.935, .40]);
                         say(line, controls, { hold, spot: [.935, .40], side: 'left' });
                     },
+                    playing: (id) => {
+                        osPlaying = !!id;
+                        if (id) memory.left('game', id);
+                        // Off the glass, down by the desk, where he can still watch.
+                        scene.rogue.hold(narrowView() || !id ? null : [.93, .9]);
+                        schedule();
+                    },
                     fly: (x, y, options) => { scene.rogue.visit(x, y, options); schedule(); },
                     point: (x, y) => scene.point(x, y) });
             });
@@ -588,7 +616,8 @@ function mountComputer() {
                 leaveComputer();
             }, { capture: true });
             child.addEventListener('keydown', (event) => {
-                if (event.key !== 'Escape') return;
+                // Escape closes a running game before it leaves the computer.
+                if (event.key !== 'Escape' || osPlaying) return;
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 leaveComputer();
@@ -603,6 +632,9 @@ function mountComputer() {
 function dropGuide() {
     osGuide?.stop();
     osGuide = null;
+    // He steps aside for a game. Leaving in the middle of one brings him back.
+    if (osPlaying) scene.rogue.hold(null);
+    osPlaying = false;
 }
 
 function leaveComputer() {
@@ -680,7 +712,7 @@ function render() {
         screen.append(...preview(os));
         body.replaceChildren(element('div', { class: 'computer-entries' }, screen,
             element('a', { class: 'computer-entry', href: monitor.href }, ...preview(monitor))),
-        actions(button('Enter', enterComputer, { id: 'computer-enter', ...disabled })));
+        actions(button('Enter', enterComputer, { id: 'computer-enter', ...disabled }), button('Play his games', () => playHere('arcade'), disabled)));
     }
     if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => scene?.action(id, valid), 'j4'));
     if (tab === 'moves') body.replaceChildren(choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
@@ -786,15 +818,27 @@ function visit(node, options) {
     scene?.rogue.visit(Math.min(innerWidth - away, Math.max(away, x)), y, options);
     schedule();
 }
+const greetable = () => !(tab !== 'home' || tourAt >= 0 || homeOpen || free || settings.open || !says.hidden || !scene?.rogue.marker());
 function offerTour() {
-    if (tab !== 'home' || tourAt >= 0 || homeOpen || free || settings.open || !says.hidden || !scene?.rogue.marker()) return;
+    if (!greetable()) return;
     chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000);
+}
+function welcomeBack() {
+    if (!greetable()) return;
+    const { line, label, to: [kind, id] } = greeting(memory.back);
+    chat(line, [button(label, (event) => {
+        hush();
+        if (kind === 'tour') tour(0);
+        else if (kind === 'game') playHere(id);
+        else if (kind === 'project') { index = WORK_PROJECTS.findIndex((project) => project.id === id); go('work', { event, focus: true }); }
+        else go(id, { event, focus: true });
+    }), button('Just looking', hush)], 16000);
 }
 const remember = () => { try { localStorage.setItem('gate-rogue', '1'); } catch { /* Storage can be unavailable. */ } };
 function pokeRogue(event) {
     scene.rogue.poke();
     chime.chirp(event);
-    if (tourAt < 0) chat(ROGUE_LINES.pokes[pokes++ % ROGUE_LINES.pokes.length], [button('Show me around', () => tour(0))], 7000);
+    if (tourAt < 0) chat(ROGUE_LINES.pokes[pokes++ % ROGUE_LINES.pokes.length], [button('Show me around', () => tour(0)), button('Play something', () => { hush(); playHere('arcade'); })], 7000);
     schedule();
 }
 const REACTS = 'button, a[href], [role=tab]';
@@ -889,7 +933,10 @@ function showPanel(reopen = false) {
 }
 
 function go(id, options = {}) {
-    if (id !== 'computer') leaveComputer();
+    if (id !== 'computer') {
+        osWants = null;
+        leaveComputer();
+    }
     if (id !== tab) dismissDetail();
     const { force } = options;
     if (force || free || panel.hidden || panelMin.minimized || id === tab) {
@@ -934,6 +981,7 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     const token = ++revision;
     prepared = false;
     tab = id;
+    if (!touring && historyMode === 'push' && id !== 'home') memory.left(...(id === 'work' ? ['project', WORK_PROJECTS[index].id] : ['tab', id]));
     if (previous === 'work' && id !== 'work') {
         reelPlaying = false;
         window.clearTimeout(reelTimer);
@@ -953,6 +1001,7 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
             if (token !== revision) return;
             prepared = true;
             render();
+            if (osWants && id === 'computer') enterComputer({ currentTarget: canvas });
             schedule();
         }).catch((error) => {
             console.warn('Gate set could not load', error);
@@ -985,8 +1034,9 @@ function setFree(active) {
     schedule();
 }
 
-addEventListener('hashchange', () => go(tabId(location.hash), { historyMode: 'none' }));
-addEventListener('popstate', () => go(tabId(location.hash), { historyMode: 'none' }));
+const goHash = () => toPlay() ? playHere('arcade') : go(tabId(location.hash), { historyMode: 'none' });
+addEventListener('hashchange', goHash);
+addEventListener('popstate', goHash);
 let secretProgress = 0;
 addEventListener('keydown', (event) => {
     if (computerMode) {
@@ -1148,6 +1198,8 @@ function schedule() {
 }
 function frame(ms) {
     frameId = 0;
+    // A game on the screen gets most of the graphics card: the room behind it runs at half speed.
+    if (osPlaying && computerMode === 'inside' && ms - lastFrame < 28) { schedule(); return; }
     const frameMs = lastFrame ? ms - lastFrame : 0;
     const dt = frameMs ? Math.min(.05, frameMs / 1000) : .016;
     lastFrame = ms;
@@ -1155,7 +1207,8 @@ function frame(ms) {
     if (scene) {
         const capture = photoSave;
         photoSave = null;
-        const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, frameMs);
+        // Frames skipped for a game are not a slow machine, so they are not counted as one.
+        const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, osPlaying ? 0 : frameMs);
         if (image) capture(image, theme);
         if (!lowEffects && scene.info().lowEffects) {
             lowEffects = true;
@@ -1219,6 +1272,7 @@ Promise.all([json('/data/agent-feed.json'), json('/data/activity.json')]).then((
 });
 
 async function start() {
+    if (toPlay()) osWants = 'arcade';
     resize();
     go(tab, { historyMode: 'none', force: true });
     if (!window.WebGL2RenderingContext) {
@@ -1242,7 +1296,8 @@ async function start() {
     schedule();
     let met = null;
     try { met = localStorage.getItem('gate-rogue'); } catch { /* Offer it again next time. */ }
-    // First visit only, once the walk-in has landed and everyone is standing.
-    if (!met) setTimeout(offerTour, reduce ? 1200 : 6500);
+    // Once the walk-in has landed and everyone is standing. The tour offer is for a first visit only.
+    if (memory.back) setTimeout(welcomeBack, reduce ? 1200 : 6500);
+    else if (!met) setTimeout(offerTour, reduce ? 1200 : 6500);
 }
 start();
