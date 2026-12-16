@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { ARCADE, arcadeContent, artOf, asked, play, runs, stop } from '../js/arcade.js';
+import { ARCADE, arcadeContent, artOf, asked, play, runs, screenFor, stop } from '../js/arcade.js';
 import { SHIPS } from '../js/studio/ships.js';
 
 const headers = JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers;
@@ -23,6 +23,14 @@ describe('what the Arcade promises', () => {
     });
     it('runs the same One Lesson the shelf links to', () => {
         expect(runs('one-lesson').src).toBe(`${SHIPS.find(({ id }) => id === 'onelesson').link.href}/`);
+    });
+    it('gives a tall game its full screen on a short monitor, and fills the stage exactly', () => {
+        const { width, height, transform } = screenFor(1110, 646, 840);
+        const scale = Number(transform.match(/[\d.]+/)[0]);
+        expect(height).toBe('840px');
+        expect(Number.parseFloat(width) * scale).toBeCloseTo(1110, 3);
+        expect(840 * scale).toBeCloseTo(646, 3);
+        for (const plain of [screenFor(1110, 646), screenFor(372, 488, 840), screenFor(1600, 900, 840)]) expect(plain.transform).toBe('');
     });
     it('reads an address, and ignores anything it cannot run', () => {
         expect(asked('?play=arcade')).toBe('arcade');

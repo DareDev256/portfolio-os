@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.98.0
+version: 4.98.1
 last_updated: 2026-12-16
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-16
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.98.1 — 2026-12-16 · Many Roads fits the monitor
+
+- Many Roads draws its menus for a screen about 840 px tall, and the monitor is shorter, so the top of its title was cut off. It now gets the full height and is scaled to fit. Phones are unchanged.
 
 ## 4.98.0 — 2026-12-16 · Play his games on the computer, and Rogue remembers you
 

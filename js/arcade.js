@@ -2,11 +2,12 @@
  *
  * Each one is the real site in a frame, not a copy, so it is always the version that is live. A site
  * only opens here when its own headers name jamesdare.com (frame-ancestors) and vercel.json names the
- * site (frame-src); `inside` says both are true. The rest open in their own tab.
+ * site (frame-src); `inside` says both are true. The rest open in their own tab. `tall` is the screen
+ * height a game's menus are drawn for; on a shorter monitor it gets that much and is scaled to fit.
  */
 
 export const ARCADE = [
-    { id: 'many-roads', title: 'MANY ROADS', go: 'Play', inside: true, src: 'https://playmanyroads.com/?ref=jamesdare',
+    { id: 'many-roads', title: 'MANY ROADS', go: 'Play', inside: true, tall: 840, src: 'https://playmanyroads.com/?ref=jamesdare',
         line: 'Real-time grid fights across ten real Toronto places.' },
     { id: 'bodies-in-boxes', title: 'BODIES IN BOXES', go: 'Play ↗', inside: false, src: 'https://savv4x.com/play',
         line: 'Survive the whole song. Built for Savv4x. 18+.' },
@@ -34,6 +35,13 @@ const node = (tag, attributes = {}, ...children) => {
 const tell = (id) => document.dispatchEvent(new CustomEvent('os:play', { detail: { id } }));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The size the frame is laid out at, and the scale that brings it back to the stage. Phones have their own menus. */
+export function screenFor(width, height, tall) {
+    if (!tall || width < 700 || height >= tall) return { width: '', height: '', transform: '' };
+    const scale = height / tall;
+    return { width: `${width / scale}px`, height: `${tall}px`, transform: `scale(${scale})` };
+}
+
 let playing = null;
 
 /** Open one of them over the whole desktop, growing out of whatever was tapped. */
@@ -51,7 +59,11 @@ export function play(id, from = null) {
     const box = from?.getBoundingClientRect();
     const opener = from?.closest('button, a') ?? from;
     document.body.append(layer);
-    playing = { layer, box, opener };
+    const fit = () => Object.assign(frame.style, screenFor(stage.clientWidth, stage.clientHeight, item.tall));
+    const sized = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    sized?.observe(stage);
+    fit();
+    playing = { layer, box, opener, sized };
     close.addEventListener('click', stop);
     close.focus({ preventScroll: true });
     tell(id);
@@ -75,8 +87,9 @@ function grown(box) {
 }
 export function stop() {
     if (!playing) return;
-    const { layer, box, opener } = playing;
+    const { layer, box, opener, sized } = playing;
     playing = null;
+    sized?.disconnect();
     // Drop the frame first: the sound stops at once.
     layer.querySelector('iframe').remove();
     layer.inert = true;
