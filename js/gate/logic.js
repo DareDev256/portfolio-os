@@ -14,6 +14,16 @@ export function tabId(value) {
     return Object.hasOwn(ALIASES, id) ? ALIASES[id] : 'home';
 }
 
+// A page opened just before a deploy asks for code the new version no longer has. One fresh load
+// fixes it; a second failure within the minute is a real fault, so stop there.
+export function reloadOnce(store, now) {
+    try {
+        if (now - Number(store.getItem('gate-reload') ?? -Infinity) < 60000) return false;
+        store.setItem('gate-reload', String(now));
+        return true;
+    } catch { return false; }
+}
+
 export function wrapIndex(index, length) {
     return length ? ((index % length) + length) % length : 0;
 }

@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.96.0
+version: 4.96.1
 last_updated: 2026-12-15
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-15
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.96.1 — 2026-12-15 · No black stage during a deploy
+
+- Opening the page in the seconds while a new version went out could leave the stage black: the old page asked for code the new version no longer has. It now reloads itself once, and never more than once a minute.
 
 ## 4.96.0 — 2026-12-15 · Rogue guides, the crew moves
 

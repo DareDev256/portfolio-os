@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, spring, frameBudget, activityRows, relativeAge } from '../js/gate/logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
 import { CREW_CAST, CREW_ROLES, INSPIRATION, PROJECTS, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
@@ -15,6 +15,12 @@ describe('Shadow Gate navigation', () => {
         expect(SETTINGS_SCENES.map(([id]) => id)).toEqual(['style', 'moves', 'photo', 'on-set', 'computer']);
         expect(['#photo', '#computer', '#passion', '#work', 'On Set', '#onset', '#style', '#/moves', 'BUILD', '#unknown'].map(tabId))
             .toEqual(['photo', 'computer', 'passion', 'work', 'on-set', 'on-set', 'style', 'moves', 'build', 'home']);
+    });
+
+    it('reloads once when a deploy has replaced its code, never in a loop', () => {
+        const kept = new Map(), store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+        expect([1000, 4000, 59000, 62000].map((now) => reloadOnce(store, now))).toEqual([true, false, false, true]);
+        expect(reloadOnce({ getItem() { throw new Error('blocked'); } }, 0)).toBe(false);
     });
 
     it('wraps in either direction and distinguishes horizontal swipes', () => {

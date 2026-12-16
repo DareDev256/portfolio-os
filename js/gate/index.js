@@ -1,6 +1,6 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge } from './logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
 import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES, ROGUE_LINES, rogueTour } from './content.js';
 
@@ -1157,6 +1157,7 @@ document.addEventListener('visibilitychange', () => {
         scene?.resetTiming();
     } else schedule();
 });
+addEventListener('vite:preloadError', () => { if (reloadOnce(sessionStorage, Date.now())) location.reload(); });
 canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault(); location.replace('/monitor'); });
 
 Promise.all([json('/data/agent-feed.json'), json('/data/activity.json')]).then(([feed, activityData]) => {
