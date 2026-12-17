@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T12:00:40.072Z",
+  "generatedAt": "2026-12-17T01:00:44.159Z",
   "timeZone": "America/Toronto",
   "window": "15:00-17:00",
   "slotMinutes": 30,
@@ -37,7 +37,7 @@
       "weekday": "Mon",
       "carsDue": 0,
       "lastDeadline": null,
-      "confidence": "unbooked-so-far",
+      "confidence": "measured",
       "slots": [
         "16:30"
       ]
