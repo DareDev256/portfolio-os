@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T01:00:46.728Z",
+  "generatedAt": "2026-12-18T12:00:42.067Z",
   "timeZone": "America/Toronto",
   "window": "15:00-17:00",
   "slotMinutes": 30,
@@ -12,16 +12,6 @@
   },
   "method": "Offered slots sit after the day's last delivery deadline. Flat-rate work, so the schedule is mine to sequence; the deadline is what is fixed.",
   "days": [
-    {
-      "date": "2026-12-18",
-      "weekday": "Fri",
-      "carsDue": 2,
-      "lastDeadline": "11:00",
-      "confidence": "measured",
-      "slots": [
-        "16:30"
-      ]
-    },
     {
       "date": "2026-12-21",
       "weekday": "Mon",
@@ -158,6 +148,16 @@
       "carsDue": 0,
       "lastDeadline": null,
       "confidence": "unbooked-so-far",
+      "slots": [
+        "16:30"
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "weekday": "Fri",
+      "carsDue": 1,
+      "lastDeadline": "15:00",
+      "confidence": "measured",
       "slots": [
         "16:30"
       ]
