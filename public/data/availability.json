@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-17T12:00:38.208Z",
+  "generatedAt": "2026-12-18T01:00:46.728Z",
   "timeZone": "America/Toronto",
   "window": "15:00-17:00",
   "slotMinutes": 30,
   "bookingUrl": "/book",
   "sample": {
-    "cars": 93,
-    "days": 42,
+    "cars": 94,
+    "days": 43,
     "horizonDays": 21,
     "busyBlocks": 23
   },
@@ -37,7 +37,7 @@
       "weekday": "Tue",
       "carsDue": 0,
       "lastDeadline": null,
-      "confidence": "unbooked-so-far",
+      "confidence": "measured",
       "slots": [
         "16:30"
       ]
