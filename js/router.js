@@ -1,4 +1,5 @@
 import { Desktop } from './desktop.js';
+import { asked, play } from './arcade.js';
 
 /**
  * Router
@@ -31,6 +32,11 @@ export const Router = {
 
         // Handle initial route
         this.handleRoute(window.location.pathname);
+
+        // /os?play=arcade, or ?play=<game>, opens straight into it.
+        const wanted = asked(window.location.search);
+        if (wanted) Desktop.openArcade();
+        if (wanted && wanted !== 'arcade') play(wanted);
 
         // Intercept link clicks
         document.addEventListener('click', (e) => {

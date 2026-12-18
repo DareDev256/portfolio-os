@@ -21,6 +21,7 @@ import { ensureGalaxy } from './galaxy-init.js';
 import { Achievements } from './achievements.js';
 import { Gauntlet } from './gauntlet.js';
 import { applyStudioDoor } from './studio-door.js';
+import { asked } from './arcade.js';
 
 /* ── Analytics ─────────────────────────────────────────────────────
  * GA4 only (Vercel Web Analytics went with the 11-19 move to Cloudflare).
@@ -96,7 +97,8 @@ async function init() {
 
     // Direct-access routes skip boot/lock entirely (e.g. /services for prospects)
     const directAccessRoutes = ['/services'];
-    const isDirectAccess = directAccessRoutes.includes(window.location.pathname);
+    // Same for anyone who came to play: /os?play=many-roads.
+    const isDirectAccess = directAccessRoutes.includes(window.location.pathname) || !!asked(location.search);
 
     if (isDirectAccess) {
         Login.skipToDesktop();

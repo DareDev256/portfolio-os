@@ -50,7 +50,7 @@ This repository builds **four** independent pages from one Vite config. Count th
 yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 `build.rollupOptions.input` in that file:
 
-**The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below moved to `/old`. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`).
+**The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below moved to `/old`. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). His games run in there too (4.98.0): `js/arcade.js` lists them, and a game only opens inside when its own site allows jamesdare.com in `frame-ancestors` and `vercel.json` names it in `frame-src`. `/#play` goes straight there. What Rogue remembers about a visitor is `js/gate/memory.js`, in their browser only.
 
 **Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
 
@@ -136,7 +136,7 @@ Open `http://localhost:5173` for the hiring surface, or `http://localhost:5173/o
 ### Desktop Environment
 
 - **Window Manager** — Drag, resize, minimize, maximize, z-index focus management with ceiling-bounded normalization. Animated open/close with glass shimmer effects.
-- **Desktop Icons** — Custom SVG icons in a recruiter-optimized 4-column grid. Right-click context menus on each. Includes 3 external deployed-project links (Vibe Coder, IMG_GEN.ai, TypeMaster) and a curated Portfolio showcase.
+- **Desktop Icons** — Custom SVG icons in a recruiter-optimized 4-column grid. Right-click context menus on each. Includes the Arcade (games that run inside the OS) and a curated Portfolio showcase.
 - **Purple Reign Showcase** — Opens with the **"Amethyst Aperture"** — a cinematic camera-iris reveal (`clip-path: circle()`) that opens from center to reveal the creative director's identity. James Olusoga's name appears in muted gold Playfair Display serif with staggered letter-spacing animation, a gold divider line draws itself, and the role tagline fades in amethyst. Below, the "Ascending Core" — a rotating CSS 3D obsidian crystal with internal amethyst glow — fractures apart on scroll. The "Amethyst Code" glitch effect resolves to unveil the section title. An "Obsidian Veil" monolith overlay fractures into six polygon shards with amethyst edge-glow before scattering apart. Featured projects display as cinematic scroll-snap chapters with forcefield reveal, gilded gold shimmer on titles, staggered animations, dot navigation, and syntax-highlighted code snippets with copy-to-clipboard. CTA buttons feature "Opulent Interface" micro-interactions: embossed depth, animated gold border trace, and letter-spacing breathe on hover. Each chapter has a "Catalyst Aura" — a mouse-reactive amethyst-gold glow with hexagonal crystal lens that follows the cursor.
 - **Command Palette** — `Cmd+K` / `Ctrl+K` opens a Spotlight-style fuzzy-search launcher across all apps and system toggles.
 - **Dock** — macOS-style magnetic magnification (icons swell on cursor proximity with Gaussian falloff), active window indicators, minimize-to-dock animation, hover tooltips.
@@ -197,7 +197,7 @@ Open `http://localhost:5173` for the hiring surface, or `http://localhost:5173/o
 | **DEV_TERMINAL** | Window | Fake terminal with 18 sass commands (`neofetch`, `cowsay`, `matrix`...) |
 | **Vibe_Coder.exe** | External | Browser-based game — deployed project link |
 | **IMG_GEN.ai** | External | AI image generation tool — deployed project link |
-| **TYPEMASTER** | External | Typing speed game — deployed project link |
+| **ARCADE** | Window | Many Roads, Speed Keys and One Lesson run inside the OS; Bodies In Boxes opens its own tab |
 | **SHOWCASE.mp4** | Lightbox | Featured video showcase |
 | **MUSIC_VIDEOS** | External | Music video portfolio |
 | **SETTINGS** | Window | Theme, wallpaper, sound, cursor trail toggles |

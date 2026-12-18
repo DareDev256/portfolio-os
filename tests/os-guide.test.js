@@ -22,11 +22,11 @@ describe('the wide computer', () => {
 
 describe('Rogue at the computer', () => {
     let iframe, said, flights, guide, opened;
-    const boot = (options = {}) => {
+    const boot = (options = {}, extra = '') => {
         const child = document.implementation.createHTMLDocument('os');
-        child.body.innerHTML = `<div id="desktop"></div><input id="typing">${['about', 'applications', 'portfolio', 'contact', 'terminal']
+        child.body.innerHTML = `<div id="desktop"></div><input id="typing">${['about', 'applications', 'arcade', 'portfolio', 'contact', 'terminal']
             .map((id) => `<button class="desktop-icon" data-icon-id="${id}">${id.toUpperCase()}</button>`).join('')}
-            <button class="dock-icon" title="TERMINAL"></button>`;
+            <button class="dock-icon" title="TERMINAL"></button>${extra}`;
         opened = [];
         child.querySelectorAll('.desktop-icon').forEach((node) => node.addEventListener('click', () => opened.push(node.dataset.iconId)));
         iframe = {
@@ -101,6 +101,28 @@ describe('Rogue at the computer', () => {
         guide.stop();
         vi.advanceTimersByTime(60000);
         expect(said).toEqual([]);
+    });
+
+    it('goes quiet while a game runs and speaks once when it is closed', () => {
+        const heard = [];
+        const child = boot({ playing: (id) => heard.push(id) });
+        child.querySelector('[data-icon-id=arcade]').click();
+        child.dispatchEvent(new CustomEvent('os:play', { detail: { id: 'many-roads' } }));
+        guide.poke();
+        vi.advanceTimersByTime(90000);
+        expect(lines()).toEqual([]);
+        child.dispatchEvent(new CustomEvent('os:play', { detail: { id: null } }));
+        vi.advanceTimersByTime(500);
+        expect(last()[0]).toBe(OS_LINES.played);
+        expect(heard).toEqual(['many-roads', null]);
+    });
+
+    it('steps aside for a game that was already running when he arrived', () => {
+        const heard = [];
+        boot({ playing: (id) => heard.push(id) }, '<section id="play-layer" data-game="many-roads"></section>');
+        vi.advanceTimersByTime(90000);
+        expect(heard).toEqual(['many-roads']);
+        expect(lines()).toEqual([]);
     });
 
     it('maps a spot inside the screen to the page', () => {
