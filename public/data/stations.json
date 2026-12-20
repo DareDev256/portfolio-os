@@ -1,15 +1,15 @@
 {
-  "generatedAt": "2026-12-19T14:42:10.589Z",
+  "generatedAt": "2026-12-20T14:42:30.190Z",
   "windowDays": 14,
   "tz": "America/Toronto",
   "stations": {
     "betmetrics": {
       "repos": 1,
       "takes": 575,
-      "inWindow": 7,
+      "inWindow": 4,
       "days": [
-        3,
         4,
+        0,
         0,
         0,
         0,
@@ -27,14 +27,13 @@
     },
     "fcp": {
       "repos": 1,
-      "takes": 510,
-      "inWindow": 28,
+      "takes": 521,
+      "inWindow": 39,
       "days": [
-        0,
         3,
         0,
         7,
-        14,
+        13,
         0,
         0,
         1,
@@ -43,16 +42,17 @@
         0,
         1,
         0,
+        12,
         0
       ],
-      "lastAt": "2026-12-17T17:58:25.000Z"
+      "lastAt": "2026-12-20T02:08:09.000Z"
     },
     "second": {
       "repos": 1,
       "takes": 61,
-      "inWindow": 2,
+      "inWindow": 0,
       "days": [
-        2,
+        0,
         0,
         0,
         0,
@@ -94,12 +94,12 @@
     "sites": {
       "repos": 16,
       "takes": 834,
-      "inWindow": 27,
+      "inWindow": 2,
       "days": [
-        25,
         0,
         0,
         2,
+        0,
         0,
         0,
         0,
@@ -116,9 +116,9 @@
     "coldopen": {
       "repos": 2,
       "takes": 52,
-      "inWindow": 1,
+      "inWindow": 0,
       "days": [
-        1,
+        0,
         0,
         0,
         0,
@@ -138,9 +138,9 @@
     "bib": {
       "repos": 2,
       "takes": 289,
-      "inWindow": 2,
+      "inWindow": 0,
       "days": [
-        2,
+        0,
         0,
         0,
         0,
@@ -160,9 +160,8 @@
     "manyroads": {
       "repos": 3,
       "takes": 555,
-      "inWindow": 12,
+      "inWindow": 2,
       "days": [
-        10,
         0,
         0,
         0,
@@ -173,6 +172,7 @@
         0,
         0,
         1,
+        0,
         0,
         0,
         0
@@ -193,8 +193,8 @@
         0,
         0,
         0,
-        0,
         1,
+        0,
         0,
         0,
         0
@@ -204,9 +204,9 @@
     "fandom": {
       "repos": 2,
       "takes": 260,
-      "inWindow": 6,
+      "inWindow": 0,
       "days": [
-        6,
+        0,
         0,
         0,
         0,
@@ -226,9 +226,9 @@
     "shopbay": {
       "repos": 2,
       "takes": 137,
-      "inWindow": 1,
+      "inWindow": 0,
       "days": [
-        1,
+        0,
         0,
         0,
         0,
@@ -258,9 +258,9 @@
         0,
         0,
         0,
-        0,
         1,
         12,
+        0,
         0,
         0,
         0
@@ -270,9 +270,9 @@
     "sixjutsu": {
       "repos": 1,
       "takes": 207,
-      "inWindow": 3,
+      "inWindow": 0,
       "days": [
-        3,
+        0,
         0,
         0,
         0,
@@ -294,7 +294,6 @@
       "takes": 153,
       "inWindow": 2,
       "days": [
-        0,
         1,
         0,
         0,
@@ -305,6 +304,7 @@
         0,
         0,
         1,
+        0,
         0,
         0,
         0
@@ -313,15 +313,14 @@
     }
   },
   "all": {
-    "scanned": 226,
-    "active": 118,
-    "inWindow": 749,
+    "scanned": 228,
+    "active": 52,
+    "inWindow": 771,
     "days": [
-      155,
       68,
       31,
       46,
-      65,
+      64,
       43,
       44,
       32,
@@ -330,7 +329,8 @@
       104,
       34,
       69,
-      8
+      105,
+      81
     ]
   },
   "skipped": [],
