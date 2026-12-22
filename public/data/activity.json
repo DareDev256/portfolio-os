@@ -1,30 +1,22 @@
 {
-  "generatedAt": "2026-12-21T14:42:26.543Z",
+  "generatedAt": "2026-12-22T14:42:17.505Z",
   "windowHours": 36,
-  "ranInWindow": 6,
+  "ranInWindow": 5,
   "jobsWatched": 8,
   "events": [
-    {
-      "id": "portfolio-traffic-radar",
-      "label": "Portfolio traffic swept",
-      "source": "portfolio-traffic-radar",
-      "at": "2026-12-21T14:15:05.105Z",
-      "time": "09:15",
-      "ageMinutes": 27
-    },
     {
       "id": "branch-shepherd",
       "label": "Branches swept for drift",
       "source": "branch-shepherd",
-      "at": "2026-12-21T14:14:54.252Z",
-      "time": "09:14",
+      "at": "2026-12-22T14:13:57.499Z",
+      "time": "09:13",
       "ageMinutes": 28
     },
     {
       "id": "check-daily-rollup",
       "label": "Agent rollup written",
       "source": "check-daily-rollup",
-      "at": "2026-12-21T13:00:05.733Z",
+      "at": "2026-12-22T13:00:05.864Z",
       "time": "08:00",
       "ageMinutes": 102
     },
@@ -32,27 +24,39 @@
       "id": "daily-brief",
       "label": "Morning brief compiled and sent",
       "source": "daily-brief · Discord",
-      "at": "2026-12-21T11:45:35.499Z",
+      "at": "2026-12-22T11:45:36.955Z",
       "time": "06:45",
       "ageMinutes": 177
     },
     {
-      "id": "drift-check",
-      "label": "Config drift reconciled",
-      "source": "drift-check",
-      "at": "2026-12-20T22:30:05.377Z",
-      "time": "17:30",
-      "ageMinutes": 972
+      "id": "life-rhythm",
+      "label": "Life-rhythm check ran",
+      "source": "life-rhythm",
+      "at": "2026-12-22T04:11:26.920Z",
+      "time": "23:11",
+      "ageMinutes": 631
+    },
+    {
+      "id": "portfolio-traffic-radar",
+      "label": "Portfolio traffic swept",
+      "source": "portfolio-traffic-radar",
+      "at": "2026-12-21T14:15:05.105Z",
+      "time": "09:15",
+      "ageMinutes": 1467
     }
   ],
   "skipped": [
     {
       "id": "career-digest",
-      "why": "last ran 168h ago"
+      "why": "last ran 192h ago"
     },
     {
       "id": "sandra-digest",
-      "why": "last ran 2442h ago"
+      "why": "last ran 2466h ago"
+    },
+    {
+      "id": "drift-check",
+      "why": "last ran 40h ago"
     }
   ],
   "definitions": {
