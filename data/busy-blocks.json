@@ -1,6 +1,6 @@
 {
   "note": "Busy blocks overlapping the offered window. Cars excluded — they are deadlines, not occupancy, and the generator models them separately. Times only, never titles.",
-  "generatedAt": "2026-12-23T12:00:06.158Z",
+  "generatedAt": "2026-12-23T21:00:06.859Z",
   "source": "google:tdot",
   "horizonDays": 22,
   "window": {
@@ -9,8 +9,8 @@
   },
   "sample": {
     "events": 494,
-    "considered": 48,
-    "blocks": 23
+    "considered": 49,
+    "blocks": 24
   },
   "blocks": [
     {
@@ -125,6 +125,11 @@
     },
     {
       "date": "2027-01-13",
+      "start": "07:30",
+      "end": "16:30"
+    },
+    {
+      "date": "2027-01-14",
       "start": "07:30",
       "end": "16:30"
     }
