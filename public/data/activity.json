@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T14:42:25.754Z",
+  "generatedAt": "2026-12-24T14:42:39.119Z",
   "windowHours": 36,
   "ranInWindow": 4,
   "jobsWatched": 8,
@@ -8,31 +8,31 @@
       "id": "branch-shepherd",
       "label": "Branches swept for drift",
       "source": "branch-shepherd",
-      "at": "2026-12-23T14:12:49.798Z",
-      "time": "09:12",
-      "ageMinutes": 30
+      "at": "2026-12-24T14:21:35.121Z",
+      "time": "09:21",
+      "ageMinutes": 21
     },
     {
       "id": "check-daily-rollup",
       "label": "Agent rollup written",
       "source": "check-daily-rollup",
-      "at": "2026-12-23T13:00:00.865Z",
+      "at": "2026-12-24T13:00:05.920Z",
       "time": "08:00",
-      "ageMinutes": 102
+      "ageMinutes": 103
     },
     {
       "id": "daily-brief",
       "label": "Morning brief compiled and sent",
       "source": "daily-brief · Discord",
-      "at": "2026-12-23T11:48:44.227Z",
-      "time": "06:48",
-      "ageMinutes": 174
+      "at": "2026-12-24T11:46:45.651Z",
+      "time": "06:46",
+      "ageMinutes": 176
     },
     {
       "id": "life-rhythm",
       "label": "Life-rhythm check ran",
       "source": "life-rhythm",
-      "at": "2026-12-23T04:11:46.199Z",
+      "at": "2026-12-24T04:11:23.776Z",
       "time": "23:11",
       "ageMinutes": 631
     }
@@ -40,19 +40,19 @@
   "skipped": [
     {
       "id": "career-digest",
-      "why": "last ran 216h ago"
+      "why": "last ran 240h ago"
     },
     {
       "id": "portfolio-traffic-radar",
-      "why": "last ran 48h ago"
+      "why": "last ran 72h ago"
     },
     {
       "id": "sandra-digest",
-      "why": "last ran 2490h ago"
+      "why": "last ran 2514h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 64h ago"
+      "why": "last ran 88h ago"
     }
   ],
   "definitions": {
