@@ -320,6 +320,22 @@
     background: rgba(255, 0, 102, 0.05);
 }
 
+/* On a short screen, like the monitor in the room, it is a slim line that stays under the icons. */
+@media (min-width: 601px) and (max-height: 760px) {
+    .achievement-popup {
+        bottom: 12px;
+        width: 300px;
+        padding: 8px 14px;
+    }
+}
+
+/* On the small monitor in the room there is no free strip, so trophies are only kept in the list. */
+@media (max-width: 600px) and (max-height: 580px) {
+    .achievement-popup {
+        display: none;
+    }
+}
+
 /* The toasts move up while a trophy shows, so the two never sit on each other. */
 @media (min-width: 769px) {
     body:has(.achievement-popup.active) .toast-container {
@@ -368,11 +384,17 @@
         min-width: 0;
     }
 
+    /* One word, so the trophy's own name fits beside it. */
     .achievement-popup-label {
         flex: none;
         margin: 0;
-        font-size: 10px;
+        font-size: 0;
         letter-spacing: 0.04em;
+    }
+
+    .achievement-popup-label::after {
+        content: 'UNLOCKED';
+        font-size: 11px;
     }
 
     .achievement-popup-title {

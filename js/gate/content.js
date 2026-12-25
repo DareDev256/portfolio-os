@@ -114,7 +114,7 @@ export const PROJECTS = [
     CLIENT_SITES,
     // A real picture of each product. The files beside the 3D figures are their skins, not pictures.
     ...SHIPS.map((ship) => ({
-        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `/assets/studio/work/${ship.id}.webp`, at: '0 0', wall: { figure: ship.id },
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `${cuts}${ship.id}.webp`, at: '50% 0', wall: { figure: ship.id },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
     {

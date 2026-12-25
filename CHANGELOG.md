@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.100.0
+version: 4.100.1
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,16 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.100.1 — 2026-12-25 · The wiki page joins the room, and three products show what they do
+
+- **Fandom Flow.** The page about the wiki agent wears the room's black and violet, with the name plate and a way back. Every figure is in the page itself, so it is right before any script runs. The loading screen, the glow and the scan lines are gone. On a phone a table row reads top to bottom.
+- **Work.** One Lesson, Paystub Checker and StageCheck show a real result from each product instead of the top of its page.
+- **Windows.** Contact, Crew, Build, Style, Moves and The Throne are as tall as what they hold, on every screen.
+- **Nin corner.** Rogue's stone goes down before the next poster is hung. It used to stand in front of it for half a second.
+- **Phones.** Rogue no longer hides half behind the name plate when you tap Theme. Tapping James shows three buttons in a ring that touches nothing.
+- **James OS.** A trophy is one short line on a phone and stays off the small monitor in the room.
+- **Résumés.** Both PDFs carry the numbers measured today.
 
 ## 4.100.0 — 2026-12-25 · The work is on the first screen, and every page is the same room
 

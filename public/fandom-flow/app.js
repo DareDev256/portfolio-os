@@ -7,43 +7,7 @@
     el.classList.add(cls);
   }
 
-  function countUp(el){
-    var target = parseInt(el.dataset.count, 10);
-    if (isNaN(target)) return;
-    var suffix = el.dataset.suffix || '';
-    if (reduce) { el.textContent = target.toLocaleString() + suffix; return; }
-    var dur = 620, t0 = null, done = false;
-    function finish(){
-      if (done) return;
-      done = true;
-      el.textContent = target.toLocaleString();
-      if (suffix) {
-        var sp = document.createElement('span');
-        sp.className = 'sfx'; sp.textContent = suffix; el.appendChild(sp);
-      }
-    }
-    function step(t){
-      if (done) return;
-      if (t0 === null) t0 = t;
-      var p = Math.min((t - t0) / dur, 1);
-      if (p >= 1) { finish(); return; }
-      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
-      requestAnimationFrame(step);
-    }
-    el.textContent = '0';
-    requestAnimationFrame(step);
-    // rAF does not run in a background tab, so the loop can suspend partway and
-    // leave a WRONG number on screen forever. Opening a link in a new tab is
-    // exactly that case. This snaps to the true value regardless.
-    setTimeout(finish, dur + 120);
-  }
-
   function activate(pane){
-    pane.querySelectorAll('[data-count]').forEach(countUp);
-    pane.querySelectorAll('.gauge i').forEach(function(g){
-      g.style.width = '0';
-      requestAnimationFrame(function(){ g.style.width = g.dataset.w + '%'; });
-    });
     if (!reduce) replay(pane, 'enter');
   }
 
@@ -71,8 +35,6 @@
       if (on) view = v;
     });
     if (!view) return;
-    var sys = view.querySelector('.sys');
-    if (sys) sys.style.setProperty('--sweep-h', sys.offsetHeight + 'px');
     if (!reduce) replay(view, 'enter');
     var sel = view.querySelector('.sub[aria-selected="true"]') || view.querySelector('.sub');
     if (sel) openPane(view, sel.dataset.pane);
@@ -93,7 +55,7 @@
   var gen = "2026-12-25 22:00 UTC".replace(' UTC', 'Z').replace(' ', 'T');
   var days = (Date.now() - Date.parse(gen)) / 86400000;
   if (f && days > 2) {
-    f.innerHTML = '<span class="stale">STALE - last built ' + Math.floor(days) +
+    f.innerHTML = '<span class="stale">Stale: last built ' + Math.floor(days) +
                   ' days ago</span>';
   }
 
@@ -109,20 +71,4 @@
                    : h < 48 ? Math.floor(h) + 'h'
                             : Math.floor(h / 24) + 'd';
   });
-
-  function boot(){
-    var el = document.getElementById('boot');
-    if (el) el.classList.add('gone');
-    openView('ninonline');
-  }
-  // The overlay covers the rail, so a click during boot is swallowed and the
-  // view resets. Let any click or key skip straight through it.
-  var t = null;
-  function skip(){ if (t) { clearTimeout(t); t = null; } boot(); }
-  if (reduce) { boot(); } else {
-    t = setTimeout(boot, 900);
-    var b = document.getElementById('boot');
-    if (b) b.addEventListener('click', skip);
-    document.addEventListener('keydown', skip, { once: true });
-  }
 })();

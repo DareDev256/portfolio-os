@@ -8,17 +8,18 @@ const FALL = .30, LAND = .56, LOG_LIFE = .92, PUFFS = 26;
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const smooth = (value, from, to) => { const u = clamp01((value - from) / (to - from)); return u * u * (3 - 2 * u); };
 
-/** What stands on the plinth at a moment, so the timing can be read and tested without a graphics card. */
+/** What stands there at a moment, so the timing can be read and tested without a graphics card. The stone
+ *  goes down with the star, before the next picture is hung: it never stands in front of someone else's poster. */
 export function beat(phase, age) {
-    if (phase === 'away') return { rogue: 0, star: 0, log: 0, plaque: 1, drop: 0 };
+    if (phase === 'away') return { rogue: 0, star: 0, log: 0, stone: 0, plaque: 1, drop: 0 };
     if (phase === 'arrive') return {
-        rogue: age < FALL ? 0 : 1, star: smooth(age, .06, .62), log: 0, plaque: age < .07 ? 1 : 0,
+        rogue: age < FALL ? 0 : 1, star: smooth(age, .06, .62), log: 0, stone: smooth(age, 0, .24), plaque: age < .07 ? 1 : 0,
         drop: age < FALL ? 1 : (1 - clamp01((age - FALL) / (LAND - FALL))) ** 2,
     };
     // Leaving, or swapping places: smoke first, then the log, then whatever comes next.
     const log = age < .05 ? 0 : 1 - smooth(age, LOG_LIFE - .16, LOG_LIFE);
-    if (phase === 'swap') return { rogue: 0, star: 1, log: age < .05 ? 0 : 1, plaque: 0, drop: 0 };
-    return { rogue: age < .05 ? 1 : 0, star: 1 - smooth(age, .30, LOG_LIFE - .1), log, plaque: age > LOG_LIFE ? 1 : 0, drop: 0 };
+    if (phase === 'swap') return { rogue: 0, star: 1, log: age < .05 ? 0 : 1, stone: 1, plaque: 0, drop: 0 };
+    return { rogue: age < .05 ? 1 : 0, star: 1 - smooth(age, .30, LOG_LIFE - .1), log, stone: 1 - smooth(age, LOG_LIFE - .26, LOG_LIFE), plaque: age > LOG_LIFE ? 1 : 0, drop: 0 };
 }
 
 const canvasTexture = (T, w, h, paint) => {
@@ -125,15 +126,17 @@ const SMOKE_FRAGMENT = `
 
 /** The low stone everything on this wall stands on, with one thin line of the logo's orange let into its edge. */
 export function makeStone(T, models, parent) {
+    const base = new T.Group();
+    parent.add(base);
     const stone = new T.Mesh(new T.CylinderGeometry(.33, .37, .10, 40), new T.MeshStandardMaterial({ color: '#3a3346' }));
     stone.position.y = .05;
-    parent.add(stone);
+    base.add(stone);
     models.style(stone, { width: .008, rim: .42, emission: .10 });
     const lip = new T.Mesh(new T.RingGeometry(.292, .306, 48), new T.MeshBasicMaterial({ color: '#ff8a20' }));
     lip.rotation.x = -Math.PI / 2;
     lip.position.y = .1015;
-    parent.add(lip);
-    return { setTheme(gray) { lip.material.color.set(gray ? '#c65a10' : '#ff8a20'); } };
+    base.add(lip);
+    return { base, setTheme(gray) { lip.material.color.set(gray ? '#c65a10' : '#ff8a20'); } };
 }
 
 export async function makeShrine(T, models, { reduce = false } = {}) {
@@ -323,6 +326,8 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
                 burst(to.x, to.y + .36, to.z, 11, .9);
             }
             const show = beat(phase, age);
+            stone.base.visible = show.stone > .01;
+            stone.base.scale.setScalar(Math.max(.001, show.stone));
             const back = phase === 'swap' && age > .46;
             rogue.visible = !!body && (show.rogue > 0 || back);
             here.copy(swapped ? away : perch);

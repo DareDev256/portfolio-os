@@ -935,8 +935,12 @@ function visit(node, options) {
     if (node.closest('#tabs')) { x = box.left + box.width / 2; y = tabBar.getBoundingClientRect().top - away * 1.15; }
     else if (node.closest('#cf')) {
         // On the first screen the sentence starts right under these buttons, so he waits beside the row instead.
+        // On a phone there is no room beside it either, and he stays where he is.
         const row = node.closest('.cf-tools')?.getBoundingClientRect();
-        if (row && tab === 'home' && !pitch.classList.contains('is-away')) { x = row.left - away * 1.5; y = row.top + row.height * (narrowView() ? .3 : 1); }
+        if (row && tab === 'home' && !pitch.classList.contains('is-away')) {
+            if (narrowView()) return;
+            x = row.left - away * 1.5; y = row.bottom;
+        }
         else { x = box.left + box.width / 2; y = box.bottom + away * 1.4; }
     }
     else if (frame && narrowView()) {
@@ -1058,10 +1062,11 @@ function panelVisible(id) {
 // A window that holds more than it shows fades at its lower edge until you reach the end.
 const markMore = () => scroll.classList.toggle('has-more', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 14);
 scroll.addEventListener('scroll', markMore, { passive: true });
-const FITTED = ['contact', 'crew', 'build'];
-const sizes = new ResizeObserver(([{ target }]) => {
+const FITTED = ['contact', 'crew', 'build', 'style', 'moves', 'on-set'];
+const sizes = new ResizeObserver((changes) => {
     markMore();
-    if (target !== scroll && windowTo && narrowView() && FITTED.includes(tab)) { resizeWindow(); schedule(); }
+    // The window and what it holds often change in the same frame, so every change is looked at, not the first.
+    if (windowTo && FITTED.includes(tab) && changes.some(({ target }) => target !== scroll)) { resizeWindow(); schedule(); }
 });
 for (const node of [scroll, body, contact]) sizes.observe(node);
 
@@ -1296,8 +1301,8 @@ function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     const headerBottom = narrow ? $('cf').getBoundingClientRect().bottom : 0;
     windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136));
-    // On a phone these three are exactly as tall as what they hold, so nothing is cut at the lower edge.
-    if (narrow && FITTED.includes(tab) && !panel.hidden) {
+    // These are exactly as tall as what they hold: nothing is cut at the lower edge, and none stands half empty.
+    if (FITTED.includes(tab) && !panel.hidden) {
         const top = windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);
         const tall = held ? held.offsetTop + held.offsetHeight + parseFloat(getComputedStyle(scroll).paddingBottom) + 4 : 0;
         if (tall) {
