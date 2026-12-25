@@ -71,7 +71,8 @@ code { font-family: var(--mono); font-size: 0.9em; color: var(--text); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--ground); }
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--ground); border-bottom: 1px solid var(--line); }
 .top-in { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); height: 44px; display: flex; align-items: center; gap: 14px; }
-.who { white-space: nowrap; font: 700 15px/1 var(--display); font-stretch: 75%; letter-spacing: 0.08em; color: var(--white); text-decoration: none; }
+.who { flex: none; display: flex; align-items: center; min-height: 44px; }
+.who img { display: block; width: auto; height: 26px; }
 .status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font: 600 10px/1 var(--mono); color: var(--muted); letter-spacing: 0.06em; display: flex; align-items: center; gap: 6px; }
 @media (max-width: 720px) { .wide { display: none; } }
 

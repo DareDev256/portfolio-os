@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.99.1
+version: 4.100.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,19 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.100.0 — 2026-12-25 · The work is on the first screen, and every page is the same room
+
+- **First screen.** The rows of names became pictures: his films (moving, silent), Final Cut Pro AI, Nin Online and Many Roads. Each opens its piece. Phones show three across, also with the browser bars on screen.
+- **Work.** All nine pieces are one tap apart: a row of pictures under the piece on a computer, a grid first on a phone. What hangs beside a piece belongs to it: the gold plaque for the films, the poster for a game, the toy for a small product. Client sites are nine pictures, each a link to the site.
+- **Labels.** "Open source tool", "Browser game" and "Game studio" say what a cleared gate is. The Final Cut Pro button says "See the code", because that is what it opens.
+- **Phones.** Contact, Crew and Build are as tall as what they hold, so nothing is cut at the edge. Contact has one main button and the calendar beside email.
+- **Rogue's hello on a phone.** He speaks from the bottom edge. His note used to replace the sentence and the work.
+- **The room.** The header buttons are quiet words. The two robots at the sides can be seen. pi.exe watches the computer from under the screen, never in front of it.
+- **One family of pages.** The name plate opens the Monitor, Cold Open, the 404 page and privacy, and leads back to the front page. Cold Open, 404 and privacy wear the room's black and violet.
+- **Booking.** On a phone the days and times are even columns, and the email address is on the page.
+- **True again.** The number of client sites is the number that answered. Old lines are gone from the link previews, Cold Open, James OS and the assistant's greeting.
+- **James OS on a phone.** A trophy waits until the open window is closed.
 
 ## 4.99.1 — 2026-12-25 · Nothing sits on the words
 

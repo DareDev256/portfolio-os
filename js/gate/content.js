@@ -4,6 +4,7 @@ import { SHIPS } from '../studio/ships.js';
 const wall = '/assets/studio/wall/';
 const gateArt = ['fcp', 'nin-logo', 'bib'];
 const reel = '/assets/system/reel/';
+const cuts = '/assets/gate/work/';
 /** A hand-counted figure (figures.json "manual"), a dash when it is missing. */
 const counted = (data, key) => data?.manual?.[key]?.value ?? DASH;
 
@@ -18,7 +19,7 @@ export const HOME = [
 /** The numbers beside his three proofs on the first screen. An empty string until the file is read. */
 export const proof = (data) => data ? {
     films: `${counted(data, 'directedViewsShort')} views`,
-    'g-fcp': `${fig(data.figures, 'stars')} stars`,
+    'g-fcp': `${fig(data.figures, 'stars')} GitHub stars`,
 } : {};
 /** What is running today, in words a visitor knows. [project on the Work tab, name, number] */
 export const running = (data) => data ? [
@@ -49,7 +50,7 @@ export const NIN = {
 };
 
 const FILMS = {
-    id: 'films', title: 'Music videos', type: 'Director', art: `${reel}E7ZStZMn-ac.jpg`, at: '74% 50%',
+    id: 'films', title: 'Music videos', type: 'Director', art: `${reel}E7ZStZMn-ac.jpg`, at: '74% 50%', wall: { plaque: true },
     link: { href: '/monitor#reel', text: 'Watch the reel' },
     detail: (data) => [
         'I directed them, over ten years: Masicka, Casper TNG, King Louie, Street Bud.',
@@ -57,15 +58,22 @@ const FILMS = {
     ],
 };
 const MANY_ROADS = {
-    id: 'manyroads', title: 'Many Roads', type: 'My game', art: `${reel}site-manyroads.jpg`,
+    id: 'manyroads', title: 'Many Roads', type: 'My game', art: `${reel}site-manyroads.jpg`, wall: { poster: `${cuts}poster-manyroads.webp` },
     link: { href: 'https://playmanyroads.com', text: 'Play free' },
     detail: () => ['A Battle Network style roguelite in real Toronto. Fight as a duo on a grid where every attack is announced before it lands.', 'Free alpha, in your browser.'],
 };
 const CLIENT_SITES = {
-    id: 'sites', title: 'Client sites', type: 'S-Tier Solutions', art: `${reel}site-kmoney.jpg`,
+    id: 'sites', title: 'Client sites', type: 'My studio, S-Tier Solutions', art: `${reel}site-kmoney.jpg`, wall: { poster: `${cuts}poster-sites.webp` },
     link: { href: '/monitor#sites', text: 'See them all' },
-    detail: (data) => [`${fig(data?.figures, 'clientSites')} sites live, built end to end: design, build, domain, deploy, mail.`,
-        'KMoney, 100BandPlan, SAVV4X, Street Bud and more.'],
+    // The number is the sites that answered when the figures were read, never the length of the list.
+    detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} sites live, built end to end: design, build, domain, deploy, mail.`,
+        'Each picture opens the site.'],
+    /** Nine front pages in place of one picture, each a link to the real thing. Names and addresses match /data/client-sites.json. */
+    sites: [
+        ['KMoney', 'https://officialkmoney.com', 'kmoney'], ['100BandPlan', 'https://100bandplan.com', 'bandplan'], ['Shortiie Raw', 'https://shortiieraw.com', 'shortiie'],
+        ['NirvanaDeshaun Custom Builds', 'https://nirvanadeshaunbuilds.com', 'nirvana'], ['Dancehall Princess Canada', 'https://dancehallprincess.ca', 'dancehall'], ['Street Bud', 'https://officialstreetbud.com', 'streetbud'],
+        ['ShopBayHQ', 'https://shopbayhq.com', 'shopbayhq'], ['Edson Legal', 'https://edsonlegal.com', 'edson'], ['SAVV4X', 'https://savv4x.com', 'savv4x'],
+    ].map(([name, href, file]) => ({ name, href, art: `${cuts}site-${file}.webp` })),
 };
 
 // What each cleared gate is, in one line, before its numbers.
@@ -73,9 +81,15 @@ const GATE_WHAT = {
     'g-fcp': 'fcp-mcp-server lets an AI edit in Final Cut Pro. I built it, and it is open source.',
     'g-bib': 'A game I built with AI agents for a new Savv4x song. His video plays on top, and the song is the level.',
 };
+// What the words over the title say after "Cleared gate", what the button opens, and what hangs beside it.
+const GATE_CARD = {
+    'g-fcp': { title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', art: `${cuts}g-fcp.webp`, at: '50% 84%', open: 'See the code', wall: { poster: `${cuts}poster-g-fcp.webp` } },
+    'g-wiki': { short: 'Nin Online', label: 'Game studio · Hitspark' },
+    'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it', wall: { poster: `${cuts}poster-g-bib.webp` } },
+};
 const cleared = GATES.map((gate, i) => ({
-    ...gate, ...(gate.id === 'g-fcp' ? { title: 'AI editing for Final Cut Pro' } : {}), type: 'Cleared gate', art: `${wall}${gateArt[i]}.webp`, at: '0 60%',
-    link: { href: gate.link, text: 'See it live' },
+    ...gate, type: 'Cleared gate', art: `${wall}${gateArt[i]}.webp`, at: '0 60%', ...GATE_CARD[gate.id],
+    link: { href: gate.link, text: GATE_CARD[gate.id]?.open ?? 'See it live' },
     detail: (data) => [
         ...(GATE_WHAT[gate.id] ? [GATE_WHAT[gate.id]] : []),
         `${fig(data?.figures, gate.big)} ${gate.sub}. ${gate.foot(data?.figures)}.`,
@@ -100,7 +114,7 @@ export const PROJECTS = [
     CLIENT_SITES,
     // A real picture of each product. The files beside the 3D figures are their skins, not pictures.
     ...SHIPS.map((ship) => ({
-        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `/assets/studio/work/${ship.id}.webp`, at: '0 0',
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `/assets/studio/work/${ship.id}.webp`, at: '0 0', wall: { figure: ship.id },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
     {
@@ -118,7 +132,7 @@ const WORK_CLIPS = {
     sites: '/assets/studio/feeds/site-kmoney.mp4',
 };
 export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
-    .map((project) => ({ ...project, clip: WORK_CLIPS[project.id] }));
+    .map((project) => ({ ...project, clip: WORK_CLIPS[project.id], thumb: `${cuts}${project.id}-s.webp` }));
 
 export const STYLE = [
     ['j4', 'Black Cat 4s'],
@@ -146,7 +160,7 @@ export const INSPIRATION = {
 };
 // The stage figures give each working role a visible counterpart on the Crew tab.
 export const EMAIL = 'dev@jamesdare.com';
-export const CREW_LEAD = 'AI agents, one job each. James directs them.';
+export const CREW_LEAD = 'Five of the AI agents James directs.';
 export const CREW_ROLES = [
     { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
     { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
@@ -192,7 +206,7 @@ export const rogueTour = (projects) => [
         phone: { spot: [.2, .45], high: true, line: 'Five doors down here. Tap one, or swipe.' } },
     { tab: 'work', project: 0, line: `This is the work. First up, ${projects[0]?.title ?? 'his projects'}.`, spot: [.055, .745], side: 'right', point: '#window-title', phone: { spot: [.17, .24] } },
     { tab: 'work', project: 1, line: `Then ${projects[1]?.title ?? 'the next one'}. Keep flipping, there’s more.`, spot: [.055, .745], side: 'right', point: '.project-nav', phone: { spot: [.17, .24] } },
-    { tab: 'crew', line: 'The crew. pi.exe and me up front. The shadowbots keep to the back.', spot: [.408, .38], side: 'above', point: '.stage-cards button', phone: { spot: [.70, .61] } },
+    { tab: 'crew', line: 'The crew. pi.exe and me up front. The shadowbots keep to the back.', spot: [.408, .38], side: 'above', point: '.stage-cards button', phone: { spot: [.70, .61], point: '.crew-cards button' } },
     { tab: 'build', line: 'pi.exe is getting a new body. Mind the sparks.', spot: [.40, .21], side: 'right', phone: { spot: [.80, .57] } },
     { tab: 'on-set', line: 'The throne. Free look gets you here on your own.', spot: [.055, .745], side: 'right', point: '#gate-look', phone: { spot: [.16, .57] } },
     { tab: 'contact', line: 'That’s the loop. Want to talk to him? Pick a time right here.', spot: [.262, .25], side: 'left', point: '.comm-request', phone: { spot: [.16, .60] } },

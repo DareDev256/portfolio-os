@@ -123,18 +123,25 @@ const SMOKE_FRAGMENT = `
         gl_FragColor = vec4(mix(col, col * .92, uGray), cut);
     }`;
 
+/** The low stone everything on this wall stands on, with one thin line of the logo's orange let into its edge. */
+export function makeStone(T, models, parent) {
+    const stone = new T.Mesh(new T.CylinderGeometry(.33, .37, .10, 40), new T.MeshStandardMaterial({ color: '#3a3346' }));
+    stone.position.y = .05;
+    parent.add(stone);
+    models.style(stone, { width: .008, rim: .42, emission: .10 });
+    const lip = new T.Mesh(new T.RingGeometry(.292, .306, 48), new T.MeshBasicMaterial({ color: '#ff8a20' }));
+    lip.rotation.x = -Math.PI / 2;
+    lip.position.y = .1015;
+    parent.add(lip);
+    return { setTheme(gray) { lip.material.color.set(gray ? '#c65a10' : '#ff8a20'); } };
+}
+
 export async function makeShrine(T, models, { reduce = false } = {}) {
     const root = new T.Group();
     root.visible = false;
     const steel = new T.MeshStandardMaterial({ color: '#f3f3f6', metalness: .12, roughness: .40, flatShading: true, vertexColors: true });
     const mesh = (geometry, material, parent = root) => { const made = new T.Mesh(geometry, material); parent.add(made); return made; };
-    // A low stone with one thin line of the logo's orange let into its edge.
-    const stone = mesh(new T.CylinderGeometry(.33, .37, .10, 40), new T.MeshStandardMaterial({ color: '#3a3346' }));
-    stone.position.y = .05;
-    models.style(stone, { width: .008, rim: .42, emission: .10 });
-    const lip = mesh(new T.RingGeometry(.292, .306, 48), new T.MeshBasicMaterial({ color: '#ff8a20' }));
-    lip.rotation.x = -Math.PI / 2;
-    lip.position.y = .1015;
+    const stone = makeStone(T, models, root);
 
     // The star leans the way it leans in the logo: one arm out over the ring, the opposite one behind it.
     const star = new T.Group(), blade = new T.Group();
@@ -264,7 +271,7 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
         get tappable() { return !!body && !reduce && phase === 'arrive'; },
         /** His button stays up through a swap, so a keyboard keeps its place on it. */
         get offered() { return !!body && !reduce && (phase === 'arrive' || phase === 'swap'); },
-        setTheme(useGray) { gray.value = Number(useGray); lip.material.color.set(useGray ? '#c65a10' : '#ff8a20'); },
+        setTheme(useGray) { gray.value = Number(useGray); stone.setTheme(useGray); },
         /** Where he stands, and where he turns up after a swap, in the statue's own units. He keeps to one
          *  side so the star shows beside him, and the log never lands behind him. */
         setSpots(stand, swap) { perch.set(...stand); away.set(...swap); },

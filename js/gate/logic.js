@@ -74,25 +74,28 @@ export function windowPose(tab, w, h, safeTop = 0) {
     const large = ['work', 'computer'].includes(tab);
     const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
-        const top = (tab === 'work' ? Math.min(h * .389, 330) : tab === 'computer' ? h * .244 : 148) + safeTop;
+        const top = (tab === 'work' ? Math.min(h * .56 - 142, 330) : tab === 'computer' ? h * .244 : 148) + safeTop;
         const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .40 : tab === 'photo' ? .23 : tab === 'work' ? .512 : large ? .43 : .33;
         const height = Math.max(40, Math.min(h - top - (tab === 'work' ? 97 : 115), Math.max(165, h * fraction)));
         return [x, top + height / 2, w - 30, height, 0, 0];
     }
     const homeHeight = Math.min(510, h * .64);
-    const height = tab === 'home' ? homeHeight : large ? Math.max(homeHeight + 18, h * .49)
-        : tab === 'photo' ? 246 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
     const width = large ? Math.min(w * .55, 790)
         : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
             : tab === 'contact' ? Math.min(470, w * .36)
                 : Math.min(390, w * (tab === 'build' ? .235 : .278));
-    const y = h * (large ? .458 : tab === 'photo' ? .43 : .467);
+    // Work is as tall as its picture, the words beside it and the row of all nine under them.
+    const height = tab === 'home' ? homeHeight : tab === 'work' ? Math.max(homeHeight + 18, Math.min(width * .40 + 236, h * .655)) : large ? Math.max(homeHeight + 18, h * .49)
+        : tab === 'photo' ? 246 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
+    const y = h * (tab === 'work' ? .47 : large ? .458 : tab === 'photo' ? .43 : .467);
     // A phone held sideways: stay between the buttons on top and the tab bar.
     if (h < 500) {
         const fits = Math.min(height, h - 128);
         return [x, Math.max(y, 62 + fits / 2), width, fits, 0, 0];
     }
-    return [x, y, width, height, large ? 0 : -9, large || tab === 'home' ? 0 : -2];
+    // Contact and Crew are for reading, so they lean less than the rest.
+    const reads = tab === 'contact' || tab === 'crew';
+    return [x, y, width, height, large ? 0 : reads ? -5 : -9, large || tab === 'home' ? 0 : reads ? -1 : -2];
 }
 
 // Where the monitor sits once you are using it. It opens wide, but the room and the crew stay in view.

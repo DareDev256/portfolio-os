@@ -18,7 +18,7 @@ const KNOWLEDGE = {
         ai: { name: 'AI & Automation', price: 'Custom quote', note: 'Chatbots, workflow automation, AI agents' },
         creative: { name: 'Creative Direction', price: '$200 – $1,000', note: 'Brand strategy, campaigns, content planning' },
     },
-    clients: ['ShopBayHQ', 'Edson Legal', 'BetMetrics.ca', 'MustHaveFrenchies', 'SAVV4X', 'The Syren Effect'],
+    clients: ['ShopBayHQ', 'Edson Legal', 'KMoney', '100BandPlan', 'SAVV4X', 'Street Bud'],
     industries: ['restaurants', 'barbershops', 'auto detailing', 'fitness', 'beauty', 'tattoo', 'pet services', 'cleaning', 'medical', 'law firms', 'real estate', 'cannabis', 'food trucks', 'car dealerships', 'construction', 'immigration', 'events', 'daycares'],
     location: 'Toronto, ON',
     turnaround: '5-10 business days',
@@ -48,9 +48,9 @@ const INTENTS = [
 // Response generators
 const RESPONSES = {
     greeting: () => pickRandom([
-        `Hey! I'm Passion, James's AI assistant. He just shipped BetMetrics.ca — a full sports analytics platform. I can tell you about our services, show our work, or book a consultation. What brings you here?`,
-        `Welcome! I'm Passion. James has been busy — 12 client sites live, plus industry demo sites. Looking for web design, branding, AI, or something else?`,
-        `Hey there! James is currently building AR gesture interfaces and an autonomous AI framework. Want to see what he can build for you?`,
+        `Hey, I'm Passion, James's AI assistant. He builds AI tools, games and client sites, and he directs music videos. I can show you the work or help you book a call. What brings you here?`,
+        `Welcome, I'm Passion. Are you looking for web design, branding, AI, or something else?`,
+        `Hey there. Want to see what James can build for you?`,
     ]),
 
     services: () => {

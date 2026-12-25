@@ -321,14 +321,15 @@ function home() {
 const pitch = $('pitch');
 function drawPitch() {
     const show = tab === 'home' && !homeOpen && !free && !room && !computerMode && tourAt < 0
-        && (says.hidden || !narrowView() || says.classList.contains('is-small'));
+        && (says.hidden || !narrowView() || !says.classList.contains('is-high'));
     if (pitch.inert !== show) return;
     pitch.inert = !show;
     pitch.classList.toggle('is-away', !show);
 }
 function openProject(id, event) {
     index = Math.max(0, WORK_PROJECTS.findIndex((project) => project.id === id));
-    go('work', { event, focus: true });
+    if (tab === 'work') selectProject(index, true);
+    else go('work', { event, focus: true, piece: true });
 }
 pitch.addEventListener('click', (event) => {
     const target = event.target.closest('a');
@@ -337,6 +338,18 @@ pitch.addEventListener('click', (event) => {
     if (target.dataset.project) openProject(target.dataset.project, event);
     else go(tabId(target.hash), { event, focus: true });
 });
+
+// One of the pictures on the first screen is a film, so it moves: silent, small, and only once the room is up.
+function rollFilm() {
+    const still = pitch.querySelector('[data-loop]');
+    if (!still || reduce || lowEffects || navigator.connection?.saveData) return;
+    const film = element('video', { muted: '', loop: '', playsinline: '', 'aria-hidden': 'true', tabindex: '-1', width: '400', height: '250' });
+    film.muted = true;
+    film.addEventListener('playing', () => still.replaceWith(film), { once: true });
+    film.src = still.dataset.loop;
+    film.play().catch(() => {});
+    new MutationObserver(() => pitch.inert ? film.pause() : film.play().catch(() => {})).observe(pitch, { attributes: true, attributeFilter: ['inert'] });
+}
 
 function startTickers(nodes) {
     if (reduce || document.hidden || lowEffects) return;
@@ -380,21 +393,30 @@ function requestFigures() {
 function projectCopy(project) {
     const [what, ...facts] = project.detail(figures);
     const links = (project.links ?? [project.link]).map(({ href, text }) => link(`${text} ↗`, href));
-    // On a phone the row under the window is out of sight, so the way to everything else sits beside the button.
-    const all = element('a', { class: 'action only-phone', href: '/monitor' }, 'All projects ↗');
+    // A phone has no row of pictures under the piece, so the way back to all of them sits beside the button.
+    const all = button('', showAll, { class: 'action only-phone' });
+    all.append(element('i', { class: 'grid-mark', 'aria-hidden': 'true' }), `All ${COUNT}`);
     return element('div', { class: 'project-copy' },
-        element('header', { class: 'project-head' }, element('p', { class: 'readout' }, project.type), element('h3', {}, project.title)),
+        element('header', { class: 'project-head' }, element('p', { class: 'readout' }, project.label ?? project.type), element('h3', {}, project.title)),
         element('p', { class: 'project-what' }, what),
         ...facts.map((line, i) => element('p', { class: i ? 'project-fact' : 'project-fact is-lead' }, line)), actions(...links, all));
 }
 function projectCredits(project) {
     if (!project.commissioned) return [];
+    const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, href]) =>
+        element('li', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`))));
+    // On a phone the list opens from one row, so its heading is never half a line at the edge of the window.
+    if (narrowView()) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' }, 'Art I commissioned for the game'), list)];
     return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
-        element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'),
-        element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, href]) =>
-            element('li', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`)))))];
+        element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'), list)];
+}
+// The client sites are their own picture: nine front pages, each one a link.
+function siteGrid(project) {
+    return element('ul', { class: 'site-grid', 'aria-label': 'Client sites' }, ...project.sites.map(({ name, href, art }) =>
+        element('li', {}, element('a', { href, title: name }, element('img', { src: art, alt: name, width: 400, height: 250, decoding: 'async' })))));
 }
 function projectMedia(project) {
+    if (project.sites && !reelPlaying) return siteGrid(project);
     const still = () => element('img', { src: project.art, alt: project.title, decoding: 'async', style: `object-position:${project.at ?? '50% 50%'}` });
     const src = reelPlaying ? project.clip : reduce || lowEffects ? null : project.intro;
     if (!src) return still();
@@ -408,12 +430,36 @@ function projectMedia(project) {
     media.play().catch(giveUp);
     return media;
 }
-const dropPager = () => panel.querySelector('.project-nav')?.remove();
+const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
+/** Every piece with its picture and its name. A row under the window on a computer, the first thing in it on a phone. */
+function picks(kind) {
+    return element('ul', { class: `picks ${kind}`, 'aria-label': 'Every piece' }, ...WORK_PROJECTS.map((project, i) => {
+        const pick = button('', () => selectProject(i, true), { class: 'pick', 'data-piece': i });
+        pick.append(element('img', { src: project.thumb, alt: '', width: 400, height: 250, decoding: 'async' }), element('span', {}, project.short ?? project.title));
+        return element('li', {}, pick);
+    }));
+}
+let overview = false, strip;
+const dropPager = () => { panel.querySelector('.project-nav')?.remove(); strip?.remove(); };
+function showAll() {
+    overview = true;
+    reelPlaying = false;
+    window.clearTimeout(reelTimer);
+    work();
+    scroll.scrollTop = 0;
+    panel.focus({ preventScroll: true });
+}
 function work() {
+    if (overview && narrowView()) {
+        dropPager();
+        body.replaceChildren(picks('is-grid'), actions(link('Everything else, on the Monitor ↗', '/monitor')));
+        schedule();
+        return;
+    }
     const project = WORK_PROJECTS[index];
     requestFigures();
     // The redraw is for reduced motion, where nothing else asks for a frame once the model is in.
-    scene?.feature(project.id).then(schedule).catch((error) => console.warn('The Nin corner did not load', error));
+    scene?.feature(project.id, project.wall).then(schedule).catch((error) => console.warn('The wall beside the work did not load', error));
     window.clearTimeout(reelTimer);
     const details = projectCopy(project);
     const media = projectMedia(project);
@@ -430,10 +476,17 @@ function work() {
     const pager = element('div', { class: 'project-nav' }, prev, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next);
     dropPager();
     $('window-title').after(pager);
+    if (!narrowView()) {
+        strip ??= picks('is-strip system-row');
+        for (const pick of strip.querySelectorAll('.pick')) {
+            if (Number(pick.dataset.piece) === index) pick.setAttribute('aria-current', 'true');
+            else pick.removeAttribute('aria-current');
+        }
+        panel.append(strip);
+    }
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
-            element('div', { class: 'project-screen' }, media, ...(project.clip || reelPlaying ? [play] : [])), details, ...projectCredits(project)),
-        Object.assign(actions(link('Full reel ↗', '/monitor#reel'), link('All projects ↗', '/monitor')), { className: 'actions reel-links' }),
+            element('div', { class: 'project-screen' }, media, ...((project.clip && !project.sites) || reelPlaying ? [play] : [])), details, ...projectCredits(project)),
     );
     schedule();
 }
@@ -442,12 +495,14 @@ function selectProject(target, focus = false, preserveFocus = false) {
     const label = before?.getAttribute('aria-label');
     const keep = preserveFocus && panel.contains(before) && before !== panel;
     index = wrapIndex(target, WORK_PROJECTS.length);
+    overview = false;
     if (tourAt < 0 && !reelPlaying) memory.left('project', WORK_PROJECTS[index].id);
     work();
     scroll.scrollTop = 0;
     if (focus || keep) {
         const control = label && [...panel.querySelectorAll('button')].find((node) => node.getAttribute('aria-label') === label);
-        (control || panel).focus({ preventScroll: true });
+        // The row of pictures is never redrawn, so whoever is on it stays on it.
+        (control || (strip?.contains(before) ? before : panel)).focus({ preventScroll: true });
     }
 }
 function showCrew() {
@@ -543,7 +598,7 @@ function showContact() {
     let when = null;
     const request = element('a', {
         class: 'action comm-request', 'data-wa': 'request-time', target: '_blank', rel: 'noopener',
-    }, channelIcon('whatsapp'), 'Request a time');
+    }, channelIcon('whatsapp'), 'Request a time on WhatsApp');
     const preview = element('p', { class: 'comm-preview', 'aria-live': 'polite' });
     const draft = () => {
         request.href = requestHref(when);
@@ -563,11 +618,11 @@ function showContact() {
     const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME}, or write to `, element('a', { href: `mailto:${EMAIL}` }, EMAIL), '.');
     contact.append(element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
         element('h3', { id: 'comm-title', class: 'sr-only' }, 'Talk to James'),
-        element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build. Toronto time.'),
+        element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build.', element('span', { class: 'only-wide' }, ' Toronto time.')),
         element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
         request,
         element('div', { class: 'comm-direct' },
-            element('a', { class: 'action', href: '/book' }, channelIcon('book'), 'Book a call'),
+            element('a', { class: 'action', href: '/book' }, channelIcon('book'), 'Open calendar'),
             element('a', { class: 'action', href: `mailto:${EMAIL}` }, channelIcon('email'), 'Email')),
         element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
             channel('Résumé', '/cv', 'resume'),
@@ -865,9 +920,12 @@ function hush() {
 const PERCH = [.262, .25], PHONE_PERCH = [.2, .45];
 function chat(line, controls, hold, small = false) {
     const standing = ['home', 'contact', 'style', 'moves'].includes(tab);
-    const narrow = narrowView(), spot = standing && !small && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : PERCH) : null;
+    const narrow = narrowView();
+    // While the first screen is up on a phone he speaks from the bottom edge: the sentence and the pictures stay in view.
+    const under = narrow && tab === 'home' && !small && !pitch.classList.contains('is-away');
+    const spot = standing && !small && !under && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : PERCH) : null;
     if (spot) scene.rogue.hold(spot);
-    say(line, controls, { spot, hold, small, high: tab === 'home' && !small });
+    say(line, controls, { spot, hold, small, high: tab === 'home' && !small && !under });
 }
 // Where he hovers when something on the page has his attention: beside it, never on top of it.
 function visit(node, options) {
@@ -902,7 +960,7 @@ function welcomeBack() {
         hush();
         if (kind === 'tour') tour(0);
         else if (kind === 'game') playHere(id);
-        else if (kind === 'project') { index = WORK_PROJECTS.findIndex((project) => project.id === id); go('work', { event, focus: true }); }
+        else if (kind === 'project') openProject(id, event);
         else go(id, { event, focus: true });
     }), button('Just looking', hush)], 16000);
 }
@@ -1000,7 +1058,11 @@ function panelVisible(id) {
 // A window that holds more than it shows fades at its lower edge until you reach the end.
 const markMore = () => scroll.classList.toggle('has-more', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 14);
 scroll.addEventListener('scroll', markMore, { passive: true });
-const sizes = new ResizeObserver(markMore);
+const FITTED = ['contact', 'crew', 'build'];
+const sizes = new ResizeObserver(([{ target }]) => {
+    markMore();
+    if (target !== scroll && windowTo && narrowView() && FITTED.includes(tab)) { resizeWindow(); schedule(); }
+});
 for (const node of [scroll, body, contact]) sizes.observe(node);
 
 function showPanel(reopen = false) {
@@ -1033,8 +1095,10 @@ function go(id, options = {}) {
     });
 }
 
-function activateTab(id, { historyMode = 'push', touring = false, force = false, event, focus = false } = {}) {
+function activateTab(id, { historyMode = 'push', touring = false, force = false, event, focus = false, piece = false } = {}) {
     focusWindow = focus;
+    // A phone shows all nine first. Asked for one piece, or on the tour, it goes straight to it.
+    if (id === 'work' && (id !== tab || force)) overview = !piece && !touring;
     if (id === 'home' && event) openHome(event);
     showCharacterMenu(false);
     if (!touring && tourAt >= 0) leaveTour();
@@ -1232,6 +1296,15 @@ function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     const headerBottom = narrow ? $('cf').getBoundingClientRect().bottom : 0;
     windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136));
+    // On a phone these three are exactly as tall as what they hold, so nothing is cut at the lower edge.
+    if (narrow && FITTED.includes(tab) && !panel.hidden) {
+        const top = windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);
+        const tall = held ? held.offsetTop + held.offsetHeight + parseFloat(getComputedStyle(scroll).paddingBottom) + 4 : 0;
+        if (tall) {
+            windowTo[3] = Math.min(tall, tabBar.getBoundingClientRect().top - 14 - top);
+            windowTo[1] = top + windowTo[3] / 2;
+        }
+    }
     if (narrow && tab === 'home' && !homeDetail.hidden) {
         const originalHeight = windowTo[3];
         windowTo[3] = Math.min(originalHeight, 204);
@@ -1379,6 +1452,7 @@ async function start() {
     ready = true;
     if (tab === 'home') home();
     schedule();
+    rollFilm();
     let met = null;
     try { met = localStorage.getItem('gate-rogue'); } catch { /* Offer it again next time. */ }
     // Once the walk-in has landed and everyone is standing. The tour offer is for a first visit only.

@@ -85,17 +85,14 @@
       "stars": 0,
       "forks": 0,
       "private": true,
-      "what": "Sports-betting analytics platform built for a paying client and running in production.",
-      "proves": "Live at betmetrics.ca with real users and a paid engagement behind it.",
+      "what": "Sports-betting platform on play credits, built for a paying client.",
+      "proves": "A paid build, March to August 2026, with real accounts and settled bets on play credits.",
       "stack": [
         "Next.js",
         "Convex",
         "TypeScript"
       ],
-      "live": {
-        "label": "OPEN BETMETRICS",
-        "url": "https://betmetrics.ca"
-      },
+      "live": null,
       "code": null
     },
     {

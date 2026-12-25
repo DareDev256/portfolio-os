@@ -65,6 +65,33 @@ describe('Shadow Gate navigation', () => {
     it('places the inspiration art at the throne outside the Work reel', () => {
         expect(WORK_PROJECTS.some(({ art }) => art === INSPIRATION.art)).toBe(false);
         expect(existsSync(`public${INSPIRATION.art}`)).toBe(true);
+    });
+
+    it('has a picture for every piece, and hangs only files that exist', () => {
+        for (const { id, thumb, wall } of WORK_PROJECTS) {
+            expect(existsSync(`public${thumb}`), thumb).toBe(true);
+            if (wall?.poster) expect(existsSync(`public${wall.poster}`), wall.poster).toBe(true);
+            if (wall?.figure) expect(existsSync(`public/assets/studio/ships/${wall.figure}.gltf`), wall.figure).toBe(true);
+            // Nin brings Rogue; every other piece says what belongs beside it.
+            expect(!!wall, id).toBe(id !== 'g-wiki');
+        }
+        const page = readFileSync('gate/index.html', 'utf8');
+        const first = [...page.matchAll(/data-project="([^"]+)"><i class="shot"><img src="([^"]+)"/g)];
+        expect(first.map(([, id]) => id)).toEqual(['films', 'g-fcp', 'g-wiki', 'manyroads']);
+        for (const [, id, src] of first) expect(src).toBe(WORK_PROJECTS.find((project) => project.id === id).thumb);
+        expect(existsSync(`public${page.match(/data-loop="([^"]+)"/)[1]}`)).toBe(true);
+    });
+
+    it('links the nine client pictures to real client sites, and counts the ones that answered', () => {
+        const list = JSON.parse(readFileSync('data/client-sites.json', 'utf8'));
+        const known = (Array.isArray(list) ? list : list.sites).map(({ url }) => url);
+        const { sites, detail } = WORK_PROJECTS.find(({ id }) => id === 'sites');
+        expect(sites).toHaveLength(9);
+        for (const { href, art } of sites) {
+            expect(known).toContain(href);
+            expect(existsSync(`public${art}`), art).toBe(true);
+        }
+        expect(detail({ figures: { clientSites: 16, clientSitesUp: 15 } })[0]).toMatch(/^15 sites live/);
         expect(INSPIRATION.line).toBe('One mind, many bodies.');
     });
 

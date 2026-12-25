@@ -70,13 +70,12 @@ const STATE_COLORS = {
 
 // Recent project highlights — shown when Passion is offline or as context
 const PROJECT_HIGHLIGHTS = [
-  "Just shipped BetMetrics.ca — a multi-sport analytics platform with live odds across 7 sports",
-  "Building AR gesture interfaces with hand tracking — pinch to click, swipe to navigate",
-  "Designed 20+ industry demo sites for the web design portfolio",
-  "Integrated Hevy's fitness API into the Passion dashboard for workout tracking",
-  "Built a lead generation pipeline with Playwright that scraped 2,400+ Toronto businesses",
-  "Launched custom sites for Edson Legal, MustHaveFrenchies, and The Syren Effect",
-  "Working on an autonomous AI agent framework — 92 modules running 24/7",
+  "fcp-mcp-server lets an AI edit in Final Cut Pro, and it is open source",
+  "Bodies In Boxes is a browser game for a Savv4x song: the song is the level",
+  "Many Roads is a roguelite set in Toronto, free to play in the browser",
+  "RawBOT keeps the Nin Online wiki up to date",
+  "COLD OPEN builds artist sites as named worlds, and prints no number without a source",
+  "Client sites include Edson Legal, KMoney, 100BandPlan and Street Bud",
 ];
 
 function getRandomHighlight() {

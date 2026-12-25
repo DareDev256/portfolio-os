@@ -123,7 +123,21 @@ function save() {
 }
 
 // ── Notification ─────────────────────────────────────────────────────
+// A window on a phone fills the screen, and a trophy over it hides the button someone is reaching for.
+// It waits until the window is closed; only the newest one is kept.
+let waiting = null, waitTimer = 0;
+const inTheWay = () => matchMedia('(max-width: 600px)').matches && !!document.querySelector('.window:not(.minimized, .closing)');
+function whenThereIsRoom(achievement) {
+    waiting = achievement;
+    clearInterval(waitTimer);
+    waitTimer = setInterval(() => {
+        if (inTheWay()) return;
+        clearInterval(waitTimer);
+        showUnlockPopup(waiting);
+    }, 900);
+}
 function showUnlockPopup(achievement) {
+    if (inTheWay()) return whenThereIsRoom(achievement);
     // Remove any existing popup first
     document.querySelector('.achievement-popup')?.remove();
 

@@ -1,128 +1,54 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Page not found | jamesdare.com</title>
-    <meta name="robots" content="noindex" />
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon-system.svg" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400;700&family=Saira:wdth,wght@50..125,100..900&display=swap" rel="stylesheet" />
-
-    <style>
-        :root {
-            --sys-ground: #04080f;
-            --sys-cyan: #6fd3ff;
-            --sys-gold: #ffd76a;
-            --sys-text: #d9f2ff;
-            --sys-muted: #7fa8c9;
-            --sys-hair: rgba(90, 190, 255, 0.22);
-            --sys-display: 'Saira', 'Barlow Condensed', 'Arial Narrow', sans-serif;
-            --sys-prose: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            --sys-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-        }
-
-        * { box-sizing: border-box; }
-
-        html, body {
-            height: 100%;
-        }
-
-        body {
-            margin: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            background: var(--sys-ground);
-            color: var(--sys-text);
-            font-family: var(--sys-prose);
-            padding: 24px;
-        }
-
-        .nf {
-            max-width: 560px;
-            width: 100%;
-            text-align: center;
-        }
-
-        .nf-code {
-            font-family: var(--sys-mono);
-            font-size: 13px;
-            letter-spacing: 0.18em;
-            color: var(--sys-cyan);
-            text-transform: uppercase;
-            margin: 0 0 18px;
-        }
-
-        .nf-title {
-            font-family: var(--sys-display);
-            font-variation-settings: 'wdth' 100, 'wght' 600;
-            font-size: clamp(48px, 12vw, 96px);
-            line-height: 1;
-            margin: 0 0 20px;
-            color: #fff;
-        }
-
-        .nf-copy {
-            font-size: 16px;
-            line-height: 1.5;
-            color: var(--sys-muted);
-            margin: 0 0 36px;
-        }
-
-        .nf-actions {
-            display: flex;
-            gap: 14px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .nf-btn {
-            font-family: var(--sys-mono);
-            font-size: 12px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            text-decoration: none;
-            padding: 13px 24px;
-            border: 1px solid var(--sys-hair);
-            color: var(--sys-text);
-            transition: border-color 0.2s ease, color 0.2s ease;
-        }
-
-        .nf-btn:hover,
-        .nf-btn:focus-visible {
-            border-color: var(--sys-cyan);
-            color: var(--sys-cyan);
-        }
-
-        .nf-btn.primary {
-            border-color: var(--sys-gold);
-            color: var(--sys-gold);
-        }
-
-        .nf-btn.primary:hover,
-        .nf-btn.primary:focus-visible {
-            background: var(--sys-gold);
-            color: var(--sys-ground);
-        }
-    </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Page not found | jamesdare.com</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon-system.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+<style>
+  /* The same room as the front page: black, the name plate, violet buttons, and the crew still there. */
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:#eef0ff;font:500 17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+  a:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
+  .top{width:100%;max-width:1080px;margin:0 auto;padding:28px 24px 0}
+  .top a{display:block;width:max-content}
+  .top img{display:block;width:158px;height:auto}
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:44px;align-items:center;width:100%;max-width:1080px;margin:0 auto;padding:24px}
+  h1{margin:0 0 14px;font:850 clamp(38px,5.4vw,64px)/1.02 Archivo,sans-serif;text-wrap:balance}
+  p{margin:0 0 26px;max-width:42ch;color:#d3c6e6}
+  nav{display:flex;flex-wrap:wrap;gap:8px}
+  nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid #9868d4;background:#140d20;color:#f6efff;font:800 16px/1 Archivo,sans-serif;text-decoration:none}
+  nav a:hover{background:#2a1846}
+  nav .is-main{background:#6f2dbd;border-color:#a56bea}
+  nav .is-main:hover{background:#8239d8}
+  figure{margin:0}
+  figure img{display:block;width:100%;height:auto}
+  @media (max-width:760px){
+    .top{padding:20px 16px 0}
+    .top img{width:132px}
+    main{grid-template-columns:minmax(0,1fr);gap:12px;align-content:space-between;padding:32px 16px 8px}
+    figure img{width:auto;max-width:100%;height:min(46dvh,400px);margin:0 auto}
+  }
+</style>
 </head>
-
 <body>
-    <div class="nf">
-        <p class="nf-code">404 // NOT FOUND</p>
-        <h1 class="nf-title">Dead link.</h1>
-        <p class="nf-copy">That page does not exist on this system. Check the address, or head back to the work.</p>
-        <div class="nf-actions">
-            <a class="nf-btn primary" href="/">BACK HOME</a>
-            <a class="nf-btn" href="/#contact">CONTACT</a>
-            <a class="nf-btn" href="https://wa.me/@JamesOD6" rel="noopener">WHATSAPP</a>
-        </div>
-    </div>
+<header class="top"><a href="/"><img src="/assets/gate/plate.webp" width="526" height="160" alt="James, front page" /></a></header>
+<main>
+  <div>
+    <h1>There is no page here</h1>
+    <p>The address may be old or mistyped. The room is still open.</p>
+    <nav aria-label="Ways back">
+      <a class="is-main" href="/">Back to the room</a>
+      <a href="/#work">See the work</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+  <figure aria-hidden="true"><img src="/assets/gate/james-book.webp" width="620" height="915" alt="" /></figure>
+</main>
 </body>
-
 </html>

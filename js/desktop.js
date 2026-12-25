@@ -2448,7 +2448,7 @@ export const Desktop = {
         const CLIENT_WORK = [
             { name: 'ShopBayHQ', type: 'Auto Shop SaaS, 3D Holo Lot', url: 'https://app.shopbayhq.com', color: '#dc2626', thumb: '/thumbnails/shopbayhq.jpg' },
             { name: 'Edson Legal', type: 'Law Firm', url: 'https://www.edsonlegal.com/', color: '#00f0ff', thumb: '/thumbnails/edsonlegal.jpg' },
-            { name: 'BetMetrics.ca', type: 'Sports Analytics', url: 'https://betmetrics.ca', color: '#ff4444', thumb: '/thumbnails/betmetrics.jpg' },
+            { name: 'BetMetrics', type: 'Sports Analytics', url: '/monitor#betmetrics', color: '#ff4444', thumb: '/thumbnails/betmetrics.jpg' },
             { name: 'NirvanaDeshaun', type: 'Custom Home Builder, Atlanta', url: 'https://nirvanadeshaunbuilds.com', color: '#8aa899', thumb: '/thumbnails/nirvanadeshaun.jpg' },
             { name: 'KMONEY, The Vault', type: 'Drill Artist, WebGL', url: 'https://officialkmoney.com', color: '#1db954', thumb: '/thumbnails/kmoney.jpg' },
             { name: '100BandPlan, The Blueprint', type: 'Drill Artist', url: 'https://100bandplan.com', color: '#3ba7ff', thumb: '/thumbnails/100bandplan.jpg' },

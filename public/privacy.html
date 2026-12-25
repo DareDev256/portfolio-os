@@ -10,14 +10,16 @@
 <link rel="icon" type="image/svg+xml" href="/assets/favicon-system.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
-  :root{--bg:#08090c;--fg:#e8ecf4;--dim:#9aa3b5;--accent:#35e0ff;--line:#1a1e28}
+  :root{color-scheme:dark;--bg:#000;--fg:#eef0ff;--dim:#b9aecb;--accent:#c7a2ff;--line:#3a2659}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,sans-serif;padding:56px 20px}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;padding:28px 20px 56px}
+  .plate{display:block;width:max-content;margin:0 0 40px}
+  .plate img{display:block;width:132px;height:auto}
   main{max-width:680px;margin:0 auto}
-  h1{font:700 13px/1 "JetBrains Mono",monospace;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin:0 0 28px}
-  h2{font-size:17px;margin:34px 0 8px}
+  h1{font:850 44px/1.05 Archivo,sans-serif;margin:0 0 22px}
+  h2{font:800 20px/1.25 Archivo,sans-serif;margin:34px 0 8px}
   p,li{color:var(--fg)} .dim{color:var(--dim);font-size:13px}
   a{color:var(--accent)} ul{padding-left:20px}
   footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
@@ -25,6 +27,7 @@
 </head>
 <body>
 <main>
+  <a class="plate" href="/"><img src="/assets/gate/plate.webp" width="526" height="160" alt="James, front page" /></a>
   <h1>Privacy</h1>
   <p>This site is operated by James Olusoga, a software engineer in Toronto, Ontario, Canada. It exists to show work and to let you get in touch. It collects as little as it can and sells nothing.</p>
 

@@ -50,6 +50,7 @@ export function createScene(canvas, reduce, walkIn) {
         spirit.setTheme(gray);
         stage.work?.setTheme(gray);
         stage.work?.shrine?.setTheme(gray);
+        stage.work?.toys?.setTheme(gray);
         stage.computer?.setTheme(gray);
         stage.photo?.setTheme(gray);
     }
@@ -342,7 +343,8 @@ export function createScene(canvas, reduce, walkIn) {
         const open = computerBlend.value;
         knightSlot.visible = !!knight;
         if (phone) at(knightSlot, .77, .90, .1, .40);
-        else at(knightSlot, .925 - .70 * open, .865 + .125 * open, .12, .74 + .34 * open);
+        // He gets smaller as the screen opens: he watches from under its edge and never stands over what is on it.
+        else at(knightSlot, .925 - .705 * open, .865 + .125 * open, .12, .74 - .22 * open);
         keyboard.root.visible = false;
         if (!knight) return;
         knight.begin();
@@ -520,11 +522,21 @@ export function createScene(canvas, reduce, walkIn) {
         }
     }
 
-    // The statue loads the first time Nin is opened, never before.
-    async function feature(id) {
+    // Each piece brings its own thing to the wall, and each is fetched the first time it is opened, never before.
+    async function feature(id, wall) {
         featured = id;
-        if (id !== 'g-wiki') return;
         await prepare('work');
+        if (id !== 'g-wiki') {
+            if (wall?.figure) await once('toys', async () => {
+                const { makeToys } = await import('./toys.js');
+                const toys = makeToys(T, models, { reduce });
+                toys.setTheme(gray);
+                stage.work.setToys(toys);
+            });
+            // Another piece may have been opened while this one was loading.
+            if (featured === id) await stage.work.choose(wall);
+            return;
+        }
         await once('shrine', async () => {
             const { makeShrine } = await import('./shrine.js');
             const shrine = await makeShrine(T, models, { reduce });
@@ -548,9 +560,10 @@ export function createScene(canvas, reduce, walkIn) {
         const shrine = stage.work?.shrine;
         if (!shrine?.offered || !stage.work.root.visible || Math.abs(travel.value - DESTINATION.work) > .03) return null;
         // Under the plinth on a computer, beside it on a phone, where the window is right below.
-        shrinePoint.set(phone ? -.92 : 0, phone ? .18 : -.12, .3);
+        shrinePoint.set(phone ? -.46 : 0, phone ? .18 : -.12, .3);
         shrine.root.localToWorld(shrinePoint).project(camera);
-        return { x: width * (.5 + shrinePoint.x * .5), y: height * (.5 - shrinePoint.y * .5) };
+        // The tag is a fixed 96px and he is not, so beside him it is placed from his edge, not from his middle.
+        return { x: width * (.5 + shrinePoint.x * .5) - (phone ? 56 : 0), y: height * (.5 - shrinePoint.y * .5) };
     }
     const swapRogue = () => !!stage.work?.shrine?.swap(lastT);
 
@@ -844,6 +857,7 @@ export function createScene(canvas, reduce, walkIn) {
             shrine.update(time, dt);
             stage.work.hang(shrine.plaque());
         }
+        if (stage.work?.root.visible) stage.work.update(time, dt, reduce);
         if (stage.computer?.root.visible && !reduce) {
             const { figure } = stage.computer;
             figure.pose('wall');

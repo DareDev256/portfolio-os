@@ -40,6 +40,9 @@ main .bk :is(button,input,textarea,.wa){border-radius:2px;min-height:44px}
 main .bk .days{flex-wrap:wrap;overflow:visible}
 main .bk button[aria-pressed=true]{background:#c49bff;border-color:#c49bff;color:#12091f}
 main .bk .tz{font-size:14px}
+main .bk .times button{white-space:nowrap}
+.mail{margin:14px 0 0;color:#cfc3e4}
+.mail a{color:#eef0ff;text-underline-offset:3px}
 /* The voice button floats in the corner on a computer. On a phone it would sit on the form, so it gets its own
    place under it: a transform makes this box the frame for the widget's fixed layer. */
 .voice p{display:none}
@@ -49,6 +52,11 @@ main .bk .tz{font-size:14px}
   .voice elevenlabs-convai{display:block;position:absolute;inset:0}
   .top{padding:20px 16px 0}
   .plate{font-size:40px}
+  .back{flex:none;white-space:nowrap}
+  /* Even columns: eleven days in four short rows, so the form is one thumb away. */
+  main .bk .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0}
+  main .bk .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  main .bk :is(.days,.times) button{padding:0 2px;font-size:14px}
   main{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 16px 6px}
   .figure{display:none}
   main .bk[data-theme=dark]{padding:20px 16px}
@@ -64,6 +72,7 @@ main .bk .tz{font-size:14px}
   <div>
     <h1 class="sr-only">Book a 15-minute call with James</h1>
     <div data-book-intro data-site="jamesdare" data-theme="dark"></div>
+    <p class="mail">Rather write? <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a></p>
   </div>
   <figure class="figure" aria-hidden="true"><img src="/assets/gate/james-book.webp" width="620" height="915" alt=""></figure>
 </main>
