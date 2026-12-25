@@ -55,7 +55,7 @@ export function makeModels(T) {
             shader.fragmentShader = 'uniform float gateRim;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
                 float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
-                float side = .16 + .84 * smoothstep(-.3, .85, -normalize(vNormal).x);
+                float side = .32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x);
                 gl_FragColor.rgb += rim * side * vec3(.69, .17, 1.) * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
@@ -184,7 +184,7 @@ export function makeModels(T) {
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
         const reveal = { value: 1, floor: { value: -100 } }, energy = { value: 0 };
-        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .62 : hooding ? .5 : .43, energy, ...(hooding ? { line: '#7a35d6', width: .006 } : {}) });
+        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .80 : hooding ? .64 : .58, energy, ...(hooding ? { line: '#7a35d6', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
             for (const [bone, q, p] of rest) {

@@ -41,6 +41,9 @@ main .bk .days{flex-wrap:wrap;overflow:visible}
 main .bk button[aria-pressed=true]{background:#c49bff;border-color:#c49bff;color:#12091f}
 main .bk .tz{font-size:14px}
 main .bk .times button{white-space:nowrap}
+main .bk .more{border-style:dashed;color:#d9c4ff}
+/* The widget ships white. These are the names of its own colours, set from outside. */
+elevenlabs-convai{--el-base:#0d0916;--el-base-hover:#191129;--el-base-active:#241838;--el-base-border:#51397c;--el-base-subtle:#cfc3e4;--el-base-primary:#f6efff;--el-accent:#6f2dbd;--el-accent-hover:#8140d0;--el-accent-active:#5a2399;--el-accent-border:#8d58d4;--el-accent-subtle:#3a2659;--el-accent-primary:#fff;--el-button-radius:3px;--el-input-radius:3px;--el-bubble-radius:6px}
 .mail{margin:14px 0 0;color:#cfc3e4}
 .mail a{color:#eef0ff;text-underline-offset:3px}
 /* The voice button floats in the corner on a computer. On a phone it would sit on the form, so it gets its own
@@ -53,7 +56,7 @@ main .bk .times button{white-space:nowrap}
   .top{padding:20px 16px 0}
   .plate{font-size:40px}
   .back{flex:none;white-space:nowrap}
-  /* Even columns: eleven days in four short rows, so the form is one thumb away. */
+  /* Even columns: five days and "More dates" in two short rows, so the form is one thumb away. */
   main .bk .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0}
   main .bk .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   main .bk :is(.days,.times) button{padding:0 2px;font-size:14px}
@@ -71,7 +74,7 @@ main .bk .times button{white-space:nowrap}
 <main>
   <div>
     <h1 class="sr-only">Book a 15-minute call with James</h1>
-    <div data-book-intro data-site="jamesdare" data-theme="dark"></div>
+    <div data-book-intro data-site="jamesdare" data-theme="dark" data-days="5"></div>
     <p class="mail">Rather write? <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a></p>
   </div>
   <figure class="figure" aria-hidden="true"><img src="/assets/gate/james-book.webp" width="620" height="915" alt=""></figure>

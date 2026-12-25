@@ -32,7 +32,7 @@ const json = (url) => fetch(url).then((res) => res.ok ? res.json() : null).catch
 let tab = tabId(location.hash), index = 0, ready = false, scene, figures, rows = [];
 let revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
 let tourAt = -1, tourTimer = 0, tourPaused = false, room = null, roomReady = false;
-let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo;
+let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo, dockTop = innerHeight;
 let pendingTab, windowNeedsOpen = false, focusWindow = false;
 let computerMode, osFrame, osTimeout, computerAnchor, osGuide, osWants = null, osPlaying = false;
 // jamesdare.com/#play is the link to send: the computer opens with the Arcade up.
@@ -403,10 +403,13 @@ function projectCopy(project) {
 }
 function projectCredits(project) {
     if (!project.commissioned) return [];
-    const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, href]) =>
-        element('li', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`))));
+    const drawn = (art) => element('img', { class: 'credit-art', src: art, alt: '', width: 208, height: 208, decoding: 'async' });
+    const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, { href, art } = {}]) =>
+        element('li', art ? { class: 'has-art' } : {}, ...(art ? [drawn(art)] : []),
+            element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`)))));
     // On a phone the list opens from one row, so its heading is never half a line at the edge of the window.
-    if (narrowView()) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' }, 'Art I commissioned for the game'), list)];
+    if (narrowView()) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
+        ...project.commissioned.flatMap(([, , { art } = {}]) => (art ? [drawn(art)] : [])), 'Art I commissioned for the game'), list)];
     return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
         element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'), list)];
 }
@@ -417,11 +420,12 @@ function siteGrid(project) {
 }
 function projectMedia(project) {
     if (project.sites && !reelPlaying) return siteGrid(project);
-    const still = () => element('img', { src: project.art, alt: project.title, decoding: 'async', style: `object-position:${project.at ?? '50% 50%'}` });
+    const at = (narrowView() && innerHeight > 700 && project.tallAt) || project.at || '50% 50%';
+    const still = () => element('img', { src: project.art, alt: project.title, decoding: 'async', style: `object-position:${at}` });
     const src = reelPlaying ? project.clip : reduce || lowEffects ? null : project.intro;
     if (!src) return still();
     // An intro plays once and holds its last frame. No poster on it: that would show the ending first.
-    const media = element('video', { playsinline: '', muted: '', style: `object-position:${project.at ?? '50% 50%'}`,
+    const media = element('video', { playsinline: '', muted: '', style: `object-position:${at}`,
         'aria-label': `${project.title} project clip`, ...(reelPlaying ? { poster: project.art } : {}) });
     media.muted = true;
     media.src = src;
@@ -895,7 +899,8 @@ function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Ro
     const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : scene?.rogue.marker();
     if (small && at) {
         says.style.left = `${Math.round(at.x + at.r + 12)}px`;
-        says.style.top = `${Math.round(at.y - says.offsetHeight / 2)}px`;
+        // The buttons stay level with him; the line goes above them, clear of the hood below.
+        says.style.top = `${Math.round(at.y + 22 - says.offsetHeight)}px`;
     } else if (narrowView() || !at) says.style.left = says.style.top = '';
     else {
         const { offsetWidth: w, offsetHeight: h } = says, gap = at.r + 22;
@@ -954,8 +959,8 @@ function visit(node, options) {
 const greetable = () => !(tab !== 'home' || tourAt >= 0 || homeOpen || free || settings.open || !says.hidden || !scene?.rogue.marker());
 function offerTour() {
     if (!greetable()) return;
-    // On a phone the words on the first screen matter more than his: he only holds out the two buttons.
-    chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000, narrowView());
+    // On a phone the words on the first screen matter more than his: one short line over the two buttons.
+    chat(narrowView() ? ROGUE_LINES.ask : ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000, narrowView());
 }
 function welcomeBack() {
     if (!greetable()) return;
@@ -1300,6 +1305,7 @@ canvas.addEventListener('click', (event) => {
 function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     const headerBottom = narrow ? $('cf').getBoundingClientRect().bottom : 0;
+    dockTop = tabBar.getBoundingClientRect().top;
     windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136));
     // These are exactly as tall as what they hold: nothing is cut at the lower edge, and none stands half empty.
     if (FITTED.includes(tab) && !panel.hidden) {
@@ -1379,7 +1385,9 @@ function frame(ms) {
             node.style.left = `${marker.x.toFixed(1)}px`;
             node.style.top = `${marker.y.toFixed(1)}px`;
         };
-        const anchor = !free && scene.jamesMarker(.19);
+        // Under his shoes, like a name plate, and never on the tab bar.
+        const anchor = !free && scene.jamesMarker(-.02);
+        if (anchor) anchor.y = Math.min(anchor.y, dockTop - 42);
         hint.hidden = !anchor;
         hint.textContent = homeOpen || tab !== 'home' ? 'James' : 'Tap him';
         if (!anchor && !menu.hidden) showCharacterMenu(false);
@@ -1398,6 +1406,11 @@ function frame(ms) {
         castLabelBox.hidden = !names.length;
         castLabels.forEach((label, i) => {
             label.hidden = !names[i];
+            if (!names[i]) return;
+            // Nobody's name leaves the screen, and on a phone Rogue's sits a line lower than his neighbour's.
+            const half = label.offsetWidth / 2 + 5;
+            names[i].x = Math.min(innerWidth - half, Math.max(half, names[i].x));
+            if (narrowView() && CREW_CAST[i].name === 'Rogue') names[i].y += 24;
             place(label, names[i]);
         });
         drawCount++;

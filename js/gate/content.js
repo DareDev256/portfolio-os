@@ -31,15 +31,16 @@ export const running = (data) => data ? [
 /* Nin Online: his role leads, the wiki and its bot are the proof. The title is his pick (James 2026-12-25),
  * and nothing here says the role is new or carries a date: he has paid for and directed art since 2019.
  * Every piece names its artist. Sources: the official History video at 15:26 for the monkey, the public
- * wiki for Keldo, Leno and the boomerang, James and the artist for the rest. */
+ * wiki for Keldo, Leno and the boomerang, James and the artist for the rest. The pictures are the ones the
+ * public wiki already shows. */
 export const NIN = {
     title: 'Creative, Nin Online', type: 'Hitspark', intro: `${wall}nin-logo.mp4`, at: '50% 42%',
     role: 'Creative direction and films for the ninja MMORPG.',
     commissioned: [
-        ['Monkey summon, with another player', 'Zane', 'https://www.youtube.com/watch?v=y9vkEAoVyos&t=926s'],
+        ['Reyha, the boss of the Wooden Boomerang', 'Luu', { art: `${cuts}nin-reyha.webp` }],
+        ['Wooden Boomerang', 'Fuze and Luu', { art: `${cuts}nin-boomerang.webp` }],
+        ['Monkey summon, with another player', 'Zane', { href: 'https://www.youtube.com/watch?v=y9vkEAoVyos&t=926s' }],
         ['Keldo and Leno, two bosses, and their drops', 'Luu and Luhan'],
-        ['Reyha, the boss of the Wooden Boomerang', 'Luu'],
-        ['Wooden Boomerang', 'Fuze and Luu'],
         ['Hanzo Mask', 'Fuze'],
         ['Mai, Cornrows and Double Cornrow hair', 'Fuze'],
     ],
@@ -103,18 +104,21 @@ const SHIP_WHAT = {
     paystub: 'A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.',
 };
 
+// A tall phone shows a wide slice of the picture: this is where the slice sits so it cuts between two lines.
+const SHIP_TALL = { paystub: '50% 65%' };
+
 export const PROJECTS = [
     // The plaque on this wall is for one of these, so the films open the room.
     FILMS,
     fcp,
     // The role leads. The bot's live count stays, under it.
-    { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0]}`] },
+    { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
     bib,
     MANY_ROADS,
     CLIENT_SITES,
     // A real picture of each product. The files beside the 3D figures are their skins, not pictures.
     ...SHIPS.map((ship) => ({
-        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `${cuts}${ship.id}.webp`, at: '50% 0', wall: { figure: ship.id },
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `${cuts}${ship.id}.webp`, at: '50% 0', tallAt: SHIP_TALL[ship.id], wall: { figure: ship.id },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
     {
@@ -190,6 +194,8 @@ export const COMPUTER = [
 // Rogue's lines. He guides the tour and answers when somebody taps him.
 export const ROGUE_LINES = {
     hello: 'That’s James. I’m Rogue. Want the tour?',
+    // On a phone there is room for one short line above the two buttons.
+    ask: 'I’m Rogue. Want the tour?',
     pokes: [
         'Careful. Breaking things is my job.',
         'Tap James. He’s got more in his pockets.',

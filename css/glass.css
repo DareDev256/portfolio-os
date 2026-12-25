@@ -197,6 +197,12 @@
     box-shadow: none;
 }
 
+/* A window that fills a phone has no corners to mark: the bracket read as a stray square. */
+@media (max-width: 768px) {
+    .window.hud-brackets::before,
+    .window.hud-brackets::after { display: none; }
+}
+
 /* --- HUD Technical Markers --- */
 .hud-marker {
     width: 4px;

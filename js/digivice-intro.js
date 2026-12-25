@@ -119,7 +119,9 @@ export const DigiviceIntro = {
     const mobile = isMobile();
     Object.assign(b.style, {
       position: 'absolute',
-      bottom: mobile ? '24px' : '32px',
+      // On a phone the film fills the screen and comes later in the page, so it would paint over this button.
+      zIndex: '2',
+      bottom: mobile ? 'calc(24px + env(safe-area-inset-bottom))' : '32px',
       right: mobile ? '16px' : '32px',
       fontFamily: 'monospace',
       fontSize: '13px',
@@ -127,7 +129,7 @@ export const DigiviceIntro = {
       letterSpacing: '0.15em',
       textTransform: 'uppercase',
       cursor: 'pointer',
-      background: 'none',
+      background: '#020204b8',
       border: '1px solid rgba(230,236,255,0.45)',
       borderRadius: '4px',
       padding: '12px 20px',
@@ -147,7 +149,7 @@ export const DigiviceIntro = {
     const mobile = isMobile();
     const m = document.createElement('div');
     m.textContent = 'JAMES OS';
-    Object.assign(m.style, { position:'absolute',top: mobile ? '16px' : '24px',left: mobile ? '16px' : '24px',fontFamily:'monospace',fontSize:'9px',letterSpacing:'0.4em',textTransform:'uppercase',color:'rgba(0,240,255,0.15)',opacity:'0',transition:'opacity 0.5s' });
+    Object.assign(m.style, { position:'absolute',zIndex:'2',top: mobile ? '16px' : '24px',left: mobile ? '16px' : '24px',fontFamily:'monospace',fontSize:'9px',letterSpacing:'0.4em',textTransform:'uppercase',color:'rgba(0,240,255,0.15)',opacity:'0',transition:'opacity 0.5s' });
     setTimeout(() => { m.style.opacity='1'; }, 500);
     this._overlay.appendChild(m);
   },

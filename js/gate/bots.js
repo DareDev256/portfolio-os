@@ -165,7 +165,7 @@ export function makeBots(T, source, count, height, fade) {
                         gl_FragColor.rgb *= mix(.36, 1., shadow) * mix(1., blink, violet * eyeMask * .72);
                         // On black the eyes lead and the body is a rim: enough of one to see who is standing there.
                         float edge = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.1);
-                        vec3 unlit = gl_FragColor.rgb * .17 + vec3(.190, .075, .330) * edge;
+                        vec3 unlit = gl_FragColor.rgb * .17 + vec3(.275, .110, .470) * edge;
                         gl_FragColor.rgb = mix(mix(unlit, gl_FragColor.rgb * 1.25, violet), gl_FragColor.rgb, gateLit);
                     `);
             };

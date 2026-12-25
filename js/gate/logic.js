@@ -72,7 +72,7 @@ export function frameBudget() {
 export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
     const large = ['work', 'computer'].includes(tab);
-    const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
+    const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'contact' ? .765 : ['style', 'moves'].includes(tab) ? .745 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
         const top = (tab === 'work' ? Math.min(h * .56 - 142, 330) : tab === 'computer' ? h * .244 : 148) + safeTop;
         const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .40 : tab === 'photo' ? .23 : tab === 'work' ? .512 : large ? .43 : .33;

@@ -3,6 +3,7 @@
  * Drop-in for any page:  <div data-book-intro data-site="tdots" data-theme="dark"></div>
  *                        <script src="https://jamesdare.com/booking/widget.js" defer></script>
  * data-site: "jamesdare" (default) | "tdots"  · data-theme: "light" (default) | "dark"
+ * data-days="5": show that many days first, the rest behind "More dates". Without it every day shows.
  *
  * Times come live from /api/slots (James's real calendar, busy-only). If the calendar cannot be read
  * the block says so and offers WhatsApp instead; it never shows a time it has not just confirmed.
@@ -122,7 +123,14 @@
                 go.textContent = `Book ${fmtDay(s)}, ${fmtTime(s)}`; go.disabled = false;
             } } }, fmtTime(s))));
         };
-        [...byDay.keys()].forEach((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false', on: { click: () => showDay(d, b) } }, d); days.append(b); if (!i) setTimeout(() => showDay(d, b)); });
+        const dayButtons = [...byDay.keys()].map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false', on: { click: () => showDay(d, b) } }, d); days.append(b); if (!i) setTimeout(() => showDay(d, b)); return b; });
+        const first = Number(host.dataset.days) || 0;
+        if (first && dayButtons.length > first + 1) {
+            const later = dayButtons.slice(first);
+            later.forEach((b) => { b.hidden = true; });
+            const more = el('button', { type: 'button', class: 'more', on: { click: () => { later.forEach((b) => { b.hidden = false; }); more.remove(); later[0].focus(); } } }, 'More dates');
+            days.append(more);
+        }
         const name = el('input', { name: 'name', placeholder: 'Your name', autocomplete: 'name', required: '' });
         const email = el('input', { name: 'email', type: 'email', placeholder: 'Email (the invite goes here)', autocomplete: 'email', required: '' });
         const note = el('textarea', { name: 'note', rows: '2', placeholder: 'What should James know? (optional)', maxlength: '500' });

@@ -684,7 +684,8 @@ export function createScene(canvas, reduce, walkIn) {
         const strolling = alive && march === 1 && tab === 'home' && !free;
         const out = strolling ? path(clock) : 0;
         const speed = strolling ? (path(clock + .04) - path(clock - .04)) / .08 : 0;
-        const reach = (phone ? -.05 : .46) * direction;
+        // The one on the right walks inwards, behind pi.exe: outwards is where the words are.
+        const reach = phone ? -.05 * direction : i ? -.34 : -.46;
         root.position.x += out * reach;
         root.position.z -= gone * 1.9 * (phone ? .6 : 1);
         cover(shade, out * Math.abs(reach) - gone * 1.9 * (phone ? .6 : 1));

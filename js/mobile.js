@@ -148,35 +148,5 @@ export const Mobile = {
         // For now, just add a mobile-optimized class
         // Future: Could render a completely different mobile UI here
         container.classList.add('mobile-os');
-
-        // Add a mobile notice if needed
-        const notice = document.createElement('div');
-        notice.style.cssText = `
-            position: fixed;
-            bottom: 80px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0, 240, 255, 0.1);
-            border: 1px solid rgba(0, 240, 255, 0.3);
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-size: 11px;
-            color: var(--neon-cyan);
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.3s;
-        `;
-        notice.textContent = 'Mobile-optimized interface active';
-
-        document.body.appendChild(notice);
-
-        // Show notice briefly
-        setTimeout(() => {
-            notice.style.opacity = '1';
-            setTimeout(() => {
-                notice.style.opacity = '0';
-                setTimeout(() => notice.remove(), 300);
-            }, 2000);
-        }, 500);
     },
 };

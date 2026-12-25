@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.100.1
+version: 4.101.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,22 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.101.0 — 2026-12-25 · Fourteen things a stranger tripped over
+
+- **James OS on a phone.** The Skip button for the opening film is on top of the film. The film used to cover it, so a tap did nothing. The "Mobile-optimized" notice and a stray gold square are gone.
+- **First screen on a phone.** Rogue asks his question in words, "Want the tour?", above the two buttons. "Tap him" stands under James's shoes instead of across his legs.
+- **First screen on a computer.** The robot on the right walks behind pi.exe. It used to walk behind the headline and the pictures.
+- **The figures.** James, pi.exe and the robots have a brighter violet edge, so they stand out from the black.
+- **Nin Online.** Reyha and the Wooden Boomerang show their art beside the artist's name, and the whole piece fits one phone screen.
+- **Windows.** Contact, Style and Moves stand clear of pi.exe on a computer.
+- **Small print.** Labels in the room are 11 px or larger. They went down to 8.
+- **Paystub Checker.** On a phone the picture cuts between two lines instead of through one.
+- **Monitor.** The list of client sites links the sites that answered when the figures were read, so a tap always lands. The station still in training shows its own crew member instead of broken colour bars.
+- **Booking.** A phone shows five days and a "More dates" button. The voice button wears the page's colours.
+- **Privacy.** Two things the page left out: what a booking sends and where, and that the voice assistant runs on ElevenLabs, which makes a transcript.
+- **Cold Open.** The counter says one artist site generated, which is what the text under it says.
+- **Fandom Flow.** The revert figure says which edits it covers.
 
 ## 4.100.1 — 2026-12-25 · The wiki page joins the room, and three products show what they do
 

@@ -17,7 +17,7 @@
   },
   {
     "title": "BetMetrics.ca",
-    "description": "Sports betting platform on play credits, with odds through The Odds API, a forum and user accounts. Built for a business owner; 398 registered accounts. Paused since the odds feed key expired.",
+    "description": "Sports betting platform on play credits, with odds through The Odds API, a forum and user accounts. Built for a business owner; 398 registered accounts.",
     "tech": [
       "Next.js 16",
       "React 19",
@@ -29,7 +29,8 @@
       "Fullstack",
       "Web"
     ],
-    "demo": "https://betmetrics.ca",
+    "demo": "/monitor#betmetrics",
+    "demoLabel": "See it on the Monitor",
     "repo": null
   },
   {

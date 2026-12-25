@@ -274,7 +274,12 @@ export function initMonitor(doc = document, win = window) {
                 still.hidden = false;
                 void still.offsetWidth;
                 still.classList.add('drift');
-            } else nosig.hidden = false;
+            } else {
+                nosig.querySelector('.sprite')?.remove();
+                const who = b.querySelector('.sprite');
+                if (who) nosig.prepend(who.cloneNode(true));
+                nosig.hidden = false;
+            }
         }
 
         camLabel(b, 0);
