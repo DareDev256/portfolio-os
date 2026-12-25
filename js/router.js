@@ -65,7 +65,7 @@ export const Router = {
      */
     handleRoute(path) {
         // Normalize path
-        path = path === '' ? '/' : path;
+        path = path === '' || /^\/os\/?$/.test(path) ? '/' : path;
 
         // Find matching route
         const handler = this.routes[path];

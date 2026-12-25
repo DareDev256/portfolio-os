@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.99.0
+version: 4.99.1
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.99.1 — 2026-12-25 · Nothing sits on the words
+
+- **First screen.** Point at a button in the header and Rogue waits beside the row. He used to stop on the headline.
+- **Booking on a phone.** The voice button has its own place under the form. It used to float over the name and email fields.
+- Two console warnings are gone: a dead permissions entry, and James OS not knowing its own address.
 
 ## 4.99.0 — 2026-12-25 · The first screen says what he does, and Rogue stands in the Nin corner
 

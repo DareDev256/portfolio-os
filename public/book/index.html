@@ -40,10 +40,16 @@ main .bk :is(button,input,textarea,.wa){border-radius:2px;min-height:44px}
 main .bk .days{flex-wrap:wrap;overflow:visible}
 main .bk button[aria-pressed=true]{background:#c49bff;border-color:#c49bff;color:#12091f}
 main .bk .tz{font-size:14px}
+/* The voice button floats in the corner on a computer. On a phone it would sit on the form, so it gets its own
+   place under it: a transform makes this box the frame for the widget's fixed layer. */
+.voice p{display:none}
 @media (max-width:860px){
+  .voice{position:relative;height:116px;margin:0 16px 20px;transform:translateZ(0)}
+  .voice p{display:flex;align-items:center;width:calc(100% - 228px);height:100%;margin:0;font-size:15px}
+  .voice elevenlabs-convai{display:block;position:absolute;inset:0}
   .top{padding:20px 16px 0}
   .plate{font-size:40px}
-  main{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 16px 130px}
+  main{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 16px 6px}
   .figure{display:none}
   main .bk[data-theme=dark]{padding:20px 16px}
 }
@@ -64,7 +70,8 @@ main .bk .tz{font-size:14px}
 <script src="/booking/widget.js" defer></script>
 
     <!-- Voice assistant (ElevenLabs web agent, persona: jamesdare). Books the same live 15-min slots as the booking block. -->
-    <elevenlabs-convai agent-id="agent_8001m4e12p1dfz5rx4w7tr06a1xw" variant="compact" action-text="Talk to my assistant" start-call-text="Start talking" end-call-text="End"></elevenlabs-convai>
+    <div class="voice"><p>Or talk to the assistant.</p>
+    <elevenlabs-convai agent-id="agent_8001m4e12p1dfz5rx4w7tr06a1xw" variant="compact" action-text="Talk to my assistant" start-call-text="Start talking" end-call-text="End"></elevenlabs-convai></div>
     <script src="https://unpkg.com/@elevenlabs/convai-widget-embed@0.18.2/dist/index.js" async type="text/javascript"></script>
 </body>
 </html>

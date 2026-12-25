@@ -875,7 +875,12 @@ function visit(node, options) {
     const frame = node.closest('.gate-window, dialog')?.getBoundingClientRect();
     let x = box.left - away, y = box.top + box.height / 2;
     if (node.closest('#tabs')) { x = box.left + box.width / 2; y = tabBar.getBoundingClientRect().top - away * 1.15; }
-    else if (node.closest('#cf')) { x = box.left + box.width / 2; y = box.bottom + away * 1.4; }
+    else if (node.closest('#cf')) {
+        // On the first screen the sentence starts right under these buttons, so he waits beside the row instead.
+        const row = node.closest('.cf-tools')?.getBoundingClientRect();
+        if (row && tab === 'home' && !pitch.classList.contains('is-away')) { x = row.left - away * 1.5; y = row.top + row.height * (narrowView() ? .3 : 1); }
+        else { x = box.left + box.width / 2; y = box.bottom + away * 1.4; }
+    }
     else if (frame && narrowView()) {
         // No room beside a full-width window, so he perches on its edge.
         x = box.left + box.width * .5;
