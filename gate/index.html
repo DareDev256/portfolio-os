@@ -24,7 +24,7 @@
     <meta property="og:image" content="https://www.jamesdare.com/thumbnails/og-gate.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="James standing in the dark beside a violet system window, with his dog and a robot knight." />
+    <meta property="og:image:alt" content="James with his hood up, his dog, a robot knight and Rogue, next to the words: I build AI tools and games, and I direct music videos." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="I direct agents. James, Software Engineer, Production AI" />
     <meta name="twitter:description" content="Step through the gate. Toronto." />
@@ -53,6 +53,7 @@
     }
     </script>
     <link rel="icon" type="image/svg+xml" href="/assets/mahoraga-wheel.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,10 +64,11 @@
 <body data-tab="home">
     <canvas id="gl" aria-hidden="true"></canvas>
     <div class="cf-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <p class="uc" data-text="SYSTEM // UNDER CONSTRUCTION">SYSTEM // UNDER CONSTRUCTION</p>
+    <p class="uc"><span>System // </span>under construction</p>
     <p class="sr-only">James is a software engineer in Toronto building production AI, open to roles. <a href="/monitor">All projects</a>, <a href="/os">James OS</a>, <a href="/cv">Résumé</a>, <a href="/book">Book a call</a>.</p>
     <header id="cf">
         <h1 class="cf-tag">Character file · No.02<b>James</b></h1>
+        <p class="cf-role"><span>Software engineer,</span> <span>video director.</span> <span>Toronto</span></p>
         <div class="cf-tools">
             <button id="gate-theme" type="button" aria-pressed="false"><span aria-hidden="true">◐</span> Theme</button>
             <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet">Settings</button>
@@ -75,6 +77,17 @@
         </div>
     </header>
     <main aria-label="Shadow Gate">
+        <!-- What he makes and the way in, painted before the room loads. It gives way to the Home window.
+             The figures come from /data/figures.json: nothing is typed here. -->
+        <section id="pitch" aria-label="What James makes">
+            <p class="pitch-line">I build AI tools and games, and I direct music videos.</p>
+            <ul class="pitch-proof">
+                <li><a href="#work" data-project="films"><b>Music videos</b><span data-proof="films"></span></a></li>
+                <li><a href="#work" data-project="g-fcp"><b>AI editing for Final Cut Pro</b><span data-proof="g-fcp"></span></a></li>
+                <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative</span></a></li>
+            </ul>
+            <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a></p>
+        </section>
         <section class="gate-window system-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">
                 <header class="window-title">
@@ -108,6 +121,7 @@
         </section>
         <p id="roam-hint" hidden>Drag or use ← →</p>
         <button id="throne-entry" class="james-hint" type="button" hidden>On Set ↗</button>
+        <button id="rogue-swap" class="james-hint" type="button" aria-label="Tap Rogue: he swaps places with a log" hidden>Tap Rogue</button>
         <div id="crew-names" hidden></div>
         <section id="roof" aria-label="Passion’s rooftop" hidden></section>
         <section id="computer-view" aria-label="James OS" hidden>
@@ -129,7 +143,28 @@
         </header>
         <div class="settings-options"></div>
     </dialog>
-    <noscript><p class="noscript">JavaScript is required for the gate. <a href="/monitor">Open the Monitor</a>.</p></noscript>
+    <!-- The same work in plain text, for readers and search tools that do not run the room.
+         tests/shadow-gate.test.js fails when a project on the Work tab is missing here. -->
+    <noscript>
+        <style>#pitch { display: none; }</style>
+        <div class="noscript">
+            <p>James is a software engineer and video director in Toronto. He builds production AI, and he has directed music videos for over ten years. This page is a 3D room, so it needs JavaScript. The work is here in plain text.</p>
+            <h2>Work</h2>
+            <ul>
+                <li><a href="/monitor#reel">Music videos</a>: directed for Masicka, Casper TNG, King Louie and Street Bud.</li>
+                <li><a href="https://github.com/DareDev256/fcp-mcp-server">AI editing for Final Cut Pro</a>: fcp-mcp-server, the open source tool that lets an AI edit in Final Cut Pro.</li>
+                <li><a href="/fandom-flow">Creative, Nin Online</a>: creative direction and films for the ninja MMORPG, with Hitspark. He also runs its wiki.</li>
+                <li><a href="https://savv4x.com/play?ref=portfolio">Bodies In Boxes</a>: a game for a Savv4x song. The video plays on top and the song is the level.</li>
+                <li><a href="https://playmanyroads.com">Many Roads</a>: a Battle Network style roguelite in real Toronto, in free alpha.</li>
+                <li><a href="/monitor#sites">Client sites</a>: designed, built and launched end to end for artists and businesses.</li>
+                <li><a href="https://onelesson.jamesdare.com">One Lesson</a>: teach one home robot a skill and the whole fleet gets it. The robots are simulated.</li>
+                <li><a href="https://ontariopaystubchecker.ca">Ontario Paystub Checker</a>: a free check of a paystub against Ontario’s Employment Standards Act.</li>
+                <li><a href="https://stagecheck.app">StageCheck</a>: GO or NO-GO before you walk on stage, with free guides for demo day.</li>
+            </ul>
+            <h2>Contact</h2>
+            <p><a href="/book">Book a 15-minute call</a>, <a href="https://wa.me/@JamesOD6">message on WhatsApp</a>, or write to <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a>. <a href="/cv">Résumé</a>. <a href="/monitor">Every project with its numbers</a>.</p>
+        </div>
+    </noscript>
     <script type="module" src="/js/gate/index.js"></script>
 </body>
 </html>

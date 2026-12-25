@@ -23,9 +23,9 @@ export const SkillsUniverse = {
     config: {
         friction: 0.90,
         springStiffness: 0.04,
-        springLength: 150,
-        repulsion: 1500,
-        nodeRadius: 25,
+        springLength: 128,
+        repulsion: 2900,
+        nodeRadius: 13,
         colors: {
             frontend: '#00f0ff', // Cyan
             backend: '#aa00ff',  // Purple
@@ -38,7 +38,7 @@ export const SkillsUniverse = {
     // Raw Data
     skillData: [
         // CORE
-        { id: 'core', label: 'FULL STACK', type: 'core', x: 0, y: 0, r: 40 },
+        { id: 'core', label: 'FULL STACK', type: 'core', x: 0, y: 0, r: 46 },
 
         // FRONTEND
         { id: 'react', label: 'React', type: 'frontend' },
@@ -131,8 +131,9 @@ export const SkillsUniverse = {
         this.isRunning = true;
         this.loop();
 
-        // Initial Layout Burst
+        // Spread out before the first frame a visitor sees, so no two names start on top of each other.
         this.burst();
+        for (let i = 0; i < 260; i++) this.update();
     },
 
     stop() {
@@ -289,8 +290,27 @@ export const SkillsUniverse = {
             node.vx *= cfg.friction;
             node.vy *= cfg.friction;
 
-            // Wall Bounce (optional, currently soft bounds via gravity)
+            // A name is wider than its dot, so the walls leave room for it.
+            node.x = Math.max(56, Math.min(this.width - 56, node.x));
+            node.y = Math.max(26, Math.min(this.height - 40, node.y));
         });
+
+        // 4. Every name keeps its own patch of space (a label is about 90 wide, a dot and its label about 46 tall).
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const a = nodes[i], b = nodes[j];
+                const core = a.id === 'core' || b.id === 'core';
+                const wide = core ? 100 : 94, tall = core ? 78 : 48;
+                const dx = b.x - a.x, dy = b.y - a.y;
+                const overX = wide - Math.abs(dx), overY = tall - Math.abs(dy);
+                if (overX <= 0 || overY <= 0) continue;
+                const still = (n) => n.id === 'core' || n === this.draggedNode;
+                const share = still(a) || still(b) ? 0.3 : 0.15;
+                const [px, py] = overX / wide < overY / tall ? [Math.sign(dx || 1) * overX * share, 0] : [0, Math.sign(dy || 1) * overY * share];
+                if (!still(a)) { a.x -= px; a.y -= py; }
+                if (!still(b)) { b.x += px; b.y += py; }
+            }
+        }
     },
 
     draw() {
@@ -314,20 +334,28 @@ export const SkillsUniverse = {
             // Node Circle
             ctx.beginPath();
             ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(10, 10, 15, 0.9)'; // Dark center
+            ctx.fillStyle = 'rgba(10, 10, 15, 0.95)'; // Dark centre, tinted
             ctx.fill();
+            ctx.globalAlpha = 0.35;
+            ctx.fillStyle = node.color;
+            ctx.fill();
+            ctx.globalAlpha = 1;
 
             ctx.lineWidth = isHover ? 3 : 2;
             ctx.strokeStyle = node.color;
             ctx.stroke();
 
-            // Text Label
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = node.color;
-            ctx.font = isHover ? 'bold 12px "Courier New"' : '11px "Courier New"';
+            // The name: inside the centre, under every other dot.
+            const inside = node.id === 'core';
+            ctx.font = `${isHover ? 700 : 600} 13px Tomorrow, system-ui, sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(node.label, node.x, node.y);
+            const y = inside ? node.y : node.y + node.radius + 13;
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = 'rgba(4, 4, 12, 0.9)';
+            ctx.strokeText(node.label, node.x, y);
+            ctx.fillStyle = isHover ? '#ffffff' : '#dfe6fb';
+            ctx.fillText(node.label, node.x, y);
         });
     },
 
@@ -348,7 +376,7 @@ export const SkillsUniverse = {
             const n = this.nodes[i];
             const dx = pos.x - n.x;
             const dy = pos.y - n.y;
-            if (dx * dx + dy * dy < n.radius * n.radius) {
+            if (dx * dx + dy * dy < Math.max(22, n.radius) ** 2) {
                 this.draggedNode = n;
                 // n.vx = 0; n.vy = 0;
                 return;
@@ -374,7 +402,7 @@ export const SkillsUniverse = {
             const n = this.nodes[i];
             const dx = pos.x - n.x;
             const dy = pos.y - n.y;
-            if (dx * dx + dy * dy < n.radius * n.radius) {
+            if (dx * dx + dy * dy < Math.max(22, n.radius) ** 2) {
                 this.hoveredNode = n;
                 this.canvas.style.cursor = 'pointer';
                 return;

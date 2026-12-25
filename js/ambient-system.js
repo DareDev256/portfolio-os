@@ -116,6 +116,9 @@ function trackVisit() {
     return visits;
 }
 
+/** A phone or tablet: no keyboard to press, no window to drag. */
+const touch = () => window.matchMedia?.('(pointer: coarse)').matches === true;
+
 /* ── Public API ─────────────────────────────────────────────────── */
 export const AmbientSystem = {
     init() {
@@ -128,14 +131,14 @@ export const AmbientSystem = {
         // Someone who came to play is already where they wanted to be.
         if (!asked(location.search)) setTimeout(() => {
             if (visits === 1) {
-                Notify.info('Welcome to James OS. Press Cmd+K to explore.');
+                Notify.info(touch() ? 'Welcome to James OS. Tap an icon to open it.' : 'Welcome to James OS. Press Cmd+K to explore.');
             } else {
                 Notify.info(`Session #${visits}. Welcome back, operator.`);
             }
         }, 3000);
 
-        // Periodic ambient tips
-        this._tipTimer = setTimeout(() => this._showTip(), 45000);
+        // Periodic ambient tips. They are about keys and dragging, and on a phone they cover the page.
+        if (!touch()) this._tipTimer = setTimeout(() => this._showTip(), 45000);
     },
 
     _tips: [

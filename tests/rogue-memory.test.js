@@ -29,7 +29,7 @@ describe('what Rogue remembers', () => {
     });
     it('tells people who met him before he kept notes what is new', () => {
         const old = makeMemory(shelf({ 'gate-rogue': '1' }), () => T0);
-        expect(greeting(old.back, T0)).toEqual({ line: `You’re back. ${NEWS.line}`, label: 'Play something', to: ['game', 'arcade'] });
+        expect(greeting(old.back, T0)).toEqual({ line: `You’re back. ${NEWS.line}`, label: 'See it', to: ['project', 'g-wiki'] });
     });
     it('offers the last game again', () => {
         const store = shelf();

@@ -6,6 +6,7 @@ import { SHIPS } from '../js/studio/ships.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { RADIUS, headSurface, rowEnd } from '../js/gate/rogue-head.js';
 import { makeFlight } from '../js/gate/flight.js';
+import { beat } from '../js/gate/shrine.js';
 
 describe('Shadow Gate navigation', () => {
     it('shows five tabs and resolves the hidden destinations from old links', () => {
@@ -31,14 +32,34 @@ describe('Shadow Gate navigation', () => {
             .toEqual([1, -1, 0, 0]);
     });
 
-    it('exposes every cleared gate and recent ship with checked-in art and a link', () => {
-        expect(PROJECTS.map((project) => project.id)).toEqual(
-            [...GATES, ...SHIPS, { id: 'gold' }].map((project) => project.id),
-        );
+    it('leads with the films, keeps every cleared gate and recent ship, and links each one', () => {
+        expect(PROJECTS.map((project) => project.id)).toEqual([
+            'films', 'g-fcp', 'g-wiki', 'g-bib', 'manyroads', 'sites', 'onelesson', 'paystub', 'stagecheck', 'gold',
+        ]);
+        for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link, art } of PROJECTS) {
             expect(link.href).toMatch(/^(https:\/\/|\/)/);
             expect(existsSync(`public${art}`), art).toBe(true);
+            // The files in ships/ are wrapped round 3D boxes. Shown flat they read as a broken picture.
+            expect(art).not.toContain('/ships/');
         }
+    });
+
+    it('says the same work in plain text for readers that do not run the room', () => {
+        const plain = readFileSync('gate/index.html', 'utf8').split('<noscript>')[1].split('</noscript>')[0];
+        for (const { title } of WORK_PROJECTS) expect(plain, title).toContain(title);
+    });
+
+    it('words the Nin role as he picked it: no dates, no announcement, nothing unreleased', () => {
+        const nin = WORK_PROJECTS.find(({ id }) => id === 'g-wiki');
+        expect([nin.title, nin.type, nin.role]).toEqual(['Creative, Nin Online', 'Hitspark', 'Creative direction and films for the ninja MMORPG.']);
+        const pages = [JSON.stringify(nin), readFileSync('gate/index.html', 'utf8'), readFileSync('index.html', 'utf8')]
+            .map((text) => text.toLowerCase());
+        for (const text of pages) {
+            for (const secret of ['samurai mask', 'cat summon', 'black hanzo', 'weapon skin', 'dreads', 'tengu', 'full face mask']) expect(text).not.toContain(secret);
+        }
+        expect(pages[0]).not.toMatch(/\b(new|now|just|joined|since|20\d\d)\b/);
+        for (const [item, artist] of nin.commissioned) expect(item && artist, item).toBeTruthy();
     });
 
     it('places the inspiration art at the throne outside the Work reel', () => {
@@ -188,5 +209,33 @@ describe('Rogue', () => {
         flight.want(v(2, .5, .5), { time: 4, hold: 2 });
         flight.release();
         expect(at(4.1)).toEqual(places.perch);
+    });
+});
+
+describe('The Nin corner', () => {
+    it('keeps the plaque up until the smoke covers it, then stands Rogue in front of the star', () => {
+        expect(beat('away', 0)).toEqual({ rogue: 0, star: 0, log: 0, plaque: 1, drop: 0 });
+        expect(beat('arrive', 0)).toMatchObject({ rogue: 0, plaque: 1 });
+        expect(beat('arrive', .4)).toMatchObject({ rogue: 1, plaque: 0 });
+        expect(beat('arrive', 2)).toEqual({ rogue: 1, star: 1, log: 0, plaque: 0, drop: 0 });
+    });
+
+    it('leaves a log where he stood, and never shows both at once', () => {
+        for (let age = 0; age < 1.4; age += .01) {
+            const { rogue, log } = beat('leave', age);
+            expect(rogue && log, age).toBe(0);
+        }
+        expect(beat('leave', .4)).toMatchObject({ rogue: 0, log: 1, plaque: 0 });
+        expect(beat('leave', 1.2)).toMatchObject({ rogue: 0, star: 0, log: 0, plaque: 1 });
+        expect(beat('swap', .4)).toMatchObject({ rogue: 0, star: 1, log: 1, plaque: 0 });
+    });
+});
+
+describe('James OS', () => {
+    it('sharpens a block once it has been revealed', () => {
+        const css = readFileSync('css/portfolio.css', 'utf8');
+        const shown = css.match(/\.scroll-reveal\[data-reveal\]\.scroll-reveal--visible \{([^}]*)\}/)?.[1] ?? '';
+        expect(shown).toContain('filter: none');
+        expect(shown).toContain('opacity: 1');
     });
 });

@@ -3,14 +3,27 @@
 ---
 
 title: Passion OS Changelog
-version: 4.98.2
-last_updated: 2026-12-16
+version: 4.99.0
+last_updated: 2026-12-25
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.99.0 — 2026-12-25 · The first screen says what he does, and Rogue stands in the Nin corner
+
+- **First screen.** One sentence, three pieces of work with live figures and two buttons, painted before the 3D room loads. It gives way to the Home window. The figures come from `figures.json`; nothing is typed.
+- **Nin Online.** The wiki card became the creative role: "Creative, Nin Online (Hitspark)", the real animated logo, the films, and the pieces commissioned for the game with each artist credited. The wiki is a line under it.
+- **Rogue in 3D.** A small figure of Rogue on a stone, in front of the Nin star. Tap him and he swaps himself for a log. The model loads only when Nin is open.
+- **Work.** Picture, role, words, number and buttons fit one phone screen. Every piece has a still. Play shows only where there is a clip. One Lesson, Paystub and StageCheck have real pictures.
+- **Contact and Crew.** Book a call and Email sit under the WhatsApp button. Crew says who they are.
+- **Monitor.** Labels are larger and brighter on every view, dates are only called dates when they are, and Nin leads with the logo.
+- **James OS.** Contact works with real icons. Windows open beside the icons. Trophies and notices no longer cover the close buttons. Skill names no longer overlap. The opening film can be skipped from the first moment.
+- **Booking, privacy, 404, Cold Open.** Booking wears the room's look and shows every day at once. Titles and share pictures match.
+- **Small screens.** Checked at 13 sizes: sideways phones, short phones, tablets, wide desktops, the gray theme and reduced motion.
+- **Docs.** README, DEPLOY and DOCUMENTATION describe the Cloudflare deploy; they still said Vercel and Netlify.
 
 ## 4.98.2 — 2026-12-16 · Games at full speed in Safari
 

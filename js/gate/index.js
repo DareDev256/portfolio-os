@@ -2,11 +2,12 @@ import { openWindow, closeWindow, windowClosing, minimizable } from './window-mo
 import { systemChime } from './chime.js';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
+import { asOfLabel } from '../studio/slates.js';
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_ROLES, ROGUE_LINES, rogueTour } from './content.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_LEAD, CREW_ROLES, EMAIL, ROGUE_LINES, rogueTour, proof, running } from './content.js';
 
 const $ = (id) => document.getElementById(id);
-const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), mute = $('gate-mute'), chime = systemChime();
+const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), rogueSwap = $('rogue-swap'), mute = $('gate-mute'), chime = systemChime();
 const canvas = $('gl'), panel = $('gate-window'), body = $('window-content'), scroll = panel.firstElementChild;
 const tabBar = $('tabs'), contact = $('contact'), roof = $('roof');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -172,7 +173,7 @@ const tabButtons = new Map(TABS.map(([id, title], i) => {
 }));
 
 function activity() {
-    const heading = element('li', { class: 'readout' }, 'Latest activity');
+    const heading = element('li', { class: 'readout' }, 'The crew’s last jobs');
     return rows.length ? element('ul', { class: 'activity' }, heading, ...rows.map(({ at, text }) =>
         element('li', {}, element('span', {}, text), element('time', { datetime: at }, relativeAge(at))))) : null;
 }
@@ -214,13 +215,19 @@ hint.addEventListener('click', tapJames);
 throneEntry.addEventListener('click', (event) => {
     go('on-set', { event, focus: true });
 });
+// The substitution: smoke, a log, and he is standing somewhere else. A low knock, then a bright flick.
+const SMOKE = [[0, 196, 'triangle', .060, .10], [.03, 98, 'sine', .070, .16], [.44, 1174.7, 'sine', .026, .12], [.50, 1760, 'sine', .022, .20]];
+function swapRogue(event) {
+    if (!scene?.swapRogue()) return;
+    chime.play(event, SMOKE);
+    schedule();
+}
+rogueSwap.addEventListener('click', swapRogue);
 addEventListener('click', (event) => {
     if (!menu.hidden && !menu.contains(event.target) && event.target !== hint && event.target !== canvas)
         showCharacterMenu(false);
 });
 
-const detailKeys = ['Role', 'Base', 'Craft'];
-const homeCopy = new Map(HOME);
 const inspiration = button('', (event) => showDetail(event.currentTarget, INSPIRATION.title, `${INSPIRATION.line} ${INSPIRATION.detail}`), {
     id: 'throne-inspiration', class: 'inspiration-frame', hidden: '',
     'aria-controls': homeDetail.id, 'aria-expanded': 'false', 'aria-haspopup': 'dialog',
@@ -293,23 +300,43 @@ addEventListener('click', (event) => {
 });
 
 function home() {
+    requestFigures();
     let updates = body.querySelector('.home-updates');
     if (!updates) {
-        const summary = element('dl', { class: 'home-bio' }, ...HOME.filter(([key]) => !detailKeys.includes(key))
-            .flatMap(([key, value]) => [element('dt', {}, key), element('dd', {}, value)]));
-        const chips = element('div', { class: 'home-chips actions' }, ...detailKeys
-            .map((key) => button(key, (event) => showDetail(event.currentTarget, key, homeCopy.get(key)), {
-                class: 'action system-row', 'aria-controls': 'home-detail', 'aria-expanded': 'false', 'aria-haspopup': 'dialog',
-            })));
         updates = element('div', { class: 'home-updates' });
-        body.replaceChildren(summary, chips, updates);
+        body.replaceChildren(element('dl', { class: 'home-bio' }, ...HOME
+            .flatMap(([key, value]) => [element('dt', {}, key), element('dd', {}, value)])), updates);
     }
-    const feed = activity();
-    updates.replaceChildren(...(feed ? [feed] : []));
+    const live = running(figures).map(([id, name, number]) => {
+        const row = button('', (event) => openProject(id, event), { class: 'action' });
+        row.append(element('b', {}, name), element('span', {}, number));
+        return element('li', {}, row);
+    });
+    updates.replaceChildren(...(live.length ? [element('h3', { class: 'readout' }, `Live, ${asOfLabel(figures.generatedAt)}`), element('ul', { class: 'running' }, ...live)] : []));
     if (!ready) updates.append(message('Opening the gate…'));
     else if (assetError) updates.append(link('Open the Monitor ↗', '/monitor'));
-    if (!panel.hidden) startTickers(updates.querySelectorAll('time'));
 }
+
+// The first screen says what he makes until somebody taps him: then the Home window says it better.
+const pitch = $('pitch');
+function drawPitch() {
+    const show = tab === 'home' && !homeOpen && !free && !room && !computerMode && tourAt < 0
+        && (says.hidden || !narrowView() || says.classList.contains('is-small'));
+    if (pitch.inert !== show) return;
+    pitch.inert = !show;
+    pitch.classList.toggle('is-away', !show);
+}
+function openProject(id, event) {
+    index = Math.max(0, WORK_PROJECTS.findIndex((project) => project.id === id));
+    go('work', { event, focus: true });
+}
+pitch.addEventListener('click', (event) => {
+    const target = event.target.closest('a');
+    if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    if (target.dataset.project) openProject(target.dataset.project, event);
+    else go(tabId(target.hash), { event, focus: true });
+});
 
 function startTickers(nodes) {
     if (reduce || document.hidden || lowEffects) return;
@@ -344,53 +371,82 @@ let figuresTask, crewIndex = -1, crewActor = -1, reelPlaying = false, reelTimer;
 function requestFigures() {
     if (!figuresTask) figuresTask = json('/data/figures.json').then((data) => {
         figures = data;
-        if (tab === 'work') work();
+        for (const [id, number] of Object.entries(proof(figures))) pitch.querySelector(`[data-proof="${id}"]`).textContent = number;
+        if (tab === 'home') home();
+        // Only the words change: the picture may be playing.
+        if (tab === 'work') body.querySelector('.project-copy')?.replaceWith(projectCopy(WORK_PROJECTS[index]));
     });
 }
+function projectCopy(project) {
+    const [what, ...facts] = project.detail(figures);
+    const links = (project.links ?? [project.link]).map(({ href, text }) => link(`${text} ↗`, href));
+    // On a phone the row under the window is out of sight, so the way to everything else sits beside the button.
+    const all = element('a', { class: 'action only-phone', href: '/monitor' }, 'All projects ↗');
+    return element('div', { class: 'project-copy' },
+        element('header', { class: 'project-head' }, element('p', { class: 'readout' }, project.type), element('h3', {}, project.title)),
+        element('p', { class: 'project-what' }, what),
+        ...facts.map((line, i) => element('p', { class: i ? 'project-fact' : 'project-fact is-lead' }, line)), actions(...links, all));
+}
+function projectCredits(project) {
+    if (!project.commissioned) return [];
+    return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
+        element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'),
+        element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, href]) =>
+            element('li', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`)))))];
+}
+function projectMedia(project) {
+    const still = () => element('img', { src: project.art, alt: project.title, decoding: 'async', style: `object-position:${project.at ?? '50% 50%'}` });
+    const src = reelPlaying ? project.clip : reduce || lowEffects ? null : project.intro;
+    if (!src) return still();
+    // An intro plays once and holds its last frame. No poster on it: that would show the ending first.
+    const media = element('video', { playsinline: '', muted: '', style: `object-position:${project.at ?? '50% 50%'}`,
+        'aria-label': `${project.title} project clip`, ...(reelPlaying ? { poster: project.art } : {}) });
+    media.muted = true;
+    media.src = src;
+    const giveUp = () => { if (!reelPlaying) media.replaceWith(still()); };
+    media.addEventListener('error', giveUp);
+    media.play().catch(giveUp);
+    return media;
+}
+const dropPager = () => panel.querySelector('.project-nav')?.remove();
 function work() {
     const project = WORK_PROJECTS[index];
     requestFigures();
+    // The redraw is for reduced motion, where nothing else asks for a frame once the model is in.
+    scene?.feature(project.id).then(schedule).catch((error) => console.warn('The Nin corner did not load', error));
     window.clearTimeout(reelTimer);
-    const related = project.id === 'g-wiki' ? [link('Watch Me Play Online ↗', 'https://www.youtube.com/channel/UCcqHLdd8nF3PVMWpvTxiCIQ')] : [];
-    const details = element('div', { class: 'project-copy' }, element('p', { class: 'readout' }, project.type),
-        element('h3', {}, project.title), ...project.detail(figures).map((line) => element('p', {}, line)),
-        actions(link(`${project.link.text} ↗`, project.link.href), ...related));
-    const media = project.clip
-        ? element('video', { poster: project.art, preload: 'none', playsinline: '', muted: '',
-            'aria-label': `${project.title} project clip` })
-        : element('img', { src: project.art, alt: project.title, decoding: 'async' });
-    if (project.clip && reelPlaying) {
-        media.muted = true;
-        media.src = project.clip;
-        media.play().catch(() => {});
-    }
+    const details = projectCopy(project);
+    const media = projectMedia(project);
     if (reelPlaying) reelTimer = window.setTimeout(() => selectProject(index + 1, false, true), 9500);
-    const prev = button('← Prev', () => selectProject(index - 1, true), { 'aria-label': 'Previous project' });
-    const next = button('Next →', () => selectProject(index + 1, true), { 'aria-label': 'Next project' });
+    const prev = button('←', () => selectProject(index - 1, true), { 'aria-label': 'Previous project' });
+    const next = button('→', () => selectProject(index + 1, true), { 'aria-label': 'Next project' });
     const play = button(reelPlaying ? 'Pause' : 'Play', () => {
         reelPlaying = !reelPlaying;
         work();
-        body.querySelector('[data-play]').focus({ preventScroll: true });
-    }, { 'aria-label': reelPlaying ? 'Pause project reel' : 'Play project reel', 'data-play': '' });
-    const closer = actions(prev, play, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next);
-    closer.classList.add('project-nav');
+        // A piece without a clip has no Play button once the reel is paused.
+        (body.querySelector('[data-play]') ?? panel).focus({ preventScroll: true });
+    }, { class: 'action project-play', 'aria-label': reelPlaying ? 'Pause project reel' : 'Play project reel', 'data-play': '' });
+    // The pager sits in the title bar: it stays put while the words scroll, and the picture gets its room.
+    const pager = element('div', { class: 'project-nav' }, prev, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next);
+    dropPager();
+    $('window-title').after(pager);
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
-            element('div', { class: 'project-screen' }, media, closer), details),
-        element('a', { href: '/monitor#reel', class: 'reel-link' }, 'Full reel ↗'),
-        element('a', { href: '/monitor', class: 'reel-link' }, 'All projects ↗'),
+            element('div', { class: 'project-screen' }, media, ...(project.clip || reelPlaying ? [play] : [])), details, ...projectCredits(project)),
+        Object.assign(actions(link('Full reel ↗', '/monitor#reel'), link('All projects ↗', '/monitor')), { className: 'actions reel-links' }),
     );
+    schedule();
 }
 function selectProject(target, focus = false, preserveFocus = false) {
     const before = document.activeElement;
     const label = before?.getAttribute('aria-label');
-    const keep = preserveFocus && body.contains(before);
+    const keep = preserveFocus && panel.contains(before) && before !== panel;
     index = wrapIndex(target, WORK_PROJECTS.length);
     if (tourAt < 0 && !reelPlaying) memory.left('project', WORK_PROJECTS[index].id);
     work();
     scroll.scrollTop = 0;
     if (focus || keep) {
-        const control = label && [...body.querySelectorAll('button')].find((node) => node.getAttribute('aria-label') === label);
+        const control = label && [...panel.querySelectorAll('button')].find((node) => node.getAttribute('aria-label') === label);
         (control || panel).focus({ preventScroll: true });
     }
 }
@@ -411,7 +467,8 @@ function showCrew() {
         });
         controls.push(...tiles);
         return element('section', { class: 'crew-group', 'aria-label': title },
-            element('h3', {}, title), element('div', { class: entries === CREW_ROLES ? 'crew-cards' : 'crew-cards stage-cards' }, ...tiles));
+            entries === CREW_ROLES ? element('p', { class: 'crew-lead' }, CREW_LEAD) : element('h3', {}, title),
+            element('div', { class: entries === CREW_ROLES ? 'crew-cards' : 'crew-cards stage-cards' }, ...tiles));
     }
     const roster = element('div', { class: 'crew-roster' },
         group('Working roles', CREW_ROLES), group('On stage', CREW_CAST.map((member, actor) => ({ ...member, actor }))));
@@ -454,6 +511,7 @@ function choiceButtons(choices, run, selected = '', command = '') {
 }
 
 const channelArt = {
+    email: 'M3.5 5.5h17v13h-17zM4 6l8 7 8-7',
     book: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18m-12 5 2 2 4-4',
     whatsapp: 'M5 17 3.5 21l4.3-1.1A9 9 0 1 0 5 17Zm4-8c1.3 3 2.4 4.1 5.4 5.5l1.4-1.3 1.3.9c.6.5-1.1 2.1-2.2 1.9-3.6-.5-6.7-3.6-7.3-7.1-.2-1.1 1.3-2.7 1.8-2l.9 1.3L9 9Z',
     resume: 'M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6',
@@ -502,14 +560,17 @@ function showContact() {
         return chip;
     });
     // Some in-app browsers drop the WhatsApp hand-off without an error, so the name is always on screen too.
-    const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME} or book a call.`);
+    const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME}, or write to `, element('a', { href: `mailto:${EMAIL}` }, EMAIL), '.');
     contact.append(element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
-        element('h3', { id: 'comm-title' }, 'Talk to James'),
+        element('h3', { id: 'comm-title', class: 'sr-only' }, 'Talk to James'),
         element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build. Toronto time.'),
         element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
         request,
+        element('div', { class: 'comm-direct' },
+            element('a', { class: 'action', href: '/book' }, channelIcon('book'), 'Book a call'),
+            element('a', { class: 'action', href: `mailto:${EMAIL}` }, channelIcon('email'), 'Email')),
         element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
-            channel('Book a call', '/book', 'book'), channel('Résumé', '/cv', 'resume'),
+            channel('Résumé', '/cv', 'resume'),
             channel('GitHub', 'https://github.com/DareDev256', 'github'),
             channel('S-Tier', 'https://stiersolutions.ca', 'studio')),
         preview, fallback));
@@ -690,7 +751,7 @@ function render() {
 
     panel.setAttribute('aria-labelledby', tabIndex < 0 ? 'window-title' : `tab-${tab}`);
     $('window-kicker').textContent = tabIndex < 0 ? 'Character file' : `${number(tabIndex)} / ${label}`;
-    $('window-title').textContent = label;
+    $('window-title').textContent = tab === 'home' ? 'James' : label;
     $('tour').hidden = tab !== 'home' || tourAt >= 0;
     contact.hidden = tab !== 'contact';
     body.hidden = tab === 'contact';
@@ -698,6 +759,7 @@ function render() {
         node.setAttribute('aria-selected', String(id === tab));
         node.tabIndex = id === tab || (tabIndex < 0 && id === 'home') ? 0 : -1;
     }
+    if (tab !== 'work') dropPager();
     if (tab === 'home') home();
     if (tab === 'work') work();
     if (tab === 'crew') showCrew();
@@ -751,7 +813,7 @@ const TOUR = rogueTour(WORK_PROJECTS);
 const says = $('rogue-says'), saysText = $('rogue-text'), saysActions = $('rogue-actions');
 let saysTimer = 0, sayTyping = 0, visitTimer = 0, pointing = [], pokes = 0;
 const narrowView = () => innerWidth <= 760 || innerWidth / innerHeight < .8;
-function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false } = {}) {
+function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false, small = false } = {}) {
     clearTimeout(saysTimer);
     clearInterval(sayTyping);
     $('rogue-name').textContent = label;
@@ -772,10 +834,14 @@ function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Ro
     says.hidden = says.inert = false;
     says.dataset.side = side;
     says.classList.toggle('is-high', high);
+    says.classList.toggle('is-small', small);
     // The longest state decides the size, so the bubble never grows while he is typing.
     $('rogue-ghost').textContent = line;
     const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : scene?.rogue.marker();
-    if (narrowView() || !at) says.style.left = says.style.top = '';
+    if (small && at) {
+        says.style.left = `${Math.round(at.x + at.r + 12)}px`;
+        says.style.top = `${Math.round(at.y - says.offsetHeight / 2)}px`;
+    } else if (narrowView() || !at) says.style.left = says.style.top = '';
     else {
         const { offsetWidth: w, offsetHeight: h } = says, gap = at.r + 22;
         if (!spot) side = at.x - gap - w > 16 ? 'left' : at.x + gap + w < innerWidth - 16 ? 'right' : 'below';
@@ -797,11 +863,11 @@ function hush() {
 }
 // Off the tour he only has one good place to talk from while James is standing: up by the hood.
 const PERCH = [.262, .25], PHONE_PERCH = [.2, .45];
-function chat(line, controls, hold) {
+function chat(line, controls, hold, small = false) {
     const standing = ['home', 'contact', 'style', 'moves'].includes(tab);
-    const narrow = narrowView(), spot = standing && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : PERCH) : null;
+    const narrow = narrowView(), spot = standing && !small && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : PERCH) : null;
     if (spot) scene.rogue.hold(spot);
-    say(line, controls, { spot, hold, high: tab === 'home' });
+    say(line, controls, { spot, hold, small, high: tab === 'home' && !small });
 }
 // Where he hovers when something on the page has his attention: beside it, never on top of it.
 function visit(node, options) {
@@ -821,7 +887,8 @@ function visit(node, options) {
 const greetable = () => !(tab !== 'home' || tourAt >= 0 || homeOpen || free || settings.open || !says.hidden || !scene?.rogue.marker());
 function offerTour() {
     if (!greetable()) return;
-    chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000);
+    // On a phone the words on the first screen matter more than his: he only holds out the two buttons.
+    chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000, narrowView());
 }
 function welcomeBack() {
     if (!greetable()) return;
@@ -924,6 +991,12 @@ $('tour').addEventListener('click', () => tourAt < 0 ? tour(0) : endTour());
 function panelVisible(id) {
     return id !== 'passion' && (id !== 'home' || homeOpen);
 }
+
+// A window that holds more than it shows fades at its lower edge until you reach the end.
+const markMore = () => scroll.classList.toggle('has-more', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 14);
+scroll.addEventListener('scroll', markMore, { passive: true });
+const sizes = new ResizeObserver(markMore);
+for (const node of [scroll, body, contact]) sizes.observe(node);
 
 function showPanel(reopen = false) {
     const wasHidden = panel.hidden;
@@ -1117,7 +1190,7 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 canvas.addEventListener('pointermove', (event) => {
     if (!free) {
-        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY)));
+        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY) || scene?.hitShrine(event.clientX, event.clientY)));
         return;
     }
     if (!drag) {
@@ -1140,6 +1213,7 @@ canvas.addEventListener('click', (event) => {
         if (scene?.hitRift(event.clientX, event.clientY)) go('passion', { event });
         else if (scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
     } else if (scene?.rogue.hit(event.clientX, event.clientY)) pokeRogue(event);
+    else if (scene?.hitShrine(event.clientX, event.clientY)) swapRogue(event);
     else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
     else {
         showCharacterMenu(false);
@@ -1234,6 +1308,9 @@ function frame(ms) {
         const plaque = prepared && scene.inspirationMarker();
         inspiration.hidden = !plaque;
         place(inspiration, plaque);
+        const statue = !reduce && tab === 'work' && scene.shrineMarker();
+        rogueSwap.hidden = !statue;
+        place(rogueSwap, statue);
         const names = scene.crewMarkers();
         castLabelBox.hidden = !names.length;
         castLabels.forEach((label, i) => {
@@ -1243,6 +1320,7 @@ function frame(ms) {
         drawCount++;
     }
     drawWindow(dt);
+    drawPitch();
     tickNumbers();
     if (!reduce || computerMode === 'entering' || computerMode === 'leaving') schedule();
 }
@@ -1268,13 +1346,15 @@ canvas.addEventListener('webglcontextlost', (event) => { event.preventDefault();
 
 Promise.all([json('/data/agent-feed.json'), json('/data/activity.json')]).then(([feed, activityData]) => {
     rows = activityRows(feed, activityData);
-    if (tab === 'home' || tab === 'build') render();
+    if (tab === 'build') render();
 });
 
 async function start() {
     if (toPlay()) osWants = 'arcade';
     resize();
     go(tab, { historyMode: 'none', force: true });
+    drawPitch();
+    document.documentElement.classList.remove('to-tab');
     if (!window.WebGL2RenderingContext) {
         location.replace('/monitor');
         return;

@@ -37,7 +37,7 @@
     "r": 26,
     "tier": "core",
     "what": "The autonomous agent that manages the rest of the registry — it reads the repos, opens the work, and reports to Discord without being asked.",
-    "proves": "97 modules, 60,795 lines of first-party code, running unattended on a Mac Mini.",
+    "proves": "First-party code, running unattended on a Mac Mini.",
     "stack": [
       "Node",
       "MCP",

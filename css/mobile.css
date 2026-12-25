@@ -368,10 +368,51 @@
         min-height: 44px;
     }
 
-    /* Ensure window control buttons meet 44px touch target */
-    .window-controls button {
-        min-width: 44px;
-        min-height: 44px;
+    /* 44px to the finger, a small dot to the eye: the whole button used to be painted, and the last one ran off the screen. */
+    .window-titlebar {
+        height: 48px;
+        padding: 0 2px 0 12px;
+    }
+
+    .window-titlebar .window-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+    }
+
+    .window-controls {
+        flex: none;
+        gap: 0;
+    }
+
+    .window-controls .window-control-btn {
+        width: 44px;
+        height: 44px;
+        background: none;
+        box-shadow: none;
+    }
+
+    .window-controls .window-control-btn svg {
+        display: block;
+        box-sizing: border-box;
+        width: 24px;
+        height: 24px;
+        margin: auto;
+        padding: 6px;
+        border-radius: 50%;
+        color: #14060f;
+        background: #ffaa00;
+    }
+
+    .window-controls .window-control-btn.close svg {
+        color: #fff;
+        background: #ff0066;
+    }
+
+    .window-controls .window-control-btn.close::after {
+        content: none;
     }
 
     .media-vault-grid,

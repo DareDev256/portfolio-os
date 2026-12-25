@@ -399,7 +399,7 @@ function reach(a, b, c, target, pole){ scene.updateMatrixWorld(true);
   hud.append(quick);
   document.body.append(hud);
   const tour = makeTour({ flyTo, camera, look: ctx.look, reduce, enter: () => enter(), wide: () => ctx.wide(), onStop: (i) => pick(i), stops: [
-    { title: 'I direct agents', go: () => { setPose('stand'); goChair(1.8); }, text: () => 'James Olusoga, software engineer in Toronto. Builds production AI. Open to roles.' },
+    { title: 'I direct agents', go: () => { setPose('stand'); goChair(1.8); }, text: () => 'James, software engineer in Toronto. Builds production AI. Open to roles.' },
     ...GATES.map((g, i) => ({ title: g.title, go: () => gate(i), text: () => ctx.line(g) })),
     { title: 'The crew', go: () => (narrow() ? flyTo(V(0, 5.4, 6.6), V(0, .2, -2.2), 1.6) : crewShot(0)), text: () => 'Every agent on set is a real project at work, each screen on its live numbers.' },
     { title: 'James OS', go: () => (narrow() ? flyTo(V(MONITOR.x, 3.15, MONITOR.z + 2.5), V(MONITOR.x, .8, MONITOR.z), 1.6) : deskShot()), text: () => 'The computer opens. Go inside after the tour to read the work like a desktop.' },

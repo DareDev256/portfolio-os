@@ -75,8 +75,8 @@ export function windowPose(tab, w, h, safeTop = 0) {
     const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
         const top = (tab === 'work' ? Math.min(h * .389, 330) : tab === 'computer' ? h * .244 : 148) + safeTop;
-        const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .38 : tab === 'photo' ? .23 : tab === 'work' ? .46 : large ? .43 : .33;
-        const height = Math.max(40, Math.min(h - top - 115, Math.max(165, h * fraction)));
+        const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .40 : tab === 'photo' ? .23 : tab === 'work' ? .512 : large ? .43 : .33;
+        const height = Math.max(40, Math.min(h - top - (tab === 'work' ? 97 : 115), Math.max(165, h * fraction)));
         return [x, top + height / 2, w - 30, height, 0, 0];
     }
     const homeHeight = Math.min(510, h * .64);
@@ -86,7 +86,13 @@ export function windowPose(tab, w, h, safeTop = 0) {
         : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
             : tab === 'contact' ? Math.min(470, w * .36)
                 : Math.min(390, w * (tab === 'build' ? .235 : .278));
-    return [x, h * (large ? .458 : tab === 'photo' ? .43 : .467), width, height, large ? 0 : -9, large || tab === 'home' ? 0 : -2];
+    const y = h * (large ? .458 : tab === 'photo' ? .43 : .467);
+    // A phone held sideways: stay between the buttons on top and the tab bar.
+    if (h < 500) {
+        const fits = Math.min(height, h - 128);
+        return [x, Math.max(y, 62 + fits / 2), width, fits, 0, 0];
+    }
+    return [x, y, width, height, large ? 0 : -9, large || tab === 'home' ? 0 : -2];
 }
 
 // Where the monitor sits once you are using it. It opens wide, but the room and the crew stay in view.

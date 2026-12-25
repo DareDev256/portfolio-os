@@ -31,24 +31,26 @@ License: MIT, see [LICENSE](LICENSE).
 
 ## About
 
-No UI framework: the DOM is built by hand. The browser bundle carries one dependency, `@vercel/analytics`; the two serverless routes under `api/` use `@anthropic-ai/sdk`.
+No UI framework: the DOM is built by hand. The browser bundle carries one dependency, `@vercel/analytics`; two of the server routes under `api/` use `@anthropic-ai/sdk`.
 
-Built by [**James Olusoga**](https://github.com/DareDev256), AI Solutions Engineer & Creative Technologist, Toronto.
+Built by [**James**](https://github.com/DareDev256), software engineer and video director, Toronto.
 
 Every number below is reproducible from a clean clone. No figure in this README is typed by hand.
 
-| Figure (measured 2026-11-13, 4.69.0) | Reproduce it |
+| Figure (measured 2026-12-25, 4.99.0) | Reproduce it |
 |---|---|
-| 811 tests across 50 files | `npm test` |
-| 106 JavaScript modules | `git ls-files 'js/*.js' \| wc -l` |
-| 53 stylesheets | `git ls-files '*.css' \| wc -l` |
+| 921 tests across 57 files | `npm test` |
+| 146 JavaScript modules | `git ls-files 'js/*.js' \| wc -l` |
+| 55 stylesheets | `git ls-files '*.css' \| wc -l` |
 | 2 runtime dependencies | `node -p "Object.keys(require('./package.json').dependencies).length"` |
 
-## Four Surfaces
+## Five Surfaces
 
-This repository builds **four** independent pages from one Vite config. Count them
+This repository builds **five** independent pages from one Vite config. Count them
 yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 `build.rollupOptions.input` in that file:
+
+**The first screen says what he does (4.99.0).** Before the room loads, `/` paints one sentence, three pieces of work with live figures and two buttons (`#pitch` in `gate/index.html`). Each row opens the Work tab on that piece. Nin Online has its own corner: Rogue as a 3D figure (`js/gate/shrine.js`, model in `public/assets/gate/rogue.glb`, fetched only when that piece opens) who swaps places when tapped.
 
 **The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below moved to `/old`. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). His games run in there too (4.98.0): `js/arcade.js` lists them, and a game only opens inside when its own site allows jamesdare.com in `frame-ancestors` and `vercel.json` names it in `frame-src`. `/#play` goes straight there. What Rogue remembers about a visitor is `js/gate/memory.js`, in their browser only.
 
@@ -64,18 +66,19 @@ yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 
 **The studio dog (4.82.0).** Stormy lies on her bed beside the director's chair (`js/studio/stormy.js`; model in `public/assets/studio/stormy/`, made in Tripo Studio). It loads when the browser is idle; a tap plays her look and wag clips and opens her card.
 
-**Served paths are not source paths (4.69.0).** The studio's source is `studio/index.html` and it is served at `/`; the Monitor's source stays `index.html` (the nightly snapshot job and the studio tools edit it there) and it is served at `/monitor`. `tools/promote-studio.mjs` renames the two pages in the bundle and gives `npm run dev` / `preview` the same paths. `/studio` redirects to `/`.
+**Served paths are not source paths.** From 4.69.0 to 4.96 the studio (`studio/index.html`) was served at `/`; the Monitor's source stays `index.html` (the nightly snapshot job and the studio tools edit it there) and it is served at `/monitor`. Since 4.97.0 `/` is the room (`gate/index.html`) and the studio is at `/old`. `tools/promote-studio.mjs` renames the two pages in the bundle and gives `npm run dev` / `preview` the same paths.
 
 | Route | Entry | What it is |
 |---|---|---|
-| `/` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO** — the home page since 4.69.0. The Monitor's 16 crew agents on a white soundstage in three.js, under a hiring masthead (open to roles, book a call, résumé, the Monitor). The room is modelled and light-baked in Blender (`tools/studio/build_set.py`), each station plays that source's real footage, an A camera covers one source at a time, the director's monitor opens Passion OS and the Digivice opens Passion. Reads the crew from `/monitor` and every number from `figures.json`. A first visit opens on a short pass across the lab, the Vegapunk board and the throne (4.67.0). Each station screen shows its real takes (commits) from git, a 14-day strip and the newest take's age, and a tally lamp burns red on stations that shipped in the last 24 hours (4.68.0). The Monarch on the throne is built to James's build in Blender with MPFB and seated forward on the throne the way he sits (`tools/studio/build_monarch.py`, 4.70.0); the hand-built figure stays as the fallback. `--hair=afro|braids` builds design options and `tools/studio/monarch-bench.html` (dev only) renders any build in the site's own shader (4.72.1). In the anime look the throne seats the **anime Monarch** (4.73.0): James's design (braids, a black long coat with violet trim, Jordan 4 Black Cats, 4.74.0) from a front/side/back sheet through Tripo P2 and Tripo's auto-rig, seated and given a bone per braid in Blender (`tools/studio/build_monarch_anime.py`, `blackcat_texture.py`), loaded by `js/studio/monarch-anime.js` (the GLTF loader is a lazy chunk), cel-shaded with glowing violet trim (`INK.monarch`), head following the camera, braids on springs (`js/studio/springs.js`). Since 4.76.0 the hooded Monarch (all-black trench, hood up) sits the throne, with the braids one as its fallback. If it cannot load, the MPFB Monarch takes the throne. `tools/studio/monarch-live.html` is its dev viewer. **The Shoot** (4.77.0, `js/studio/shoot.js`, only on `?shoot=1` until the co-star's yes): a photoshoot corner on open floor stage right: his co-star poses on a white paper sweep between two softboxes and James stands in front of her with a camera, seen over his shoulder (Blender stand-ins from `tools/studio/build_shoot.py`, MPFB; her four poses, his two: camera up, checking the screen, 4.78.0). A `The Shoot` pill flies there; each tap fires his flash, moves her to her next pose and prints the shot from his camera as a polaroid with a Save link. Every live figure is drawn cel-shaded with ink lines, and the throne as shadows in violet (`js/studio/anime.js`, 4.71.0; the default since 4.72.0). The `Clean look` pill in the masthead switches back, the pick is stored per visitor, and `?look=clean` or `?look=anime` forces one. Every crew robot wears the TdotsSolutionsz atom on its chest and back, and Robot 01 in the lab carries it too (`crewBadge()` in `js/studio/rig.js`, 4.79.0). A device with no WebGL is sent to `/monitor`. Added at `/studio` in 4.65.0, baked set in 4.66.0. |
+| `/` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page since 4.97.0. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
+| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96. The Monitor's 16 crew agents on a white soundstage in three.js, under a hiring masthead (open to roles, book a call, résumé, the Monitor). The room is modelled and light-baked in Blender (`tools/studio/build_set.py`), each station plays that source's real footage, an A camera covers one source at a time, the director's monitor opens Passion OS and the Digivice opens Passion. Reads the crew from `/monitor` and every number from `figures.json`. A first visit opens on a short pass across the lab, the Vegapunk board and the throne (4.67.0). Each station screen shows its real takes (commits) from git, a 14-day strip and the newest take's age, and a tally lamp burns red on stations that shipped in the last 24 hours (4.68.0). The Monarch on the throne is built to James's build in Blender with MPFB and seated forward on the throne the way he sits (`tools/studio/build_monarch.py`, 4.70.0); the hand-built figure stays as the fallback. `--hair=afro|braids` builds design options and `tools/studio/monarch-bench.html` (dev only) renders any build in the site's own shader (4.72.1). In the anime look the throne seats the **anime Monarch** (4.73.0): James's design (braids, a black long coat with violet trim, Jordan 4 Black Cats, 4.74.0) from a front/side/back sheet through Tripo P2 and Tripo's auto-rig, seated and given a bone per braid in Blender (`tools/studio/build_monarch_anime.py`, `blackcat_texture.py`), loaded by `js/studio/monarch-anime.js` (the GLTF loader is a lazy chunk), cel-shaded with glowing violet trim (`INK.monarch`), head following the camera, braids on springs (`js/studio/springs.js`). Since 4.76.0 the hooded Monarch (all-black trench, hood up) sits the throne, with the braids one as its fallback. If it cannot load, the MPFB Monarch takes the throne. `tools/studio/monarch-live.html` is its dev viewer. **The Shoot** (4.77.0, `js/studio/shoot.js`, only on `?shoot=1` until the co-star's yes): a photoshoot corner on open floor stage right: his co-star poses on a white paper sweep between two softboxes and James stands in front of her with a camera, seen over his shoulder (Blender stand-ins from `tools/studio/build_shoot.py`, MPFB; her four poses, his two: camera up, checking the screen, 4.78.0). A `The Shoot` pill flies there; each tap fires his flash, moves her to her next pose and prints the shot from his camera as a polaroid with a Save link. Every live figure is drawn cel-shaded with ink lines, and the throne as shadows in violet (`js/studio/anime.js`, 4.71.0; the default since 4.72.0). The `Clean look` pill in the masthead switches back, the pick is stored per visitor, and `?look=clean` or `?look=anime` forces one. Every crew robot wears the TdotsSolutionsz atom on its chest and back, and Robot 01 in the lab carries it too (`crewBadge()` in `js/studio/rig.js`, 4.79.0). A device with no WebGL is sent to `/monitor`. Added at `/studio` in 4.65.0, baked set in 4.66.0. |
 | `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR** — the hiring surface from 4.62.0 to 4.68.1, `/` until the studio took it. A director's video village: program monitor, a switcher with one button per project, a slate with each project's receipt, and Crew / Reel / Call tabs. Every figure and link as plain HTML. The old Passion OS routes (`/about`, `/work`, `/resume`...) land here. |
 | `/os` | `os/index.html` + `js/main.js` | **Passion OS** — the desktop environment this README documents. Everything below describes this surface. |
 | `/coldopen` | `coldopen/index.html` | **COLD OPEN** — the writeup of the artist-site engine at [github.com/DareDev256/musician-website-builder](https://github.com/DareDev256/musician-website-builder). Added in 4.21.0. |
 
 ### Rebuilding the studio set
 
-The studio's room (at `/`) is baked, not hand-placed. When the Monitor gains or loses a
+The studio's room (at `/old`) is baked, not hand-placed. When the Monitor gains or loses a
 source, the set must be rebaked (the page refuses a set baked for another crew size,
 and `tests/studio.test.js` goes red):
 
@@ -211,7 +214,7 @@ Open `http://localhost:5173` for the hiring surface, or `http://localhost:5173/o
 ### Security (Hardened Across v3.1–v3.57.2)
 
 - All `innerHTML` routed through DOMPurify (SRI hash on CDN) — including window content, titlebar icons, taskbar icons, and start menu items
-- 10 HTTP security headers via Vercel (CSP, HSTS, X-Frame-Options, COOP, COEP, CORP, Permissions-Policy)
+- HTTP security headers on every page (CSP, HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy), written in `vercel.json` and served by Cloudflare
 - URL injection prevention — allowlist-based router, CSS breakout stripping
 - `State.setWallpaper()` validates URLs through `Sanitize.url()` before localStorage persistence — prevents stored CSS injection via localStorage poisoning; gradient tokens validated against an explicit allowlist; `data:image/` URIs restricted to safe MIME types (png, jpeg, gif, webp)
 - `Sanitize.attr()` allowlists only safe raster `data:image/` MIMEs (png, jpeg, gif, webp) — blocks svg+xml, Flash, and all non-image data: URIs; returns control-char-stripped output to prevent validation/output mismatch (CWE-116)
@@ -500,11 +503,11 @@ tests/                              # 607 vitest tests across 33 files
 |-------|-----------|
 | **Core** | HTML5, CSS3 (custom properties, glassmorphism), JavaScript ES6 modules |
 | **3D** | Three.js (galaxy background, Mahoraga wheel) |
-| **Security** | DOMPurify 3.0.8 (SRI), 10 Vercel security headers |
+| **Security** | DOMPurify 3.0.8 (SRI), security headers from `vercel.json` |
 | **Build** | Vite 7.x |
 | **Test** | Vitest 4.x, jsdom |
 | **Lint** | ESLint 9.x, Prettier |
-| **Deploy** | Vercel (SPA routing, security headers) |
+| **Deploy** | Cloudflare Workers with static assets |
 | **Fonts** | Tomorrow, Orbitron, JetBrains Mono (Google Fonts) |
 
 **Zero framework dependencies.** Vanilla JavaScript core — Three.js for 3D, DOMPurify for XSS protection.
@@ -519,7 +522,7 @@ Chrome 61+ · Firefox 60+ · Safari 11+ · Edge 79+
 npm run dev       # Vite dev server (localhost:5173)
 npm run build     # Production build to dist/
 npm run preview   # Preview production build
-npm run test      # Run vitest (607 tests / 33 files)
+npm run test      # Run vitest
 npm run lint      # ESLint
 npm run format    # Prettier
 ```
@@ -528,35 +531,17 @@ The project uses **Vite** for dev/build, **Vitest** + **jsdom** for testing, and
 
 ## Deployment
 
-Passion OS is deployed on **Vercel** at [jamesdare.com](https://jamesdare.com). Every push to `main` triggers an automatic production deployment.
-
-### Vercel (Production)
+[jamesdare.com](https://jamesdare.com) is a **Cloudflare Worker** with static assets (since 2026-11-19). A push to `main` deploys nothing by itself.
 
 ```bash
-# Install the Vercel CLI
-npm i -g vercel
-
-# Link to the project (first time only)
-vercel link
-
-# Deploy to preview
-vercel
-
-# Deploy to production
-vercel --prod
+DRY_RUN=1 bash tools/deploy-committed.sh   # build the committed HEAD and stop
+bash tools/deploy-committed.sh             # build it, deploy it, and compare the live files with the commit
 ```
 
-The project ships with a `vercel.json` that configures:
-- **Scoped rewrites** — `/os` and `/os/*` fall through to `os/index.html` for the OS router; the old OS routes (`/about`, `/work`, `/resume`, ...) fall through to the Monitor at `/monitor`; `/studio` redirects to `/`
-- **12 security headers** — CSP, HSTS (2-year preload), X-Frame-Options, COOP, COEP, CORP, Permissions-Policy, DNS prefetch control, download options, and cross-domain policies
-- **Service Worker cache control** — `no-cache` on `sw.js` to prevent stale worker versions
-- **Data endpoint caching** — 5-minute `Cache-Control` with `stale-while-revalidate` on `/data/*`
-
-### Custom Domain
-
-1. Add your domain in the Vercel Dashboard → Settings → Domains
-2. Point your DNS `A` record to `76.76.21.21` (or use the CNAME Vercel provides)
-3. SSL is provisioned automatically
+- `tools/deploy-committed.sh` builds from a clean temporary worktree of `HEAD`, never the working tree, and refuses to run off `main`. The scheduled data jobs call it after they push.
+- `scripts/cf-deploy.sh` runs the Vite build, turns the headers in `vercel.json` into `dist/_headers`, and runs `wrangler deploy` from `cf/`. It refuses without the private 3D models.
+- `cf/worker.mjs` serves the `/api/*` routes, the redirects and the rewrites. `vercel.json` stays the one place where headers, redirects and rewrites are written.
+- Secrets for the `/api/*` routes live in the Worker (`wrangler secret put`), never in this repository.
 
 ### Local Preview (Production Build)
 
@@ -567,8 +552,7 @@ npm run preview    # Serve dist/ on localhost:4173
 
 ### Environment Notes
 
-- No `.env` file required — the app has zero server-side secrets
-- All API calls (GitHub, Open-Meteo, Passion API) use public endpoints
+- No `.env` file is needed to run the pages. Without the Worker, `/api/*` does not answer: the chat and the live booking times stay empty.
 - The Service Worker (`sw.js`) caches assets locally with network-first for navigation and LRU eviction at 150 entries
 
 ## Documentation
@@ -588,7 +572,7 @@ npm run preview    # Serve dist/ on localhost:4173
 
 ## License
 
-MIT — **v3.63.4**
+MIT, see [LICENSE](LICENSE).
 
 ---
 

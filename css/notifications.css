@@ -1,9 +1,10 @@
 /* Toast Notification Styles */
 .toast-container {
     position: fixed;
-    top: 40px;
-    right: 16px;
+    bottom: 24px;
+    left: 20px;
     z-index: 10500;
+    transition: bottom 0.25s;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -26,7 +27,7 @@
     position: relative;
     overflow: hidden;
     opacity: 0;
-    transform: translateX(40px);
+    transform: translateX(-40px);
     cursor: default;
     font-family: var(--font-family);
 }
@@ -44,7 +45,7 @@
 }
 
 @keyframes toastOut {
-    to { opacity: 0; transform: translateX(40px) scale(0.95); }
+    to { opacity: 0; transform: translateX(-40px) scale(0.95); }
 }
 
 /* Type accents */
@@ -125,10 +126,10 @@
 /* Mobile: full-width toasts at bottom */
 @media (max-width: 768px) {
     .toast-container {
-        top: auto;
-        bottom: 70px;
-        right: 8px;
+        bottom: 78px;
+        right: 66px;
         left: 8px;
+        width: auto;
         max-width: none;
     }
 }

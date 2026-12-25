@@ -133,7 +133,7 @@ export const Desktop = {
             id: 'linkedin',
             label: 'LINKEDIN',
             icon: 'svg:/assets/linkedin.svg',
-            color: '#0077b5',
+            color: '#5ab8ea',
             action: () => openExternal('https://linkedin.com/in/james-olusoga'),
         },
         {
@@ -169,7 +169,7 @@ export const Desktop = {
             id: 'image-generator',
             label: 'IMG_GEN.ai',
             icon: 'svg:/assets/image-generator.svg',
-            color: '#be185d',
+            color: '#ff6fa3',
             action: () => openExternal('https://prompts.tdotssolutionsz.com/'),
         },
         {
@@ -474,7 +474,7 @@ export const Desktop = {
         // Row-priority layout — recruiters read top-left first
         const getDefaultPosition = (item, index) => {
             const iconSpacingX = 110;
-            const iconSpacingY = 100;
+            const iconSpacingY = 114;
             const topAreaY = 100; // Below top bar
 
             // Row 1: First impression — client-facing
@@ -1304,7 +1304,7 @@ export const Desktop = {
                 name: 'Hackathon',
                 color: '#cc785c',
                 apps: [
-                    { name: 'SECOND_OPINION', desc: 'Multi-agent medical second-opinion AI — verifier loop, prompt-cache discipline, $5.55/case transparency. Cerebral Valley × Anthropic "Built with Opus 4.7" hackathon, Apr 2026 — 1 of ~500 submissions across ~20K eligible applicants.', status: 'live', link: 'https://second-opinion.mini-outage-watch.workers.dev/sample' },
+                    { name: 'SECOND_OPINION', desc: 'Multi-agent medical second-opinion AI, verifier loop, prompt-cache discipline, $5.55/case transparency. Cerebral Valley × Anthropic "Built with Opus 4.7" hackathon, Apr 2026, 1 of ~500 submissions across ~20K eligible applicants.', status: 'live', link: 'https://second-opinion.mini-outage-watch.workers.dev/sample' },
                 ],
             },
             {
@@ -1375,7 +1375,7 @@ export const Desktop = {
                     { name: 'VIBE_CODER', desc: 'Vampire survivors-style idle game powered by coding', status: 'private' },
                     { name: 'WHATS_POPPIN', desc: 'Bubble pop game with cultural sauce \u2014 match, combo, dominate', status: 'live', link: 'https://github.com/DareDev256/whats-poppin' },
                     { name: 'RED_TEAM_ARENA', desc: 'Break the AI \u2014 learn prompt injection through ethical challenges', status: 'private' },
-                    { name: 'NIN_WIKI', desc: 'AI-assisted Nin Online Wiki with approval workflows', status: 'private' },
+                    { name: 'NIN_WIKI', desc: 'The bot behind the Nin Online wiki, with approval workflows', status: 'live', link: '/fandom-flow' },
                 ],
             },
         ];
@@ -1762,13 +1762,13 @@ export const Desktop = {
                     <div class="gauntlet-label">// system.identity</div>
                 </div>
                 <div class="gauntlet-reveal" data-gauntlet-delay="1">
-                    <div class="gauntlet-title"><span class="accent-gold">James</span> Olusoga</div>
+                    <div class="gauntlet-title"><span class="accent-gold">James</span></div>
                     <div class="gauntlet-divider"></div>
                 </div>
                 <div class="gauntlet-reveal" data-gauntlet-delay="2">
                     <div class="gauntlet-text">
                         Software Engineer &bull; Creative Technologist<br>
-                        <strong>Toronto, Canada</strong> &mdash; Always shipping
+                        <strong>Toronto, Canada</strong>
                     </div>
                 </div>
                 ${SIG_SVG}
@@ -1786,22 +1786,22 @@ export const Desktop = {
                 <div class="gauntlet-reveal" data-gauntlet-delay="2">
                     <div class="gauntlet-text">
                         My flagship project, <strong>Passion Agent</strong>, is a 24/7 autonomous code improvement
-                        system &mdash; analyzing repos, generating improvements via Claude Code, and submitting PRs.
+                        system, analyzing repos, generating improvements via Claude Code, and submitting PRs.
                         It learns from what I merge vs reject to get smarter over time.
                     </div>
                 </div>
                 <div class="gauntlet-reveal gauntlet-stats" data-gauntlet-delay="3">
                     <div class="gauntlet-stat">
-                        <span class="gauntlet-stat__value">92</span>
+                        <span class="gauntlet-stat__value" data-fig="modules">&#8212;</span>
                         <span class="gauntlet-stat__label">Modules</span>
                     </div>
                     <div class="gauntlet-stat">
-                        <span class="gauntlet-stat__value">67K</span>
+                        <span class="gauntlet-stat__value" data-fig="loc">&#8212;</span>
                         <span class="gauntlet-stat__label">Lines of Code</span>
                     </div>
                     <div class="gauntlet-stat">
-                        <span class="gauntlet-stat__value">63</span>
-                        <span class="gauntlet-stat__label">Managed Repos</span>
+                        <span class="gauntlet-stat__value" data-fig="repos">&#8212;</span>
+                        <span class="gauntlet-stat__label">Repos</span>
                     </div>
                 </div>
                 ${SIG_SVG}
@@ -1852,50 +1852,55 @@ export const Desktop = {
 
         content.innerHTML = `
             <div class="contact-header scroll-reveal">
-                <div class="contact-title">OFFICIAL COMMUNICATION CHANNEL</div>
-                <div class="contact-subtitle">
-                    ESTABLISHED CONNECTION 
-                    <span class="verified-badge">✓ SYSTEM VERIFIED</span>
-                </div>
+                <div class="contact-title">Talk to James</div>
+                <div class="contact-subtitle">Book a call, message on WhatsApp, or write an email.</div>
             </div>
 
             <div class="social-grid scroll-reveal" data-reveal-delay="1">
+                <a href="/book" class="social-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>
+                    <span>Book a call</span>
+                </a>
+                <a href="https://wa.me/@JamesOD6" target="_blank" rel="noopener noreferrer" class="social-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                    <span>WhatsApp</span>
+                </a>
                 <a href="https://github.com/DareDev256" target="_blank" rel="noopener noreferrer" class="social-btn">
-                    <span style="font-size: 1.2em">💻</span>
-                    <span>GITHUB_REPO</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+                    <span>GitHub</span>
                 </a>
                 <a href="https://linkedin.com/in/james-olusoga" target="_blank" rel="noopener noreferrer" class="social-btn">
-                    <span style="font-size: 1.2em">🔗</span>
-                    <span>LINKEDIN_PROFILE</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+                    <span>LinkedIn</span>
                 </a>
             </div>
 
-            <div class="window-section-header purple scroll-reveal" data-reveal-delay="2" style="margin: 20px 0 15px;">◈ DIRECT_TRANSMISSION</div>
+            <div class="window-section-header purple scroll-reveal" data-reveal-delay="2" style="margin: 20px 0 15px;">Write an email</div>
 
             <form class="contact-form scroll-reveal" data-reveal-delay="3" novalidate>
                 <div class="cyber-form-group">
-                    <label class="cyber-label" for="contact-name">IDENTITY</label>
-                    <input type="text" id="contact-name" name="name" class="cyber-input" placeholder="ENTER DESIGNATION" required maxlength="100" aria-describedby="contact-name-error">
+                    <label class="cyber-label" for="contact-name">YOUR NAME</label>
+                    <input type="text" id="contact-name" name="name" class="cyber-input" placeholder="Name" required maxlength="100" aria-describedby="contact-name-error">
                     <p class="cyber-error" id="contact-name-error" data-error-for="name" role="alert" hidden></p>
                 </div>
                 <div class="cyber-form-group">
-                    <label class="cyber-label" for="contact-email">FREQUENCY (EMAIL)</label>
-                    <input type="email" id="contact-email" name="email" class="cyber-input" placeholder="USER@NET.COM" required maxlength="254" aria-describedby="contact-email-error">
+                    <label class="cyber-label" for="contact-email">YOUR EMAIL</label>
+                    <input type="email" id="contact-email" name="email" class="cyber-input" placeholder="you@example.com" required maxlength="254" aria-describedby="contact-email-error">
                     <p class="cyber-error" id="contact-email-error" data-error-for="email" role="alert" hidden></p>
                 </div>
                 <div class="cyber-form-group">
-                    <label class="cyber-label" for="contact-message">PACKET DATA</label>
-                    <textarea id="contact-message" name="message" class="cyber-textarea" placeholder="INITIATE MESSAGE SEQUENCE..." required maxlength="2000" aria-describedby="contact-message-error"></textarea>
+                    <label class="cyber-label" for="contact-message">MESSAGE</label>
+                    <textarea id="contact-message" name="message" class="cyber-textarea" placeholder="What are you building?" required maxlength="2000" aria-describedby="contact-message-error"></textarea>
                     <p class="cyber-error" id="contact-message-error" data-error-for="message" role="alert" hidden></p>
                 </div>
                 <button type="submit" class="cyber-button" style="width: 100%; margin-top: 10px;">
-                    <span>TRANSMIT ENCRYPTED DATA</span>
+                    <span>OPEN IN YOUR MAIL APP</span>
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
                 </button>
             </form>
 
-            <div class="contact-footer">
-                🔒 END-TO-END ENCRYPTION ACTIVE // SECURE LINE
+            <div class="contact-footer" role="status" data-contact-note>
+                This opens your mail app with the message filled in. You press send there.
             </div>
         `;
 
@@ -1967,20 +1972,22 @@ export const Desktop = {
             new PixelLoader({
                 container: document.getElementById('window-contact').querySelector('.window-content'),
                 type: 'sending',
-                message: 'ENCRYPTING & TRANSMITTING...',
+                message: 'OPENING YOUR MAIL APP...',
                 onComplete: () => {
                     // Actual mailto after animation
                     const subject = encodeURIComponent(`Portfolio Contact from ${name}`);
                     const body = encodeURIComponent(`From: ${name}\nEmail: ${email}\n\n${message}`);
-                    window.location.href = `mailto:tdotssolutionsz@gmail.com?subject=${subject}&body=${body}`;
-                    form.reset();
+                    window.location.href = `mailto:dev@jamesdare.com?subject=${subject}&body=${body}`;
+                    // The text stays: a visitor with no mail app would lose it otherwise.
+                    content.querySelector('[data-contact-note]').textContent =
+                        'No mail app opened? Your message is still here. Copy it to dev@jamesdare.com, or use WhatsApp above.';
                 }
             });
         };
 
         WindowManager.create({
             id: 'contact',
-            title: 'SECURE_CHANNEL // CONNECT',
+            title: 'CONTACT',
             icon: this.getItem('contact').icon,
             content,
             width: 500,
@@ -2323,7 +2330,7 @@ export const Desktop = {
                     'Mobile-first responsive development',
                     'SEO-optimized structure & metadata',
                     'Performance-tuned (90+ Lighthouse scores)',
-                    'Hosted & deployed on Vercel',
+                    'Hosted & deployed on Cloudflare',
                 ],
                 price: '$250 – $2,000+',
                 priceNote: 'one-time \u2014 no monthly platform fees',
@@ -2439,14 +2446,14 @@ export const Desktop = {
         content.className = 'services-content';
 
         const CLIENT_WORK = [
-            { name: 'ShopBayHQ', type: 'Auto Shop SaaS — 3D Holo Lot', url: 'https://app.shopbayhq.com', color: '#dc2626', thumb: '/thumbnails/shopbayhq.jpg' },
+            { name: 'ShopBayHQ', type: 'Auto Shop SaaS, 3D Holo Lot', url: 'https://app.shopbayhq.com', color: '#dc2626', thumb: '/thumbnails/shopbayhq.jpg' },
             { name: 'Edson Legal', type: 'Law Firm', url: 'https://www.edsonlegal.com/', color: '#00f0ff', thumb: '/thumbnails/edsonlegal.jpg' },
             { name: 'BetMetrics.ca', type: 'Sports Analytics', url: 'https://betmetrics.ca', color: '#ff4444', thumb: '/thumbnails/betmetrics.jpg' },
-            { name: 'NirvanaDeshaun', type: 'Custom Home Builder — Atlanta', url: 'https://nirvanadeshaunbuilds.com', color: '#8aa899', thumb: '/thumbnails/nirvanadeshaun.jpg' },
-            { name: 'KMONEY — The Vault', type: 'Drill Artist — WebGL', url: 'https://officialkmoney.com', color: '#1db954', thumb: '/thumbnails/kmoney.jpg' },
-            { name: '100BandPlan — The Blueprint', type: 'Drill Artist', url: 'https://100bandplan.com', color: '#3ba7ff', thumb: '/thumbnails/100bandplan.jpg' },
-            { name: 'SAVV4X — Problem Child', type: 'Music Artist', url: 'https://savv4x.com', color: '#ff3366', thumb: '/thumbnails/savv4x.jpg' },
-            { name: 'Street Bud — The Block After Dark', type: 'Recording Artist — Atlanta — WebGL', url: 'https://officialstreetbud.com', color: '#ff9d2f', thumb: '/thumbnails/streetbud.jpg' },
+            { name: 'NirvanaDeshaun', type: 'Custom Home Builder, Atlanta', url: 'https://nirvanadeshaunbuilds.com', color: '#8aa899', thumb: '/thumbnails/nirvanadeshaun.jpg' },
+            { name: 'KMONEY, The Vault', type: 'Drill Artist, WebGL', url: 'https://officialkmoney.com', color: '#1db954', thumb: '/thumbnails/kmoney.jpg' },
+            { name: '100BandPlan, The Blueprint', type: 'Drill Artist', url: 'https://100bandplan.com', color: '#3ba7ff', thumb: '/thumbnails/100bandplan.jpg' },
+            { name: 'SAVV4X, Problem Child', type: 'Music Artist', url: 'https://savv4x.com', color: '#ff3366', thumb: '/thumbnails/savv4x.jpg' },
+            { name: 'Street Bud, The Block After Dark', type: 'Recording Artist, Atlanta, WebGL', url: 'https://officialstreetbud.com', color: '#ff9d2f', thumb: '/thumbnails/streetbud.jpg' },
             { name: 'MustHaveFrenchies', type: 'Pet Breeder', url: 'https://musthavefrenchies.com', color: '#d4a574', thumb: '/thumbnails/musthavefrenchies.jpg' },
             { name: 'The Syren Effect', type: 'Content Creator', url: 'https://syreneffect.com', color: '#aa00ff', thumb: '/thumbnails/syreneffect.jpg' },
         ];
@@ -2474,7 +2481,7 @@ export const Desktop = {
               icon: svg('<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 000-7.78z"/>') },
             { name: 'Daycare', url: 'https://tdots-demo-daycare.mini-outage-watch.workers.dev', live: true,
               icon: svg('<circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 016-6 6 6 0 016 6v1"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/>') },
-            { name: 'Cleaning — PRISTINE', url: 'https://tdots-demo-cleaning.mini-outage-watch.workers.dev', live: true,
+            { name: 'Cleaning, PRISTINE', url: 'https://tdots-demo-cleaning.mini-outage-watch.workers.dev', live: true,
               icon: svg('<path d="M12 2v6M8.5 8.5L12 12M15.5 8.5L12 12M12 12v10M8 22h8"/><circle cx="12" cy="5" r="3"/>') },
             { name: 'Medical & Dental', url: 'https://tdots-demo-medical.mini-outage-watch.workers.dev', live: true,
               icon: svg('<path d="M12 6v12M6 12h12"/><rect x="3" y="3" width="18" height="18" rx="3"/>') },
@@ -2482,7 +2489,7 @@ export const Desktop = {
               icon: svg('<rect x="1" y="10" width="22" height="8" rx="2"/><path d="M5 10V6a2 2 0 012-2h6l4 6M5 18v2M19 18v2"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>') },
             { name: 'Contractor & Trades', url: 'https://tdots-demo-contractor.mini-outage-watch.workers.dev', live: true,
               icon: svg('<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94L6.73 20.2a2 2 0 01-2.83 0l-.1-.1a2 2 0 010-2.83l6.83-6.73A6 6 0 016.3 2.53l3.77 3.77z"/>') },
-            { name: 'Cleaning — BLANC', url: 'https://tdots-demo-cleaning-premium.mini-outage-watch.workers.dev', live: true,
+            { name: 'Cleaning, BLANC', url: 'https://tdots-demo-cleaning-premium.mini-outage-watch.workers.dev', live: true,
               icon: svg('<path d="M12 2v6M8.5 8.5L12 12M15.5 8.5L12 12M12 12v10M8 22h8"/><circle cx="12" cy="5" r="3"/>') },
             { name: 'Solo / Starter', url: 'https://tdots-demo-starter.mini-outage-watch.workers.dev', live: true,
               icon: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>') },
@@ -2573,17 +2580,17 @@ export const Desktop = {
                     `).join('')}
                 </div>
 
-                <div class="window-section-header cyan scroll-reveal" data-reveal="fade-right" style="margin-top: 25px;">\u25C8 INDUSTRY DEMOS <span style="opacity:0.4;font-size:9px;margin-left:8px;">${liveCount} LIVE / ${DEMOS.length} TOTAL</span></div>
+                <div class="window-section-header cyan scroll-reveal" data-reveal="fade-right" style="margin-top: 25px;">\u25C8 INDUSTRY DEMOS <span style="opacity:0.8;font-size:12px;margin-left:8px;">${liveCount} live</span></div>
                 <p class="services-retainer-intro scroll-reveal" data-reveal-delay="1">Click any live demo to preview. Each site is a unique custom build.</p>
                 <div class="portfolio-thumb-grid portfolio-thumb-grid--demos scroll-reveal" data-reveal="fade-up" data-reveal-delay="2">
-                    ${DEMOS.map(d => {
+                    ${DEMOS.filter(d => d.live).map(d => {
                         const thumbMap = {
                             'Restaurant & Bar': '/thumbnails/demo-restaurant.jpg',
                             'Barbershop & Salon': '/thumbnails/demo-barbershop.jpg',
                             'Contractor & Trades': '/thumbnails/demo-contractor.jpg',
                             'Solo / Starter': '/thumbnails/demo-starter.jpg',
-                            'Cleaning — PRISTINE': '/thumbnails/demo-cleaning.jpg',
-                            'Cleaning — BLANC': '/thumbnails/demo-cleaning-premium.jpg',
+                            'Cleaning, PRISTINE': '/thumbnails/demo-cleaning.jpg',
+                            'Cleaning, BLANC': '/thumbnails/demo-cleaning-premium.jpg',
                             'Fitness & Gym': '/thumbnails/demo-fitness.jpg',
                             'Nails & Beauty': '/thumbnails/demo-beauty.jpg',
                             'Pet Services': '/thumbnails/demo-pet.jpg',

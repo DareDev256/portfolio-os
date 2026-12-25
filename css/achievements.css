@@ -10,12 +10,12 @@
     --ach-legendary: var(--gold);
 }
 
-/* ── Unlock Popup (slides in from top-right) ──────────────────────── */
+/* ── Unlock Popup (slides in from bottom-left: window buttons are top right) ── */
 
 .achievement-popup {
     position: fixed;
-    top: 20px;
-    right: -400px;
+    bottom: 24px;
+    left: -400px;
     width: 340px;
     display: flex;
     align-items: center;
@@ -30,11 +30,11 @@
     box-shadow:
         0 8px 32px rgba(0, 0, 0, 0.5),
         0 0 0 1px rgba(255, 255, 255, 0.05);
-    transition: right 0.5s var(--ease-spring), opacity 0.3s;
+    transition: left 0.35s var(--ease-decel), opacity 0.3s;
 }
 
 .achievement-popup.active {
-    right: 20px;
+    left: 20px;
 }
 
 .achievement-popup.dismissing {
@@ -43,7 +43,7 @@
 
 @keyframes achPopupOut {
     to {
-        right: -400px;
+        left: -400px;
         opacity: 0;
     }
 }
@@ -320,18 +320,75 @@
     background: rgba(255, 0, 102, 0.05);
 }
 
+/* The toasts move up while a trophy shows, so the two never sit on each other. */
+@media (min-width: 769px) {
+    body:has(.achievement-popup.active) .toast-container {
+        bottom: 122px;
+    }
+}
+
 /* ── Responsive ───────────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
+    /* One slim line above the dock, clear of the chat button, and it is the only message while it shows. */
     .achievement-popup {
-        width: calc(100vw - 32px);
-        right: -100vw;
+        width: auto;
+        left: 8px;
+        right: 66px;
         top: auto;
-        bottom: 80px;
+        bottom: 78px;
+        gap: 10px;
+        padding: 8px 12px;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 0.25s, transform 0.25s;
     }
 
     .achievement-popup.active {
-        right: 16px;
+        left: 8px;
+        opacity: 1;
+        transform: none;
+    }
+
+    .achievement-popup.dismissing {
+        animation: none;
+        opacity: 0;
+    }
+
+    .achievement-popup .achievement-popup-icon svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+    }
+
+    .achievement-popup-info {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .achievement-popup-label {
+        flex: none;
+        margin: 0;
+        font-size: 10px;
+        letter-spacing: 0.04em;
+    }
+
+    .achievement-popup-title {
+        overflow: hidden;
+        margin: 0;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .achievement-popup-desc {
+        display: none;
+    }
+
+    body:has(.achievement-popup.active) :is(.toast-container, .passion-toast) {
+        visibility: hidden;
     }
 
     .trophy-card {

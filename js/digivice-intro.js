@@ -122,24 +122,24 @@ export const DigiviceIntro = {
       bottom: mobile ? '24px' : '32px',
       right: mobile ? '16px' : '32px',
       fontFamily: 'monospace',
-      fontSize: mobile ? '12px' : '9px',
-      color: '#4b5563',
+      fontSize: '13px',
+      color: '#e6ecff',
       letterSpacing: '0.15em',
       textTransform: 'uppercase',
       cursor: 'pointer',
       background: 'none',
-      border: '1px solid #1f2937',
+      border: '1px solid rgba(230,236,255,0.45)',
       borderRadius: '4px',
-      padding: mobile ? '12px 20px' : '6px 12px',
-      minHeight: mobile ? '44px' : 'auto',
-      minWidth: mobile ? '44px' : 'auto',
+      padding: '12px 20px',
+      minHeight: '44px',
+      minWidth: '44px',
       opacity: '0',
       transition: 'opacity 0.5s, color 0.2s, border-color 0.2s',
       WebkitTapHighlightColor: 'transparent',
     });
     b.addEventListener('mouseenter', () => { b.style.color='#00f0ff'; b.style.borderColor='rgba(0,240,255,0.3)'; });
-    b.addEventListener('mouseleave', () => { b.style.color='#4b5563'; b.style.borderColor='#1f2937'; });
-    setTimeout(() => { b.style.opacity='1'; }, 1500);
+    b.addEventListener('mouseleave', () => { b.style.color='#e6ecff'; b.style.borderColor='rgba(230,236,255,0.45)'; });
+    setTimeout(() => { b.style.opacity='1'; }, 150);
     this._overlay.appendChild(b);
     this._skipBtn = b;
   },

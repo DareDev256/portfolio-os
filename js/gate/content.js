@@ -1,29 +1,107 @@
-import { GATES, fig, asOfLabel } from '../studio/slates.js';
-import { SHIPS, SHIP_BASE } from '../studio/ships.js';
+import { GATES, DASH, fig, asOfLabel } from '../studio/slates.js';
+import { SHIPS } from '../studio/ships.js';
 
 const wall = '/assets/studio/wall/';
-const gateArt = ['fcp', 'rawbot', 'bib'];
+const gateArt = ['fcp', 'nin-logo', 'bib'];
+const reel = '/assets/system/reel/';
+/** A hand-counted figure (figures.json "manual"), a dash when it is missing. */
+const counted = (data, key) => data?.manual?.[key]?.value ?? DASH;
 
+// Who he is, in the order a visitor asks. One tap shows all of it.
 export const HOME = [
-    ['Open to', 'Roles. I direct agents.'],
-    ['Base', 'Toronto'],
     ['Role', 'Software engineer, production AI'],
     ['Craft', 'Creative technologist, video director'],
-    ['Status', 'Open to roles'],
+    ['Base', 'Toronto'],
+    ['Status', 'Open to roles. I direct agents.'],
 ];
 
+/** The numbers beside his three proofs on the first screen. An empty string until the file is read. */
+export const proof = (data) => data ? {
+    films: `${counted(data, 'directedViewsShort')} views`,
+    'g-fcp': `${fig(data.figures, 'stars')} stars`,
+} : {};
+/** What is running today, in words a visitor knows. [project on the Work tab, name, number] */
+export const running = (data) => data ? [
+    ['g-bib', 'Bodies In Boxes', `${fig(data.figures, 'bibRuns')} runs`],
+    ['g-wiki', 'Nin Online wiki agent', `${fig(data.figures, 'wikiEdits')} edits`],
+    ['g-fcp', 'Final Cut Pro tool', `v${fig(data.figures, 'pypiVersion')}, ${fig(data.figures, 'stars')} stars`],
+] : [];
+
+/* Nin Online: his role leads, the wiki and its bot are the proof. The title is his pick (James 2026-12-25),
+ * and nothing here says the role is new or carries a date: he has paid for and directed art since 2019.
+ * Every piece names its artist. Sources: the official History video at 15:26 for the monkey, the public
+ * wiki for Keldo, Leno and the boomerang, James and the artist for the rest. */
+export const NIN = {
+    title: 'Creative, Nin Online', type: 'Hitspark', intro: `${wall}nin-logo.mp4`, at: '50% 42%',
+    role: 'Creative direction and films for the ninja MMORPG.',
+    commissioned: [
+        ['Monkey summon, with another player', 'Zane', 'https://www.youtube.com/watch?v=y9vkEAoVyos&t=926s'],
+        ['Keldo and Leno, two bosses, and their drops', 'Luu and Luhan'],
+        ['Reyha, the boss of the Wooden Boomerang', 'Luu'],
+        ['Wooden Boomerang', 'Fuze and Luu'],
+        ['Hanzo Mask', 'Fuze'],
+        ['Mai, Cornrows and Double Cornrow hair', 'Fuze'],
+    ],
+    links: [
+        { href: 'https://www.youtube.com/watch?v=H1BgFunLqYw', text: 'Watch a film' },
+        { href: '/fandom-flow', text: 'The wiki' },
+    ],
+};
+
+const FILMS = {
+    id: 'films', title: 'Music videos', type: 'Director', art: `${reel}E7ZStZMn-ac.jpg`, at: '74% 50%',
+    link: { href: '/monitor#reel', text: 'Watch the reel' },
+    detail: (data) => [
+        'I directed them, over ten years: Masicka, Casper TNG, King Louie, Street Bud.',
+        `${counted(data, 'musicVideos')} made. ${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube.`,
+    ],
+};
+const MANY_ROADS = {
+    id: 'manyroads', title: 'Many Roads', type: 'My game', art: `${reel}site-manyroads.jpg`,
+    link: { href: 'https://playmanyroads.com', text: 'Play free' },
+    detail: () => ['A Battle Network style roguelite in real Toronto. Fight as a duo on a grid where every attack is announced before it lands.', 'Free alpha, in your browser.'],
+};
+const CLIENT_SITES = {
+    id: 'sites', title: 'Client sites', type: 'S-Tier Solutions', art: `${reel}site-kmoney.jpg`,
+    link: { href: '/monitor#sites', text: 'See them all' },
+    detail: (data) => [`${fig(data?.figures, 'clientSites')} sites live, built end to end: design, build, domain, deploy, mail.`,
+        'KMoney, 100BandPlan, SAVV4X, Street Bud and more.'],
+};
+
+// What each cleared gate is, in one line, before its numbers.
+const GATE_WHAT = {
+    'g-fcp': 'fcp-mcp-server lets an AI edit in Final Cut Pro. I built it, and it is open source.',
+    'g-bib': 'A game I built with AI agents for a new Savv4x song. His video plays on top, and the song is the level.',
+};
+const cleared = GATES.map((gate, i) => ({
+    ...gate, ...(gate.id === 'g-fcp' ? { title: 'AI editing for Final Cut Pro' } : {}), type: 'Cleared gate', art: `${wall}${gateArt[i]}.webp`, at: '0 60%',
+    link: { href: gate.link, text: 'See it live' },
+    detail: (data) => [
+        ...(GATE_WHAT[gate.id] ? [GATE_WHAT[gate.id]] : []),
+        `${fig(data?.figures, gate.big)} ${gate.sub}. ${gate.foot(data?.figures)}.`,
+        asOfLabel(data?.generatedAt),
+    ],
+}));
+const [fcp, wiki, bib] = cleared;
+
+// Shorter than the card on the old set, so a phone shows the button too.
+const SHIP_WHAT = {
+    paystub: 'A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.',
+};
+
 export const PROJECTS = [
-    ...GATES.map((gate, i) => ({
-        ...gate, type: 'Cleared gate', art: `${wall}${gateArt[i]}.webp`,
-        link: { href: gate.link, text: 'See it live' },
-        detail: (data) => [
-            `${fig(data?.figures, gate.big)} ${gate.sub}. ${gate.foot(data?.figures)}.`,
-            asOfLabel(data?.generatedAt),
-        ],
-    })),
+    // The plaque on this wall is for one of these, so the films open the room.
+    FILMS,
+    fcp,
+    // The role leads. The bot's live count stays, under it.
+    { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0]}`] },
+    bib,
+    MANY_ROADS,
+    CLIENT_SITES,
+    // A real picture of each product. The files beside the 3D figures are their skins, not pictures.
     ...SHIPS.map((ship) => ({
-        ...ship, type: 'Just shipped', art: `${SHIP_BASE}${ship.file.replace('.gltf', '.webp')}`,
-        detail: () => [ship.what, ship.call],
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `/assets/studio/work/${ship.id}.webp`, at: '0 0',
+        detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
     {
         id: 'gold', title: 'Gold plaque · Dope Boy', type: 'On the wall', art: `${wall}gold-face.webp`,
@@ -35,6 +113,9 @@ export const PROJECTS = [
 const WORK_CLIPS = {
     'g-fcp': '/assets/studio/wall/fcp.mp4',
     'g-wiki': '/assets/studio/feeds/site-ninonline-v2.mp4',
+    films: `${reel}E7ZStZMn-ac.mp4`,
+    manyroads: '/assets/studio/feeds/site-manyroads.mp4',
+    sites: '/assets/studio/feeds/site-kmoney.mp4',
 };
 export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
     .map((project) => ({ ...project, clip: WORK_CLIPS[project.id] }));
@@ -64,6 +145,8 @@ export const INSPIRATION = {
     detail: 'Vegapunk splits his genius across six satellites, each carrying part of the work. This set runs on the same idea: one director, a crew of agents.',
 };
 // The stage figures give each working role a visible counterpart on the Crew tab.
+export const EMAIL = 'dev@jamesdare.com';
+export const CREW_LEAD = 'AI agents, one job each. James directs them.';
 export const CREW_ROLES = [
     { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
     { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
@@ -92,7 +175,7 @@ export const COMPUTER = [
 
 // Rogue's lines. He guides the tour and answers when somebody taps him.
 export const ROGUE_LINES = {
-    hello: 'First time here? I’m Rogue. I’ll show you around.',
+    hello: 'That’s James. I’m Rogue. Want the tour?',
     pokes: [
         'Careful. Breaking things is my job.',
         'Tap James. He’s got more in his pockets.',

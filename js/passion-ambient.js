@@ -122,7 +122,8 @@ export function initAmbientPresence() {
                 for (const node of mutation.addedNodes) {
                     if (node.nodeType === 1 && node.classList?.contains('window')) {
                         const windowId = node.id?.replace('window-', '');
-                        if (windowId && WINDOW_TRIGGERS[windowId]) {
+                        // A phone window is the whole screen, so a remark about it would sit on what was just opened.
+                        if (windowId && WINDOW_TRIGGERS[windowId] && !matchMedia('(max-width: 768px)').matches) {
                             // Small delay so the window is visible first
                             setTimeout(() => {
                                 showToast(WINDOW_TRIGGERS[windowId], `window_${windowId}`);

@@ -106,7 +106,7 @@ export function minimizable(node, title, { bounds, collapse, expand }) {
     }
     header.classList.add('minimizable-header');
     header.addEventListener('click', (event) => {
-        if (!event.target.closest('button, a') || minimize.contains(event.target)) hide();
+        if (!event.target.closest('button, a, .project-nav') || minimize.contains(event.target)) hide();
     });
     pill.addEventListener('click', () => {
         reset();

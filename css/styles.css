@@ -489,9 +489,9 @@ body::before {
 }
 
 .login-role {
-    color: rgba(255, 255, 255, 0.35);
+    color: rgba(255, 255, 255, 0.8);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 12px;
     margin-bottom: 30px;
     letter-spacing: 2px;
 }
@@ -1036,7 +1036,7 @@ body::before {
     /* Changed cursor */
     transition: transform var(--transition-fast);
     color: inherit;
-    width: auto;
+    width: 108px;
     pointer-events: auto;
     /* Re-enable pointer events for icons */
 }

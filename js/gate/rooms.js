@@ -58,16 +58,36 @@ export async function makeWork(T) {
     const frame = panel(T, '#95713d', new T.BoxGeometry(1, 1, .045));
     const screen = panel(T, '#20172c', new T.BoxGeometry(1, 1, .075));
     root.add(wall, frame, plaque, screen);
+    // The Nin corner stands where the plaque hangs. It is only fetched when someone opens Nin.
+    let shrine = null, corner = null;
+    const stand = () => {
+        if (!shrine || !corner) return;
+        const { unit, x, foot, tall, spots } = corner;
+        shrine.root.position.set(x, foot, -.12);
+        shrine.root.scale.setScalar(tall * unit);
+        shrine.setSpots(...spots);
+    };
     return {
         root, plaque,
+        get shrine() { return shrine; },
+        setShrine(made) { shrine = made; root.add(made.root); stand(); },
+        /** The gold comes off the wall while Rogue is standing there. */
+        hang(up) { plaque.visible = frame.visible = up; },
         setTheme: wallTheme(wall),
         fit(place, w, h, phone, view) {
             place(wall, w / 2, h / 2, w * 1.14, h * 1.02, WALL_Z);
-            const tall = phone ? Math.min(h * .192, 170) : Math.min(h * .425, w * .29);
+            // On a phone it hangs between the menu words (they end near 138) and the window, whatever is left there.
+            const tall = phone ? Math.max(64, Math.min(h * .192, 170, view[1] - view[3] / 2 - 156)) : Math.min(h * .425, w * .29);
             const x = phone ? w * .5 : Math.max(tall * .49 + 34, view[0] - view[2] / 2 - w * .135);
             const y = phone ? view[1] - view[3] / 2 - tall / 2 - 18 : view[1] - tall * .03;
             place(frame, x, y, tall * .81 + 8, tall + 8, -.29);
             place(plaque, x, y, tall * .80, tall, -.25);
+            // Same foot as the plaque, a little nearer, and never wider than the room beside the window.
+            const unit = plaque.scale.y / tall;
+            // Where he stands, and where he turns up after a swap: the far side of the stone, or on a phone the open floor beside it.
+            corner = { unit, x: plaque.position.x, foot: plaque.position.y - plaque.scale.y / 2, tall: tall * (phone ? .84 : .92),
+                spots: phone ? [[-.17, .10, .12], [.80, 0, .22]] : [[-.21, .10, .12], [.17, .10, .15]] };
+            stand();
             place(screen, ...view.slice(0, 4).map((value, i) => i > 1 ? value + 21 : value), -.31);
         },
     };

@@ -1,39 +1,19 @@
-# Deploying Portfolio OS
+# Deploying jamesdare.com
 
-Your Portfolio OS is a static web application (HTML, CSS, JS), which makes it incredibly easy and free to deploy.
+The site is a Cloudflare Worker with static assets. A push to `main` deploys nothing.
 
-## Option 1: Netlify Drop (Easiest & Fastest)
-**Perfect for "tonight" deployment.**
+```bash
+DRY_RUN=1 bash tools/deploy-committed.sh   # build the committed HEAD and stop
+bash tools/deploy-committed.sh             # build, deploy, and compare the live files with the commit
+```
 
-1.  **Build**: You don't need a build step. Your project is ready as-is.
-2.  **Go to Netlify**: Visit [app.netlify.com/drop](https://app.netlify.com/drop).
-3.  **Drag & Drop**: Drag your entire project folder (`/Users/t./Documents/Website`) onto the target area.
-4.  **Done**: Netlify will upload and give you a live URL (e.g., `https://your-site.netlify.app`) in seconds.
-5.  **Note**: This is a **manual snapshot**. It does *not* auto-update. To update, you must drag and drop the folder again.
+1. Commit and push to `main` first: the script builds the committed `HEAD` from a clean temporary worktree, so uncommitted work never goes live.
+2. It refuses off `main` (`ALLOW_BRANCH=1` overrides) and while another deploy holds the lock.
+3. `public/james-mock/` (private 3D models) must be in the main checkout. It is outside git on purpose, and the deploy refuses without it.
+4. Exit codes: 0 the live files match the commit, 1 refused or failed, 3 deployed but the live site still differs.
 
-## Option 1.5: Netlify + GitHub (Auto-Updates)
-**Recommended for continuous development.**
+## After a deploy
 
-1.  Push your code to GitHub.
-2.  Log in to Netlify and click "Add new site" > "Import from an existing project".
-3.  Connect to GitHub and select your repository.
-4.  **Done**: Now, every time you save and push code to GitHub, Netlify will **automatically redeploy** your site.
-
-## Option 2: Vercel CLI
-**Better for long-term updates.**
-
-1.  **Install CLI**: Run `npm i -g vercel` in your terminal.
-2.  **Deploy**: Run `vercel` in your project folder.
-    *   Follow the prompts (accept defaults).
-3.  **Done**: You'll get a production URL.
-
-## Option 3: GitHub Pages
-1.  **Push**: Push your code to a GitHub repository.
-2.  **Settings**: Go to Repo Settings > Pages.
-3.  **Source**: Select `main` branch and `/` root.
-4.  **Save**: Your site will be live at `https://username.github.io/repo-name`.
-
-## Post-Deployment Checklist
-- [ ] **Test Audio**: Browsers block auto-playing audio. Users must interact with the page first (click "INITIALIZE") for the startup sound to play.
-- [ ] **Test Videos**: Ensure your local video files (`assets/media/...`) were uploaded correctly.
-- [ ] **Custom Domain**: Update your DNS settings (A record / CNAME) to point to your host.
+- Open the page that changed on the live site at 1440 px and on a phone, and look at it.
+- `/book`: the day buttons load from `/api/slots`.
+- `/monitor`: the figures show today's or yesterday's date.

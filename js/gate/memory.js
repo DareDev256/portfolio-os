@@ -7,7 +7,7 @@ import { ARCADE } from '../arcade.js';
 const KEY = 'gate-memory';
 const AWAY = 30 * 60_000, KEEP = 180 * 86_400_000;
 // Something new on the site since they were last here. One thing, the latest.
-export const NEWS = { at: Date.parse('2026-12-16T09:30:00-05:00'), line: 'Since then he put his games on the computer.', play: 'arcade' };
+export const NEWS = { at: Date.parse('2026-12-25T17:00:00-05:00'), line: 'There’s a statue of me by the Nin star.', label: 'See it', to: ['project', 'g-wiki'] };
 
 const NAMES = {
     tab: new Map([...TABS, ...SETTINGS_SCENES]),
@@ -61,7 +61,7 @@ export function since(ms) {
 export function greeting({ visits, last, left }, now = Date.now()) {
     const open = visits > 1 ? `Visit number ${visits + 1}.` : 'You’re back.';
     const at = since(now - last);
-    if (last < NEWS.at) return { line: `${open} ${NEWS.line}`, label: 'Play something', to: ['game', NEWS.play] };
+    if (last < NEWS.at) return { line: `${open} ${NEWS.line}`, label: NEWS.label, to: NEWS.to };
     if (!left) return { line: `${open} You were here ${at}.`, label: 'Show me around', to: ['tour'] };
     const [kind, id] = left, name = NAMES[kind].get(id);
     if (kind === 'game') return { line: `${open} Last played ${name}, ${at}.`, label: 'Run it again', to: left };

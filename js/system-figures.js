@@ -79,6 +79,25 @@ fetch(SRC)
 
         apply(document, values, defs);
 
+        /* James OS builds its windows long after this runs, so its About window
+         * carried 92, 67K and 63 typed by hand while the Monitor read 97, 63K and
+         * 227 from the file. Fill whatever lands later, and only what still shows
+         * the placeholder, so a stale stamp set below is never overwritten. */
+        new MutationObserver((records) => {
+            for (const { addedNodes } of records) {
+                addedNodes.forEach((node) => {
+                    if (node.nodeType !== 1) return;
+                    const late = [...(node.matches('[data-fig]') ? [node] : []), ...node.querySelectorAll('[data-fig]')];
+                    late.filter((el) => el.textContent.trim() === '\u2014').forEach((el) => {
+                        const v = values[el.dataset.fig];
+                        if (v === undefined || v === null) return;
+                        el.textContent = String(v);
+                        if (defs[el.dataset.fig]) el.setAttribute('title', defs[el.dataset.fig]);
+                    });
+                });
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+
         /* The snapshot stamp has to be able to admit it is old.
          *
          * `snapshotDate` is the date data/system-snapshot.json was last written,

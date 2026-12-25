@@ -113,14 +113,14 @@ export function initMonitor(doc = document, win = window) {
     const pause = (v) => { try { v.pause(); } catch { /* not loaded */ } };
 
     function clipsOf(b) { return (b.dataset.clips || '').split(/\s+/).filter(Boolean); }
-    function tagsOf(b) { return (b.dataset.tags || '').split('|').filter(Boolean); }
+    function tagsOf(b) { return b.dataset.tags ? b.dataset.tags.split('|') : []; }   // one per clip; an empty one means the clip needs no name
 
     /* CAM 2 · EDITOR · FCP-MCP-SERVER: which camera, which crew member, which
      * scene. The role is set off in the tally colour, built as nodes, not HTML. */
     function camLabel(b, i) {
         const n = buttons.indexOf(b) + 1;
         const tags = tagsOf(b);
-        const tag = tags.length ? ` · ${tags[i % tags.length]}` : '';
+        const tag = tags[i % tags.length] ? ` · ${tags[i % tags.length]}` : '';
         const el = $('hudCam');
         const role = doc.createElement('b');
         role.textContent = b.dataset.role || '';
@@ -285,6 +285,8 @@ export function initMonitor(doc = document, win = window) {
         $('sScene').textContent = b.dataset.scene;
         $('sTake').textContent = pad(take);
         $('sDate').textContent = b.dataset.date || '';
+        // The third field is a date only when it holds one: a studio or a source says so.
+        $('sDateLabel').textContent = b.dataset.dateLabel || (/^\d\d [A-Z]{3} \d\d$/.test(b.dataset.date || '') ? 'DATE' : 'SOURCE');
         renderHold();
 
         if (!reduce && !initial) {
@@ -421,7 +423,7 @@ export function initMonitor(doc = document, win = window) {
             if (!data) return;
             const sum = activitySummary(data);
             activityLine.textContent = sum.text.toUpperCase();
-            if (sum.stale) activityLine.dataset.state = 'stale';
+            activityLine.dataset.state = sum.stale ? 'stale' : 'fresh';
         });
     }
 

@@ -771,10 +771,12 @@
     100% { width: 60%; opacity: 0.3; }
 }
 
-.scroll-reveal--visible {
+/* Named with its attribute too: the variants above set their own blur and shift, and a plain class loses to them. */
+.scroll-reveal--visible,
+.scroll-reveal[data-reveal].scroll-reveal--visible {
     opacity: 1;
     transform: none;
-    filter: blur(0);
+    filter: none;
 }
 
 /* Staggered cascade — each sibling waits 80ms longer */

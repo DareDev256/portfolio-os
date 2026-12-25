@@ -158,13 +158,13 @@ function showUnlockPopup(achievement) {
     // Trigger entrance animation
     requestAnimationFrame(() => popup.classList.add('active'));
 
-    // Auto-dismiss after 5 seconds
+    // Auto-dismiss: a line on a phone is read faster than a card, and there is less room to give it.
     setTimeout(() => {
         popup.classList.add('dismissing');
         popup.addEventListener('animationend', () => popup.remove(), { once: true });
         // Fallback removal
         setTimeout(() => popup.remove(), 600);
-    }, 5000);
+    }, matchMedia('(max-width: 600px)').matches ? 2800 : 5000);
 }
 
 // ── Core Unlock Logic ────────────────────────────────────────────────

@@ -720,33 +720,9 @@ State.updateWindow('about', { x: 100, y: 100 });
 
 The project uses **Vite** for builds. Always run `npm run build` first — it outputs to `dist/`.
 
-### Vercel (Recommended)
+The live site is a Cloudflare Worker. `bash tools/deploy-committed.sh` builds the committed `main`, deploys it and checks the live files against the commit. A push alone deploys nothing. Details: the Deployment section of [README.md](README.md).
 
-Passion OS deploys to Vercel with security headers configured in `vercel.json` (CSP, HSTS, COOP, COEP, CORP, X-Frame-Options, Permissions-Policy, and more).
-
-```bash
-npm i -g vercel
-vercel
-```
-
-Or connect your GitHub repo at [vercel.com](https://vercel.com/) for automatic deploys on push.
-
-### Netlify
-
-1. Sign up at [netlify.com](https://www.netlify.com/)
-2. Connect your GitHub repository
-3. Deploy settings:
-    - **Build command:** `npm run build`
-    - **Publish directory:** `dist`
-4. Click "Deploy"
-
-**Note:** You'll need to replicate the security headers from `vercel.json` into a Netlify `_headers` file.
-
-### GitHub Pages
-
-1. Run `npm run build`
-2. Deploy the `dist/` folder to your `gh-pages` branch
-3. Site live at `https://username.github.io/repo-name`
+Any static host can serve `dist/`, but `/api/*` (chat, live booking times) only answers behind the Worker in `cf/`.
 
 **Note:** SPA routing requires a 404 fallback. Add `dist/404.html` as a copy of `dist/index.html`.
 

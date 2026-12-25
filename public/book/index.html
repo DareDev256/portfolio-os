@@ -3,17 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Book a 15-minute call · James Olusoga</title>
-<meta name="description" content="Pick a time for a free 15-minute intro call with James Olusoga, AI engineer and creative technologist in Toronto.">
+<title>Book a 15-minute call with James</title>
+<meta name="description" content="Pick a time for a free 15-minute intro call with James, software engineer and video director in Toronto.">
 <link rel="canonical" href="https://www.jamesdare.com/book">
-<style>html,body{margin:0;background:#fff;color:#0a0a0a}main{min-height:100vh;box-sizing:border-box;padding:40px 16px 140px}main>div{margin:0 auto}a.back{display:inline-block;margin:0 0 14px;color:#5c5c5c;font:14px system-ui,sans-serif;text-decoration:none}</style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="Book a 15-minute call with James">
+<meta property="og:description" content="Free, 15 minutes, Toronto time. Pick a day and a time.">
+<meta property="og:url" content="https://www.jamesdare.com/book">
+<meta property="og:image" content="https://www.jamesdare.com/thumbnails/og-gate.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/mahoraga-wheel.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* The same room as the front page: black, the name plate, the violet window. */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#eef0ff}
+body{min-height:100dvh;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:1080px;margin:0 auto;padding:28px 24px 0}
+.plate{display:block;width:max-content;padding:0 22px 2px 9px;border-top:2px solid #d8b4ff;background:#592894;color:#fff0ff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;text-transform:uppercase;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.role{margin:8px 0 0 2px;font-size:15px;font-weight:600}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #6d4a9c;color:#eef0ff;font-size:14px;text-decoration:none}
+.back:hover{background:#1c1230}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:44px;align-items:start;max-width:1080px;margin:0 auto;padding:32px 24px 130px}
+.figure{margin:-60px 0 0}
+.figure img{display:block;width:100%;height:auto}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The booking block is shared with other sites; these lines give it this page's clothes. */
+main .bk[data-theme=dark]{--bg:#0d0916;--fg:#f6efff;--mute:#cfc3e4;--line:#51397c;--acc:#6f2dbd;--chip:#191129;max-width:none;margin:0;padding:26px;border:2px solid #c49bff;border-radius:0;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main .bk h3{font:850 28px/1.1 Archivo,sans-serif}
+main .bk :is(button,input,textarea,.wa){border-radius:2px;min-height:44px}
+main .bk .days{flex-wrap:wrap;overflow:visible}
+main .bk button[aria-pressed=true]{background:#c49bff;border-color:#c49bff;color:#12091f}
+main .bk .tz{font-size:14px}
+@media (max-width:860px){
+  .top{padding:20px 16px 0}
+  .plate{font-size:40px}
+  main{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 16px 130px}
+  .figure{display:none}
+  main .bk[data-theme=dark]{padding:20px 16px}
+}
+</style>
 </head>
 <body>
+<header class="top">
+  <div><a class="plate" href="/" aria-label="James, front page">James</a><p class="role">Software engineer, video director. Toronto</p></div>
+  <a class="back" href="/">Back to the room</a>
+</header>
 <main>
-  <div style="width:100%;max-width:640px">
-    <a class="back" href="/">← jamesdare.com</a>
-    <div data-book-intro data-site="jamesdare" data-theme="light"></div>
+  <div>
+    <h1 class="sr-only">Book a 15-minute call with James</h1>
+    <div data-book-intro data-site="jamesdare" data-theme="dark"></div>
   </div>
+  <figure class="figure" aria-hidden="true"><img src="/assets/gate/james-book.webp" width="620" height="915" alt=""></figure>
 </main>
 <script src="/booking/widget.js" defer></script>
 

@@ -49,6 +49,7 @@ export function createScene(canvas, reduce, walkIn) {
         props.setTheme(gray);
         spirit.setTheme(gray);
         stage.work?.setTheme(gray);
+        stage.work?.shrine?.setTheme(gray);
         stage.computer?.setTheme(gray);
         stage.photo?.setTheme(gray);
     }
@@ -281,6 +282,9 @@ export function createScene(canvas, reduce, walkIn) {
     const computerBlend = { value: 0, velocity: 0 };
     const glassFade = { value: 1, velocity: 0 }, glassCorner = new T.Vector3();
     let diving = false, screenOn = false, watching = false;
+    // Which picture is open on the Work wall. Nin brings Rogue out in his real body.
+    let featured = null;
+    const shrineBox = new T.Box3(), shrinePoint = new T.Vector3();
     const roomOffset = new T.Vector3();
     let safeTop = 0;
     function fitRooms() {
@@ -515,6 +519,40 @@ export function createScene(canvas, reduce, walkIn) {
             });
         }
     }
+
+    // The statue loads the first time Nin is opened, never before.
+    async function feature(id) {
+        featured = id;
+        if (id !== 'g-wiki') return;
+        await prepare('work');
+        await once('shrine', async () => {
+            const { makeShrine } = await import('./shrine.js');
+            const shrine = await makeShrine(T, models, { reduce });
+            await shrine.ready;
+            // The theme may have changed while he was loading.
+            shrine.setTheme(gray);
+            stage.work.setShrine(shrine);
+        });
+    }
+    // On the tour the orb is busy guiding, so his body waits.
+    const shrineUp = () => featured === 'g-wiki' && tab === 'work' && !free && !guideSpot && Math.abs(travel.value - DESTINATION.work) < .2;
+    function hitShrine(x, y) {
+        const shrine = stage.work?.shrine;
+        if (!shrine?.tappable || !stage.work.root.visible) return false;
+        cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+        ray.setFromCamera(cursor, camera);
+        shrineBox.min.set(phone ? -.46 : -.78, 0, -.3); shrineBox.max.set(phone ? 1.1 : .46, 1.12, .4);
+        return ray.ray.intersectsBox(shrineBox.applyMatrix4(shrine.root.matrixWorld));
+    }
+    function shrineMarker() {
+        const shrine = stage.work?.shrine;
+        if (!shrine?.offered || !stage.work.root.visible || Math.abs(travel.value - DESTINATION.work) > .03) return null;
+        // Under the plinth on a computer, beside it on a phone, where the window is right below.
+        shrinePoint.set(phone ? -.92 : 0, phone ? .18 : -.12, .3);
+        shrine.root.localToWorld(shrinePoint).project(camera);
+        return { x: width * (.5 + shrinePoint.x * .5), y: height * (.5 - shrinePoint.y * .5) };
+    }
+    const swapRogue = () => !!stage.work?.shrine?.swap(lastT);
 
     async function action(id, stillCurrent = () => true) {
         await load;
@@ -797,6 +835,15 @@ export function createScene(canvas, reduce, walkIn) {
         for (const id of ['work', 'computer']) {
             if (stage[id]) stage[id].root.visible = Math.abs(viewX - TRAVEL * DESTINATION[id]) < 7.4;
         }
+        if (stage.work?.shrine) {
+            const { shrine } = stage.work;
+            // He stays put while the camera turns away, and is gone only when nobody can see this wall.
+            if (shrineUp()) shrine.arrive(time);
+            else if (!stage.work.root.visible) shrine.clear();
+            else if (tab === 'work' && !free) shrine.leave(time);
+            shrine.update(time, dt);
+            stage.work.hang(shrine.plaque());
+        }
         if (stage.computer?.root.visible && !reduce) {
             const { figure } = stage.computer;
             figure.pose('wall');
@@ -993,7 +1040,7 @@ export function createScene(canvas, reduce, walkIn) {
                 spiritSize = phone ? .24 : .40;
                 roam = false;
             }
-            spiritShown = !free && show && (cast.visible || !!elsewhere);
+            spiritShown = !free && show && (cast.visible || !!elsewhere) && !stage.work?.shrine?.here;
             const pointer = gazeX === null || reduce ? null : onPlane((gazeX + 1) * width / 2, (gazeY + 1) * height / 2, 1.1, spiritTarget);
             const plan = flight.update({ time, places: spots, pointer, size: spiritSize, calm: reduce || budget.low, roam });
             spirit.update({ target: plan.goal, look: plan.look, rate: onBuild && !guideSpot && plan.still ? 5 : plan.rate, excite: plan.excite,
@@ -1008,7 +1055,7 @@ export function createScene(canvas, reduce, walkIn) {
     }
 
     return {
-        load, resize, select, prepare, action, cinema, rogue, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp,
+        load, resize, select, prepare, action, cinema, rogue, controls, draw, greet, roam, replayWalk, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
         dive(active) { diving = active; },
         diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },
         light(on) { screenOn = on; },

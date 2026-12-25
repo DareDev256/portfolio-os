@@ -72,7 +72,10 @@ export const WindowManager = {
             const cascade = State.windows.size % 6; // Reset after 6 windows
             const offsetX = cascade * 50;
             const offsetY = cascade * 40;
-            finalX = Math.max(50, 80 + offsetX);
+            // The icon grid is four across and ends near 480px. On a wide screen the window opens beside it.
+            const beside = 500 + offsetX;
+            const roomy = window.innerWidth - finalWidth - 30;
+            finalX = window.innerWidth > 1100 ? Math.max(80, Math.min(beside, roomy)) : Math.max(50, 80 + offsetX);
             finalY = Math.max(80, 60 + offsetY);
         }
 
@@ -182,6 +185,19 @@ export const WindowManager = {
         return windowObj;
     },
 
+    /** An icon is an emoji, or "svg:/path" for a picture (the dock uses the same form). */
+    setIcon(el, icon) {
+        if (icon.startsWith('svg:')) {
+            const img = document.createElement('img');
+            img.src = Sanitize.url(icon.replace('svg:', ''));
+            img.alt = '';
+            img.className = 'window-icon-svg';
+            el.replaceChildren(img);
+        } else {
+            Sanitize.setHTML(el, icon);
+        }
+    },
+
     /**
      * Create window titlebar
      */
@@ -193,7 +209,7 @@ export const WindowManager = {
         if (icon) {
             const iconEl = document.createElement('div');
             iconEl.className = 'window-icon';
-            Sanitize.setHTML(iconEl, icon);
+            this.setIcon(iconEl, icon);
             titlebar.appendChild(iconEl);
         }
 
@@ -696,7 +712,7 @@ export const WindowManager = {
 
         if (windowObj.icon) {
             const iconEl = document.createElement('div');
-            Sanitize.setHTML(iconEl, windowObj.icon);
+            this.setIcon(iconEl, windowObj.icon);
             btn.appendChild(iconEl);
         }
 
