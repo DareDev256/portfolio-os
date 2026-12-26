@@ -4,6 +4,7 @@
  *                        <script src="https://jamesdare.com/booking/widget.js" defer></script>
  * data-site: "jamesdare" (default) | "tdots"  · data-theme: "light" (default) | "dark"
  * data-days="5": show that many days first, the rest behind "More dates". Without it every day shows.
+ * With data-skin="system" the rest is on /book, and without data-days there are four.
  *
  * Times come live from /api/slots (James's real calendar, busy-only). If the calendar cannot be read
  * the block says so and offers WhatsApp instead; it never shows a time it has not just confirmed.
@@ -11,7 +12,7 @@
 (() => {
     // Same origin on jamesdare.com (apex redirects to www, and a redirected POST loses CORS); absolute elsewhere.
     const API = /(^|\.)jamesdare\.com$/.test(location.hostname) ? '/api' : 'https://www.jamesdare.com/api';
-    const WA = 'https://wa.me/14165286149?text=';
+    const WA = 'https://wa.me/@JamesOD6?text='; // the handle js/whatsapp-rail.js uses: no phone number on the site
     const TZ = 'America/Toronto';
     const COPY = {
         jamesdare: { h: 'Talk to James', sub: 'A free 15-minute intro call: a role, a collaboration, or an AI build.', wa: 'Hi James, I found you on jamesdare.com.' },
@@ -63,11 +64,17 @@
         for (const s of data.slots) { const d = fmtDay(s); byDay.set(d, [...(byDay.get(d) || []), s]); }
         let picked = null;
         const go = el('button', { class: 'btn', type: 'submit', disabled: '' }, 'Choose a time above');
+        const when = el('p', { class: 'bk-when' });
         const list = el('ul', { class: 'avail-list' });
-        [...byDay.entries()].slice(0, 4).forEach(([d, slots]) => {
-            const chips = el('span', { class: 'avail-slots' }, ...slots.slice(0, 4).map((s) => el('button', { type: 'button', class: 'avail-slot', 'aria-pressed': 'false', on: { click: (e) => {
-                picked = s; box.querySelectorAll('button.avail-slot').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-                go.textContent = `Book ${fmtDay(s)}, ${fmtTime(s)}`; go.disabled = false;
+        // Pressing the chosen time again lets it go.
+        const choose = (button, s) => {
+            picked = button ? s : null; box.querySelectorAll('button.avail-slot').forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+            go.disabled = !button;
+            if (button) { when.textContent = `${fmtDay(s)}, ${fmtTime(s)}`; go.textContent = `Book ${when.textContent}`; }
+        };
+        [...byDay.entries()].slice(0, Number(host.dataset.days) || 4).forEach(([d, slots]) => {
+            const chips = el('span', { class: 'avail-slots' }, ...slots.slice(0, 4).map((s) => el('button', { type: 'button', class: 'avail-slot', 'aria-pressed': 'false', on: { click: ({ currentTarget: button }) => {
+                choose(button.getAttribute('aria-pressed') === 'true' ? null : button, s);
             } } }, fmtTime(s))));
             list.append(el('li', { class: 'avail-row' }, el('span', { class: 'avail-day' }, d), chips));
         });
@@ -85,7 +92,7 @@
                 if (j.ok) { list.remove(); form.replaceChildren(el('p', { class: 'avail-note' }, `Booked: ${fmtDay(picked)}, ${fmtTime(picked)} Toronto time. The invite with a Meet link is on its way to ${email.value}.`)); stamp.textContent = 'Booked'; return; }
                 msg.textContent = j.error || 'Something went wrong. Try WhatsApp.'; go.disabled = false;
             } catch { msg.textContent = 'Could not reach the booking service. Try WhatsApp.'; go.disabled = false; }
-        } } }, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, go, msg);
+        } } }, when, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, go, msg);
         box.append(list, el('p', { class: 'avail-note' }, 'Free 15-minute call. Pick a time and Google sends the invite. ', el('a', { href: '/book' }, 'More times →')), form);
     }
     async function mount(host) {

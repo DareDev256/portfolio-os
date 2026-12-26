@@ -1,6 +1,6 @@
 {
   "name": "website",
-  "version": "4.113.0",
+  "version": "4.114.0",
   "description": "Four pages from one repo: the front room (three.js, his work playing on the wall) at /, the Monitor hiring page at /monitor, James OS, the home screen of a games console, at /os, and the COLD OPEN method page at /coldopen. Vanilla HTML, CSS and JavaScript with Vite as the only build step.",
   "main": "sw.js",
   "scripts": {

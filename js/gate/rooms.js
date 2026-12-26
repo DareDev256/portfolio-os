@@ -93,7 +93,7 @@ export async function makeWork(T) {
         },
         /** `hole` is the picture's place on the page: these stand at its lower right, on the floor in front of it. */
         fit(place, phone, hole) {
-            const tall = hole.height * (phone ? .58 : .42), foot = hole.top + hole.height + (phone ? 6 : 16);
+            const tall = hole.height * (phone ? .58 : .42), foot = hole.top + hole.height + (phone ? -5 : 16);
             const x = hole.left + hole.width - tall * (phone ? .52 : .60) - (phone ? 6 : 26);
             const { width: w, height: h } = map.image, high = tall * .66, across = high * w / h;
             place(disc, hole.left + hole.width - across * .5 - (phone ? 12 : 30), foot - high / 2 - 4, 1, 1, -.25);

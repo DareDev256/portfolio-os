@@ -17,11 +17,16 @@ export const GAMES = ARCADE.filter(({ inside }) => inside).map(({ id, title }) =
 
 /** `figures()` is /data/figures.json once it is read. `open(id)`, `pick(id)` and `play(id)` drive the rest of the screen. */
 export function makeApps({ figures = () => null, still = () => false, small = () => false, open, pick, play, close }) {
+    // A window can be open before the numbers are read (/os?open=resume). What it says is written again when they come.
+    const waiting = new Set();
+    const write = (draw) => { draw(); if (!figures()) waiting.add(draw); };
     const to = (text, id, kind = 'btn') => {
         const button = el('button', { type: 'button', class: kind }, text);
         button.addEventListener('click', () => open(id, button));
         return button;
     };
+
+    const says = (line) => { const node = el('p'); write(() => { node.textContent = filled(line, figures()); }); return node; };
 
     const make = {
         about: () => ({
@@ -40,21 +45,26 @@ export function makeApps({ figures = () => null, still = () => false, small = ()
             node: el('div', { class: 'resume' },
                 buttons(main('Engineer, PDF', '/resume/JamesOlusoga-AI-Engineer.pdf'), other('Creative, PDF', '/resume/JamesOlusoga-Creative-Director.pdf')),
                 el('ul', { class: 'roles' }, ...ROLES.map(({ role, at, when, line }) => el('li', {},
-                    el('p', { class: 'when' }, when), el('h3', {}, role), el('p', { class: 'at' }, at), line ? el('p', {}, filled(line, figures())) : null))),
+                    el('p', { class: 'when' }, when), el('h3', {}, role), el('p', { class: 'at' }, at), line ? says(line) : null))),
                 el('h3', {}, 'What I build with'), el('p', {}, TOOLS)),
         }),
         videos: () => {
             const film = el('video', { muted: '', loop: '', playsinline: '', preload: 'metadata', width: 1280, height: 720 });
             const words = el('div', { class: 'reel-words', 'aria-live': 'polite' });
             film.muted = true;
-            const show = (one, by = null) => {
-                film.poster = `${one.file}.webp`;
-                film.src = `${one.file}${small() ? '-s' : ''}.mp4`;
-                if (!still()) film.play()?.catch?.(() => {});
-                const views = one.views && figures()?.manual?.[one.views]?.value;
+            let on = REEL[0];
+            const tell = () => {
+                const one = on, views = one.views && figures()?.manual?.[one.views]?.value;
                 words.replaceChildren(el('p', { class: 'at' }, one.artist), el('h3', {}, one.title), one.line ? el('p', {}, one.line) : '',
                     el('p', { class: 'at' }, [`${one.part}, ${one.year}`, views && `${views} views`].filter(Boolean).join('. '), '.'),
                     buttons(main('Watch on YouTube', one.href)));
+            };
+            const show = (one, by = null) => {
+                on = one;
+                film.poster = `${one.file}.webp`;
+                film.src = `${one.file}${small() ? '-s' : ''}.mp4`;
+                if (!still()) film.play()?.catch?.(() => {});
+                write(tell);
                 for (const [i, node] of picks.entries()) node.setAttribute('aria-pressed', String(REEL[i] === one));
                 if (by && small()) film.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' });
             };
@@ -111,6 +121,8 @@ export function makeApps({ figures = () => null, still = () => false, small = ()
     };
     return {
         has: (id) => Object.hasOwn(make, id),
+        /** The numbers are read: whatever was written without them is written again. */
+        figuresRead() { for (const draw of waiting) draw(); waiting.clear(); },
         /** The content of one window, with every link aimed. */
         build(id) {
             const made = make[id]();

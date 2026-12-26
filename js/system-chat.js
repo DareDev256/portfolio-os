@@ -297,6 +297,11 @@
         chip.addEventListener('click', () => ask(entry));
         chips.appendChild(chip);
     });
+    /* The same questions stand on the Call wall. js/monitor.js opens the sheet, and its answer is the first thing in it. */
+    document.querySelectorAll('[data-chat-ask]').forEach((button) => {
+        const entry = ANSWERS.find(({ q }) => q === button.textContent.trim());
+        if (entry) button.addEventListener('click', () => ask(entry));
+    });
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();

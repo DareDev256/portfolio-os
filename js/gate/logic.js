@@ -79,6 +79,14 @@ const workPose = (w, h, phone, safeTop) => {
     const top = phone ? 92 + safeTop : Math.min(84, h * .1), bottom = phone ? 74 : h < 500 ? 62 : 92;
     return [w / 2, (top + h - bottom) / 2, phone ? w : w - 64, h - top - bottom, 0, 0];
 };
+/** Two names never share a place: `one` of them steps down under whichever it would stand on. */
+export function clearName(names, one, tall) {
+    const mine = names[one];
+    if (!mine) return;
+    const others = names.filter((name, i) => name && i !== one && Math.abs(name.x - mine.x) < name.half + mine.half).sort((a, b) => a.y - b.y);
+    for (const { y } of others) if (Math.abs(y - mine.y) < tall) mine.y = y + tall;
+}
+
 export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
     if (tab === 'work') return workPose(w, h, phone, safeTop);

@@ -1,6 +1,6 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, clearName, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
@@ -550,7 +550,7 @@ function glyph(name) {
     return svg;
 }
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
-/** Every piece with its picture and its name. A row under the window on a computer, the first thing in it on a phone. */
+/** Every piece with its picture and its name. A row under the wall, or a grid of all of them on a phone. */
 function picks(kind) {
     return element('ul', { class: `picks ${kind}`, 'aria-label': 'Every piece' }, ...WORK_PROJECTS.map((project, i) => {
         const pick = button('', () => selectProject(i, true), { class: 'pick', 'data-piece': i });
@@ -559,6 +559,29 @@ function picks(kind) {
     }));
 }
 let overview = false, strip, wallFrom = null;
+/** The row of pictures: one element for the whole visit. On a phone it runs sideways, and the piece on the wall stays in its middle. */
+function centreStrip(behavior = 'auto') {
+    const { offsetLeft, offsetWidth } = strip.children[index];
+    strip.scrollTo({ left: offsetLeft - (strip.clientWidth - offsetWidth) / 2, behavior });
+}
+function showStrip(along, moving) {
+    if (!strip) {
+        strip = picks('is-strip system-row');
+        // The pictures shrink when the words need the room (the client sites arrive late), and then the middle is elsewhere.
+        let tall = 0;
+        new ResizeObserver(() => { if (tall && tall !== strip.offsetHeight && narrowView() && strip.isConnected) centreStrip(); tall = strip.offsetHeight; }).observe(strip);
+    }
+    for (const pick of strip.querySelectorAll('.pick')) {
+        if (Number(pick.dataset.piece) === index) pick.setAttribute('aria-current', 'true');
+        else pick.removeAttribute('aria-current');
+    }
+    if (!narrowView()) { panel.append(strip); return; }
+    // The words are read out when they change. The row is the same row every time.
+    strip.setAttribute('aria-live', 'off');
+    body.querySelector('.project-words').append(strip);
+    strip.scrollLeft = along;
+    centreStrip(moving && !reduce ? 'smooth' : 'auto');
+}
 /** Tell the room where the picture goes. The page decides the place, and the wall is hung on it. */
 function hangWall() {
     if (tab !== 'work' || !scene) return;
@@ -588,7 +611,7 @@ function work() {
         schedule();
         return;
     }
-    const project = WORK_PROJECTS[index];
+    const project = WORK_PROJECTS[index], along = strip?.scrollLeft ?? 0, moving = !!strip?.isConnected;
     requestFigures();
     // The redraw is for reduced motion, where nothing else asks for a frame once the model is in.
     scene?.feature(project.id, project.beside).then(schedule).catch((error) => console.warn('What stands beside the work did not load', error));
@@ -612,18 +635,11 @@ function work() {
     const pager = element('div', { class: 'project-nav' }, prev, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next, play);
     dropPager();
     $('window-title').after(pager);
-    if (!narrowView()) {
-        strip ??= picks('is-strip system-row');
-        for (const pick of strip.querySelectorAll('.pick')) {
-            if (Number(pick.dataset.piece) === index) pick.setAttribute('aria-current', 'true');
-            else pick.removeAttribute('aria-current');
-        }
-        panel.append(strip);
-    }
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
             element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project), ...projectRoster(project))),
     );
+    showStrip(along, moving);
     hangWall();
     schedule();
 }
@@ -1328,7 +1344,7 @@ addEventListener('keydown', (event) => {
 let touch = null;
 for (const surface of [canvas, panel]) {
     surface.addEventListener('touchstart', (e) => {
-        touch = e.touches.length === 1 && !free && !e.target.closest('button, a, input, textarea')
+        touch = e.touches.length === 1 && !free && !e.target.closest('button, a, input, textarea, .is-strip')
             ? [e.touches[0].clientX, e.touches[0].clientY] : null;
     }, { passive: true });
     surface.addEventListener('touchend', (e) => {
@@ -1498,7 +1514,10 @@ function frame(ms) {
         // Under his shoes, like a name plate, and never on the tab bar.
         const anchor = !free && scene.jamesMarker(-.02);
         if (anchor) anchor.y = Math.min(anchor.y, dockTop - 42);
-        hint.hidden = !anchor;
+        // On a phone the open panel starts right under him. His tag waits until there is room for it above the title,
+        // and the lowest button of his ring stays above it too.
+        const panelTop = tab === 'home' && homeOpen && narrowView() ? windowTo[1] - windowTo[3] / 2 : Infinity;
+        hint.hidden = !anchor || anchor.y + 36 > panelTop;
         const name = homeOpen || tab !== 'home' ? 'James' : mouse.matches ? 'Click him' : 'Tap him';
         if (hint.textContent !== name) hint.textContent = name;
         if (!anchor && !menu.hidden) showCharacterMenu(false);
@@ -1506,7 +1525,7 @@ function frame(ms) {
         if (!menu.hidden) {
             const over = scene.jamesMarker(.97), room = menu.offsetWidth / 2 + 36;
             // Its buttons sit on the ring's edge, and on a phone he stands close to the left one.
-            if (over) over.x = Math.min(innerWidth - room, Math.max(room, over.x));
+            if (over) Object.assign(over, { x: Math.min(innerWidth - room, Math.max(room, over.x)), y: Math.min(over.y, panelTop - 92) });
             place(menu, over);
         }
         const throne = free && scene.throneMarker();
@@ -1524,12 +1543,13 @@ function frame(ms) {
         castLabels.forEach((label, i) => {
             label.hidden = !names[i];
             if (!names[i]) return;
-            // Nobody's name leaves the screen, and on a phone Rogue's sits a line lower than his neighbour's.
+            // Nobody's name leaves the screen.
             const half = label.offsetWidth / 2 + 5;
             names[i].x = Math.min(innerWidth - half, Math.max(half, names[i].x));
-            if (narrowView() && CREW_CAST[i].name === 'Rogue') names[i].y += 24;
-            place(label, names[i]);
+            names[i].half = half;
         });
+        clearName(names, CREW_CAST.findIndex(({ name }) => name === 'Rogue'), castLabels[0].offsetHeight + 2);
+        castLabels.forEach((label, i) => place(label, names[i]));
         drawCount++;
     }
     drawWindow(dt);
@@ -1537,9 +1557,13 @@ function frame(ms) {
     tickNumbers();
     if (!reduce || computerMode === 'entering' || computerMode === 'leaving') schedule();
 }
+let wasNarrow = narrowView();
 function resize() {
+    const narrow = narrowView();
+    // The two shapes of Work are built differently.
+    if (narrow !== wasNarrow && tab === 'work') work();
+    wasNarrow = narrow;
     resizeWindow();
-    const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     scene?.resize(innerWidth, innerHeight, narrow ? headerRoom() : 0);
     for (const window of [panelMin, detailMin, settingsMin]) window.position();
     if (tourAt >= 0) showStop();

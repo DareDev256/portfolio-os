@@ -152,7 +152,8 @@ body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
 .pick { display: block; width: 100%; color: var(--dim); font: 600 13px/1.25 var(--body); text-align: left; }
 .pick img { display: block; width: 100%; height: auto; max-height: calc(var(--row) - 62px); aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid var(--line); background: #000; transition: border-color 140ms ease-out; }
 .pick span { display: block; margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pick b { display: block; color: var(--paper); font-weight: 600; }
+.pick :is(i, b) { display: block; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.pick b { color: var(--paper); font-weight: 600; }
 .pick:hover img { border-color: #fff; }
 .pick[aria-selected=true] img { border-color: #0000; box-shadow: 0 0 0 2px var(--light); }
 .pick:is(:hover, [aria-selected=true]) span { color: #fff; }
@@ -195,14 +196,21 @@ body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
 #book button.avail-slot[aria-pressed=true] { border-color: var(--paper); background: var(--paper); color: #000; }
 #book .avail-note { color: var(--dim); font-size: 15px; }
 #book .avail-note:empty { display: none; }
+#book .avail-note a { white-space: nowrap; }
 #book .bk-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
 #book .bk-form label { display: grid; gap: 4px; color: var(--dim); font: 600 14px/1.3 var(--body); }
 #book .bk-form label:nth-of-type(3), #book .bk-form :is(.btn, .avail-note) { grid-column: 1 / -1; }
+#book .bk-when { grid-column: 1 / -1; font: 750 20px/1.2 var(--display); }
 /* The form is there once a time is chosen: until then there is nothing to fill in. */
 #book .avail:not(:has(.avail-slot[aria-pressed=true])) .bk-form:has(input) { display: none; }
 #book .btn { border-color: var(--paper); background: var(--paper); color: #000; opacity: 1; }
 .chat-input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 11px; border: 1px solid #ffffff4d; border-radius: 0; background: #000; color: var(--paper); font: 500 16px/1.3 var(--body); }
 .chat-input::placeholder { color: #a9a3b4; }
+
+.asked { margin: 14px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.asked button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 4px 2px; border-top: 1px solid var(--line); color: var(--paper); font: 600 16px/1.3 var(--body); text-align: left; }
+.asked button::after { content: "\2192"; color: var(--dim); transition: transform 160ms ease-out; }
+.asked button:hover::after { color: #fff; transform: translateX(3px); }
 
 /* The voice agent is a web component that pins itself to the window. A transform on its host keeps it in this box. */
 .voice { position: relative; height: 116px; margin: 8px 0 -20px -14px; transform: translateZ(0); }
@@ -245,6 +253,25 @@ dialog.ask::backdrop { background: #000000c7; }
 .chat-row .chat-input { flex: 1 1 auto; }
 .chat-note { padding: 10px 18px 16px; color: var(--dim); font-size: 13px; line-height: 1.45; }
 
+/* On the wall the times stay where they are, and the form takes the place of the questions beside them. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+    #book .bk-form:has(input) {
+        position: absolute; z-index: 1; inset: 0 0 0 62.5%; grid-template-columns: minmax(0, 1fr); align-content: start; overflow: auto;
+        margin: 0; padding: clamp(18px, 2.4vw, 40px); border: 0; border-left: 1px solid #00000099;
+    }
+    .desk:has(.avail-slot[aria-pressed=true]) .desk-ask { visibility: hidden; }
+    #book .bk-when { margin-bottom: 4px; font-size: clamp(20px, 1.75vw, 28px); line-height: 1.12; }
+}
+@media (min-width: 761px) and (min-height: 821px) {
+    #book .avail { gap: 20px; }
+    #book .avail-list { gap: 10px; }
+    #book button.avail-slot { min-height: clamp(48px, calc(11vh - 42px), 92px); font-size: 17px; }
+    #book :is(.avail-day, .avail-note) { font-size: 17px; }
+    .asked button { min-height: clamp(46px, calc(9vh - 35px), 64px); }
+}
+@media (max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 820px) { .asked { display: none; } }
+@media (max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 700px) { #book .avail-row:nth-child(n + 5) { display: none; } }
+
 /* ---------- other desks ---------- */
 @media (min-width: 1700px) {
     :root { --row: 184px; --bot: 95px; }
@@ -280,6 +307,7 @@ dialog.ask::backdrop { background: #000000c7; }
     .board .num { font-size: clamp(34px, 4.1vw, 60px); }
     .board .text { font-size: 13px; line-height: 1.32; }
     .board article { padding: 10px 14px; }
+    body[data-view=call] .made { display: none; }
 }
 
 /* With little height the numbers stand side by side, the figure over its name. */
@@ -317,12 +345,14 @@ dialog.ask::backdrop { background: #000000c7; }
     .src .name { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
     .src[aria-selected=true]::before { top: 0; width: 11px; height: 7px; margin-left: -5px; }
     .src[aria-selected=true] .sprite { transform: scale(1.22); }
-    .coach { bottom: calc(100% - 4px); }
-    .films { left: 16px; right: 16px; bottom: calc(var(--foot) + 2px); gap: 5px; }
-    .pick span { display: none; }
+    /* Over the robots there are only the numbers here, and a hint may not stand on them. */
+    .coach { display: none; }
+    .films { left: 16px; right: 16px; bottom: calc(var(--foot) + 6px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px 8px; }
+    .pick i { display: none; }
+    .pick b { font: 650 13px/1.3 var(--display); font-stretch: 80%; }
     .pick img { max-height: none; }
     .stand { display: none; }
-    body[data-view=reel] { --row: 68px; }
+    body[data-view=reel] { --row: calc((100vw - 48px) / 3 * 9 / 8 + 70px); }
     body:is([data-view=crew], [data-view=call]) :is(.wall, .floor) { display: none; }
     /* The board and the booking block are lists here, and the list is the one thing that moves. */
     body:is([data-view=crew], [data-view=call]) .view:not([hidden]) { position: fixed; inset: var(--top) 0 var(--foot); overflow: auto; padding: 0 16px 20px; overscroll-behavior: contain; }
@@ -342,6 +372,11 @@ dialog.ask::backdrop { background: #000000c7; }
     dialog.ask { width: 100vw; height: 100dvh; border: 0; }
 }
 /* A small phone, or one with the browser's bars on screen: the wall gives up some height so the buttons show. */
+@media (max-width: 760px) and (max-height: 780px) {
+    body[data-view=reel] { --row: 68px; }
+    .films { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; bottom: calc(var(--foot) + 2px); }
+    .pick span { display: none; }
+}
 @media (max-width: 760px) and (max-height: 720px) {
     :root { --wall-h: 45vw; }
     .why { display: none; }

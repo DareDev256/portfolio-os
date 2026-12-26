@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
 import { ACCENT, CREW_CAST, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
 import { CLIPS, lightAt, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
@@ -150,6 +150,21 @@ describe('Shadow Gate navigation', () => {
             { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
             { name: 'Rogue', job: 'Imagines the wild option and tries to break the work', actor: 4 },
         ]);
+    });
+});
+
+describe('the names under the crew', () => {
+    const at = (x, y) => ({ x, y, half: 40 });
+    it('takes one name down under any it would stand on, and only then', () => {
+        const names = [at(100, 500), null, at(110, 526), at(160, 490)];
+        clearName(names, 3, 28);
+        expect(names[3].y).toBe(554);
+        expect([names[0].y, names[2].y]).toEqual([500, 526]);
+        const apart = [at(100, 500), at(200, 498)];
+        clearName(apart, 1, 28);
+        expect(apart[1].y).toBe(498);
+        // Whoever is off the screen has no place to clear.
+        expect(() => clearName([at(100, 500), null], 1, 28)).not.toThrow();
     });
 });
 

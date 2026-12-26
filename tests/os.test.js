@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { ARCADE } from '../js/arcade.js';
 import { WORK_PROJECTS } from '../js/gate/content.js';
-import { GAMES } from '../js/os/apps.js';
+import { GAMES, makeApps } from '../js/os/apps.js';
 import { APPS, FACTS, PIECES, REEL, ROLES, filled } from '../js/os/content.js';
 import { startOs } from '../js/os/index.js';
 import { keepReachable, move, named, swiped, wanted, windowSpot, wrap } from '../js/os/logic.js';
@@ -328,5 +328,35 @@ describe('going by itself', () => {
         expect(os.touring).toBe(true);
         document.body.dispatchEvent(new Event(kind, { bubbles: true }));
         expect(os.touring).toBe(false);
+    });
+});
+
+describe('a window that is open before the numbers are', () => {
+    it('is written again when they come', () => {
+        screen();
+        let known = null;
+        const apps = makeApps({ figures: () => known });
+        const resume = apps.build('resume').node, videos = apps.build('videos').node;
+        const counted = REEL.findIndex(({ views }) => views);
+        videos.querySelectorAll('.reel-pick')[counted].click();
+        expect(resume.textContent).toContain('\u2013');
+        expect(videos.textContent).not.toContain(' views');
+        known = figures;
+        apps.figuresRead();
+        expect(resume.textContent).not.toContain('\u2013');
+        expect(resume.textContent).toContain(`${figures.figures.stars} stars`);
+        expect(videos.querySelector('.reel-words').textContent).toContain(`${figures.manual[REEL[counted].views].value} views`);
+        expect(videos.querySelector('.reel-words h3').textContent).toBe(REEL[counted].title);
+    });
+
+    it('is the case for /os?open=resume, and the page sees to it', async () => {
+        history.replaceState(null, '', '/os?open=resume');
+        screen();
+        startOs();
+        const box = document.getElementById('window-resume');
+        expect(box.textContent).toContain('\u2013');
+        await vi.waitFor(() => expect(box.textContent).toContain(`${figures.figures.stars} stars`));
+        expect(box.textContent).not.toContain('\u2013');
+        history.replaceState(null, '', '/');
     });
 });

@@ -24,6 +24,13 @@ describe('whatsapp rail — the published handle', () => {
         expect(digitLinks).toEqual([]);
     });
 
+    it('is the same handle in the booking box, which other sites load too', () => {
+        const box = readFileSync(resolve(import.meta.dirname, '../public/booking/widget.js'), 'utf8');
+        const links = [...box.matchAll(/https:\/\/wa\.me\/([^'"?]*)/g)].map((m) => m[1]);
+        expect(links.length).toBeGreaterThan(0);
+        expect(links.filter((to) => to !== `@${WA_USERNAME}`)).toEqual([]);
+    });
+
     it('every wa.me href in index.html uses the same handle as the module', () => {
         const hrefs = HTML.match(/https:\/\/wa\.me\/[^"'\s>]+/g) || [];
         expect(hrefs.length).toBeGreaterThan(0);

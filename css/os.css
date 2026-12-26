@@ -163,7 +163,7 @@ h1, h2, h3, p, ul, dl, dd, table { margin: 0; }
 .reel video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
 .reel-words h3 { margin: 2px 0 8px; font: 900 italic clamp(28px, 2.6vw, 38px)/.98 var(--display); font-stretch: 72%; }
 .reel-words p + p { margin-top: 6px; }
-.reel-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+.reel-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: start; gap: 10px; margin-top: 20px; }
 .reel-pick { text-align: left; color: var(--dim); font: 500 12.5px/1.3 var(--body); }
 .reel-pick img { display: block; width: 100%; height: auto; margin-bottom: 7px; filter: brightness(.66); box-shadow: 0 0 0 1px var(--line); transition: filter 160ms ease-out; }
 .reel-pick b { display: block; color: var(--paper); font-weight: 600; }

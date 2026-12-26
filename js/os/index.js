@@ -205,7 +205,7 @@ export function startOs() {
     else if (apps.has(want)) open(want);
     for (const a of document.querySelectorAll('#desktop > nav a')) aim(a);
     fetch(FIGURES).then((res) => { if (!res.ok) throw new Error(`${res.status} for ${FIGURES}`); return res.json(); })
-        .then((data) => { figures = data; words(); }).catch(() => {});
+        .then((data) => { figures = data; words(); apps.figuresRead(); }).catch(() => {});
     return { pick, open, play, windows, film, get at() { return at; }, get touring() { return touring; } };
 }
 

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.113.0
+version: 4.114.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,15 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.114.0 — 2026-12-26 · Twelve small faults
+
+- **Work.** Every name under the pictures is written out in full. On a phone a row of pictures runs along the bottom, so the other pieces are one tap away, and Rogue and his stone are no longer cut off at the feet.
+- **Phone.** The robots' bubble no longer covers a number. The names of the crew never sit on each other, the tag under James waits until there is room for it, and the buttons around him stay above his panel. The titles of the panels stand in one line with their button.
+- **Reel.** On a phone the six films stand in two rows of three, with their titles.
+- **Call.** Five days of times instead of four, and four questions to press beside them. The form opens in their place with the chosen time as its title. Press the time again to let it go.
+- **James OS.** A window opened by its own address (`/os?open=resume`) fills in its numbers when they arrive. It used to keep the dashes.
+- The booking box opens WhatsApp by username, like the rest of the site.
 
 ## 4.113.0 — 2026-12-26 · Passion has her own page
 
