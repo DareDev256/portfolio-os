@@ -27,8 +27,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
     <link rel="stylesheet" href="/css/system.css" />
     <style>
-        /* The room's colours: black, violet, near white. The page keeps its own layout. */
-        :root { --ink: #eef0ff; --ground: #000; --cy: #c7a2ff; --gd: #c7a2ff; --mut: #b9aecb; --ln: #4b2f7380; }
+        /* The same colours as the rest of the site: black, near white, thin lines. The page keeps its own layout. */
+        :root { --ink: #f5f2fa; --ground: #000; --cy: #f5f2fa; --gd: #f5f2fa; --mut: #c9c2d6; --ln: #ffffff2e; }
         * { box-sizing: border-box; }
         body { margin: 0; background: var(--ground); color: var(--ink);
             font: 17px/1.66 "IBM Plex Sans", system-ui, sans-serif;
@@ -40,21 +40,21 @@
             align-items: center; gap: 16px; padding: 10px 24px; background: #000;
             border-bottom: 1px solid var(--ln); }
         .co-bar a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 15px; }
-        .co-bar img { display: block; width: auto; height: 30px; }
+        .co-bar .co-plate { min-height: 0; margin: 6px 0; padding: 0 .46em .05em .19em; color: #fff; background: #592894; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); font: 900 italic 34px/1 Archivo, sans-serif; font-stretch: 68%; letter-spacing: .02em; }
+        .co-bar .co-plate:hover { color: #fff; }
         .co-bar a:hover { color: var(--cy); }
 
         header.co-top { padding: 74px 0 10px; }
-        .co-eyebrow { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .26em;
-            text-transform: uppercase; color: var(--gd); margin: 0 0 18px; }
+        .co-eyebrow { font: 600 15px/1.3 "IBM Plex Sans", sans-serif; color: var(--mut); margin: 0 0 14px; }
         h1, h2, h3 { font-variation-settings: normal; }
         h1 { font: 900 clamp(46px, 9vw, 92px)/.95 Archivo, sans-serif; font-stretch: 78%; margin: 0 0 22px; }
-        .co-lede { font-size: 19px; color: #ddd3ee; max-width: 62ch; margin: 0 0 34px; }
+        .co-lede { font-size: 19px; color: var(--ink); max-width: 62ch; margin: 0 0 34px; }
 
         .co-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 40px 0 8px;
             border: 1px solid var(--ln); }
         /* > div, not div — the descendant selector also boxed .co-n and .co-cap, so each
            figure rendered as three nested padded boxes instead of one cell. */
-        .co-figs > div { padding: 18px; background: #0d0916; }
+        .co-figs > div { padding: 18px; background: #0b0b0e; }
         .co-figs .co-n { font: 850 36px/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
         .co-figs .co-cap { font: 500 14px/1.35 "IBM Plex Sans", sans-serif; letter-spacing: 0; color: var(--mut); margin: 6px 0 0; }
 
@@ -63,33 +63,29 @@
         p { max-width: 68ch; }
         .co-mut { color: var(--mut); }
 
-        pre { background: #0d0916; border: 1px solid var(--ln);
-            padding: 18px 20px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 22px 0;
-            font-family: ui-monospace, Menlo, monospace; color: #e9e0f8; }
-        blockquote { margin: 28px 0; padding: 20px 22px; background: #0d0916; border: 1px solid var(--ln);
-            font-size: 19px; color: #f6efff; }
-        blockquote cite { display: block; margin-top: 10px; font-size: 11px; font-style: normal;
-            letter-spacing: .16em; text-transform: uppercase; color: var(--mut);
-            font-family: ui-monospace, Menlo, monospace; }
+        pre { background: #0b0b0e; border: 1px solid var(--ln);
+            padding: 18px 20px; overflow-x: auto; font-size: 14px; line-height: 1.7; margin: 22px 0;
+            font-family: ui-monospace, Menlo, monospace; color: var(--ink); }
+        blockquote { margin: 28px 0; padding: 20px 22px; background: #0b0b0e; border: 1px solid var(--ln);
+            font-size: 19px; color: var(--ink); }
+        blockquote cite { display: block; margin-top: 10px; font-size: 14px; font-style: normal; color: var(--mut); }
 
         ul.co-clean { list-style: none; padding: 0; }
         ul.co-clean li { padding: 12px 0 12px 26px; border-bottom: 1px solid var(--ln); position: relative; max-width: 68ch; }
         ul.co-clean li::before { content: ""; position: absolute; left: 2px; top: calc(12px + .62em); width: 7px; height: 7px; background: var(--cy); }
 
         .co-shot { width: 100%; border: 1px solid var(--ln); display: block; margin: 30px 0 8px; }
-        .co-cap { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .1em;
-            color: var(--mut); margin: 0 0 34px; }
+        .co-cap { font-size: 14px; line-height: 1.45; color: var(--mut); margin: 0 0 34px; }
 
         .co-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 46px 0 0; }
-        .co-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid #a56bea; background: #6f2dbd; color: #fff;
+        .co-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: #000;
             text-decoration: none; font: 800 16px/1.2 Archivo, sans-serif; }
-        .co-btn:hover { background: #8239d8; }
-        .co-btn.co-ghost { border-color: #9868d4; background: #140d20; color: #f6efff; }
-        .co-btn.co-ghost:hover { background: #2a1846; }
+        .co-btn:hover { background: #fff; }
+        .co-btn.co-ghost { border-color: var(--ln); background: #000; color: var(--ink); }
+        .co-btn.co-ghost:hover { border-color: #fff; }
 
         footer { border-top: 1px solid var(--ln); margin-top: 80px; padding-top: 26px;
-            font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .14em;
-            text-transform: uppercase; color: var(--mut); }
+            font-size: 14px; color: var(--mut); }
         @media (max-width: 600px) {
             header.co-top { padding-top: 40px; }
             .co-figs > div { padding: 14px 12px; }
@@ -100,7 +96,7 @@
 
 <body>
     <nav class="co-bar">
-        <a href="/"><img src="/assets/gate/plate.webp" width="526" height="160" alt="James, front page" /></a>
+        <a class="co-plate" href="/" aria-label="James, front page">James</a>
         <a href="https://github.com/DareDev256/musician-website-builder" rel="noopener">Code on GitHub ↗</a>
     </nav>
 
@@ -219,7 +215,7 @@ new Fact({ value: 344_466,
         <div class="co-cta">
             <a class="co-btn" href="https://github.com/DareDev256/musician-website-builder" rel="noopener">Read the source ↗</a>
             <a class="co-btn co-ghost" href="https://shortiieraw.com/carry-on/" rel="noopener">See what it generated ↗</a>
-            <a class="co-btn co-ghost" href="/#gates">Back to the work</a>
+            <a class="co-btn co-ghost" href="/#work">Back to the work</a>
         </div>
 
         <footer>

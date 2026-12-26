@@ -4,7 +4,8 @@ import globals from 'globals';
 
 export default [
     {
-        ignores: ['dist/**'],
+        // Other people's libraries keep their own style.
+        ignores: ['dist/**', 'js/studio/vendor/**'],
     },
     js.configs.recommended,
     eslintConfigPrettier,
@@ -23,9 +24,9 @@ export default [
         },
     },
 
-    // api/ runs on Vercel's Node runtime, not in the browser.
+    // api/ is written for Node, and the Worker in cf/ runs it with Node's own names (Buffer, process).
     {
-        files: ['api/**/*.js'],
+        files: ['api/**/*.js', 'cf/**/*.mjs'],
         languageOptions: {
             globals: { ...globals.node },
             sourceType: 'module',

@@ -44,8 +44,7 @@ describe('he tears the room open when he walks', () => {
         expect(scene).toMatch(/if \(walkingAt === time\) tear\.door\(/);
         expect(scene).toMatch(/tear\.setWall\(room\.wall\)/);
     });
-    it('makes no sound before the visitor has touched the page', () => {
-        expect(read('js/gate/chime.js')).toMatch(/rip\(event\) \{[\s\S]{0,160}if \(muted \|\| !Audio \|\| !audio && !event\?\.isTrusted\) return;/);
+    it('rips once for every step (what the sound itself does: tests/chime.test.js)', () => {
         expect(read('js/gate/index.js')).toMatch(/if \(scene\.stepped\) chime\.rip\(\);/);
     });
 });

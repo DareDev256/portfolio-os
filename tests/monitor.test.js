@@ -39,7 +39,7 @@ describe('monitor markup', () => {
     it('ships every clip, poster and still a source or the reel points at', () => {
         const paths = new Set();
         for (const m of html.matchAll(/data-clips="([^"]+)"/g)) m[1].split(/\s+/).forEach((p) => paths.add(p));
-        for (const m of html.matchAll(/(?:data-poster|data-still|data-lazy|poster)="(\/assets\/[^"]+)"/g)) paths.add(m[1]);
+        for (const m of html.matchAll(/(?:data-poster|data-lazy|poster)="(\/assets\/[^"]+)"/g)) paths.add(m[1]);
         expect(paths.size).toBeGreaterThan(20);
         const absent = [...paths].filter((p) => !existsSync(resolve(root, 'public', p.slice(1))));
         expect(absent).toEqual([]);
@@ -275,12 +275,11 @@ describe('the room', () => {
         expect($('graphfeed').hidden).toBe(false);
         expect($('pgm').hidden).toBe(true);
         robot('os').click();
-        expect($('still').hidden).toBe(false);
-        expect($('still').getAttribute('src')).toContain('os.webp');
+        expect($('pgm').hidden).toBe(false);
+        expect($('pgm').getAttribute('src')).toContain('feed-os.mp4');
         expect($('graphfeed').hidden).toBe(true);
         robot('films').click();
         expect($('pgm').hidden).toBe(false);
-        expect($('still').hidden).toBe(true);
     });
 
     it('says which film is on the wall, and says nothing for a robot with one clip', () => {

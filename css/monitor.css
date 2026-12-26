@@ -67,7 +67,7 @@ h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 .wall { z-index: 1; overflow: hidden; background: #030205; clip-path: polygon(0 0, 12.5% .85%, 25% 1.4%, 37.5% 1.7%, 50% 1.8%, 62.5% 1.7%, 75% 1.4%, 87.5% .85%, 100% 0, 100% 100%, 87.5% 99.65%, 75% 99.4%, 50% 99.2%, 25% 99.4%, 12.5% 99.65%, 0 100%); }
 .screen, .turn, .seams { position: absolute; inset: 0; width: 100%; height: 100%; }
 body:is([data-view=monitor], [data-view=reel]) .wall { cursor: pointer; }
-#pgm, .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#pgm { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .turn { z-index: 2; }
 .seams { z-index: 3; pointer-events: none; }
 .seams path { fill: none; stroke: #000; stroke-opacity: .42; stroke-width: 1px; vector-effect: non-scaling-stroke; }

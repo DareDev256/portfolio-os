@@ -1,16 +1,27 @@
-# Passion OS - Development Changelog
+# Changelog of jamesdare.com
 
 ---
 
-title: Passion OS Changelog
-version: 4.111.0
-last_updated: 2026-12-25
+title: Changelog of jamesdare.com
+version: 4.112.0
+last_updated: 2026-12-26
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.112.0 — 2026-12-26 · James OS is the home screen of a console
+
+- **James OS** is rebuilt from the first line, and the room, the Monitor and James OS now look like one site. A row of covers, one for each piece of work: the film of the chosen one fills the screen behind it, and the panels turn over when it changes, like the wall in the room. The covers go by on their own until the first press.
+- **Its apps** are along the bottom: About, Résumé, Videos, Code, Terminal, Arcade, Monitor and Contact. Each opens in a window that can be moved, put away, made as big as the screen and closed. On a phone a window is a sheet. Mouse, finger, arrow keys, Home and End and a controller all work, and the games run inside it as before. `/os/<name>` opens a cover or an app straight away.
+- **The first press is smooth.** The browser's audio engine used to start with the first key anybody pressed and held the page for about 140 ms. The sounds are short clips now and the engine is never started, in the room or in James OS.
+- **Pictures.** James OS plays on the Monitor's wall as a film. The Computer tab, the share card and the README show today's pages. The four games have their names in normal letters.
+- **Gone from `/os`:** the old desktop with its icons, dock, lock screen, boot film and small apps. The tag `passion-os-classic` is its last version. Its files stay in the repository for now, and no page loads them.
+- **The old service worker** kept pictures for good, so somebody who had opened the desktop went on seeing old ones. A browser that still has it gets one that empties it and leaves.
+- **Booking, privacy, Cold Open and the page for a wrong address** wear the same name plate, lines and white button as the rest.
+- The link check knows the names the room and the Monitor answer to, so it passes on a built site.
 
 ## 4.111.0 — 2026-12-26 · Rogue in 3D
 

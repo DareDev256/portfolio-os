@@ -18,34 +18,36 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* The same room as the front page: black, the name plate, the violet window. */
+/* The same site as the front page: black, the name plate, thin lines, and white for the one thing to press. */
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0;background:#000;color:#eef0ff}
+html,body{margin:0;background:#000;color:#f5f2fa}
 body{min-height:100dvh;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:1080px;margin:0 auto;padding:28px 24px 0}
-.plate{display:block;width:max-content;padding:0 22px 2px 9px;border-top:2px solid #d8b4ff;background:#592894;color:#fff0ff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;text-transform:uppercase;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.plate{display:block;width:max-content;padding:0 .46em .05em .19em;background:#592894;color:#fff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
 .role{margin:8px 0 0 2px;font-size:15px;font-weight:600}
-.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #6d4a9c;color:#eef0ff;font-size:14px;text-decoration:none}
-.back:hover{background:#1c1230}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff2e;color:#f5f2fa;font-size:15px;font-weight:600;text-decoration:none}
+.back:hover{border-color:#fff}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:44px;align-items:start;max-width:1080px;margin:0 auto;padding:32px 24px 130px}
 .figure{margin:-60px 0 0}
 .figure img{display:block;width:100%;height:auto}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* The booking block is shared with other sites; these lines give it this page's clothes. */
-main .bk[data-theme=dark]{--bg:#0d0916;--fg:#f6efff;--mute:#cfc3e4;--line:#51397c;--acc:#6f2dbd;--chip:#191129;max-width:none;margin:0;padding:26px;border:2px solid #c49bff;border-radius:0;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main .bk[data-theme=dark]{--bg:#0b0b0e;--fg:#f5f2fa;--mute:#c9c2d6;--line:#ffffff2e;--acc:#f5f2fa;--chip:#000;max-width:none;margin:0;padding:26px;border:1px solid #ffffff2e;border-radius:0;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
 main .bk h3{font:850 28px/1.1 Archivo,sans-serif}
-main .bk :is(button,input,textarea,.wa){border-radius:2px;min-height:44px}
+main .bk :is(button,input,textarea,.wa){border-radius:0;min-height:44px}
+main .bk .go{color:#000}
+main .bk button:hover{border-color:#fff}
 main .bk .days{flex-wrap:wrap;overflow:visible}
-main .bk button[aria-pressed=true]{background:#c49bff;border-color:#c49bff;color:#12091f}
+main .bk button[aria-pressed=true]{background:#f5f2fa;border-color:#f5f2fa;color:#000}
 main .bk .tz{font-size:14px}
 main .bk .times button{white-space:nowrap}
-main .bk .more{border-style:dashed;color:#d9c4ff}
+main .bk .more{border-style:dashed;color:#c9c2d6}
 /* The widget ships white. These are the names of its own colours, set from outside. */
-elevenlabs-convai{--el-base:#0d0916;--el-base-hover:#191129;--el-base-active:#241838;--el-base-border:#51397c;--el-base-subtle:#cfc3e4;--el-base-primary:#f6efff;--el-accent:#6f2dbd;--el-accent-hover:#8140d0;--el-accent-active:#5a2399;--el-accent-border:#8d58d4;--el-accent-subtle:#3a2659;--el-accent-primary:#fff;--el-button-radius:3px;--el-input-radius:3px;--el-bubble-radius:6px}
-.mail{margin:14px 0 0;color:#cfc3e4}
-.mail a{color:#eef0ff;text-underline-offset:3px}
+elevenlabs-convai{--el-base: #08070b; --el-base-hover: #221d2b; --el-base-active: #2c2538; --el-base-border: #ffffff4d; --el-base-subtle: #c9c2d6; --el-base-primary: #f5f2fa;--el-accent: #f5f2fa; --el-accent-hover: #fff; --el-accent-active: #fff; --el-accent-border: #f5f2fa; --el-accent-primary: #000;--el-button-radius: 0px; --el-sheet-radius: 0px; --el-compact-sheet-radius: 0px; --el-input-radius: 0px; --el-bubble-radius: 0px;}
+.mail{margin:14px 0 0;color:#c9c2d6}
+.mail a{color:#f5f2fa;text-underline-offset:3px}
 /* The voice button floats in the corner on a computer. On a phone it would sit on the form, so it gets its own
    place under it: a transform makes this box the frame for the widget's fixed layer. */
 .voice p{display:none}
@@ -54,7 +56,7 @@ elevenlabs-convai{--el-base:#0d0916;--el-base-hover:#191129;--el-base-active:#24
   .voice p{display:flex;align-items:center;width:calc(100% - 228px);height:100%;margin:0;font-size:15px}
   .voice elevenlabs-convai{display:block;position:absolute;inset:0}
   .top{padding:20px 16px 0}
-  .plate{font-size:40px}
+  .plate{font-size:44px}
   .back{flex:none;white-space:nowrap}
   /* Even columns: five days and "More dates" in two short rows, so the form is one thumb away. */
   main .bk .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0}
@@ -68,7 +70,7 @@ elevenlabs-convai{--el-base:#0d0916;--el-base-hover:#191129;--el-base-active:#24
 </head>
 <body>
 <header class="top">
-  <div><a class="plate" href="/" aria-label="James, front page">James</a><p class="role">Software engineer, video director. Toronto</p></div>
+  <div><a class="plate" href="/" aria-label="James, front page">James</a><p class="role">Software engineer and video director, Toronto</p></div>
   <a class="back" href="/">Back to the room</a>
 </header>
 <main>

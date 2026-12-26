@@ -17,7 +17,6 @@ import { parseCrew, fillFigures, textOf, fig, asOfLabel, isNightShift, torontoHo
 import { createTerminal, OPEN, LINKS } from '../js/studio/terminal.js';
 import { TOOL_IDS, MOTION } from '../js/studio/tools3d.js';
 import { TOOLS } from '../js/crew.js';
-import { applyStudioDoor } from '../js/studio-door.js';
 // existsSync comes from the node:fs import further down (imports hoist).
 import { SERVED, promoteStudio } from '../tools/promote-studio.mjs';
 
@@ -287,18 +286,6 @@ describe('the way in and out', () => {
         expect(read('public/sitemap.xml')).toContain('<loc>https://www.jamesdare.com/monitor</loc>');
     });
 
-    it('points the /os exit at the studio only for visitors from it', () => {
-        const os = () => parse(read('os/index.html'));
-        const a = os();
-        expect(applyStudioDoor(a, '?from=studio')).toBe(true);
-        const exit = a.querySelector('.top-bar-exit');
-        expect(exit.getAttribute('href')).toBe('/');
-        expect(exit.textContent).toMatch(/THE STUDIO/);
-        const b = os();
-        expect(applyStudioDoor(b, '')).toBe(false);
-        expect(b.querySelector('.top-bar-exit').getAttribute('href')).toBe('/');
-    });
-
     it('lets the hidden attribute beat the stylesheet, so the no-WebGL card stays hidden', () => {
         // 4.65.0 shipped locally with .nogl { display: grid } overriding [hidden]: the
         // fallback card covered a working scene. Only a rendered check caught it.
@@ -566,8 +553,8 @@ describe('the takes', () => {
         expect(a).not.toContain('--all');
         expect(a).not.toContain('--tags');
         expect(a).toEqual(expect.arrayContaining(['HEAD', '--branches', '--remotes']));
-        const p = gitLogArgs({ repo: 'x', paths: ['os', 'js/desktop.js'] });
-        expect(p.slice(p.indexOf('--'))).toEqual(['--', 'os', 'js/desktop.js']);
+        const p = gitLogArgs({ repo: 'x', paths: ['os', 'js/os'] });
+        expect(p.slice(p.indexOf('--'))).toEqual(['--', 'os', 'js/os']);
         expect(gitLogArgs({}, 15)).toContain('--since=15.days.ago');
     });
 

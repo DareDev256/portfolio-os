@@ -7,13 +7,13 @@
  */
 
 export const ARCADE = [
-    { id: 'many-roads', title: 'MANY ROADS', go: 'Play', inside: true, tall: 840, src: 'https://playmanyroads.com/?ref=jamesdare',
+    { id: 'many-roads', title: 'Many Roads', go: 'Play', inside: true, tall: 840, src: 'https://playmanyroads.com/?ref=jamesdare',
         line: 'Real-time grid fights across ten real Toronto places.' },
-    { id: 'bodies-in-boxes', title: 'BODIES IN BOXES', go: 'Play ↗', inside: false, src: 'https://savv4x.com/play',
+    { id: 'bodies-in-boxes', title: 'Bodies In Boxes', go: 'Play ↗', inside: false, src: 'https://savv4x.com/play',
         line: 'Survive the whole song. Built for Savv4x. 18+.' },
-    { id: 'speed-keys', title: 'SPEED KEYS', go: 'Play', inside: true, src: 'https://passionate-learning.pages.dev/w/keys/',
+    { id: 'speed-keys', title: 'Speed Keys', go: 'Play', inside: true, src: 'https://passionate-learning.pages.dev/w/keys/',
         line: 'Read the clue, type the tech word, beat the clock.' },
-    { id: 'one-lesson', title: 'ONE LESSON', go: 'Run', inside: true, src: 'https://onelesson.jamesdare.com/',
+    { id: 'one-lesson', title: 'One Lesson', go: 'Run', inside: true, src: 'https://onelesson.jamesdare.com/',
         line: 'Teach one home robot and they all learn.' },
 ];
 export const artOf = ({ id }) => `/assets/arcade/${id}.webp`;

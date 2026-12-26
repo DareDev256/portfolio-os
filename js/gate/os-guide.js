@@ -8,18 +8,23 @@ export const OS_LINES = {
     played: 'Had enough? There’s more in here.',
     open: {
         about: 'That one’s him talking about himself.',
-        portfolio: 'What he does for people.',
-        applications: 'The apps he built. Try to break one.',
-        arcade: 'He made these. Some run right here. Pick one.',
         resume: 'Same guy, on paper.',
-        github: 'His code, out in the open.',
-        'portfolio-videos': 'That one opens his video site.',
-        contact: 'Say hi. He reads these.',
-        skills: 'Every tool he picked up, on one map.',
+        videos: 'His music videos. Turn it up.',
+        code: 'His code, out in the open.',
         terminal: 'Type help. Then get curious.',
+        arcade: 'He made these. Some run right here. Pick one.',
+        contact: 'Say hi. He reads these.',
+        stier: 'That’s his studio.',
+        'g-wiki': 'That’s where I’m from.',
+        'g-fcp': 'He taught an AI to edit in Final Cut.',
+        edson: 'Move over the lens on their front page.',
+        sites: 'Everybody he builds for.',
+        manyroads: 'He made that one. It runs right here.',
+        'g-bib': 'Survive the whole song. I dare you.',
+        films: 'Ten years of those.',
     },
 };
-export const RIDES = [['applications', 'Show me the work'], ['arcade', 'Play something'], ['contact', 'Reach James']];
+export const RIDES = [['videos', 'Show me the reel'], ['arcade', 'Play something'], ['contact', 'Reach James']];
 const STILL_MS = 25000;
 
 // Page position of something inside the live screen.
@@ -40,7 +45,7 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
         const { left, top, width, height } = iframe.getBoundingClientRect();
         return { left, top, width, height, clientWidth: iframe.clientWidth, clientHeight: iframe.clientHeight };
     };
-    const icon = (id) => doc.querySelector(`.desktop-icon[data-icon-id="${id}"]`);
+    const icon = (id) => doc.querySelector(`[data-open="${id}"]`);
     const where = (node) => onPage(frame(), node.getBoundingClientRect());
     // Nothing that is already open in front of them.
     const rides = () => RIDES.filter(([id]) => icon(id) && !doc.getElementById(`window-${id}`)).map(([id, label]) => button(label, () => drive(id)));
@@ -81,13 +86,8 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
             offer(OS_LINES.still);
         }, STILL_MS);
     }
-    // The desktop icon and its copy in the dock open the same thing.
-    const opened = (target) => {
-        const spot = target.closest?.('.desktop-icon, .dock-icon[title]');
-        if (!spot) return null;
-        return spot.dataset.iconId
-            ?? [...doc.querySelectorAll('.desktop-icon')].find((node) => node.textContent.trim() === spot.title)?.dataset.iconId;
-    };
+    // Covers and apps alike say what they open.
+    const opened = (target) => target.closest?.('[data-open]')?.dataset.open;
     const on = (type, run) => doc.addEventListener(type, run, { capture: true, passive: true });
     on('pointermove', (event) => {
         const f = frame();
@@ -124,10 +124,10 @@ export function makeOsGuide({ iframe, say, hush, fly, point, button, quiet, redu
         game(detail.id);
         if (ended && !quiet) comment = later(() => offer(OS_LINES.played), 500);
     });
-    // James OS has its own way in. He waits for the desktop before he opens his mouth, and on a screen
-    // too short for his bubble he only speaks when tapped.
+    // He waits for the home screen before he opens his mouth, and on a screen too short for his bubble he
+    // only speaks when tapped.
     (function ready(tries = 0) {
-        if (doc.getElementById('desktop')?.classList.contains('hidden') !== false || !icon('applications')) {
+        if (!icon('arcade')) {
             if (tries < 120) later(() => ready(tries + 1), 500);
         } else later(() => { if (!heard.size && !quiet && !doc.getElementById('window-arcade')) offer(OS_LINES.hello); }, 1600);
     })();

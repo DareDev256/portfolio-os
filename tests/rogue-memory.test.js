@@ -35,7 +35,7 @@ describe('what Rogue remembers', () => {
         const store = shelf();
         makeMemory(store, () => T0).left('game', 'many-roads');
         const { back } = makeMemory(store, () => T0 + DAY / 2);
-        expect(greeting(back, T0 + DAY / 2)).toEqual({ line: 'You’re back. Last played MANY ROADS, earlier today.', label: 'Run it again', to: ['game', 'many-roads'] });
+        expect(greeting(back, T0 + DAY / 2)).toEqual({ line: 'You’re back. Last played Many Roads, earlier today.', label: 'Run it again', to: ['game', 'many-roads'] });
     });
     it('never repeats a note he did not write', () => {
         const bad = ['nonsense', '[]', 'null', '{"visits":-2,"last":1}', JSON.stringify({ visits: 2, last: T0 + DAY }), JSON.stringify({ visits: 2, last: T0 - 400 * DAY })];

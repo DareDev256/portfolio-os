@@ -10,34 +10,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
 <style>
-  /* The same room as the front page: black, the name plate, violet buttons, and the crew still there. */
+  /* The same site as the front page: black, the name plate, and the crew still there. */
   :root{color-scheme:dark}
   *{box-sizing:border-box}
-  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:#eef0ff;font:500 17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+  body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:#f5f2fa;font:500 17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
   a:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
   .top{width:100%;max-width:1080px;margin:0 auto;padding:28px 24px 0}
-  .top a{display:block;width:max-content}
-  .top img{display:block;width:158px;height:auto}
+  .plate{display:block;width:max-content;padding:0 .46em .05em .19em;background:#592894;color:#fff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
   main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:44px;align-items:center;width:100%;max-width:1080px;margin:0 auto;padding:24px}
   h1{margin:0 0 14px;font:850 clamp(38px,5.4vw,64px)/1.02 Archivo,sans-serif;text-wrap:balance}
-  p{margin:0 0 26px;max-width:42ch;color:#d3c6e6}
+  p{margin:0 0 26px;max-width:42ch;color:#c9c2d6}
   nav{display:flex;flex-wrap:wrap;gap:8px}
-  nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid #9868d4;background:#140d20;color:#f6efff;font:800 16px/1 Archivo,sans-serif;text-decoration:none}
-  nav a:hover{background:#2a1846}
-  nav .is-main{background:#6f2dbd;border-color:#a56bea}
-  nav .is-main:hover{background:#8239d8}
+  nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid #ffffff2e;background:#000;color:#f5f2fa;font:800 16px/1 Archivo,sans-serif;text-decoration:none}
+  nav a:hover{border-color:#fff}
+  nav .is-main{background:#f5f2fa;border-color:#f5f2fa;color:#000}
+  nav .is-main:hover{background:#fff}
   figure{margin:0}
   figure img{display:block;width:100%;height:auto}
   @media (max-width:760px){
     .top{padding:20px 16px 0}
-    .top img{width:132px}
+    .plate{font-size:44px}
     main{grid-template-columns:minmax(0,1fr);gap:12px;align-content:space-between;padding:32px 16px 8px}
     figure img{width:auto;max-width:100%;height:min(46dvh,400px);margin:0 auto}
   }
 </style>
 </head>
 <body>
-<header class="top"><a href="/"><img src="/assets/gate/plate.webp" width="526" height="160" alt="James, front page" /></a></header>
+<header class="top"><a class="plate" href="/" aria-label="James, front page">James</a></header>
 <main>
   <div>
     <h1>There is no page here</h1>

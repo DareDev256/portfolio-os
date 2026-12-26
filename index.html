@@ -91,7 +91,6 @@
         <figure class="wall" id="wall" aria-label="The wall">
             <div class="screen" id="screen">
                 <video id="pgm" muted playsinline loop preload="auto" aria-label="What is on the wall"></video>
-                <img class="still" id="still" alt="" hidden />
                 <div class="logfeed" id="logfeed" hidden aria-label="The agent's own log"></div>
                 <div class="graphfeed" id="graphfeed" hidden>
                     <div class="graph-wrap" data-graph-layout="wide">
@@ -167,7 +166,7 @@
                     <h3>Passion Agent</h3>
                     <p class="what">Runs the schedule for <span data-fig="repos">&#8212;</span> repositories overnight. On the wall it checks this page’s numbers against the live sources.</p>
                     <p class="why">It reports to me unasked. Work that only shows when asked never gets audited.</p>
-                    <div class="links"><a class="btn primary" href="/passion">Dashboard demo →</a><a class="btn" href="/os">Desktop →</a></div>
+                    <div class="links"><a class="btn primary" href="/passion">Dashboard demo →</a><a class="btn" href="/os">James OS →</a></div>
                     <dl class="stats"><div><dt>Scheduled jobs</dt><dd><span data-fig="jobs">&#8212;</span></dd></div><div><dt>Modules</dt><dd><span data-fig="modules">&#8212;</span></dd></div><div><dt>Lines of code</dt><dd><span data-fig="loc">&#8212;</span></dd></div></dl>
                     <p class="made"><span data-filmed></span><span data-activity-line></span></p>
                 </div>
@@ -232,9 +231,9 @@
                 <div class="take" id="take-os" role="tabpanel" aria-labelledby="src-os" hidden>
                     <p class="job">On-set computers</p>
                     <h3>James OS</h3>
-                    <p class="what">A desktop in the browser with no UI framework: windows, a dock, a command palette, and the agent’s operator surface.</p>
-                    <div class="links"><a class="btn primary" href="/os">Open the desktop →</a><a class="btn" href="/passion">Dashboard demo →</a></div>
-                    <p class="made">Its system panel was last read <span data-fig="snapshotDay">&#8212;</span>.</p>
+                    <p class="what">The home screen of a games console, built in the browser with no UI framework: each cover plays its film, the games run inside it, and the apps open in windows.</p>
+                    <div class="links"><a class="btn primary" href="/os">Open James OS →</a><a class="btn" href="/passion">Dashboard demo →</a></div>
+                    <p class="made">HTML, CSS and JavaScript, no package. Arrow keys, a controller, a mouse or a finger all work.</p>
                 </div>
                 <div class="take" id="take-registry" role="tabpanel" aria-labelledby="src-registry" hidden>
                     <p class="job">Production office</p>
@@ -270,7 +269,7 @@
                 </div>
                 </div>
             </div>
-            <!-- data-kind: rec = recorded footage, play = a film, log = the agent's own log, still = a picture, graph = the live registry. -->
+            <!-- data-kind: rec = recorded footage, play = a film, log = the agent's own log, graph = the live registry. -->
             <div class="robots" id="switcher" role="tablist" aria-label="Robots, one for each project">
                 <button type="button" class="src" role="tab" id="src-fcp" aria-controls="take-fcp" aria-selected="true" tabindex="0" data-src="fcp" data-scene="Final Cut Pro AI" data-tool="scissors" data-tint="#35dfe6" data-kind="rec" data-clips="/assets/gate/work/wall-fcp.mp4" data-poster="/assets/gate/work/wall-fcp.webp"><span class="name">Final Cut Pro AI</span></button>
                 <button type="button" class="src" role="tab" id="src-films" aria-controls="take-films" aria-selected="false" tabindex="-1" data-src="films" data-scene="Music videos" data-tool="camera" data-tint="#ff7a45" data-kind="play" data-clips="/assets/gate/work/wall-films.mp4" data-marks="0=Shortiie Raw, Fire|1.6=Casper TNG, King Louie, Masicka, Street Bud|4.85=Street Bud, Run My Check Up|5.8=Street Bud, No Cap|7=Shortiie Raw, Fire" data-poster="/assets/gate/work/wall-films.webp"><span class="name">Music videos</span></button>
@@ -285,7 +284,7 @@
                 <button type="button" class="src" role="tab" id="src-stagecheck" aria-controls="take-stagecheck" aria-selected="false" tabindex="-1" data-src="stagecheck" data-scene="StageCheck" data-tool="clipboard" data-tint="#ffd21f" data-kind="rec" data-clips="/assets/gate/work/wall-stagecheck.mp4" data-poster="/assets/gate/work/wall-stagecheck.webp"><span class="name">StageCheck</span></button>
                 <button type="button" class="src" role="tab" id="src-prompts" aria-controls="take-prompts" aria-selected="false" tabindex="-1" data-src="prompts" data-scene="Prompt Generator" data-tool="pencil" data-tint="#7f95ff" data-kind="rec" data-clips="/assets/system/monitor/feed-prompts.mp4" data-poster="/assets/system/monitor/feed-prompts.jpg"><span class="name">Prompt Generator</span></button>
                 <button type="button" class="src" role="tab" id="src-coldopen" aria-controls="take-coldopen" aria-selected="false" tabindex="-1" data-src="coldopen" data-scene="Cold Open" data-tool="brush" data-tint="#f2d90f" data-kind="rec" data-clips="/assets/system/reel/site-coldopen.mp4" data-poster="/assets/system/reel/site-coldopen.jpg"><span class="name">Cold Open</span></button>
-                <button type="button" class="src" role="tab" id="src-os" aria-controls="take-os" aria-selected="false" tabindex="-1" data-src="os" data-scene="James OS" data-tool="monitor" data-tint="#6fd3ff" data-kind="still" data-still="/assets/gate/work/os.webp"><span class="name">James OS</span></button>
+                <button type="button" class="src" role="tab" id="src-os" aria-controls="take-os" aria-selected="false" tabindex="-1" data-src="os" data-scene="James OS" data-tool="monitor" data-tint="#6fd3ff" data-kind="rec" data-clips="/assets/system/monitor/feed-os.mp4" data-poster="/assets/gate/work/os.webp"><span class="name">James OS</span></button>
                 <button type="button" class="src" role="tab" id="src-registry" aria-controls="take-registry" aria-selected="false" tabindex="-1" data-src="registry" data-scene="Registry" data-tool="folder" data-tint="#5ff2ff" data-kind="graph"><span class="name">Registry</span></button>
                 <button type="button" class="src" role="tab" id="src-sites" aria-controls="take-sites" aria-selected="false" tabindex="-1" data-src="sites" data-scene="Client sites" data-tool="hammer" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/system/reel/site-nirvana.mp4 /assets/system/reel/site-edson.mp4 /assets/system/reel/site-kmoney.mp4 /assets/system/reel/site-bandplan.mp4 /assets/system/reel/site-frenchies.mp4 /assets/system/reel/site-savv4x.mp4 /assets/system/reel/site-streetbud.mp4 /assets/system/reel/site-tdots.mp4" data-tags="NirvanaDeshaun|Edson Legal|KMoney|100BandPlan|MustHaveFrenchies|SAVV4X|Street Bud|The film catalogue" data-poster="/assets/system/reel/site-nirvana.jpg"><span class="name">Client sites</span></button>
                 <p class="coach" id="coach" hidden aria-hidden="true">Pick a robot</p>

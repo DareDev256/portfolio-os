@@ -268,7 +268,7 @@ describe('Rogue', () => {
     });
 
     it('points only at parts of the page that are there', () => {
-        const page = readFileSync('gate/index.html', 'utf8') + readFileSync('js/gate/index.js', 'utf8');
+        const page = ['gate/index.html', 'js/gate/index.js', 'js/gate/contact-card.js'].map((file) => readFileSync(file, 'utf8')).join('');
         for (const { point } of stops.filter((stop) => stop.point)) {
             for (const [, name] of point.matchAll(/[#.]([a-z-]+)/g)) expect(page, point).toContain(name);
         }

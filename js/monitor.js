@@ -4,13 +4,14 @@
  *      older versions of the page (#gates, #system, #play, #contact) still land somewhere sensible.
  *   2. The rows. Sixteen robots and six films work the same way: a row to pick from, the words that go with
  *      the pick, and the wall. The keys, the arrows over the words and a swipe on the wall all do one thing.
- *   3. The wall. It plays a clip, a still, the agent's log or the repository graph. When the picture changes
+ *   3. The wall. It plays a clip, the agent's log or the repository graph. When the picture changes
  *      its panels turn over, the nearest to your pick first, like the wall in the front room.
  *
  * Every word and link is in index.html, not here, so the page reads completely with scripting off.
  */
 
 import { drawCrew } from './crew.js';
+import { makeTurn, paint, panelTurn } from './panels.js';
 
 const VIEWS = ['monitor', 'crew', 'reel', 'call'];
 /* The caption over the robots shows until the first pick, once per browser. Storage can be blocked (private
@@ -29,10 +30,8 @@ const FIGURES = '/data/figures.json';
  * how old it is instead of passing as current. */
 const ACTIVITY_STALE_HOURS = 36;
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const TURN = 920;
 
 const pad = (n) => (n < 10 ? `0${n}` : `${n}`);
-const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 export function hudDate(iso) {
     const d = new Date(iso);
@@ -90,10 +89,7 @@ export function markAt(marks, seconds) {
     return name;
 }
 
-/** How far one panel of the wall has turned, 0 to 1, when the whole change is at `turn`. The nearest goes first. */
-export function panelTurn(turn, dx, dy) {
-    return smooth((turn - Math.min(1, Math.hypot(dx, dy) / 2.1) * .66) / .34);
-}
+export { panelTurn };
 
 export function initMonitor(doc = document, win = window) {
     const $ = (id) => doc.getElementById(id);
@@ -103,7 +99,6 @@ export function initMonitor(doc = document, win = window) {
     const switcher = $('switcher');
     if (!wall || !screen || !pgm || !switcher) return null;
 
-    const still = $('still');
     const logfeed = $('logfeed');
     const graphfeed = $('graphfeed');
     const onWall = $('onWall');
@@ -127,36 +122,23 @@ export function initMonitor(doc = document, win = window) {
 
     const pictures = new Map();
     function pictureOf(b) {
-        const url = b.dataset.poster || b.dataset.still;
+        const url = b.dataset.poster;
         if (!url || !win.Image) return null;
         if (!pictures.has(url)) { const img = new win.Image(); img.src = url; pictures.set(url, img); }
         return pictures.get(url);
     }
 
     /* ---------- the panels ---------- */
-    const turnCanvas = $('turn');
     const floor = $('floor');
-    let turning = 0;
 
     /* What the wall shows right now, or null when it is words or a graph and there is nothing to copy. */
     function frameNow() {
         if (!up) return null;
         if (isFilm(up) && pgm.readyState >= 2 && pgm.videoWidth) return pgm;
-        const pic = up.dataset.kind === 'still' || isFilm(up) ? pictureOf(up) : null;
+        const pic = isFilm(up) ? pictureOf(up) : null;
         return pic?.complete && pic.naturalWidth ? pic : null;
     }
-    function paint(target, pic, flip = false) {
-        const c = target.getContext('2d');
-        const w = target.width;
-        const h = target.height;
-        const pw = pic.videoWidth || pic.naturalWidth;
-        const ph = pic.videoHeight || pic.naturalHeight;
-        const s = Math.max(w / pw, h / ph);
-        c.setTransform(1, 0, 0, flip ? -1 : 1, 0, flip ? h : 0);
-        c.drawImage(pic, (pw - w / s) / 2, (ph - h / s) / 2, w / s, h / s, 0, 0, w, h);
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        return target;
-    }
+    const turn = makeTurn({ canvas: $('turn'), frameNow, doc, win });
     function copyWall() {
         const box = screen.getBoundingClientRect();
         const pic = frameNow();
@@ -166,48 +148,6 @@ export function initMonitor(doc = document, win = window) {
         c.height = Math.round(960 * box.height / box.width);
         if (pic) paint(c, pic);
         return c;
-    }
-    /* `from` is where the change starts, as a fraction of the wall. A panel that has finished turning is left
-     * clear, so the wall itself shows through it. */
-    function turnPanels(before, from = [.5, 1.1]) {
-        if (!before) return;
-        win.cancelAnimationFrame(turning);
-        const w = turnCanvas.width = before.width;
-        const h = turnCanvas.height = before.height;
-        const c = turnCanvas.getContext('2d');
-        const next = doc.createElement('canvas');
-        next.width = w;
-        next.height = h;
-        const cols = 8;
-        const rows = 4;
-        const cw = w / cols;
-        const ch = h / rows;
-        const start = win.performance.now();
-        const step = (time) => {
-            const at = Math.min(1, Math.max(0, time - start) / TURN);
-            const pic = frameNow();
-            if (pic) paint(next, pic);
-            c.clearRect(0, 0, w, h);
-            for (let y = 0; y < rows; y += 1) {
-                for (let x = 0; x < cols; x += 1) {
-                    const t = panelTurn(at, ((x + .5) / cols - from[0]) * w / h, (y + .5) / rows - from[1]);
-                    if (t >= 1) continue;
-                    const face = Math.cos(t * Math.PI);
-                    const wide = cw * Math.abs(face);
-                    c.fillStyle = '#000';
-                    c.fillRect(x * cw, y * ch, cw + 1, ch + 1);
-                    if (wide < 1) continue;
-                    const left = x * cw + (cw - wide) / 2;
-                    c.drawImage(face > 0 ? before : next, x * cw, y * ch, cw, ch, left, y * ch, wide, ch);
-                    c.fillStyle = `rgba(0,0,0,${(.7 * (1 - Math.abs(face))).toFixed(3)})`;
-                    c.fillRect(left, y * ch, wide, ch);
-                }
-            }
-            if (at < 1) turning = win.requestAnimationFrame(step);
-            else turnCanvas.hidden = true;
-        };
-        turnCanvas.hidden = false;
-        step(start);
     }
     /* The floor under the wall: the same picture, upside down, very small and soft. */
     function mirror() {
@@ -288,7 +228,6 @@ export function initMonitor(doc = document, win = window) {
         screen.dataset.kind = kind;
         logfeed.hidden = true;
         graphfeed.hidden = kind !== 'graph';
-        still.hidden = kind !== 'still';
         pgm.hidden = !isFilm(b);
         if (isFilm(b)) {
             pgm.poster = b.dataset.poster || '';
@@ -298,12 +237,11 @@ export function initMonitor(doc = document, win = window) {
             pause(pgm);
             pgm.removeAttribute('src');
             try { pgm.load(); } catch { /* jsdom */ }
-            if (kind === 'still') { still.src = b.dataset.still; still.alt = b.dataset.scene || ''; }
             if (kind === 'log') runLog(b);
             credit();
         }
         pictureOf(b);
-        turnPanels(before, from);
+        turn.start(before, from);
         mirror();
     }
     /* Numbers and Call hang something else on the wall, so it stops playing. */
@@ -311,7 +249,7 @@ export function initMonitor(doc = document, win = window) {
         up = null;
         pause(pgm);
         win.clearTimeout(logTimer);
-        turnCanvas.hidden = true;
+        turn.stop();
         onWall.textContent = '';
         mirror();
     }
@@ -325,7 +263,7 @@ export function initMonitor(doc = document, win = window) {
         const before = copyWall();
         clip = (clip + 1) % clips.length;
         start(clips[clip]);
-        turnPanels(before, [.5, .5]);
+        turn.start(before, [.5, .5]);
     });
     pgm.addEventListener('timeupdate', () => { if (up?.dataset.marks) credit(); });
 

@@ -11,7 +11,7 @@
  *   curl https://wa.me/@JamesOD6   -> 302
  *     Location: https://api.whatsapp.com/send/?text&username=JamesOD6
  *               &type=username&app_absent=0
- *   curl https://wa.me/16478037784 -> 302  ...&phone=…&type=phone_number
+ *   curl https://wa.me/<a phone number> -> 302  ...&phone=…&type=phone_number
  * So wa.me classifies an @handle as type=username server-side. The format is
  * live; this is not a guess at a scheme that "should" exist.
  *

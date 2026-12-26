@@ -36,6 +36,6 @@
     "shopbay": [{ "repo": "clients/shopbayhq" }, { "repo": "clients/shopbayhq-site" }],
     "prompts": [{ "repo": "products/Ultimate Image Prompt Generator" }],
     "sixjutsu": [{ "repo": "games/sixjutsu" }],
-    "os": [{ "repo": "products/jamesdare.com", "paths": ["os", "js/desktop.js", "css/system.css"] }]
+    "os": [{ "repo": "products/jamesdare.com", "paths": ["os", "js/os", "css/os.css"] }]
   }
 }

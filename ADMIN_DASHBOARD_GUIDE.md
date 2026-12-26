@@ -1,3 +1,5 @@
+> This describes the old desktop at `/os`, which 4.112.0 replaced (tag `passion-os-classic`). The site of today is in the [README](README.md).
+
 # Admin Dashboard - Complete Usage Guide
 
 ## 🎛️ Overview

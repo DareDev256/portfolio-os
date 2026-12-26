@@ -31,6 +31,7 @@ import process from 'node:process';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TABS } from '../js/gate/logic.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(ROOT, 'dist');
@@ -150,7 +151,8 @@ function add(url, from, kind) {
     links.push({ url: decoded, from, kind });
 }
 
-const htmlFiles = [...distFiles].filter((f) => f.endsWith('.html'));
+// /old/ is built and never served: the Worker sends its visitors to the front page, and its figures are not in the repository.
+const htmlFiles = [...distFiles].filter((f) => f.endsWith('.html') && !/^\/?old\//.test(f));
 const docIds = new Map(); // html path -> Set of element ids
 
 for (const rel of htmlFiles) {
@@ -158,6 +160,9 @@ for (const rel of htmlFiles) {
 
     const ids = new Set();
     for (const m of html.matchAll(/\sid=["']([^"']+)["']/g)) ids.add(m[1]);
+    // The room and the Monitor go to a place by its name after the #, so a name their script knows is a real place.
+    if (/^\/?index\.html$/.test(rel)) for (const [id] of TABS) ids.add(id);
+    if (/^\/?monitor\/index\.html$/.test(rel)) for (const [, id] of html.matchAll(/data-src="([a-z]+)"/g)) ids.add(id);
     docIds.set(rel, ids);
 
     /* <link rel="preconnect"> and dns-prefetch point at an ORIGIN, not a

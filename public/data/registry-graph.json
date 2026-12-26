@@ -128,7 +128,7 @@
       "stars": 1,
       "forks": 0,
       "private": false,
-      "what": "This site, plus a full desktop in the browser at /os, with its apps written by hand in plain JavaScript.",
+      "what": "This site. At /os it is the home screen of a games console, with its films, windows and apps written by hand in plain JavaScript.",
       "proves": "No UI framework and no component library. The numbers come from a generator that stops with an error before it would invent one.",
       "stack": [
         "Vanilla JS",
@@ -136,7 +136,7 @@
         "Vite"
       ],
       "live": {
-        "label": "Open the desktop →",
+        "label": "Open James OS →",
         "url": "/os"
       },
       "code": "https://github.com/DareDev256/portfolio-os"

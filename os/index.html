@@ -1,348 +1,95 @@
 <!doctype html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
 
     <!-- Google tag (gtag.js) -->
     <script src="/ga4.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TG10CNCMJY"></script>
-    <meta name="description" content="James, software engineer and creative technologist in Toronto. Custom web design, AI automation, sports analytics, and full-stack development. Clients include law firms, artists, startups, and sports platforms." />
-    <link rel="icon" type="image/svg+xml" href="/assets/mahoraga-wheel.svg">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <title>James OS | James, Software Engineer · Toronto</title>
 
-    <!-- Open Graph / Social Sharing -->
+    <title>James OS | James, Creative Technologist · Toronto</title>
+    <meta name="description" content="James’s work as the home screen of a console. Pick a cover and its film plays: client sites, AI tools, games and music videos. Some of the games run right on the page." />
+    <link rel="canonical" href="https://www.jamesdare.com/os" />
+
+    <!-- Open Graph / Social Sharing: the card is a real frame of the page. -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="James OS | James, Software Engineer · Toronto" />
-    <meta property="og:description" content="Custom web design, AI automation, and full-stack development. Portfolio includes sports analytics platforms, artist websites, law firm sites, and autonomous AI agents." />
+    <meta property="og:title" content="James OS" />
+    <meta property="og:description" content="Pick a cover and its film plays. Client sites, AI tools, games and music videos by James, creative technologist in Toronto." />
     <meta property="og:url" content="https://www.jamesdare.com/os" />
     <meta property="og:site_name" content="jamesdare.com" />
     <meta property="og:image" content="https://www.jamesdare.com/thumbnails/og-os.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="James OS | James, Software Engineer · Toronto" />
-    <meta name="twitter:description" content="Custom web design, AI automation, sports analytics, full-stack development. Toronto-based." />
+    <meta name="twitter:title" content="James OS" />
+    <meta name="twitter:description" content="Pick a cover and its film plays. Client sites, AI tools, games and music videos by James, creative technologist in Toronto." />
     <meta name="twitter:image" content="https://www.jamesdare.com/thumbnails/og-os.jpg" />
 
-    <!-- Additional SEO -->
-    <meta name="author" content="James" />
-    <meta name="keywords" content="web designer Toronto, software engineer, custom website development, product designer, sports analytics, BetMetrics, web design services Toronto, full stack developer, creative technologist, TdotsSolutionz" />
-
-    <!-- Structured Data -->
+    <!-- Structured Data: the front page's Person record, word for word. tests/os.test.js compares the two. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
-      "name": "James Olusoga",
+      "name": "James",
       "alternateName": "DareDev256",
       "url": "https://www.jamesdare.com",
-      "jobTitle": "Software Engineer & Product Designer",
-      "worksFor": { "@type": "Organization", "name": "TdotsSolutionz" },
+      "jobTitle": ["Creative Technologist", "Software Engineer"],
       "address": { "@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA" },
+      "worksFor": { "@type": "Organization", "name": "S-Tier Solutions Inc.", "url": "https://stiersolutions.ca", "sameAs": ["https://www.linkedin.com/company/s-tier-solutions-inc/"] },
       "sameAs": [
         "https://linkedin.com/in/james-olusoga",
         "https://github.com/DareDev256",
         "https://x.com/TdotsSolutionsz"
       ],
-      "knowsAbout": ["Web Design", "AI Engineering", "Product Design", "Full Stack Development", "Sports Analytics", "Music Video Production"]
+      "knowsAbout": ["AI Engineering", "Agent Infrastructure", "Full Stack Development", "Retrieval Augmented Generation", "Sports Analytics", "Music Video Direction"],
+      "seeks": { "@type": "Demand", "name": "Production AI engineering roles on a delivery team" }
     }
     </script>
-    <link rel="canonical" href="https://www.jamesdare.com/os" />
+    <link rel="icon" type="image/svg+xml" href="/assets/mahoraga-wheel.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Tomorrow:wght@400;500;600;700;900&family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;700&family=Black+Ops+One&family=Bangers&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet" />
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="/css/system.css" />
-    <link rel="stylesheet" href="/css/reset.css?v=3.3" />
-    <link rel="stylesheet" href="/css/variables.css?v=3.3" />
-    <link rel="stylesheet" href="/css/styles.css?v=3.3" />
-    <link rel="stylesheet" href="/css/windows.css?v=3.3" />
-    <link rel="stylesheet" href="/css/admin.css?v=3.3" />
-    <link rel="stylesheet" href="/css/forms.css?v=3.3" />
-    <link rel="stylesheet" href="/css/modal.css?v=3.3" />
-    <link rel="stylesheet" href="/css/loading.css?v=3.3" />
-    <link rel="stylesheet" href="/css/welcome.css?v=3.3" />
-    <link rel="stylesheet" href="/css/tour.css?v=3.3" />
-    <link rel="stylesheet" href="/css/passion-assistant.css?v=1.0" />
-    <link rel="stylesheet" href="/css/interactions.css?v=3.3" />
-    <link rel="stylesheet" href="/css/mobile.css?v=3.3" />
-    <link rel="stylesheet" href="/css/accessibility.css?v=3.3" />
-    <link rel="stylesheet" href="/css/glass.css?v=3.3" />
-    <link rel="stylesheet" href="/css/arcade.css" />
-    <link rel="stylesheet" href="/css/command-palette.css?v=3.4" />
-    <link rel="stylesheet" href="/css/galaxy.css?v=3.4" />
-    <link rel="stylesheet" href="/css/system-monitor.css?v=3.6" />
-    <link rel="stylesheet" href="/css/portfolio.css?v=3.8" />
-    <link rel="stylesheet" href="/css/code-viewer.css?v=3.22" />
-    <link rel="stylesheet" href="/css/notifications.css?v=3.9" />
-    <link rel="stylesheet" href="/css/shortcuts-overlay.css?v=3.10" />
-    <link rel="stylesheet" href="/css/sticky-notes.css?v=3.11" />
-    <link rel="stylesheet" href="/css/pomodoro-timer.css?v=3.13" />
-    <link rel="stylesheet" href="/css/calculator.css?v=3.15" />
-    <link rel="stylesheet" href="/css/weather.css?v=3.16" />
-    <link rel="stylesheet" href="/css/passion.css?v=3.17" />
-    <link rel="stylesheet" href="/css/purple-haze.css?v=3.47" />
-    <link rel="stylesheet" href="/css/gauntlet.css?v=3.50" />
-    <link rel="stylesheet" href="/css/achievements.css?v=3.49" />
-    <link rel="stylesheet" href="/css/signature-accents.css?v=3.51" />
-    <link rel="stylesheet" href="/css/whispers.css?v=3.52" />
-    <link rel="stylesheet" href="/css/sonar-pulse.css?v=3.54" />
-    <link rel="stylesheet" href="/css/catalyst-pulse.css?v=3.55" />
-    <link rel="stylesheet" href="/css/phantom-reticle.css?v=3.57" />
-    <link rel="stylesheet" href="/css/glitch-text.css?v=3.58" />
-    <link rel="stylesheet" href="/css/spectral-echo.css?v=3.59" />
-    <link rel="stylesheet" href="/css/cipher-decode.css?v=3.60" />
-    <link rel="stylesheet" href="/css/neural-link.css?v=3.61" />
-    <link rel="stylesheet" href="/css/pulse-grid.css?v=3.62" />
-    <link rel="stylesheet" href="/css/ambient-drift.css?v=3.63" />
-    <link rel="stylesheet" href="/css/cosmic-dust.css?v=3.64" />
-    <link rel="stylesheet" href="/css/holo-tilt.css?v=3.65" />
-    <link rel="stylesheet" href="/css/void-scroll.css?v=3.66" />
-    <link rel="stylesheet" href="/css/obsidian-veil.css?v=3.67" />
-    <link rel="stylesheet" href="/css/amethyst-aperture.css?v=3.68" />
-    <link rel="stylesheet" href="/css/arc-reactor.css?v=3.69" />
-    <link rel="stylesheet" href="/css/phantom-keys.css?v=3.70" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="/css/os.css">
+    <link rel="stylesheet" href="/css/arcade.css">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" fetchpriority="high">
 </head>
+<body>
+    <a href="#covers" class="skip-link">Skip to the work</a>
+    <main id="desktop">
+        <h1 class="plate">James OS</h1>
+        <nav class="top" aria-label="This screen">
+            <a class="top-bar-exit" href="/">Back to the room</a>
+            <button id="hold" type="button">Pause</button>
+            <button id="sound" type="button" aria-pressed="true">Sound on</button>
+            <button id="full" type="button" hidden>Full screen</button>
+            <span id="clock"></span>
+        </nav>
 
-<body data-theme="dark" class="galaxy-active galaxy-container">
-    <a href="#desktop" class="skip-link">Skip to desktop</a>
-    <!-- Scan lines overlay (global) -->
-    <div class="scan-lines"></div>
-
-    <!-- Lock/Boot Screen -->
-    <div id="lockScreen" class="lock-screen" role="dialog" aria-label="Lock screen">
-        <!-- Grid Background -->
-        <div class="grid-background"></div>
-
-        <!-- Cinematic Intro Stage -->
-        <div class="intro-stage" id="introStage">
-            <!-- Black Mirror signal acquisition (Act 0) -->
-            <div class="bm-signal" data-act="0">
-                <div class="bm-noise-bar bm-noise-bar--1"></div>
-                <div class="bm-noise-bar bm-noise-bar--2"></div>
-                <div class="bm-noise-bar bm-noise-bar--3"></div>
-                <div class="bm-edge-glow bm-edge-glow--gold"></div>
-                <div class="bm-edge-glow bm-edge-glow--amethyst"></div>
-                <div class="bm-data-flash">SIGNAL ACQUIRED</div>
-            </div>
-
-            <!-- Scanline sweep (Act 1) -->
-            <div class="intro-scanline" data-act="1"></div>
-
-            <!-- Watermark wheel (behind text) with orbit rings -->
-            <div class="intro-watermark" data-act="2">
-                <img src="/assets/mahoraga-wheel.svg" class="intro-watermark-img galaxy-wheel-animated" alt="">
-                <div class="hud-orbit-ring hud-orbit-ring--dashed hud-orbit-ring--cw-slow" style="width: 120%; height: 120%;"></div>
-                <div class="hud-orbit-ring hud-orbit-ring--dotted hud-orbit-ring--ccw-slow" style="width: 140%; height: 140%;"></div>
-                <div class="hud-orbit-ring hud-orbit-ring--ticks hud-orbit-ring--cw-fast" style="width: 160%; height: 160%;"></div>
-            </div>
-
-            <!-- Title block — minimal, let the wheel speak -->
-            <div class="intro-title-block">
-                <div class="os-subtitle" data-act="2" style="margin-top: 12px;">
-                    <span class="subtitle-text"></span><span class="subtitle-cursor">_</span>
-                </div>
-            </div>
-
-            <!-- Identity block -->
-            <div id="loginContent" class="intro-identity" data-act="3">
-                <div class="login-username">DAREDEV256</div>
-                <div class="login-role">SOFTWARE ENGINEER • CREATIVE TECHNOLOGIST</div>
-
-                <button id="loginButton" class="cyber-button">
-                    <svg class="btn-border-svg" viewBox="0 0 200 50" preserveAspectRatio="none">
-                        <rect class="btn-border-rect" x="0.5" y="0.5" width="199" height="49" rx="0" ry="0" />
-                    </svg>
-                    <span class="btn-label">ADAPT</span>
-                </button>
-            </div>
-
-            <!-- Boot Sequence Container (Hidden by default) -->
-            <div id="bootSequence" class="boot-sequence hidden">
-                <!-- Boot lines will be injected here -->
-            </div>
+        <!-- The film of the cover you are on. js/os/film.js swaps it, and the panels turn over like the wall in the front room. -->
+        <div class="film" id="film" aria-hidden="true">
+            <video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" width="1280" height="720"></video>
+            <img class="still" src="/assets/gate/work/wall-stier.webp" width="960" height="540" alt="">
+            <canvas class="turn" hidden></canvas>
+            <svg class="seams" viewBox="0 0 800 400" preserveAspectRatio="none"><path d="M100 0V400M200 0V400M300 0V400M400 0V400M500 0V400M600 0V400M700 0V400M0 100H800M0 200H800M0 300H800" /></svg>
         </div>
-    </div>
+        <canvas class="floor" id="floor" width="48" height="27" aria-hidden="true"></canvas>
 
-    <!-- Login Screen (Integrated into LockScreen for this design, keeping ID for compatibility if needed) -->
-    <div id="loginScreen" class="login-screen hidden">
-        <!-- Kept for compatibility but functionality moved to lockScreen/boot sequence -->
-    </div>
-
-    <!-- Background Wheel -->
-    <div class="bg-wheel-container">
-        <img src="/assets/mahoraga-wheel.svg" class="bg-wheel galaxy-wheel" alt="System Wheel">
-    </div>
-
-    <!-- Desktop -->
-    <div id="desktop" class="desktop hidden">
-        <div id="screenReaderAnnouncer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
-        <!-- Top Status Bar -->
-        <div class="top-bar">
-            <div class="top-bar-left">
-                <img src="/assets/mahoraga-wheel.svg" class="logo-wheel" alt="James OS Logo">
-                <span class="brand">J A M E S&nbsp;&nbsp;O S</span>
-                <span class="version">v<span data-fig="siteVersion">4.50.2</span> • DAREDEV256</span>
-                <!-- The way back. The OS is a side room off jamesdare.com, and
-                     before this the only exit was the browser's back button. -->
-                <a class="top-bar-exit" href="/" title="Back to jamesdare.com">
-                    <span aria-hidden="true">&#8592;</span> THE ROOM
-                </a>
-            </div>
-            <div class="top-bar-right">
-                <div class="hud-mini-bars" aria-hidden="true">
-                    <div class="hud-mini-bar"></div>
-                    <div class="hud-mini-bar"></div>
-                    <div class="hud-mini-bar"></div>
-                    <div class="hud-mini-bar"></div>
-                    <div class="hud-mini-bar"></div>
-                </div>
-                <span class="status-item">▲ 98% CPU</span>
-                <span class="status-item text-green">◉ ONLINE</span>
-                <span class="status-item time-display">12:00:00</span>
-                <button class="control-panel-icon" id="resetIconsBtn" title="Reset icon positions">
-                    ⊞
-                </button>
-                <button class="control-panel-icon" id="controlPanelBtn" title="Quick Settings (Cmd+P / Alt+P)">
-                    ⚙
-                </button>
-            </div>
-        </div>
-
-        <!-- Desktop Icons Container -->
-        <div class="desktop-icons" role="navigation" aria-label="Desktop icons">
-            <!-- Icons generated by JS -->
-        </div>
-
-        <!-- Windows Container -->
-        <div id="windowsContainer" class="windows-container" role="region" aria-label="Application windows" aria-live="polite">
-            <!-- Windows created dynamically -->
-        </div>
-
-        <!-- Dock (formerly Taskbar) -->
-        <div class="taskbar dock-style energy-glow hud-brackets" role="navigation" aria-label="Dock">
-            <div class="hud-bracket-tr"></div>
-            <div class="hud-bracket-bl"></div>
-            <div class="dock-section dock-launchers-section">
-                <div class="dock-section-label">APPS</div>
-                <div id="dockLaunchers" class="dock-launchers"></div>
-            </div>
-            <div class="dock-separator"></div>
-            <div class="dock-section dock-windows-section">
-                <div class="dock-section-label">OPEN</div>
-                <div class="taskbar-windows" id="taskbarWindows">
-                    <!-- Window buttons -->
-                </div>
-            </div>
-        </div>
-
-        <!-- Start Menu (Hidden/Repurposed) -->
-        <div id="startMenu" class="start-menu hidden">
-            <!-- Existing start menu structure -->
-        </div>
-
-        <!-- Context Menu -->
-        <div id="contextMenu" class="context-menu hidden" role="menu"></div>
-
-        <!-- Lightbox -->
-        <div id="lightbox" class="lightbox hidden" role="dialog" aria-label="Image lightbox">
-            <div class="lightbox-overlay"></div>
-            <div class="lightbox-content">
-                <button class="lightbox-close" aria-label="Close lightbox">×</button>
-                <button class="lightbox-prev" aria-label="Previous image">‹</button>
-                <button class="lightbox-next" aria-label="Next image">›</button>
-                <div class="lightbox-media"></div>
-                <div class="lightbox-caption"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Scripts -->
-    <!-- Security: DOMPurify for XSS protection -->
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"
-            integrity="sha384-vdScihEZCfbPnBQf+lc7LgXUdJVYyhC3yWHUW5C5P5GpHRqVnaM6HJELJxT6IqwM"
-            crossorigin="anonymous"></script>
-    <!-- System Verified: DareDev256 -->
-    <script type="module" src="/js/main.js"></script>
-    <!-- Same binder as the home page: every [data-fig] reads /data/figures.json. -->
-    <script type="module" src="/js/system-figures.js"></script>
-
-    <!-- SEO: Fallback content for crawlers that don't execute JS -->
-    <noscript>
-        <div style="max-width:800px;margin:40px auto;padding:20px;font-family:sans-serif;color:#333;">
-            <h1>James, software engineer and web designer in Toronto</h1>
-            <p>Creative technologist and product designer based in Toronto, ON. I build custom websites, AI automation, and full-stack platforms for businesses of all sizes.</p>
-
-            <h2>Web Design Services</h2>
-            <ul>
-                <!-- Price ranges used to sit on each of these lines. This block is the
-                     indexable fallback for /os, which the homepage links four times, so
-                     those figures were what a search engine could show beside his name —
-                     and a hiring manager who reads a four-figure web-design range has
-                     repriced him before the page loads. The services stay; the numbers
-                     are a conversation, not a snippet. Deliberately not restated here:
-                     a comment ships to the client too, so quoting them would have put
-                     them straight back into the response this change exists to clean. -->
-                <li>Custom website design and development</li>
-                <li>E-commerce and online stores</li>
-                <li>Branding and visual identity</li>
-                <li>Photography and videography</li>
-                <li>AI and automation solutions</li>
-                <li>Creative direction and consulting</li>
-            </ul>
-
-            <h2>Client Work</h2>
-            <p>Client sites, built end to end. Same list as <a href="/data/client-sites.json">data/client-sites.json</a>, which is where the count on the front page comes from.</p>
-            <ul>
-                <li><a href="https://edsonlegal.com">Edson Legal</a> — Law firm, privileged-intake flow</li>
-                <li><a href="/monitor#betmetrics">BetMetrics</a>, a sports-betting platform on play credits</li>
-                <li><a href="https://shopbayhq.com">ShopBayHQ</a> — Auto shop operations SaaS with a 3D lot map</li>
-                <li><a href="https://officialstreetbud.com">Street Bud</a> — Atlanta recording artist. A WebGL night street where every streetlight holds one of his music videos</li>
-                <li><a href="https://officialkmoney.com">KMoney</a> — Drill artist. A Three.js bank vault, catalogue hung as gold and platinum plaques</li>
-                <li><a href="https://100bandplan.com">100BandPlan</a> — Label and collective</li>
-                <li><a href="https://savv4x.com">SAVV4X</a> — Toronto music artist</li>
-                <li><a href="https://syreneffect.com">The Syren Effect</a> — Twitch streamer and content creator</li>
-                <li><a href="https://nirvanadeshaunbuilds.com">NirvanaDeshaun Custom Builds</a> — Custom builds</li>
-                <li><a href="https://musthavefrenchies.com">MustHaveFrenchies</a> — French bulldog breeder with an owner admin</li>
-                <li><a href="https://shortiieraw.com">Shortiie Raw</a> — Toronto rapper. A black-panther lair: claws scratch the cage open, the Vault is her own Instagram, the catalogue plays in place</li>
-                <li><a href="https://shairbraiding.com">ShairBraiding</a> — Mobile braider in Bali, built from her own photos and rate card, WhatsApp booking pre-typed</li>
-                <li><a href="https://baliwhisper.com">Bali Whisper</a> — Private driver in Ubud. Scroll-driven: the route draws itself, a day-builder composes the WhatsApp booking, every photo has him in it</li>
-                <li><a href="https://lodiieharmonytour.com">Lodiie Harmony Tour</a> — Private driver and guide in Bali, group tours booked over WhatsApp</li>
-                <li><a href="https://spoiledkass.com">Spoiled Kass</a> — Toronto host and producer. Magazine-cover link hub with a booking form that lands in her inbox</li>
-                <li><a href="https://dancehallprincess.ca">Dancehall Princess Canada</a> — Reality dance competition series, Season One, streaming</li>
-            </ul>
-
-            <h2>Industry Demo Sites</h2>
-            <p>15 live demo websites — each a unique custom build with its own creative concept. No templates, no AI slop.</p>
-            <ul>
-                <li><a href="https://tdots-demo-restaurant.mini-outage-watch.workers.dev">Restaurant &amp; Bar</a></li>
-                <li><a href="https://tdots-demo-barbershop.mini-outage-watch.workers.dev">Barbershop &amp; Salon</a></li>
-                <li><a href="https://tdots-demo-contractor.mini-outage-watch.workers.dev">Contractor &amp; Trades</a></li>
-                <li><a href="https://tdots-demo-starter.mini-outage-watch.workers.dev">Solo Business / Starter</a></li>
-                <li><a href="https://tdots-demo-cleaning.mini-outage-watch.workers.dev">Cleaning — PRISTINE (scroll-cinema)</a></li>
-                <li><a href="https://tdots-demo-cleaning-premium.mini-outage-watch.workers.dev">Cleaning — BLANC (quiet luxury)</a></li>
-                <li><a href="https://tdots-demo-fitness.mini-outage-watch.workers.dev">Fitness &amp; Gym</a></li>
-                <li><a href="https://tdots-demo-beauty.mini-outage-watch.workers.dev">Nails &amp; Beauty</a></li>
-                <li><a href="https://tdots-demo-pet.mini-outage-watch.workers.dev">Pet Services</a></li>
-                <li><a href="https://tdots-demo-daycare.mini-outage-watch.workers.dev">Daycare &amp; Childcare</a></li>
-                <li><a href="https://tdots-demo-events.mini-outage-watch.workers.dev">Wedding &amp; Events</a></li>
-                <li><a href="https://tdots-demo-moving.mini-outage-watch.workers.dev">Moving &amp; Transport</a></li>
-                <li><a href="https://tdots-demo-medical.mini-outage-watch.workers.dev">Medical &amp; Dental</a></li>
-                <li><a href="https://tdots-demo-cannabis.mini-outage-watch.workers.dev">Cannabis Boutique</a></li>
-                <li><a href="https://tdots-demo-food-truck.mini-outage-watch.workers.dev">Food Truck</a></li>
-            </ul>
-
-            <h2>Contact</h2>
-            <p>Email: <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a> | Toronto, ON</p>
-            <p><a href="https://linkedin.com/in/james-olusoga">LinkedIn</a> | <a href="https://github.com/DareDev256">GitHub</a> | <a href="https://x.com/TdotsSolutionsz">Twitter/X</a></p>
-        </div>
-    </noscript>
+        <div class="covers" id="covers" role="tablist" aria-label="Work"></div>
+        <section class="piece" id="piece" role="tabpanel">
+            <p class="label"></p>
+            <h2></h2>
+            <div class="lines"></div>
+            <div class="links"></div>
+        </section>
+        <nav class="apps" id="apps" aria-label="Apps"></nav>
+        <p class="keys" aria-hidden="true"><span><kbd>&#8592;</kbd><kbd>&#8594;</kbd>Choose</span><span><kbd>&#8629;</kbd>Open</span></p>
+        <noscript><p class="no-script">This page needs JavaScript. The same work is on <a href="/monitor">the Monitor</a>, and the <a href="/cv">résumé</a> is a PDF.</p></noscript>
+    </main>
+    <div id="windows"></div>
+    <script type="module" src="/js/os/index.js"></script>
 </body>
-
 </html>

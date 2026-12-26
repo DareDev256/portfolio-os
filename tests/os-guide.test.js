@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { OS_LINES, RIDES, makeOsGuide, onPage } from '../js/gate/os-guide.js';
+import { APPS, PIECES } from '../js/os/content.js';
 import { screenPose, windowPose } from '../js/gate/logic.js';
 
 describe('the wide computer', () => {
@@ -24,11 +24,10 @@ describe('Rogue at the computer', () => {
     let iframe, said, flights, guide, opened;
     const boot = (options = {}, extra = '') => {
         const child = document.implementation.createHTMLDocument('os');
-        child.body.innerHTML = `<div id="desktop"></div><input id="typing">${['about', 'applications', 'arcade', 'portfolio', 'contact', 'terminal']
-            .map((id) => `<button class="desktop-icon" data-icon-id="${id}">${id.toUpperCase()}</button>`).join('')}
-            <button class="dock-icon" title="TERMINAL"></button>${extra}`;
+        child.body.innerHTML = `<main id="desktop"><input id="typing"><button class="cover" data-open="stier">S-Tier Solutions</button>${['about', 'videos', 'arcade', 'contact', 'terminal']
+            .map((id) => `<button class="app" data-open="${id}"><span>${id}</span></button>`).join('')}</main>${extra}`;
         opened = [];
-        child.querySelectorAll('.desktop-icon').forEach((node) => node.addEventListener('click', () => opened.push(node.dataset.iconId)));
+        child.querySelectorAll('[data-open]').forEach((node) => node.addEventListener('click', () => opened.push(node.dataset.open)));
         iframe = {
             contentWindow: { document: child }, clientWidth: 1000, clientHeight: 600,
             getBoundingClientRect: () => ({ left: 100, top: 50, width: 1000, height: 600 }),
@@ -47,12 +46,16 @@ describe('Rogue at the computer', () => {
     afterEach(() => { guide?.stop(); vi.useRealTimers(); });
 
     it('only offers rides that open inside the screen', () => {
-        const desktop = readFileSync('js/desktop.js', 'utf8');
         for (const [id] of RIDES) {
-            const entry = desktop.slice(desktop.indexOf(`id: '${id}'`)).split('},')[0];
-            expect(entry, id).toContain('action:');
-            expect(entry, id).not.toContain('openExternal');
+            const app = APPS.find((one) => one.id === id);
+            expect(app, id).toBeTruthy();
+            expect(app.href, id).toBeUndefined();
         }
+    });
+
+    it('has a line only for things that are on the screen', () => {
+        const there = [...APPS, ...PIECES].map(({ id }) => id);
+        for (const id of Object.keys(OS_LINES.open)) expect(there).toContain(id);
     });
 
     it('greets, flies to the icon, opens it, and hands the mouse back', () => {
@@ -64,26 +67,29 @@ describe('Rogue at the computer', () => {
         expect(opened).toEqual([]);
         expect(flights).toHaveLength(1);
         vi.advanceTimersByTime(950);
-        expect(opened).toEqual(['applications']);
+        expect(opened).toEqual([RIDES[0][0]]);
         vi.advanceTimersByTime(1300);
         expect(last()[0]).toContain(OS_LINES.turn);
     });
 
-    it('talks about what you open from the dock too, once, and nudges once', () => {
-        const dock = boot().querySelector('.dock-icon');
-        dock.click();
+    it('talks about a cover and about an app, once each, and nudges once', () => {
+        const child = boot(), app = child.querySelector('[data-open=terminal] span');
+        child.querySelector('.cover').click();
+        vi.advanceTimersByTime(700);
+        expect(last()[0]).toBe(OS_LINES.open.stier);
+        app.click();
         vi.advanceTimersByTime(700);
         expect(last()[0]).toBe(OS_LINES.open.terminal);
         vi.advanceTimersByTime(25000);
         expect(last()[0]).toBe(OS_LINES.still);
         const count = lines().length;
-        dock.click();
+        app.click();
         vi.advanceTimersByTime(60000);
         expect(lines()).toHaveLength(count);
     });
 
     it('keeps his menu open when a comment was still on its way', () => {
-        boot().querySelector('[data-icon-id=about]').click();
+        boot().querySelector('[data-open=about]').click();
         guide.poke();
         vi.advanceTimersByTime(2000);
         expect(last()[0]).toBe(OS_LINES.back);
@@ -106,7 +112,7 @@ describe('Rogue at the computer', () => {
     it('goes quiet while a game runs and speaks once when it is closed', () => {
         const heard = [];
         const child = boot({ playing: (id) => heard.push(id) });
-        child.querySelector('[data-icon-id=arcade]').click();
+        child.querySelector('[data-open=arcade]').click();
         child.dispatchEvent(new CustomEvent('os:play', { detail: { id: 'many-roads' } }));
         guide.poke();
         vi.advanceTimersByTime(90000);
