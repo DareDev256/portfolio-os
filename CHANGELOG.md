@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.125.2
+version: 4.125.3
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.125.3 — 2026-12-26 · The words on the wall change with the picture
+
+- On the front page the label on the wall named the next film as soon as James took hold of the old one, half a second before anybody could see it. It now changes when the new picture reaches it.
+- On a small laptop Rogue's hello touched the buttons above it, and on a narrower window one of his two answers hung out of his box. He says it a line shorter there, and where the corner is too narrow he says it from up by the hood.
+- The numbers on the Final Cut Pro card are a sentence, so no line starts with a dot.
 
 ## 4.125.2 — 2026-12-26 · The Final Cut film ends on what the tool did
 

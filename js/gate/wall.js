@@ -264,6 +264,11 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         get lit() { return !!up || begun >= 0; },
         /** How far in that film is. */
         get second() { return seen()?.video?.currentTime ?? 0; },
+        /** Whose words belong on the wall, and how far in that film is: the old one's, until the rift is half open. */
+        get told() {
+            const one = coming && begun >= 0 && shared.turn.value >= .5 ? coming : up;
+            return one && { id: one.id, second: one.video?.currentTime ?? 0 };
+        },
         show,
         /** Have a film in memory before somebody asks for it. */
         fetch(id) { return CLIPS[id] && moving() ? film(id).then(() => {}, () => {}) : Promise.resolve(); },

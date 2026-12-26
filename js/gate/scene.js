@@ -1539,6 +1539,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             get showing() { return reel.showing; },
             get lit() { return reel.lit; },
             get second() { return reel.second; },
+            get told() { return reel.told; },
             hit(x, y) {
                 cursor.set(2 * x / width - 1, 1 - 2 * y / height);
                 ray.setFromCamera(cursor, camera);

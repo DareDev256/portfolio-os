@@ -162,7 +162,8 @@ const cleared = GATES.map((gate) => ({
     link: { href: gate.link, text: GATE_CARD[gate.id]?.open ?? 'See it live' },
     detail: (data) => [
         ...(GATE_WHAT[gate.id] ? [GATE_WHAT[gate.id]] : []),
-        `${fig(data?.figures, gate.big)} ${gate.sub}. ${gate.foot(data?.figures)}.`,
+        // The Monitor sets these apart with dots. In a sentence a dot can end up at the start of a line.
+        `${fig(data?.figures, gate.big)} ${gate.sub}. ${gate.foot(data?.figures).replaceAll(' · ', ', ')}.`,
         asOfLabel(data?.generatedAt),
     ],
 }));

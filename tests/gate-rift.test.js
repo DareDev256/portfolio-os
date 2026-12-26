@@ -102,6 +102,22 @@ describe('the film the page opens with', () => {
         play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }, addEventListener() {},
     });
     const settled = () => new Promise((done) => setTimeout(done, 5));
+    it('is named on the wall until most of the wall is the next one', async () => {
+        vi.stubGlobal('navigator', { connection: { saveData: true } });
+        const reel = makeReel(T, {});
+        reel.show('stier');
+        await settled();
+        reel.update(0, .016);
+        reel.update(.02, .016);
+        reel.show('g-wiki');
+        await settled();
+        reel.update(1, .016);
+        reel.update(1 + TURN * .4, .016);
+        expect([reel.showing, reel.told.id]).toEqual(['g-wiki', 'stier']);
+        reel.update(1 + TURN * .6, .016);
+        expect(reel.told.id).toBe('g-wiki');
+        expect(read('js/gate/index.js')).toMatch(/tab === 'home' && scene\.reel\.told/);
+    });
     it('is kept for its next turn, and starts from its first scene then', async () => {
         const connection = { saveData: false }, video = film();
         vi.stubGlobal('navigator', { connection });

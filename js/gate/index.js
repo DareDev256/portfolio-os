@@ -415,12 +415,13 @@ function drawStage() {
         accentOf = showing;
         root.style.setProperty('--light', ACCENT[showing] ?? ACCENT.films);
     }
-    // Whose film it is, and his part in it. It changes with the cut.
-    const films = WORK_PROJECTS.find(({ id }) => id === showing)?.films ?? [];
-    const [, who = '', part = ''] = films.filter(([at]) => scene.reel.second >= at).at(-1) ?? films[0] ?? [];
+    // Whose film it is, and his part in it. It changes with the cut. The words on the wall wait until most of it is the new picture.
+    const { id = showing, second = scene.reel.second } = (tab === 'home' && scene.reel.told) || {};
+    const films = WORK_PROJECTS.find((piece) => piece.id === id)?.films ?? [];
+    const [, who = '', part = ''] = films.filter(([at]) => second >= at).at(-1) ?? films[0] ?? [];
     if (tab === 'work' && part !== videoNow) markVideo(part);
     const onWall = body.querySelector('.on-wall');
-    if (onWall && onWall.dataset.says !== who + part) {
+    if (onWall && id === WORK_PROJECTS[index].id && onWall.dataset.says !== who + part) {
         onWall.dataset.says = who + part;
         onWall.replaceChildren(element('b', {}, who), ...(part ? [`, ${part}`] : []));
     }
@@ -1173,10 +1174,12 @@ function hush() {
 }
 // Off the tour he only has one good place to talk from while James is standing: up by the hood.
 const PERCH = [.47, .24], PHONE_PERCH = [.2, .45], COLUMN_PERCH = [.40, .27];
-// With the first screen up there is an empty corner under its buttons, and from there he never covers the wall.
+// With the first screen up there is an empty corner under its buttons, and from there he never covers the wall. It has to hold his
+// line and both answers beside each other. On a narrow window it does not, and he talks from up by the hood.
 function corner() {
     const box = pitch.getBoundingClientRect(), foot = $('keys').offsetHeight ? $('keys').getBoundingClientRect().top : dockTop;
-    return foot - box.bottom > 146 ? [(box.left + 28) / innerWidth, (box.bottom + foot + 6) / 2 / innerHeight] : PERCH;
+    const room = box.width - 28 - innerHeight * .055 - 8;
+    return foot - box.bottom > 146 && room > 210 ? [(box.left + 28) / innerWidth, (box.bottom + foot + 6) / 2 / innerHeight] : PERCH;
 }
 function chat(line, controls, hold) {
     const standing = ['home', 'contact', 'style', 'moves'].includes(tab);
