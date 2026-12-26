@@ -53,11 +53,16 @@ export function closeWindow(node, onEnd) {
     }
 }
 
-/** What is on the screen stays up while `change` sets the next view, and fades into it. `still`: nothing may move. */
-export function fadeOver(change, still = false) {
-    if (still || document.hidden || !document.startViewTransition) change();
+/** What is on the screen stays up while `change` sets the next view, and fades into it. `still`: nothing may move. `full` is the
+ *  part of the page whose pictures have to be there first: the old view waits for them, a quarter of a second at the most. */
+export function fadeOver(change, still = false, full = null) {
+    if (still || document.hidden || !document.startViewTransition) { change(); return; }
+    document.startViewTransition(() => {
+        change();
+        const pictures = [...full?.querySelectorAll('img') ?? []].map((img) => img.decode());
+        if (pictures.length) return Promise.race([Promise.allSettled(pictures), new Promise((done) => setTimeout(done, 240))]);
     // Another tap before this one is through ends it early, and that is fine.
-    else document.startViewTransition(change).ready.catch(() => {});
+    }).ready.catch(() => {});
 }
 
 export function windowClosing(node) {

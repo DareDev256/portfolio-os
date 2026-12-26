@@ -1347,7 +1347,7 @@ function go(id, options = {}) {
     if (id !== tab) dismissDetail();
     const { force } = options, change = () => { pendingTab = null; activateTab(id, options); };
     // A phone has no room beside a window to show it closing.
-    if (id !== tab && narrowView() && !windowClosing(panel)) { fadeOver(change, reduce || lowEffects); return; }
+    if (id !== tab && narrowView() && !windowClosing(panel)) { fadeOver(change, reduce || lowEffects, panel); return; }
     if (force || free || panel.hidden || panelMin.minimized || id === tab) { change(); return; }
     pendingTab = [id, options];
     if (windowClosing(panel)) return;
@@ -1682,6 +1682,8 @@ function frame(ms) {
         if (!root.classList.contains('room-up') && (scene.ready || tab !== 'home' || ms > 6000)) {
             scene.open();
             root.classList.add('room-up');
+            // The small pictures of the work come while nothing else is asked for, so the first visit to Work has them.
+            if (!navigator.connection?.saveData) setTimeout(() => { for (const { thumb } of WORK_PROJECTS) new Image().src = thumb; }, 1500);
         }
         // Under his shoes, like a name plate, and never on the tab bar.
         const anchor = !free && scene.jamesMarker(-.02);

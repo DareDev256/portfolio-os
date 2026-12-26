@@ -95,6 +95,27 @@ describe('from tab to tab on a phone', () => {
         expect(order).toEqual(['old view kept', 'new view set']);
     });
 
+    it('holds the old view until the pictures of the new one can be drawn, and not much longer', async () => {
+        vi.useFakeTimers();
+        try {
+            document.body.innerHTML = '<section><img alt=""></section>';
+            const box = document.querySelector('section'), held = [];
+            browser((change) => { held.push(change()); return { ready: Promise.resolve() }; });
+            const over = async (ms) => { let done = false; held.at(-1)?.then(() => { done = true; }); await vi.advanceTimersByTimeAsync(ms); return done || !held.at(-1); };
+            // One that never comes does not keep anybody waiting.
+            box.firstChild.decode = () => new Promise(() => {});
+            fadeOver(() => {}, false, box);
+            expect(await over(200)).toBe(false);
+            expect(await over(60)).toBe(true);
+            box.firstChild.decode = () => Promise.resolve();
+            fadeOver(() => {}, false, box);
+            expect(await over(1)).toBe(true);
+            // A view without pictures waits for nothing.
+            fadeOver(() => {}, false, document.createElement('section'));
+            expect(held.at(-1)).toBeUndefined();
+        } finally { vi.useRealTimers(); }
+    });
+
     it('changes at once where nothing may move, or where the browser cannot do it', () => {
         const start = vi.fn(), change = vi.fn();
         fadeOver(change);
