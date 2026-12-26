@@ -194,20 +194,22 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     function ownAct(time, dt) {
         if (!doing && tab === 'home' && handFree() && !(time - act.from < lasts(act.wind)) && !budget.low) {
             bored -= dt;
-            if (bored < 0) { bored = 34 + 16 * Math.random(); doing = { name: act.count % 2 ? 'palm' : 'hood', from: time, sparked: false }; }
+            if (bored < 0) { bored = 34 + 16 * Math.random(); doing = { name: act.count % 2 ? 'palm' : 'hood', from: time, sparked: false, hold: 1 }; }
         }
-        if (!doing) return null;
+        if (!doing || time < doing.from) return null;
         const t = time - doing.from, cutting = doing.name === 'cut', ends = cutting ? lasts(WIND.slow) : OWN[doing.name].ends;
-        if (t >= ends || hero.speed || free || pose !== 'stand' || move) { doing = null; return null; }
+        // Called away in the middle of it, he lets the hand sink; it never snaps back.
+        if (hero.speed || free || pose !== 'stand' || move) doing.hold -= dt / .16;
+        if (t >= ends || doing.hold <= 0) { doing = null; return null; }
         const now = cutting ? reach(t, 'up', WIND.slow) : own(doing.name, t);
         // The air opens where his hand is.
-        if (!doing.sparked && t >= (cutting ? WIND.slow + CUT * .6 : OWN[doing.name].spark ?? Infinity)) {
+        if (!doing.sparked && doing.hold === 1 && t >= (cutting ? WIND.slow + CUT * .6 : OWN[doing.name].spark ?? Infinity)) {
             doing.sparked = hero.heard = true;
             const k = jamesSlot.scale.x, { x, y, z } = current.man.localToWorld(fingers.set(...(cutting ? ACTS.up.over : now.at)));
-            if (cutting) tear.stand({ at: [x, y - .62 * k, z - .10 * k], tall: 1.55, wide: .62, lean: -.42, life: 1.25, size: k, time, chips: 12 });
+            if (cutting) tear.stand({ at: [x - .02 * k, y - .50 * k, z - .66 * k], tall: 1.56, wide: .58, lean: -.52, life: 1.25, size: k, time, chips: 12 });
             else tear.stand({ at: [x + .02 * k, y + .055 * k, z + .05 * k], tall: .52, wide: .26, life: 1.32, size: k, time });
         }
-        return now;
+        return doing.hold < 1 ? { ...now, strength: now.strength * doing.hold, out: now.out && doing.hold > .3 } : now;
     }
     /** What his left hand is doing at this moment, or null for nothing. */
     function handAct(time, dt) {
@@ -933,8 +935,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             }
             setPose(id);
         } else if (id === 'cut' || OWN[id]) {
-            // In the middle of a dance he finishes his step first.
-            if (!reduce && current?.reach) { move = null; setPose('stand'); doing = { name: id, from: lastT, sparked: false }; }
+            // In the middle of a dance he comes to rest first.
+            if (reduce || !current?.reach) return;
+            if (move) move.end = Math.min(move.end, lastT - move.t + .42);
+            setPose('stand');
+            doing = { name: id, from: move ? move.t + move.end : lastT, sparked: false, hold: 1 };
         } else if (!reduce) {
             const clips = await once('moves', async () => {
                 const response = await fetch('/assets/studio/james-moves.json');

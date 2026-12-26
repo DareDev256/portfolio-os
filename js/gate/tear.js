@@ -57,7 +57,8 @@ const FRAGMENT = `${GLIMPSE}
     }
     float edge(vec2 p, vec2 a, vec2 b) { vec2 e = b - a; return ((p.x - a.x) * e.y - (p.y - a.y) * e.x) / length(e); }
     void main() {
-        float kind = one.x, seed = one.y, run = one.z, gape = one.w;
+        // The ones he makes with his hand have a light of their own in them, not the picture on the wall.
+        float kind = one.x, seed = abs(one.y), own = step(one.y, 0.), run = one.z, gape = one.w;
         vec2 m = on * half_, uv = behind();
         if (here.y < ground - .001) discard;
         if (kind > 1.5) {
@@ -75,17 +76,19 @@ const FRAGMENT = `${GLIMPSE}
         float u = (on.y + 1.) * .5, part = u / max(run, .001);
         // Pointed at both ends, widest where his chest was.
         float shape = part < 1. ? pow(sin(3.14159 * pow(part, .86)), .8) : 0.;
-        float y = m.y, mid = (jag(y * 4.6 + 40., seed) - .5) * .62 * half_.x * (1. - .4 * kind), wide = gape * shape * half_.x * .40;
+        // A small one has as many teeth as a tall one.
+        float small = mix(1., clamp(half_.y / .80, .30, 1.), own);
+        float y = m.y / small, mid = (jag(y * 4.6 + 40., seed) - .5) * .62 * half_.x * (1. - .4 * kind), wide = gape * shape * half_.x * .40;
         // The fine teeth of the edge are redrawn twelve times a second, like a line in a drawn film.
         float again = floor(clock * 12.);
         float left = mid - wide * (.26 + 1.22 * jag(y * 9. + 70., seed + 11.) + .34 * jag(y * 27. + 90., seed + again));
         float right = mid + wide * (.26 + 1.22 * jag(y * 10. + 70., seed + 23.) + .34 * jag(y * 25. + 90., seed + again + 5.));
         float d = min(m.x - left, right - m.x), fine = fwidth(m.x) * 1.1;
         if (part >= 1. || wide < .0008) d = min(d, -.0001);
-        float ink = (.006 + .030 * jag(y * 13. + 60., seed + 31.)) * smoothstep(0., .22, gape * shape);
+        float ink = (.006 + .030 * jag(y * 13. + 60., seed + 31.)) * smoothstep(0., .22, gape * shape) * mix(1., small, .7);
         float open = smoothstep(-fine, fine, d), torn = smoothstep(-fine, fine, d + ink) * step(.0009, wide);
         // Around the slit the picture is pulled apart with the cloth it is painted on.
-        float pull = clamp(1. + (d + ink) / (.30 * half_.x + .02), 0., 1.) * gape * shape * (1. - kind) * (1. - smoothstep(.80, 1., abs(on.x)));
+        float pull = clamp(1. + (d + ink) / (.30 * half_.x + .02), 0., 1.) * gape * shape * (1. - kind) * (1. - own) * (1. - smoothstep(.80, 1., abs(on.x)));
         float side = sign(m.x - mid), inWall = step(0., uv.y) * step(uv.y, 1.) * step(0., uv.x) * step(uv.x, 1.);
         float bent = smoothstep(0., .30, pull) * inWall;
         // Three hair cracks run on into what is still whole.
@@ -105,11 +108,13 @@ const FRAGMENT = `${GLIMPSE}
         color = mix(color, vec3(.016, .012, .022), torn);
         color = mix(color, mix(mix(vec3(1.), tint, .35), vec3(.016, .012, .022), day), hair);
         vec3 far = beyond(uv, seed) + tint * .30 * exp(-max(d, 0.) / (.05 * half_.x));
+        vec3 mine = mix(vec3(.12, .03, .34), vec3(.72, .22, .86), u * u) + vec3(1., .62, .92) * exp(-max(d, 0.) / (.11 * half_.x)) + .10 * jag(y * 40. - clock * 9., seed);
+        far = mix(far, mine, own);
         // The cut has a thickness: dark along one side, and the light of the other side along both.
         far *= mix(.22, 1., smoothstep(.02 * half_.x, .13 * half_.x, m.x - left));
         color = mix(color, far, open);
         float line = open * (1. - smoothstep(.0035, .0035 + fine * 1.4, d));
-        color = mix(color, mix(vec3(1.), tint, .35), line * .92);
+        color = mix(color, mix(vec3(1.), mix(tint, vec3(1., .5, .85), own), .35), line * .92);
         gl_FragColor = vec4(color, all);
     }`;
 
@@ -168,9 +173,9 @@ export function makeTear(T, reel) {
         },
         /** A small one that stands in his open hand, or the one he cuts beside him. */
         stand({ at, tall, wide, lean = .06, life, size: k, time, chips = 6 }) {
-            add(AIR, life, time, { at, tall: tall * k, wide: wide * k, lean });
+            add(AIR, life, time, { at, tall: tall * k, wide: wide * k, lean, own: true });
             for (let i = 0; i < chips; i++) add(PIECE, .40 + .30 * Math.random(), time + .03, {
-                at: [at[0], at[1] + tall * k * Math.random() * .7, at[2] + .02 * k], go: [(Math.random() - .5) * 1.5 * k, (.3 + 1.1 * Math.random()) * k, (.1 + .5 * Math.random()) * k],
+                at: [at[0], at[1] + tall * k * Math.random() * .7, at[2] + .02 * k], go: [(1.5 * Math.random() - .3) * k, (.3 + 1.1 * Math.random()) * k, .2 * Math.random() * k],
                 wide: (.010 + .022 * Math.random()) * k, spin: 5 + 9 * Math.random(), k,
             });
         },
@@ -217,7 +222,7 @@ export function makeTear(T, reel) {
                     // In a dark picture a slit is a lamp, and the floor shows it. In a bright one there is nothing to show.
                     if (gape * (1 - day.value) > .03) glints.push([it.at[0], it.at[2], it.wide * .15 * gape, it.tall * .86 * run, ...far, .8 * (1 - day.value)]);
                 }
-                rents.set([it.kind, it.seed, run, gape], n * 4);
+                rents.set([it.kind, it.own ? -it.seed : it.seed, run, gape], n * 4);
                 mesh.setMatrixAt(n++, place);
             }
             // Drawn once with nothing in it while the room loads, so the first step has no shader to wait for.

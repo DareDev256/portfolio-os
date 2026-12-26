@@ -222,7 +222,7 @@ export const STYLE = [
 ];
 // His own first (js/gate/gestures.js), then the dances.
 export const MOVES = [
-    ['palm', 'Open a rift'], ['cut', 'Cut the air'], ['hood', 'Hood down'],
+    ['palm', 'Open a rift'], ['cut', 'Cut the air'], ['hood', 'Tug the hood'],
     ['bodyroll', 'Body roll'], ['armpump', 'Arm pump'], ['hipreach', 'Reach'],
 ];
 
