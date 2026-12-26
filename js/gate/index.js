@@ -513,6 +513,17 @@ function projectCopy(project) {
         element('p', { class: 'project-what' }, what),
         ...facts.map((line, i) => element('p', { class: i ? 'project-fact' : 'project-fact is-lead' }, line)), actions(...links, all));
 }
+let rosterTask;
+/** The client sites that answered this morning, each one a link. */
+function projectRoster({ roster }) {
+    if (!roster) return [];
+    const list = element('p', { class: 'roster' });
+    (rosterTask ??= json(roster)).then((data) => {
+        list.replaceChildren(...(data?.sites ?? []).map(({ name, url }) => element('a', { href: url }, name)));
+        schedule();
+    });
+    return [list];
+}
 function projectCredits(project) {
     if (!project.commissioned) return [];
     // On a phone or a short screen the list opens from one row, so its heading is never half a line at the edge of the window.
@@ -535,7 +546,7 @@ function glyph(name) {
     svg.append(path);
     return svg;
 }
-const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
+const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
 /** Every piece with its picture and its name. A row under the window on a computer, the first thing in it on a phone. */
 function picks(kind) {
     return element('ul', { class: `picks ${kind}`, 'aria-label': 'Every piece' }, ...WORK_PROJECTS.map((project, i) => {
@@ -566,7 +577,10 @@ function showAll() {
 function work() {
     if (overview && narrowView()) {
         dropPager();
-        body.replaceChildren(picks('is-grid'), actions(link('Everything else, on the Monitor ↗', '/monitor')));
+        const all = picks('is-grid');
+        // The last place in the grid is the way to the rest.
+        all.append(element('li', { class: 'pick-more' }, link('Everything else, on the Monitor ↗', '/monitor')));
+        body.replaceChildren(all);
         hangWall();
         schedule();
         return;
@@ -605,7 +619,7 @@ function work() {
     }
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
-            element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project))),
+            element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project), ...projectRoster(project))),
     );
     hangWall();
     schedule();

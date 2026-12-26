@@ -33,12 +33,13 @@ describe('Shadow Gate navigation', () => {
             .toEqual([1, -1, 0, 0]);
     });
 
-    it('leads with his studio, keeps every cleared gate and recent ship, and links each one', () => {
+    it('leads with what he works on now, keeps every cleared gate and recent ship, and links each one', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'stier', 'edson', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'films', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'stier', 'g-wiki', 'g-fcp', 'edson', 'sites', 'manyroads', 'g-bib', 'films', 'onelesson', 'paystub', 'stagecheck', 'gold',
         ]);
-        // James, 25 December: the studio's film on the front page before the music videos.
-        expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'films']);
+        // James, 25 December: these four on the front page, the games and the music videos on Work only.
+        expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
+        expect(ON_STAGE).toEqual(WORK_PROJECTS.slice(0, ON_STAGE.length).map(({ id }) => id));
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
@@ -108,12 +109,17 @@ describe('Shadow Gate navigation', () => {
         expect(words).toMatch(/For Masicka I was behind the camera/);
     });
 
-    it('names one client, the one he asked for, and leaves the others to the studio’s own site', () => {
+    it('offers a client site only while it answers, and never by a name nobody checked', () => {
         expect(new URL(STUDIO.href).hostname).toBe('stiersolutions.ca');
         expect(STUDIO.name).toBe('S-Tier Solutions');
         const plain = readFileSync('gate/index.html', 'utf8').split('<noscript>')[1].split('</noscript>')[0];
         expect(plain).toContain(STUDIO.href);
-        for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/nirvana|dimes|kenora|shopbay/i);
+        const sites = WORK_PROJECTS.find(({ id }) => id === 'sites'), listed = JSON.parse(readFileSync(`public${sites.roster}`, 'utf8')).sites;
+        // The names on the film are sites from the same list. Clients who are not on it stay off this page.
+        const near = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+        for (const [, name] of sites.films) expect(listed.some((site) => near(site.name).startsWith(near(name))), name).toBe(true);
+        for (const { url } of listed) expect(url).toMatch(/^https:\/\//);
+        for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/dimes|kenora/i);
         const edson = WORK_PROJECTS.find(({ id }) => id === 'edson');
         expect(edson.links.map(({ href }) => href)).toEqual(['https://edsonlegal.com', `${STUDIO.href}/work/edson/`]);
         // A law firm's page: what the site does, never who its clients are or what they won.

@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.108.0
+version: 4.109.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.109.0 — 2026-12-25 · What he works on now
+
+- **Home.** The list is four: S-Tier Solutions, Nin Online, Final Cut Pro AI and Edson Legal. The headline reads "Creative technologist". Many Roads, Bodies In Boxes and the music videos stay on Work.
+- **Work.** Client sites get their own page. Every site that answered this morning is a link, and six of them play on the wall. The list is read from the daily check, so a site that is down is not offered.
+- Work follows the same order as Home, then the client sites, the games, the music videos and what shipped last.
+- The picture and the words that show when the link is shared say the same thing as the page.
 
 ## 4.108.0 — 2026-12-25 · The studio opens the room
 

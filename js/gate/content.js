@@ -12,12 +12,11 @@ export const HOME = [
     ['Role', 'Software engineer, production AI'],
     ['Craft', 'Creative technologist, video director'],
     ['Base', 'Toronto'],
-    ['Status', 'Open to roles. I direct agents.'],
+    ['Status', 'Open to roles'],
 ];
 
-/** The numbers beside his three proofs on the first screen. An empty string until the file is read. */
+/** The number beside a row on the first screen. The row keeps its words until the file is read. */
 export const proof = (data) => data ? {
-    films: `${counted(data, 'directedViewsShort')} views`,
     'g-fcp': `${fig(data.figures, 'stars')} GitHub stars`,
 } : {};
 /** What is running today, in words a visitor knows. [project on the Work tab, name, number] */
@@ -72,7 +71,7 @@ const MANY_ROADS = {
     link: { href: 'https://playmanyroads.com', text: 'Play free' },
     detail: () => ['A Battle Network style roguelite in real Toronto. Fight as a duo on a grid where every attack is announced before it lands.', 'Free alpha, in your browser.'],
 };
-/** His studio. Its film opens the front page (James 2026-12-25). Its clients are named on the studio's own site; the one here is the one he asked for. */
+/** His studio. Its film opens the front page (James 2026-12-25). */
 export const STUDIO = { name: 'S-Tier Solutions', href: 'https://stiersolutions.ca' };
 const STIER = {
     id: 'stier', title: STUDIO.name, type: 'My studio',
@@ -92,6 +91,17 @@ const EDSON = {
         'A North York personal-injury and disability firm kept the site its clients know. I fixed what sits under it: security, search and the lead forms.',
         'On its front page, a lens reads the Charter of Rights as you move over it. Live since 3\u00a0November 2026.',
     ],
+};
+
+// Every client site he built or rebuilt, on one card (James 2026-12-25). The list is the file the daily check writes, so a
+// site that did not answer this morning is not offered, and no client is named here by hand except on the film.
+const SITES = {
+    id: 'sites', title: 'Client sites', type: STUDIO.name, label: `${STUDIO.name} · Websites`,
+    stay: 10.5,
+    films: [[0, 'NirvanaDeshaun'], [2.5, 'KMoney'], [4.17, 'ShopBayHQ'], [5.88, 'SAVV4X'], [7.38, '100BandPlan'], [9.08, 'MustHaveFrenchies']],
+    roster: '/data/client-sites.json',
+    link: { href: `${STUDIO.href}/work/`, text: 'Case studies' },
+    detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} live, built or rebuilt by me: design, build, domain, deploy and mail.`],
 };
 
 // What each cleared gate is, in one line, before its numbers.
@@ -122,14 +132,16 @@ const SHIP_WHAT = {
 };
 
 export const PROJECTS = [
-    // His studio opens the room, and its client comes next. Then the games, the tools and the music videos (James 2026-12-25).
+    // His main work first, in his order: the studio, the game studio, the tool, the law firm (James 2026-12-25). The first
+    // four are the four on the front page. Then every client site, his games, the music videos and what shipped last.
     STIER,
-    EDSON,
     // The role leads. The bot's live count stays, under it.
     { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
+    fcp,
+    EDSON,
+    SITES,
     MANY_ROADS,
     bib,
-    fcp,
     FILMS,
     ...SHIPS.map((ship) => ({
         ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id },
@@ -145,11 +157,11 @@ export const PROJECTS = [
 /** Everything on the Work tab. */
 export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
     .map((project) => ({ ...project, thumb: `${cuts}wall-${CLIPS[project.id].file}-t.webp` }));
-/** The six that take turns on the wall in the front room. */
-export const ON_STAGE = ['stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'films'];
+/** The four that take turns on the wall in the front room: what he works on now. */
+export const ON_STAGE = ['stier', 'g-wiki', 'g-fcp', 'edson'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
-    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
 };
 
 export const STYLE = [
