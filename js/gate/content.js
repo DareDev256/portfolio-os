@@ -152,7 +152,7 @@ const GATE_WHAT = {
 const GATE_CARD = {
     'g-fcp': {
         title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', open: 'See the code',
-        stay: 9.2, first: 7.4, films: [[0, 'Final Cut Pro AI', 'a demo of the tool I built']],
+        stay: 7.6, first: 6.2, films: [[0, 'Final Cut Pro AI', 'a demo of the tool I built']],
     },
     'g-wiki': { short: 'Nin Online', label: 'Game studio · Hitspark' },
     'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it' },

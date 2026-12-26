@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.125.1
+version: 4.125.2
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.125.2 — 2026-12-26 · The Final Cut film ends on what the tool did
+
+- The demo on the wall stops after the rests are cut and the lifts are marked. It went on to a clip labelled "B-roll (mocked)": true to the recording, but an odd last word. The film is a second and a half shorter, and its files are a third smaller.
 
 ## 4.125.1 — 2026-12-26 · A phone's way back from the rooftop
 
