@@ -37,14 +37,15 @@ export const NIN = {
     role: 'Creative direction and films for the ninja MMORPG.',
     // His list of 25 December, with the names their public wiki pages carry (ninonline.fandom.com). Only what James said may be listed.
     commissioned: [
-        ['Reyha, the boss of the Wooden Boomerang', 'Luu', { art: `${cuts}nin-reyha.webp` }],
+        ['Reyha, the boomerang’s boss', 'Luu', { art: `${cuts}nin-reyha.webp` }],
         ['Wooden Boomerang', 'Fuze and Luu', { art: `${cuts}nin-boomerang.webp` }],
         ['Monkey summon, with another player', 'Zane', { href: 'https://www.youtube.com/watch?v=y9vkEAoVyos&t=926s' }],
-        ['Keldo and Leno, two bosses, and their drops', 'Luu and Luhan'],
+        ['Keldo, Leno and their drops', 'Luu and Luhan'],
         ['Black Criminal Trench Coat', 'Luu'],
         ['Black Criminal Mask', 'Fuze, reworked by Luu'],
-        ['Square Glasses', 'Luu'],
-        ['Hanzo Mask, Tengu Mask and Old Tengu Mask', 'Fuze'],
+        ['Square Glasses, Moustache Beard and Romaji Bandit Pants', 'Luu'],
+        ['Hanzo, Tengu and Old Tengu Masks', 'Fuze'],
+        ['Jiangshi Hat, and Tenegui Towel Hats in seven colours', 'Fuze'],
         ['Mai, Cornrows and Double Cornrow hair', 'Fuze'],
     ],
     links: [
@@ -71,15 +72,26 @@ const MANY_ROADS = {
     link: { href: 'https://playmanyroads.com', text: 'Play free' },
     detail: () => ['A Battle Network style roguelite in real Toronto. Fight as a duo on a grid where every attack is announced before it lands.', 'Free alpha, in your browser.'],
 };
-/** His studio. Its film plays on the wall (James 2026-12-25); the clients are named on the studio's own site, not here. */
+/** His studio. Its film opens the front page (James 2026-12-25). Its clients are named on the studio's own site; the one here is the one he asked for. */
 export const STUDIO = { name: 'S-Tier Solutions', href: 'https://stiersolutions.ca' };
 const STIER = {
     id: 'stier', title: STUDIO.name, type: 'My studio',
-    // One time round, like the music videos.
-    stay: 8.2,
+    // One time round.
+    stay: 8.4,
     films: [[0, 'S-Tier Solutions, the company film']],
     link: { href: STUDIO.href, text: 'Watch the full film' },
     detail: () => ['Websites, software and AI tools for businesses, built in Toronto.', 'A person checks every piece before it ships.'],
+};
+
+// Every word is on the studio's public case study, and the film is the public front page.
+const EDSON = {
+    id: 'edson', title: 'Edson Legal', type: 'Client', label: 'Client · Law firm',
+    link: { href: 'https://edsonlegal.com', text: 'See it live' },
+    links: [{ href: 'https://edsonlegal.com', text: 'See it live' }, { href: `${STUDIO.href}/work/edson/`, text: 'Case study' }],
+    detail: () => [
+        'A North York personal-injury and disability firm kept the site its clients know. I fixed what sits under it: security, search and the lead forms.',
+        'On its front page, a lens reads the Charter of Rights as you move over it. Live since 3\u00a0November 2026.',
+    ],
 };
 
 // What each cleared gate is, in one line, before its numbers.
@@ -110,14 +122,15 @@ const SHIP_WHAT = {
 };
 
 export const PROJECTS = [
-    // The films open the room, then his studio, then the games, then the tools.
-    FILMS,
+    // His studio opens the room, and its client comes next. Then the games, the tools and the music videos (James 2026-12-25).
     STIER,
+    EDSON,
     // The role leads. The bot's live count stays, under it.
     { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
     MANY_ROADS,
     bib,
     fcp,
+    FILMS,
     ...SHIPS.map((ship) => ({
         ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
@@ -129,13 +142,14 @@ export const PROJECTS = [
     },
 ];
 
-/** Everything on the Work tab. The first six take turns on the wall in the front room. */
+/** Everything on the Work tab. */
 export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
     .map((project) => ({ ...project, thumb: `${cuts}wall-${CLIPS[project.id].file}-t.webp` }));
-export const ON_STAGE = ['films', 'stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp'];
+/** The six that take turns on the wall in the front room. */
+export const ON_STAGE = ['stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'films'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
-    films: '#ff7a45', stier: '#ff5638', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
 };
 
 export const STYLE = [

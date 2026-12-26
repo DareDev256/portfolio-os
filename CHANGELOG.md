@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.107.0
+version: 4.108.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.108.0 — 2026-12-25 · The studio opens the room
+
+- **Home.** The S-Tier Solutions film is the first thing on the wall. It starts on the whole logo and holds it for a moment. The music videos are the last of the six.
+- **Work.** Edson Legal joins, right after the studio: the law firm's own front page on the wall, with the lens that reads the Charter of Rights. The words are the ones on the public case study.
+- **Nin Online.** Jiangshi Hat, Moustache Beard, Romaji Bandit Pants and the Tenegui Towel Hats join the commissioned list. Each artist's name stands beside the piece.
+- The picture that shows when the link is shared has the studio's logo on the wall.
 
 ## 4.107.0 — 2026-12-25 · A real hood
 

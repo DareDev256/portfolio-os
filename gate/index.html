@@ -58,17 +58,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="/css/gate.css">
-    <link rel="preload" as="image" href="/assets/gate/work/wall-films.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" fetchpriority="high">
     <script src="/warp-arrive.js"></script>
 </head>
 <body data-tab="home">
     <!-- The wall before the room is up: the film plays here from the first moment, and the room takes over this same element.
          js/gate/wall.js, makeReel. -->
-    <div id="first" aria-hidden="true"><video poster="/assets/gate/work/wall-films.webp" width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1">
-        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-films-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
-        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-films-s.mp4" type="video/mp4">
-        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-films-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
-        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-films.mp4" type="video/mp4">
+    <div id="first" aria-hidden="true"><video poster="/assets/gate/work/wall-stier.webp" width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1">
+        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-stier-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
+        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-stier-s.mp4" type="video/mp4">
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-stier-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-stier.mp4" type="video/mp4">
     </video></div>
     <canvas id="gl" aria-hidden="true"></canvas>
     <p class="uc">Under construction</p>
@@ -89,16 +89,16 @@
         <section id="pitch" aria-label="What James makes">
             <p class="pitch-line">I direct agents.</p>
             <ul class="pitch-list">
-                <li><a href="#work" data-project="films" aria-current="true"><b>Music videos</b><span data-proof="films">Director</span></a></li>
-                <li><a href="#work" data-project="stier"><b>S-Tier Solutions</b><span>My studio</span></a></li>
+                <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span>My studio</span></a></li>
                 <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative direction</span></a></li>
                 <li><a href="#work" data-project="manyroads"><b>Many Roads</b><span>My game, free to play</span></a></li>
                 <li><a href="#work" data-project="g-bib"><b>Bodies In Boxes</b><span>A song you can play</span></a></li>
                 <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">Open source</span></a></li>
+                <li><a href="#work" data-project="films"><b>Music videos</b><span data-proof="films">Director</span></a></li>
             </ul>
             <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a></p>
         </section>
-        <p id="on-screen" aria-hidden="true">Shortiie Raw, Fire</p>
+        <p id="on-screen" aria-hidden="true">S-Tier Solutions, the company film</p>
         <p id="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> walk</span><span><kbd>↑</kbd><kbd>↓</kbd> change the wall</span><span><kbd>Enter</kbd> open</span><span><kbd>Space</kbd> move</span></p>
         <section class="gate-window system-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">
@@ -163,12 +163,13 @@
             <p>James is a software engineer and video director in Toronto. He builds production AI, and he has directed music videos for over ten years. This page is a 3D room, so it needs JavaScript. The work is here in plain text.</p>
             <h2>Work</h2>
             <ul>
-                <li><a href="/monitor#reel">Music videos</a>: made for Casper TNG, King Louie, Street Bud and Shortiie Raw, and filmed for Masicka.</li>
                 <li><a href="https://stiersolutions.ca">S-Tier Solutions</a>: his studio. Websites, software and AI tools for businesses, built in Toronto.</li>
+                <li><a href="https://edsonlegal.com">Edson Legal</a>: a North York law firm’s site, with its security, search and lead forms fixed. <a href="https://stiersolutions.ca/work/edson/">Case study</a>.</li>
                 <li><a href="/fandom-flow">Creative, Nin Online</a>: creative direction and films for the ninja MMORPG, with Hitspark. He also runs its wiki.</li>
                 <li><a href="https://playmanyroads.com">Many Roads</a>: a Battle Network style roguelite in real Toronto, in free alpha.</li>
                 <li><a href="https://savv4x.com/play?ref=portfolio">Bodies In Boxes</a>: a game for a Savv4x song. The video plays on top and the song is the level.</li>
                 <li><a href="https://github.com/DareDev256/fcp-mcp-server">AI editing for Final Cut Pro</a>: fcp-mcp-server, the open source tool that lets an AI edit in Final Cut Pro.</li>
+                <li><a href="/monitor#reel">Music videos</a>: made for Casper TNG, King Louie, Street Bud and Shortiie Raw, and filmed for Masicka.</li>
                 <li><a href="https://onelesson.jamesdare.com">One Lesson</a>: teach one home robot a skill and the whole fleet gets it. The robots are simulated.</li>
                 <li><a href="https://ontariopaystubchecker.ca">Ontario Paystub Checker</a>: a free check of a paystub against Ontario’s Employment Standards Act.</li>
                 <li><a href="https://stagecheck.app">StageCheck</a>: GO or NO-GO before you walk on stage, with free guides for demo day.</li>

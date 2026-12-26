@@ -33,10 +33,12 @@ describe('Shadow Gate navigation', () => {
             .toEqual([1, -1, 0, 0]);
     });
 
-    it('leads with the films, keeps every cleared gate and recent ship, and links each one', () => {
+    it('leads with his studio, keeps every cleared gate and recent ship, and links each one', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'films', 'stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'stier', 'edson', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'films', 'onelesson', 'paystub', 'stagecheck', 'gold',
         ]);
+        // James, 25 December: the studio's film on the front page before the music videos.
+        expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'films']);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
@@ -52,7 +54,7 @@ describe('Shadow Gate navigation', () => {
         const pages = [JSON.stringify(nin), readFileSync('gate/index.html', 'utf8'), readFileSync('index.html', 'utf8')]
             .map((text) => text.toLowerCase());
         for (const text of pages) {
-            for (const secret of ['samurai mask', 'cat summon', 'black hanzo', 'weapon skin', 'tessaiga', 'dreads', 'jiangshi', 'straw hat', 'full face mask']) expect(text).not.toContain(secret);
+            for (const secret of ['samurai mask', 'cat summon', 'black hanzo', 'weapon skin', 'tessaiga', 'dreads', 'straw hat', 'full face mask']) expect(text).not.toContain(secret);
         }
         expect(pages[0]).not.toMatch(/\b(new|now|just|joined|since|20\d\d)\b/);
         for (const [item, artist] of nin.commissioned) expect(item && artist, item).toBeTruthy();
@@ -98,7 +100,7 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
-        const { films, detail } = WORK_PROJECTS[0];
+        const { films, detail } = WORK_PROJECTS.find(({ id }) => id === 'films');
         expect(films[0][0]).toBe(0);
         expect(films.map(([from]) => from)).toEqual(films.map(([from]) => from).sort((a, b) => a - b));
         const words = detail(null)[0];
@@ -106,12 +108,16 @@ describe('Shadow Gate navigation', () => {
         expect(words).toMatch(/For Masicka I was behind the camera/);
     });
 
-    it('leaves client work to the studio’s own site, with one way there', () => {
+    it('names one client, the one he asked for, and leaves the others to the studio’s own site', () => {
         expect(new URL(STUDIO.href).hostname).toBe('stiersolutions.ca');
         expect(STUDIO.name).toBe('S-Tier Solutions');
         const plain = readFileSync('gate/index.html', 'utf8').split('<noscript>')[1].split('</noscript>')[0];
         expect(plain).toContain(STUDIO.href);
-        for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/nirvana|edson|dimes|kenora/i);
+        for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/nirvana|dimes|kenora|shopbay/i);
+        const edson = WORK_PROJECTS.find(({ id }) => id === 'edson');
+        expect(edson.links.map(({ href }) => href)).toEqual(['https://edsonlegal.com', `${STUDIO.href}/work/edson/`]);
+        // A law firm's page: what the site does, never who its clients are or what they won.
+        expect(edson.detail().join(' ')).not.toMatch(/\$|won|settle|lead screener|dashboard/i);
         expect(INSPIRATION.line).toBe('One mind, many bodies.');
     });
 

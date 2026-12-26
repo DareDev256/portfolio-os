@@ -8,7 +8,8 @@ const FILES = '/assets/gate/work/wall-';
  *  taller than the clip. `hold` is where a clip goes back to: the Nin logo is drawn once and then stays. */
 export const CLIPS = {
     films: { file: 'films', still: 0, focus: [.5, .60] },
-    stier: { file: 'stier', still: .5, focus: [.5, .50] },
+    stier: { file: 'stier', still: 0, focus: [.5, .50] },
+    edson: { file: 'edson', still: 0, focus: [.5, .50] },
     'g-fcp': { file: 'fcp', still: 2, focus: [.5, .62] },
     'g-wiki': { file: 'nin', still: 4, focus: [.5, .60], tall: [.567, 0, 1.3], hold: 2.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
