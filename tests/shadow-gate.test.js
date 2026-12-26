@@ -37,7 +37,7 @@ describe('Shadow Gate navigation', () => {
     it('opens Work on Nin Online, then Edson Legal, keeps every cleared gate and recent ship, and links each one', () => {
         // James, 26 December: "work should open on Nin then Edson legal my most valuable > least".
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'gold',
+            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'squats', 'gold',
         ]);
         // James, 25 December: these four on the front page with the studio's film first, the games and the music videos on Work only.
         expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
@@ -45,6 +45,14 @@ describe('Shadow Gate navigation', () => {
         expect(readFileSync('js/gate/index.js', 'utf8')).not.toMatch(/target\.hash === '#work'/);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
+    });
+
+    it('shows the Snapchat filter by how it counts: no numbers, because Snapchat gives none, and the way to try it', () => {
+        const filter = WORK_PROJECTS.at(-1);
+        expect([filter.id, filter.type]).toEqual(['squats', 'Snapchat filter']);
+        expect(filter.detail(null).join(' ')).not.toMatch(/\d/);
+        expect(new URL(filter.link.href).hostname).toBe('www.snapchat.com');
+        expect(filter.films[0][2]).toMatch(/drawn/);
     });
 
     it('says the same work in plain text for readers that do not run the room', () => {

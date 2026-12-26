@@ -168,6 +168,15 @@ const cleared = GATES.map((gate) => ({
 }));
 const [fcp, wiki, bib] = cleared;
 
+// James, 26 December: "Feel like Snapchat filters should be on my site". The one that is public. Snapchat's page gives no
+// numbers, so there are none here, and the film draws how it counts instead of showing somebody at the gym.
+const SQUATS = {
+    id: 'squats', title: 'RATED R Squats', type: 'Snapchat filter',
+    stay: 9, films: [[0, 'RATED R Squats', 'how my filter counts, drawn']],
+    link: { href: 'https://www.snapchat.com/lens/5a6f740c456d4cd89f139cb3d19abef5', text: 'Try it on Snapchat' },
+    detail: () => ['A Snapchat filter that counts your squats. Only full depth counts: stop short and it tells you to get lower.', 'I built it for Shortiie Raw. It is public.'],
+};
+
 // Shorter than the card on the old set, so a phone shows the button too.
 const SHIP_WHAT = {
     paystub: 'A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.',
@@ -188,6 +197,7 @@ export const PROJECTS = [
     })),
     MANY_ROADS,
     bib,
+    SQUATS,
     {
         id: 'gold', title: 'Gold plaque · Dope Boy', type: 'On the wall', art: `${wall}gold-face.webp`,
         detail: () => ['Certified Canadian Gold single · Casper TNG, Dope Boy.'],
@@ -202,7 +212,7 @@ export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
 export const ON_STAGE = ['stier', 'g-wiki', 'g-fcp', 'edson'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
-    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', squats: '#8ec5ff', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
 };
 
 export const STYLE = [

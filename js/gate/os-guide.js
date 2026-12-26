@@ -22,6 +22,7 @@ export const OS_LINES = {
         manyroads: 'He made that one. It runs right here.',
         'g-bib': 'Survive the whole song. I dare you.',
         films: 'He’s been at those since 2012.',
+        squats: 'Half reps don’t count. I tried.',
     },
 };
 export const RIDES = [['videos', 'Show me the reel'], ['arcade', 'Play something'], ['contact', 'Reach James']];

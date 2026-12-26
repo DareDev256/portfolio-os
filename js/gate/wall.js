@@ -21,6 +21,7 @@ export const CLIPS = {
     onelesson: { file: 'onelesson', still: 5.6, focus: [.5, .50] },
     paystub: { file: 'paystub', still: 0, focus: [.5, .50] },
     stagecheck: { file: 'stagecheck', still: 0, focus: [.5, .50] },
+    squats: { file: 'squats', still: 5, focus: [.5, .50] },
     // The music videos one by one, for the list on their card. These are the Monitor's files, each with one shape for every wall.
     'video-fire': { file: 'fire', still: 0, focus: [.5, .50], wide: true },
     'video-check': { file: 'check', still: 0, focus: [.5, .50], wide: true },
