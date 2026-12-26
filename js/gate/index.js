@@ -1,6 +1,6 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
+import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, comesBy, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
@@ -52,7 +52,14 @@ function pillBounds() {
 }
 const panelMin = minimizable(panel, $('window-title'), {
     bounds: pillBounds,
-    collapse: () => { panel.hidden = true; fitRoom(); },
+    collapse: () => {
+        if (tab === 'home') {
+            closeCard(true);
+            return false;
+        }
+        panel.hidden = true;
+        fitRoom();
+    },
     expand: () => {
         setFree(false);
         focusWindow = true;
@@ -92,7 +99,7 @@ const forgetOption = button('Rogue, forget me', () => {
     memory.forget();
     forgetOption.textContent = 'Forgotten';
     forgetOption.disabled = true;
-});
+}, { class: 'action is-forget' });
 const lookOption = button('Free look', toggleLook, { 'aria-pressed': 'false', 'aria-keyshortcuts': 'F' });
 lookButton.addEventListener('click', toggleLook);
 
@@ -137,10 +144,12 @@ function door(name, what, href) {
     return row;
 }
 settingsOptions.append(door('Monitor', 'Every project, with live numbers', '/monitor'), door('James OS', 'A console that runs games', '/os'),
-button('Tour with Rogue', () => { dismissSettings(); tour(0); }), ...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
+button('Tour with Rogue', () => { dismissSettings(); tour(0); }), link('Résumé ↗', '/cv'), soundOption, lookOption, forgetOption,
+// On a phone the sheet is the menu for everything, so what he does is listed here too.
+...HIS_SCENES.map(([id, label]) => button(label, (event) => {
     dismissSettings();
     go(id, { event });
-})), link('Résumé ↗', '/cv'), soundOption, lookOption, forgetOption,
+}, { class: 'action is-his' })),
 element('fieldset', { class: 'theme-options' }, element('legend', {}, 'Theme'), ...themeChoices));
 settingsButton.addEventListener('click', openSettings);
 function openSettings() {
@@ -158,6 +167,11 @@ function dismissSettings() {
     if (settings.open && !windowClosing(settings)) closeWindow(settings, () => settings.close());
 }
 $('settings-close').addEventListener('click', dismissSettings);
+$('gate-name').addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    go('home', { event });
+});
 settings.addEventListener('cancel', (event) => {
     event.preventDefault();
     dismissSettings();
@@ -190,18 +204,28 @@ function activity() {
         element('li', {}, element('span', {}, text), element('time', { datetime: at }, relativeAge(at))))) : null;
 }
 
-function openHome(event) {
+/** The facts about him come up when somebody clicks him, and only then: Home itself is always the first screen. */
+function openCard(event) {
     if (homeOpen) return;
     homeOpen = true;
     chime.play(event);
+    showPanel(windowClosing(panel));
+}
+function closeCard(restoreFocus = false) {
+    if (!homeOpen) return;
+    homeOpen = false;
+    if (restoreFocus) hint.focus({ preventScroll: true });
+    if (tab !== 'home' || panel.hidden) return;
+    panel.inert = true;
+    closeWindow(panel, windowClosed);
+    schedule();
 }
 
-menu.append(button('Home', (event) => {
-    go('home', { event, focus: true });
-}), button('Tour', () => { showCharacterMenu(false); tour(0); }), button('Settings', openSettings, { 'aria-haspopup': 'dialog', 'aria-controls': settings.id }));
+menu.append(...HIS_SCENES.map(([id, label], i) => button(label, (event) => go(id, { event, focus: true }), { style: `--i: ${i}` })));
 function showCharacterMenu(open, restoreFocus = false) {
     hint.setAttribute('aria-expanded', String(open));
     if (open) {
+        HIS_SCENES.forEach(([id], i) => id === tab ? menu.children[i].setAttribute('aria-current', 'page') : menu.children[i].removeAttribute('aria-current'));
         if (!menu.hidden && !windowClosing(menu)) return;
         menu.hidden = menu.inert = false;
         openWindow(menu);
@@ -215,9 +239,9 @@ function showCharacterMenu(open, restoreFocus = false) {
 }
 function tapJames(event) {
     const open = menu.hidden || windowClosing(menu);
-    if (open && tab === 'home') {
-        openHome(event);
-        showPanel();
+    if (tab === 'home') {
+        if (open) openCard(event);
+        else closeCard();
         drawTour();
     }
     showCharacterMenu(open, menu.contains(document.activeElement));
@@ -359,7 +383,7 @@ let laps = 0;
 const holdFor = (id) => { const { stay = 6, first = stay } = WORK_PROJECTS.find((piece) => piece.id === id); return laps ? stay : first; };
 /** Seconds before its turn that the next film is fetched. */
 const AHEAD = 4.5;
-let stageAt = 0, auto = !reduce, over = false, shownAt = null, accentOf = '', creditAt = '';
+let stageAt = 0, auto = !reduce, over = false, shownAt = null, accentOf = '', creditAt = '', cameBy = -Infinity;
 /** Behind these the wall keeps playing, and the four take their turns. */
 const STANDING = ['home', 'contact', 'style', 'moves', 'crew', 'build'];
 /** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. While a pointer is on a
@@ -411,7 +435,17 @@ function drawStage() {
         pitch.classList.add('is-counting');
         // The next one is in memory before its turn comes, and not sooner: whoever leaves in the first seconds never pays for it.
         const ahead = ON_STAGE[wrapIndex(stageAt + 1, ON_STAGE.length)];
-        setTimeout(() => { if (auto && STANDING.includes(tab)) scene?.reel.fetch(ahead); }, Math.max(1, holdFor(showing) - AHEAD) * 1000);
+        setTimeout(() => {
+            if (!auto || !STANDING.includes(tab)) return;
+            scene?.reel.fetch(ahead);
+            if (ahead === 'g-wiki' && tab === 'home') scene?.fetchRogue();
+        }, Math.max(1, holdFor(showing) - AHEAD) * 1000);
+    }
+    if (comesBy({ piece: showing, tab, up: time - shownAt, since: time - cameBy, narrow: narrowView(), busy: !says.hidden || homeOpen || free || tourAt >= 0 || !menu.hidden || settings.open })) {
+        const { left, top, width } = tabBar.getBoundingClientRect();
+        if (scene.cross({ left, top, width, count: tabBar.children.length })) cameBy = time;
+        // He could not come this time. Not every picture asks again.
+        else if (time - shownAt > 2.6) cameBy = time - 40;
     }
     if (auto && !over && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > holdFor(showing)) {
         if (stageAt === ON_STAGE.length - 1) laps++;
@@ -701,7 +735,10 @@ function hangWall() {
     for (let node = slot; node && node !== panel; node = node.offsetParent) { left += node.offsetLeft; top += node.offsetTop; }
     // On a very wide window the wall stops at two to one, so no film loses its top and its foot.
     const width = narrowView() ? slot.offsetWidth : Math.min(slot.offsetWidth, slot.offsetHeight * 2.06);
-    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight });
+    // The row of pictures under it is what Rogue runs along.
+    const pick = !narrowView() && strip?.isConnected && strip.children[index]?.offsetWidth ? strip.children : null, foot = windowTo[1] - windowTo[3] / 2, side = windowTo[0] - windowTo[2] / 2;
+    const ledge = pick && { x: side + strip.offsetLeft + pick[index].offsetLeft + pick[index].offsetWidth / 2, y: foot + strip.offsetTop, step: pick[1].offsetLeft - pick[0].offsetLeft };
+    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight, ledge });
 }
 const dropPager = () => { panel.querySelector('.project-nav')?.remove(); strip?.remove(); };
 function showAll() {
@@ -997,12 +1034,13 @@ rogueTap.addEventListener('click', (event) => {
 
 function render() {
     const tabIndex = TABS.findIndex(([id]) => id === tab);
-    const label = TABS[tabIndex]?.[1] ?? SETTINGS_SCENES.find(([id]) => id === tab)?.[1] ?? 'Passion';
+    const label = TABS[tabIndex]?.[1] ?? HIS_SCENES.find(([id]) => id === tab)?.[1] ?? 'Passion';
     document.body.dataset.tab = tab;
 
     panel.setAttribute('aria-labelledby', tabIndex < 0 ? 'window-title' : `tab-${tab}`);
     $('window-kicker').textContent = tabIndex < 0 ? 'Character file' : `${number(tabIndex)} / ${label}`;
     $('window-title').textContent = tab === 'home' ? 'James' : label;
+    panelMin.closes = tab === 'home';
     $('tour').hidden = tab !== 'home' || tourAt >= 0;
     contact.hidden = tab !== 'contact';
     body.hidden = tab === 'contact';
@@ -1159,11 +1197,15 @@ function visit(node, options) {
     schedule();
 }
 const greetable = () => !!scene && !narrowView() && tab === 'home' && tourAt < 0 && !homeOpen && !free && !settings.open && says.hidden && !held.size;
+/** The first time round he runs past in person when Nin comes up, and says hello after it. Never in the middle. */
+const onHisWay = () => !!scene?.crossing || (cameBy === -Infinity && auto && !over && !laps && stageAt <= ON_STAGE.indexOf('g-wiki') && greetable());
 function offerTour() {
+    if (onHisWay()) { setTimeout(offerTour, 700); return; }
     if (!greetable()) return;
     chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000);
 }
 function welcomeBack() {
+    if (onHisWay()) { setTimeout(welcomeBack, 700); return; }
     if (!greetable()) return;
     const { line, label, to: [kind, id] } = greeting(memory.back);
     chat(line, [button(label, (event) => {
@@ -1301,26 +1343,31 @@ function go(id, options = {}) {
     pendingTab = [id, options];
     if (windowClosing(panel)) return;
     panel.inert = true;
-    closeWindow(panel, () => {
-        const next = pendingTab;
-        pendingTab = null;
-        if (next) activateTab(...next);
-        else showPanel();
-    });
+    closeWindow(panel, windowClosed);
+}
+/** The window has closed: on to the tab somebody asked for, or back to what belongs here. */
+function windowClosed() {
+    const next = pendingTab;
+    pendingTab = null;
+    if (next) activateTab(...next);
+    else {
+        showPanel(homeOpen);
+        schedule();
+    }
 }
 
 function activateTab(id, { historyMode = 'push', touring = false, force = false, event, focus = false, piece = false } = {}) {
     focusWindow = focus;
     // A phone shows every piece first. Asked for one piece, or on the tour, it goes straight to it.
     if (id === 'work' && (id !== tab || force)) overview = !piece && !touring;
-    if (id === 'home' && event) openHome(event);
+    if (id === 'home') closeCard();
     showCharacterMenu(false);
     if (!touring && tourAt >= 0) leaveTour();
     else if (!touring && id !== tab) hush();
     if (!force && revision && id === tab) {
         if (id === 'passion') enterRoof();
         if (free) setFree(false);
-        showPanel();
+        if (!windowClosing(panel)) showPanel();
         drawTour();
         schedule();
         return;
@@ -1406,6 +1453,7 @@ addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !settings.open) {
         if (detailAnchor) dismissDetail(true);
         else if (!menu.hidden) showCharacterMenu(false, true);
+        else if (tab === 'home' && homeOpen) closeCard(true);
         else if (room) go('home');
         else if (tourAt >= 0) endTour();
         else setFree(!free);
@@ -1637,11 +1685,14 @@ function frame(ms) {
         if (hint.textContent !== name) hint.textContent = name;
         if (!anchor && !menu.hidden) showCharacterMenu(false);
         place(hint, anchor);
-        if (!menu.hidden) {
-            const over = scene.jamesMarker(.97), room = menu.offsetWidth / 2 + 36;
-            // Its buttons sit on the ring's edge, and on a phone he stands close to the left one.
-            if (over) Object.assign(over, { x: Math.min(innerWidth - room, Math.max(room, over.x)), y: Math.min(over.y, panelTop - 92) });
-            place(menu, over);
+        if (!menu.hidden && anchor) {
+            // Beside him from his shoulders down, on the side with room for it, and clear of the window under him on a phone.
+            const low = scene.jamesMarker(0), high = scene.jamesMarker(1), unit = low.y - high.y, side = unit * .30 + 14, wide = menu.offsetWidth;
+            const x = high.x + side + wide > innerWidth - 12 ? high.x - side - wide : high.x + side;
+            const y = Math.min(low.y - unit * 1.24, panelTop - menu.offsetHeight - 14, dockTop - menu.offsetHeight - 14);
+            // On the smallest phone the card takes the whole page. Its Menu lists the same five.
+            if (y < 76 && panelTop < innerHeight) showCharacterMenu(false);
+            else place(menu, { x: Math.max(12, x), y: Math.max(76, y) });
         }
         const throne = free && scene.throneMarker();
         throneEntry.hidden = !throne;

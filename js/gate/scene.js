@@ -679,6 +679,46 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         await renderer.compileAsync(root, camera, world);
     }
 
+    // Rogue in person: one body for the whole visit, fetched when Nin is about to come up and never before.
+    let runner = null;
+    const inPerson = () => once('runner', async () => {
+        const { makeRogue } = await import('./rogue.js');
+        const made = await makeRogue(T, models, renderer, world, { white, rim, fill }, { reduce });
+        // Everything about him is built before he is called, so the first run is as smooth as the second.
+        await warm(made.root);
+        await made.warm(camera);
+        runner = made;
+        return made;
+    });
+    /** Where a point of the wall is on the page: `u` along it from its left edge, `v` up from its foot. */
+    function spotOn(u, v) {
+        const { x, y, z, w, h, r, foot } = room.wall, a = (u - .5) * w / r, unit = spanAt(z + r * (1 - Math.cos(a))) / height;
+        return { x: width / 2 + (x + Math.sin(a) * r) / unit, y: height * (.5 - room.lift) - (y + foot + v * h) / unit };
+    }
+    // While Nin is on the wall he vaults over the tabs, runs along their tops and leaps into the picture.
+    const NEAR = 1, bar = { x: 0, y: 0, size: 1 }, corner = new T.Vector3(), inside = new T.Vector3();
+    /** `tabs` is their box on the page. False if he cannot come now. */
+    function cross({ left, top, width: wide, count }) {
+        if (!runner || reduce || budget.low || free || phone || tab !== 'home' || Math.abs(travel.value) > .02 || runner.crossing) return false;
+        Object.assign(bar, { x: left, y: top, size: height * .155 });
+        pinBar();
+        // The picture is far behind the tabs: he gets smaller on his way there, and shows his back.
+        const { x, y } = spotOn(.80, .16), one = wide / count / bar.size;
+        runner.root.worldToLocal(onPlane(x, y, room.wall.z + .5, inside));
+        const stops = [[one * .30, 0, 0, 'hop', .34]];
+        for (let i = 1; i < count - 1; i += 2) stops.push([one * i - .10, 0, 0, 'run'], [one * (i + 1) + .10, 0, 0, 'hop']);
+        // From the last tab he runs a few steps and goes.
+        stops.push([one * (count - .62), 0, 0, 'run'], [inside.x, inside.y, inside.z, 'dive', .42]);
+        return runner.cross([-.62, -(height - top) / bar.size - 1.1, 0], stops, lastT);
+    }
+    /** The tabs are part of the page and the camera drifts with the pointer: his ground is found again for every frame. */
+    function pinBar() {
+        onPlane(bar.x, bar.y, NEAR, corner);
+        runner.root.position.copy(corner);
+        runner.root.scale.setScalar(onPlane(bar.x + bar.size, bar.y, NEAR, inside).distanceTo(corner));
+        runner.root.updateMatrixWorld(true);
+    }
+
     // Each piece brings its own thing to the wall, and each is fetched the first time it is opened, never before.
     async function feature(id, thing) {
         featured = id;
@@ -698,11 +738,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         stage.work.choose(null);
         await once('shrine', async () => {
             const { makeShrine } = await import('./shrine.js');
-            const shrine = await makeShrine(T, models, { reduce });
-            await shrine.ready;
+            const shrine = await makeShrine(T, models, await inPerson(), { reduce });
             // The theme may have changed while he was loading.
             shrine.setTheme(gray);
-            // Everything about him is built before he is called, so the first run is as smooth as the second.
             await warm(shrine.root);
             stage.work.setShrine(shrine);
         });
@@ -732,7 +770,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
     /** Seconds until he is back on his stone, or 0 if there is nobody to swap. */
     const swapRogue = () => stage.work?.shrine?.swap(lastT) ?? 0;
-    /** Where the pointer is from him, so his glasses can follow it. */
+    /** Where the pointer is from him, so his eyes can follow it. */
     function shrineGaze(shrine) {
         if (gazeX === null || reduce) return null;
         shrinePoint.copy(shrine.at).setY(shrine.at.y + .7);
@@ -1089,6 +1127,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             shrine.update(time, dt, shrine.root.visible ? shrineGaze(shrine) : null);
             stage.work.hang(shrine.plaque());
         }
+        if (runner) {
+            if (runner.crossing && (tab !== 'home' || free)) runner.stop();
+            runner.update(time, dt);
+        }
         if (stage.work?.root.visible) stage.work.update(time, dt, reduce);
         if (stage.computer?.root.visible && !reduce) {
             const { figure } = stage.computer;
@@ -1301,6 +1343,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         // Last, when everybody stands where this frame shows them. Somebody who asked for less motion gets one frame, not sixty.
         if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(gliding() ? glide.home : tab) ? [...standing(), ...tear.glints] : []);
         stageFloor.mirror(renderer, soft.value > .002);
+        if (runner) {
+            if (runner.root.visible && (runner.crossing || runner.dust.busy) && runner.ninja.root.parent === runner.root) pinBar();
+            runner.draw(camera, height);
+        }
         renderer.render(world, camera);
         if (save) return renderer.domElement;
         return null;
@@ -1321,10 +1367,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             },
         },
         /** Where a point of the wall is on the page while he stands on his mark: `u` along it and `v` up, each 0 to 1. */
-        spot(u, v) {
-            const { x, y, z, w, h, r, foot } = room.wall, a = (u - .5) * w / r, unit = spanAt(z + r * (1 - Math.cos(a))) / height;
-            return { x: width / 2 + (x + Math.sin(a) * r) / unit, y: height * (.5 - room.lift) - (y + foot + v * h) / unit };
-        },
+        spot: spotOn,
+        /** Rogue in person: fetched ahead of his turn, sent over the tabs, and whether he is on his way. */
+        fetchRogue: () => (reduce || phone ? null : inPerson().catch((error) => console.warn('Rogue did not load', error))),
+        cross,
+        get crossing() { return !!runner?.crossing; },
         /** How far he has been walked from his mark, as a share of the width. */
         get walked() { return hero.x / (spanAt(frames.home[0][2]) * camera.aspect); },
         /** The page's place for the picture on the Work tab: its left, top, width and height, or null for no picture. */
@@ -1367,7 +1414,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         },
         info() {
             return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio(),
-                width, height, travel: travel.value, free, walking: walkPending, hero: +hero.x.toFixed(2), piece: reel.showing, dive: computerBlend.value,
+                width, height, travel: travel.value, free, walking: walkPending, hero: +hero.x.toFixed(2), piece: reel.showing, crossing: !!runner?.crossing, dive: computerBlend.value,
                 lowEffects: budget.low, frameTime: budget.average };
         },
     };

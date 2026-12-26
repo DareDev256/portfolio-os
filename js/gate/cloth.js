@@ -25,8 +25,8 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
         if (r + 2 < rows) tie(i, i + cols * 2, DOWN, .22);
         if (c + 2 < cols) tie(i, i + 2, ACROSS, .10);
     }
-    // The two front edges, for when he holds it shut.
-    for (let r = pinned; r < rows; r++) tie(r * cols, r * cols + cols - 1, CLASP, .22, .018);
+    // The two front edges, for when he holds it shut: as far apart as they were cut.
+    for (let r = pinned; r < rows; r++) { const i = r * cols * 3, j = i + (cols - 1) * 3; tie(r * cols, r * cols + cols - 1, CLASP, .22, Math.max(.018, Math.hypot(pattern[i] - pattern[j], pattern[i + 2] - pattern[j + 2]))); }
     const line = new Float32Array(list), give = new Float32Array(4), length = new Float32Array(4), push = new Float32Array(3);
 
     /** `round` holds eight numbers for each part of him the cloth lies on: one end, the other end, and how thick it is at both. */
@@ -60,8 +60,8 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
             }
         },
         /** One moment. The sewn points are `u` of the way from `pinsWas` to `pins`. `gather` draws it in from side to side, `long`
-         *  lets it out behind him, `shut` holds the two front edges together, and `air(x, y, z, i, push)` writes what the air does there. */
-        step(h, { pins, pinsWas = pins, u = 1, round = [], floor = 0, gravity = 8.5, drag = 6, gather = 0, long = 1, shut = 0, air, keep }) {
+         *  lets it out behind him, `shut` holds the two front edges to each other, and `air(x, y, z, i, push)` writes what the air does there. */
+        step(h, { pins, pinsWas = pins, u = 1, round = [], floor = 0, gravity = 8.5, drag = 6, gather = 0, long = 1, shut = 0, air }) {
             const slow = Math.exp(-drag * h), hh = h * h;
             for (let i = 0; i < from * 3; i++) { was[i] = now[i]; now[i] = pinsWas[i] + (pins[i] - pinsWas[i]) * u; }
             push.fill(0);
@@ -89,7 +89,6 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
                 }
                 if (turn & 1) rest(round, floor);
             }
-            if (keep) for (let k = from * 3; k < count * 3; k += 3) keep(now, k);
         },
         /** How far the most stretched thread down the cloth is from its own length: 1 is not stretched at all. */
         get stretch() {

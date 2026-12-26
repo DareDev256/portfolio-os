@@ -132,7 +132,7 @@ describe('the page', () => {
         const text = document.body.textContent.replace(/\s+/g, ' ');
         expect(text).toContain('with sample rows');
         expect(text).toContain('nothing here is sent, paid or saved');
-        expect(text).toContain('A sample: five agents');
+        expect(text).toContain('A sample: five agents check a bakery’s site');
         expect($('.film').textContent).toContain('This one is not a sample.');
     });
 

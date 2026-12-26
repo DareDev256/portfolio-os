@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, inColumn, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
+import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, inColumn, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
 import { ACCENT, CREW_LEAD, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
 import { CLIPS, TALL, lightAt, tallPhone, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
@@ -14,7 +14,7 @@ describe('Shadow Gate navigation', () => {
         expect(TABS.map(([id]) => id)).toEqual([
             'home', 'work', 'crew', 'contact', 'build',
         ]);
-        expect(SETTINGS_SCENES.map(([id]) => id)).toEqual(['style', 'moves', 'photo', 'on-set', 'computer']);
+        expect(HIS_SCENES.map(([id]) => id)).toEqual(['style', 'moves', 'photo', 'on-set', 'computer']);
         expect(['#photo', '#computer', '#passion', '#work', 'On Set', '#onset', '#style', '#/moves', 'BUILD', '#unknown'].map(tabId))
             .toEqual(['photo', 'computer', 'passion', 'work', 'on-set', 'on-set', 'style', 'moves', 'build', 'home']);
     });
@@ -235,7 +235,7 @@ describe('Shadow Gate window', () => {
         expect(windowPose('computer', 1584, 990)[0]).toBeGreaterThan(792);
         expect(work[2]).toBeGreaterThan(home[2]);
         expect(work[3]).toBeGreaterThan(home[3]);
-        for (const [tab] of [...TABS, ...SETTINGS_SCENES].filter(([id]) => id !== 'work')) {
+        for (const [tab] of [...TABS, ...HIS_SCENES].filter(([id]) => id !== 'work')) {
             const [x, y, w, h, turn] = windowPose(tab, 390, 844);
             expect(x).toBe(195);
             expect(turn).toBe(0);

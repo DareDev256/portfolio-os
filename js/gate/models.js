@@ -62,13 +62,16 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         side *= smoothstep(.14, .52, 1. - abs(dot(plane, normalize(vViewPosition))));
         gl_FragColor.rgb *= mix(1., mix(.60, 1., smoothstep(-.02, .06, key)), black);
         gl_FragColor.rgb += black * (.010 + smoothstep(.74, .79, key) * vec3(.062, .060, .076));`;
-    function clothe(material, energy, { rim, hood = false }) {
+    function clothe(material, energy, { rim, hood = false, plain = false }) {
         material.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, { gateRim: energy, gateTint: mood.tint, gateBoth: mood.both });
             if (hood) shader.vertexShader = 'attribute vec3 gateCloth; varying vec3 cloth;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cloth = gateCloth;');
             shader.fragmentShader = `${hood ? 'varying vec3 cloth;' : ''} uniform float gateRim, gateBoth; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
                 ${CLOTH}
+                ${plain ? `// Charcoal stays charcoal: the lamps in here are violet, and only the light on his edges may show it.
+                float brown = smoothstep(.20, .45, (diffuseColor.r - diffuseColor.b) / (diffuseColor.r + .0005));
+                gl_FragColor.rgb = mix(gl_FragColor.rgb, dot(gl_FragColor.rgb, vec3(.30, .59, .11)) * vec3(.940, .995, 1.075), (1. - brown) * .92);` : ''}
                 float glow = smoothstep(${hood ? '.50, .86' : '.48, .96'}, edge) * side * (${rim.toFixed(3)} + gateRim * .57);
                 ${hood ? `
                 gl_FragColor.rgb *= mix(.50, 1., smoothstep(.10, .75, cloth.r));
@@ -77,10 +80,10 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 gl_FragColor.rgb *= outside; glow *= outside * smoothstep(.04, .40, cloth.r);` : ''}
                 gl_FragColor.rgb += glow * gateTint;`);
         };
-        material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}`;
+        material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}-${plain}`;
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, fur = false, fine } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, fine, ink = true } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
@@ -101,8 +104,8 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             `);
         };
         mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}`;
-        if (black) clothe(mesh.material, energy, { rim });
-        return inkHull(mesh, width, scale, line, fine);
+        if (black) clothe(mesh.material, energy, { rim, plain });
+        return ink ? inkHull(mesh, width, scale, line, fine) : {};
     }
 
     function fit(object, size, byHeight = true) {

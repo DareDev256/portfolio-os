@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.117.0
+version: 4.118.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,17 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.118.0 — 2026-12-26 · Rogue comes in person
+
+- **Rogue wears his new outfit.** The black War Mantle with the hood up on top, fur bandit pants, black bandit shoes, and nothing but two grey eyes in the dark of the hood. The eyes blink and follow the pointer.
+- **He runs as the game draws him.** On his way he is made of square dots in the game's own colours, with a black line round him and six pictures to a stride. The moment he lands on his stone he is there in 3D.
+- **He runs across the page.** Open Nin Online on Work and he leaps out of the picture you picked, along the tops of the others and onto his stone. On the first screen of a computer, when Nin comes up on the wall, he vaults over the tabs, runs along them and dives into the picture. Once a minute at most, never over a menu, and not when less motion is asked for.
+- **Home is always the first screen.** The Home tab, the H key, the browser's Back button and the name at the top all lead there. Before this, Home could bring up the card with facts about James instead.
+- **Click James and his own scenes stand beside him:** Style, Moves, Photo, The Throne and Computer. Settings holds only settings now. On a phone the Menu lists everything.
+- **The card about James closes.** It has a cross, Escape closes it, and so does a second click on him.
+- **The studio's film keeps clear of the credit.** The web address, the pay stub checker and the order planner stand where nothing covers them.
+- **Words.** One Lesson says what the number is: top 6 of 98 projects. The sample run on Passion's page names a made up site. The Monitor says there is one robot for each project.
 
 ## 4.117.0 — 2026-12-26 · Who made what, from the first second
 

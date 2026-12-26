@@ -1,10 +1,11 @@
 export const TABS = [
     ['home', 'Home'], ['work', 'Work'], ['crew', 'Crew'], ['contact', 'Contact'], ['build', 'Build'],
 ];
-export const SETTINGS_SCENES = [
+/** What he does himself. Click him and these stand beside him. */
+export const HIS_SCENES = [
     ['style', 'Style'], ['moves', 'Moves'], ['photo', 'Photo'], ['on-set', 'The Throne'], ['computer', 'Computer'],
 ];
-const SCENES = new Set([...TABS, ...SETTINGS_SCENES].map(([id]) => id));
+const SCENES = new Set([...TABS, ...HIS_SCENES].map(([id]) => id));
 SCENES.add('passion');
 const ALIASES = { onset: 'on-set', 'the-throne': 'on-set', throne: 'on-set', resume: 'contact', 'résumé': 'contact', play: 'computer' };
 
@@ -72,9 +73,13 @@ export function frameBudget() {
     };
 }
 
-/** The Work tab is the whole room between the buttons on top and the tab bar: words on the left, the wall on the right. */
+/** Rogue runs across the first screen when Nin comes up on the wall: once a minute at most, never on a phone, and never over
+ *  a talk, a card or a menu. `up` is how long Nin has been on the wall and `since` how long ago he came by, in seconds. */
+export const BETWEEN = 60;
+export const comesBy = ({ piece, tab, up, since, narrow, busy }) => piece === 'g-wiki' && tab === 'home' && !narrow && !busy && since > BETWEEN && up > .35 && up < 3;
 /** On a phone these windows stand at the bottom, with James above them. */
 export const UNDER_HIM = ['home', 'contact', 'style', 'moves'];
+/** The Work tab is the whole room between the buttons on top and the tab bar: words on the left, the wall on the right. */
 const workPose = (w, h, phone, safeTop) => {
     const top = phone ? 92 + safeTop : Math.min(84, h * .1), bottom = phone ? 74 : h < 500 ? 62 : 92;
     return [w / 2, (top + h - bottom) / 2, phone ? w : w - 64, h - top - bottom, 0, 0];

@@ -1,17 +1,25 @@
 {
-  "generatedAt": "2026-12-26T12:21:31.295Z",
+  "generatedAt": "2026-12-26T13:52:13.513Z",
   "windowHours": 36,
   "ranInWindow": 4,
   "jobsWatched": 6,
   "onTime": 6,
   "events": [
     {
+      "id": "check-daily-rollup",
+      "label": "Summed up what the agents did",
+      "source": "check-daily-rollup",
+      "at": "2026-12-26T13:00:01.116Z",
+      "time": "08:00",
+      "ageMinutes": 52
+    },
+    {
       "id": "daily-brief",
       "label": "Wrote and sent the morning brief",
       "source": "daily-brief · Discord",
       "at": "2026-12-26T11:45:53.786Z",
       "time": "06:45",
-      "ageMinutes": 36
+      "ageMinutes": 126
     },
     {
       "id": "life-rhythm",
@@ -19,7 +27,7 @@
       "source": "life-rhythm",
       "at": "2026-12-26T04:12:18.212Z",
       "time": "23:12",
-      "ageMinutes": 489
+      "ageMinutes": 580
     },
     {
       "id": "branch-shepherd",
@@ -27,25 +35,17 @@
       "source": "branch-shepherd",
       "at": "2026-12-25T14:14:26.579Z",
       "time": "09:14",
-      "ageMinutes": 1327
-    },
-    {
-      "id": "check-daily-rollup",
-      "label": "Summed up what the agents did",
-      "source": "check-daily-rollup",
-      "at": "2026-12-25T13:00:01.036Z",
-      "time": "08:00",
-      "ageMinutes": 1402
+      "ageMinutes": 1418
     }
   ],
   "skipped": [
     {
       "id": "portfolio-traffic-radar",
-      "why": "last ran 118h ago"
+      "why": "last ran 120h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 134h ago"
+      "why": "last ran 135h ago"
     }
   ],
   "definitions": {

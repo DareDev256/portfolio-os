@@ -18,7 +18,7 @@ export const CLIPS = {
     'g-wiki': { file: 'nin', still: 1.6, focus: [.5, .60], tall: [.5, 1], hold: 1.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
     'g-bib': { file: 'bib', still: 1, focus: [.5, .50] },
-    onelesson: { file: 'onelesson', still: 3, focus: [.5, .50] },
+    onelesson: { file: 'onelesson', still: 5.6, focus: [.5, .50] },
     paystub: { file: 'paystub', still: 0, focus: [.5, .50] },
     stagecheck: { file: 'stagecheck', still: 0, focus: [.5, .50] },
     // The music videos one by one, for the list on their card. These are the Monitor's files, each with one shape for every wall.

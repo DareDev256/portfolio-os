@@ -27,6 +27,21 @@ function wallTheme(wall) {
     return (useGray) => { gray.value = Number(useGray); };
 }
 
+/** His way along the tops of the row of pictures to his stone, in the stone's own units. He leaps from the one that was picked,
+ *  over every second one, and runs on the others. Null if the row is too short to be worth it. */
+export function ledgeRun({ x, y, step }, stone, foot, unit, perch) {
+    const at = (px) => (px - stone) / unit, up = (foot - y) / unit, wide = step / unit, [mark, high, near] = perch, from = at(x), last = mark - .78;
+    if (last - from < 1.4 || Math.abs(up) > 1) return null;
+    const stops = [];
+    for (let here = from, leap = true; here < last - .01; leap = !leap) {
+        // A leap is as long as it is worth: two pictures if they are narrow. What is left over at the end is run.
+        const was = here, next = here + wide * (leap ? Math.max(1, Math.round(1.05 / wide)) : Math.max(1, Math.round(.62 / wide)));
+        here = next > last - .2 ? last : next;
+        stops.push([here, up, near, leap && here - was > .7 && here - was < 1.65 ? 'hop' : 'run']);
+    }
+    return [[from, up, near], [...stops, [mark, high, near, 'land']]];
+}
+
 /** What stands in front of the wall at Work: the gold plaque for the films, Rogue for Nin, a small figure for a product.
  *  The wall itself is in wall.js, and the page says where it goes. */
 export async function makeWork(T) {
@@ -96,7 +111,8 @@ export async function makeWork(T) {
             toys?.update(time, shown?.figure ? out : 0);
             return amount > 0 && amount < 1;
         },
-        /** `hole` is the picture's place on the page: these stand at its lower right, on the floor in front of it. */
+        /** `hole` is the picture's place on the page: these stand at its lower right, on the floor in front of it. `hole.ledge`
+         *  is the upper edge of the row of pictures under it: where his is, how far apart they are, and how high. */
         fit(place, phone, hole) {
             clear = phone;
             const tall = hole.height * (phone ? .46 : .42), foot = hole.top + hole.height + (phone ? -5 : 16);
@@ -112,10 +128,11 @@ export async function makeWork(T) {
             place(at, x, foot, 1, 1, -.12);
             // His mark on the stone, and the far side of the picture, where he comes running from.
             // Rogue is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
-            const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6;
+            const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6, stone = hole.left + far, perch = [-.23, .10, .10];
+            const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch);
             corner = {
                 unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, left: at.position.x + (hole.left - x) * at.scale.y, wide: hole.width * at.scale.y,
-                rogue: { at: far / hole.width, size }, spots: [[-.23, .10, .10], [-far / (tall * size) + .64, 0, .20]],
+                rogue: { at: far / hole.width, size }, spots: along ? [perch, ...along] : [perch, [-far / (tall * size) + .64, 0, .20]],
             };
             stand();
         },

@@ -1,6 +1,6 @@
 // What Rogue remembers about a visitor. It lives in their browser and nowhere else: how many visits,
 // when the last one was, and the last thing they opened. Nothing is guessed, and they can wipe it.
-import { TABS, SETTINGS_SCENES } from './logic.js';
+import { TABS, HIS_SCENES } from './logic.js';
 import { WORK_PROJECTS } from './content.js';
 import { ARCADE } from '../arcade.js';
 
@@ -10,7 +10,7 @@ const AWAY = 30 * 60_000, KEEP = 180 * 86_400_000;
 export const NEWS = { at: Date.parse('2026-12-25T17:00:00-05:00'), line: 'There’s a statue of me by the Nin star.', label: 'See it', to: ['project', 'g-wiki'] };
 
 const NAMES = {
-    tab: new Map([...TABS, ...SETTINGS_SCENES]),
+    tab: new Map([...TABS, ...HIS_SCENES]),
     project: new Map(WORK_PROJECTS.map(({ id, title }) => [id, title])),
     game: new Map(ARCADE.filter(({ inside }) => inside).map(({ id, title }) => [id, title])),
 };

@@ -1,12 +1,13 @@
-// The Nin corner of the Work room. The gold plaque goes up in smoke, the game's star spins in, and Rogue runs across the
-// picture the way he runs in the game and leaps onto the stone in front of it: black hat, glasses, War Mantle, the closed
-// fan on his back. Tap him and he is a log in a puff of smoke, and comes running back to kick it off his stone. He leaves
-// the same way.
+// The Nin corner of the Work room. The gold plaque goes up in smoke, the game's star spins in, and Rogue leaps out from
+// behind the picture somebody picked, runs along the edge of the page as the sprite he is in the game, jumps onto the stone
+// in front of the wall and stands there in the round: the hooded War Mantle and two gray eyes. Tap him and he is a log in a
+// puff of smoke, and comes running back to kick it off his stone. He leaves the same way.
 //
-// Everything is one unit tall and stands on y = 0; scene.js puts it where the plaque hangs. His body is in ninja.js.
-import { LEAP, RUN, CYCLE, HOP, dash, makeNinja } from './ninja.js';
+// Everything is one unit tall and stands on y = 0; scene.js puts it where the plaque hangs. His body is in rogue.js.
+import { CYCLE, RUN, course, straight } from './ninja.js';
+import { makeSmoke } from './smoke.js';
 
-const LOG_LIFE = .92, PUFFS = 44, SIZE = .86, FACE = .20, COVER = .05, FLIGHT = .34, WAITS = 2.4;
+const LOG_LIFE = .92, SIZE = .98, FACE = .20, COVER = .05, FLIGHT = .34, WAITS = 2.4;
 /** How long after he is called he turns up, and how long the smoke has the floor to itself after a tap. */
 export const COMES = .16, BACK = .42;
 
@@ -102,34 +103,6 @@ const woodPaint = (ctx, w, h) => {
     for (let r = 8; r < w * .5; r += 11) { ctx.beginPath(); ctx.arc(w / 2 + r * .05, h / 2, r, 0, Math.PI * 2); ctx.stroke(); }
 };
 
-const SMOKE_VERTEX = `
-    attribute vec3 puff;
-    varying vec2 vP; varying vec3 vPuff;
-    void main() {
-        vP = position.xy; vPuff = puff;
-        vec4 mv = modelViewMatrix * instanceMatrix * vec4(0., 0., 0., 1.);
-        mv.xy += position.xy * puff.z * length(modelMatrix[0].xyz);
-        gl_Position = projectionMatrix * mv;
-    }`;
-const SMOKE_FRAGMENT = `
-    uniform float uGray;
-    varying vec2 vP; varying vec3 vPuff;
-    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-    float noise(vec2 p) {
-        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
-        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-    }
-    void main() {
-        float n = noise(vP * 2.3 + vPuff.y * 31.) * .62 + noise(vP * 5.1 + vPuff.y * 17.) * .38;
-        // Drawn smoke: a hard edge that eats itself away as it ages, light on top, violet underneath.
-        float body = 1. - length(vP) - (1. - n) * .36;
-        float cut = smoothstep(.0, .05, body - vPuff.x * vPuff.x * .82);
-        if (cut < .01) discard;
-        float lit = smoothstep(-.30, .42, vP.y - vP.x * .5 + (n - .5) * .9);
-        vec3 col = mix(vec3(.47, .38, .66), vec3(.95, .92, 1.), lit);
-        gl_FragColor = vec4(mix(col, col * .92, uGray), cut);
-    }`;
-
 /** The low stone everything on this wall stands on, with one thin line of the logo's orange let into its edge. */
 export function makeStone(T, models, parent) {
     const base = new T.Group();
@@ -145,7 +118,9 @@ export function makeStone(T, models, parent) {
     return { base, setTheme(gray) { lip.material.color.set(gray ? '#c65a10' : '#ff8a20'); } };
 }
 
-export async function makeShrine(T, models, { reduce = false } = {}) {
+/** `rogue` is his body, see rogue.js. He is only borrowed: when he is wanted in another room this one lets him go. */
+export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
+    const { ninja, dust } = rogue, smoke = makeSmoke(T);
     const root = new T.Group();
     root.visible = false;
     const steel = new T.MeshStandardMaterial({ color: '#f3f3f6', metalness: .12, roughness: .40, flatShading: true, vertexColors: true });
@@ -197,36 +172,10 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
     stub.position.set(.14, .10, .02);
     stub.rotation.z = -1.0;
 
-    // One burst of drawn smoke, used for every arrival and exit.
-    const quad = new T.PlaneGeometry(2, 2), puffData = new Float32Array(PUFFS * 3);
-    const puffs = new T.InstancedBufferAttribute(puffData, 3).setUsage(T.DynamicDrawUsage);
-    quad.setAttribute('puff', puffs);
-    const gray = { value: 0 };
-    const smoke = new T.InstancedMesh(quad, new T.ShaderMaterial({
-        transparent: true, depthWrite: false, uniforms: { uGray: gray }, vertexShader: SMOKE_VERTEX, fragmentShader: SMOKE_FRAGMENT,
-    }), PUFFS);
-    smoke.frustumCulled = false;
-    smoke.renderOrder = 6;
-    root.add(smoke);
-    const bits = Array.from({ length: PUFFS }, () => ({ at: new T.Vector3(), go: new T.Vector3(), age: 1, span: 1, wide: 0, seed: 0 }));
-    let next = 0;
-    const place = new T.Matrix4();
-    function burst(x, y, z, count = 13, size = 1) {
-        for (let i = 0; i < count; i++) {
-            const bit = bits[next++ % PUFFS], turn = i / count * Math.PI * 2 + Math.random() * .5, wide = .35 + Math.random() * .65;
-            bit.at.set(x + Math.cos(turn) * .05, y + Math.sin(turn) * .05, z + .16 + Math.random() * .1);
-            bit.go.set(Math.cos(turn) * wide * .95, Math.sin(turn) * wide * .75 + .22, .1).multiplyScalar(size);
-            bit.age = -Math.random() * .07;
-            bit.span = .50 + Math.random() * .34;
-            bit.wide = (.15 + Math.random() * .13) * size;
-            bit.seed = Math.random();
-        }
-    }
+    root.add(smoke.mesh);
+    const burst = smoke.burst;
 
-    // Rogue himself, on the same floor, and the soft shadow under him.
-    const ninja = makeNinja(T, models, { reduce });
-    ninja.root.scale.setScalar(SIZE);
-    root.add(ninja.root);
+    // The soft shadow under him.
     const shade = mesh(new T.PlaneGeometry(.62, .40), new T.ShaderMaterial({
         transparent: true, depthWrite: false, uniforms: { uDark: { value: 0 } },
         vertexShader: 'varying vec2 vP; void main() { vP = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -236,23 +185,24 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
     shade.visible = false;
 
     const perch = new T.Vector3(-.23, .10, .10), start = new T.Vector3(-3, 0, .20), here = new T.Vector3(), fell = new T.Vector3();
+    let stops = null, path = null, ground = 0;
     let phase = 'away', since = 0, now = 0, turned = 0, spin = 0;
     // When he sets off, and what has happened on the way. He is nowhere until then.
     let off = null, seen = false, landed = false, risen = false, met = false, foot = 0, covered = null, hidden = null;
     // The log: when it fell, from how high, and when he kicked it.
     let dropped = null, height = 0, kicked = null, stood = false;
-    const look = [0, 0], units = (at) => [at.x / SIZE, at.y / SIZE, at.z / SIZE];
-    const out = () => off !== null && now >= off && seen && (covered === null || now < covered);
-    /** How long he needs from his smoke to his mark. */
-    const way = () => { const [a, b] = [units(start), units(perch)]; return Math.max(0, Math.hypot(b[0] - a[0], b[2] - a[2]) - HOP) / RUN + LEAP; };
+    const look = [0, 0], own = (x, y, z) => [x / SIZE, y / SIZE, z / SIZE], mine = () => ninja.root.parent === root;
+    const out = () => off !== null && now >= off && seen && mine() && (covered === null || now < covered);
+    /** From his smoke to his mark, in his own units. */
+    const way = () => path ??= stops ? course(own(...start), stops.map(([x, y, z, ...how]) => [...own(x, y, z), ...how])) : straight(own(...start), own(...perch));
     function call(wait) { off = now + wait; seen = landed = risen = false; covered = null; foot = 0; }
     /** Smoke where he is, and a log in his place. */
     function substitute() {
         // One log at a time: the one he had not kicked away yet goes up in smoke.
         if (dropped !== null) burst(log.position.x, log.position.y, fell.z, 8, .8);
         fell.copy(here);
-        // On his stone it lands on the stone, anywhere else on the floor.
-        fell.y = Math.abs(here.x) < .34 ? perch.y : 0;
+        // On his stone it lands on the stone, anywhere else on what he was running on.
+        fell.y = Math.abs(here.x) < .34 ? perch.y : ground;
         height = Math.max(0, here.y - fell.y);
         burst(here.x, here.y + .44, here.z, 14, 1.05);
         dropped = now;
@@ -262,22 +212,22 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
     }
 
     return {
-        root, ready: ninja.ready,
+        root,
         /** True while the plaque should hang on the wall. */
         plaque: () => beat(phase, now - since).plaque === 1,
         get here() { return phase === 'arrive'; },
         /** Somebody to tap, standing or running. If his model did not load, the star stands alone and nothing offers a trick. */
         get tappable() { return ninja.here && !reduce && phase === 'arrive' && out(); },
         /** His button stays up through a swap, so a keyboard keeps its place on it. */
-        get offered() { return ninja.here && !reduce && phase === 'arrive' && met; },
+        get offered() { return ninja.here && !reduce && phase === 'arrive' && met && mine(); },
         /** On his way: his button steps aside for him. */
         get running() { return !landed; },
         /** Where he is, in the statue's own units. */
         get at() { return here; },
-        setTheme(useGray) { gray.value = Number(useGray); stone.setTheme(useGray); },
-        /** His mark on the stone, and where he comes out of the smoke, in the statue's own units. He keeps to one side of the
-         *  stone so the star shows beside him. */
-        setSpots(stand, from) { perch.set(...stand); start.set(...from); },
+        setTheme(useGray) { smoke.gray.value = Number(useGray); stone.setTheme(useGray); },
+        /** His mark on the stone, where he turns up, and the way between them if there is more to it than a run (see `course`),
+         *  in the statue's own units. He keeps to one side of the stone so the star shows beside him. */
+        setSpots(stand, from, along = null) { perch.set(...stand); start.set(...from); stops = along; path = null; },
         arrive(time) {
             now = time;
             if (phase === 'arrive') return;
@@ -286,6 +236,8 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
             spin = 1;
             met = false;
             dropped = null;
+            rogue.enter(root, SIZE);
+            ninja.root.visible = false;
             call(COMES);
             if (reduce) { since = now - 9; off = now - 9; return; }
             burst(0, .50, .12, 13, 1.25);
@@ -306,7 +258,8 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
             if (phase === 'away') return;
             phase = 'away';
             off = dropped = null;
-            bits.forEach((bit) => { bit.age = 1; });
+            smoke.clear();
+            if (mine()) { dust.clear(); ninja.root.visible = false; }
         },
         /** Tap: smoke, a log in his place, and he comes running from the far side of the picture. Says how long until he lands. */
         swap(time) {
@@ -317,43 +270,45 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
             call(BACK);
             covered = null;
             hidden = gone;
-            return BACK + way();
+            return BACK + way().lands;
         },
         /** `gaze` is where the pointer is from him: to his side and above him, about -1 to 1. */
         update(time, dt, gaze = null) {
             now = time;
             const age = now - since;
-            root.visible = phase !== 'away' || bits.some((bit) => bit.age < 1);
+            root.visible = phase !== 'away' || smoke.busy;
             if (!root.visible) return;
             if (phase === 'leave' && age > LOG_LIFE + .1) { burst(0, .5, .12, 9, 1.1); phase = 'away'; off = dropped = null; }
             const show = beat(phase, age);
             stone.base.visible = show.stone > .01;
             stone.base.scale.setScalar(Math.max(.001, show.stone));
 
-            const from = units(start), to = units(perch);
-            if (off !== null && now >= off && ninja.here && phase === 'arrive') {
-                const run = dash(now - off, from, to), side = Math.sign(Math.sin(run.heading)) || 1, along = run.heading - side * .24;
+            if (off !== null && now >= off && ninja.here && mine() && phase === 'arrive') {
+                const run = way().at(now - off), side = Math.sign(Math.sin(run.heading)) || 1, along = run.heading - side * .24;
                 const first = !seen;
-                if (first && !reduce) burst(start.x, start.y + .40, start.z, 12, 1);
+                here.set(run.x, run.y, run.z).multiplyScalar(SIZE);
+                ground = run.floor * SIZE;
+                if (first && !reduce) dust.burst(here.x, here.y + .40, here.z, 13, 1);
                 seen = true;
                 for (const [k, goal] of [[0, gaze ? gaze[0] : 0], [1, gaze ? gaze[1] : 0]]) look[k] += (goal - look[k]) * (1 - Math.exp(-dt * 5));
-                here.set(run.x, run.y, run.z).multiplyScalar(SIZE);
+                // On the way he is the sprite. The moment he lands he is there in the round.
+                ninja.dots = !reduce && !run.landed;
                 ninja.set({ x: run.x, y: run.y, z: run.z, yaw: along + (FACE - along) * run.turn, run: run.run, leap: run.leap, crouch: run.crouch, phase: run.gone / (RUN * CYCLE), speed: run.landed ? 0 : RUN, glance: -side },
-                    { fresh: first, time, dt, look, floor: Math.min(run.y, to[1]) + .02 });
-                // Dust under each foot, a thump on the stone, and his glasses catch the light as he stands up.
+                    { fresh: first, time, dt, look, floor: run.floor + .02 });
+                // Dust under each foot, and a thump and a flash on the stone.
                 const step = Math.floor(run.gone / (RUN * CYCLE) * 2);
-                if (!reduce && run.run > .9 && step > foot) { foot = step; burst(here.x - side * .10, .02, here.z, 2, .40); }
-                if (run.landed && !landed) { landed = met = true; if (!reduce) burst(perch.x, perch.y + .02, perch.z, 6, .60); }
-                if (run.turn > .82 && !risen) { risen = true; if (!reduce) ninja.flash.value = 1; }
+                if (!reduce && step > foot) { foot = step; if (run.run > .4 && run.hop === 0) dust.burst(here.x - side * .10, here.y + .02, here.z, 2, .40); }
+                if (run.landed && !landed) { landed = met = true; if (!reduce) { ninja.flash.value = 1; burst(perch.x, perch.y + .02, perch.z, 8, .75); burst(perch.x, perch.y + .52, perch.z, 9, .85); } }
+                if (run.turn > .82 && !risen) { risen = true; if (!reduce) ninja.flash.value = .8; }
                 // Whatever is in his way he kicks out of it.
                 if (dropped !== null && kicked === null && now - dropped > BACK && here.x > fell.x - .24 && Math.abs(here.x - fell.x) < .5) kicked = now;
             }
-            ninja.root.visible = ninja.here && phase !== 'away' && (out() || (hidden !== null && now < hidden));
+            if (mine()) ninja.root.visible = ninja.here && phase !== 'away' && (out() || (hidden !== null && now < hidden));
             if (hidden !== null && now >= hidden) hidden = null;
-            shade.visible = ninja.root.visible && show.stone > .5;
-            const ground = Math.abs(here.x) < .36 ? perch.y : 0;
-            shade.position.set(here.x, ground + .003, here.z + .10);
-            shade.material.uniforms.uDark.value = .62 * (1 - clamp01((here.y - ground) / .34));
+            // On the page's edges there is no floor to throw it on: only on his stone.
+            shade.visible = mine() && ninja.root.visible && show.stone > .5 && Math.abs(here.x) < .36;
+            shade.position.set(here.x, perch.y + .003, here.z + .10);
+            shade.material.uniforms.uDark.value = .62 * (1 - clamp01((here.y - perch.y) / .34));
 
             star.scale.setScalar(Math.max(.001, show.star));
             star.visible = show.star > .01;
@@ -372,16 +327,7 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
                 if (at.gone && phase === 'arrive') { burst(log.position.x, log.position.y, fell.z, 8, .8); dropped = null; log.visible = false; }
             }
 
-            bits.forEach((bit, i) => {
-                if (bit.age < 1) bit.age += dt / bit.span;
-                const u = clamp01(bit.age), ease = 1 - (1 - u) ** 3;
-                place.makeTranslation(bit.at.x + bit.go.x * ease * .42, bit.at.y + bit.go.y * ease * .42 + u * .05, bit.at.z);
-                smoke.setMatrixAt(i, place);
-                puffData[i * 3] = u;
-                puffData[i * 3 + 1] = bit.seed;
-                puffData[i * 3 + 2] = bit.age <= 0 || bit.age >= 1 ? 0 : bit.wide * (.45 + .85 * ease);
-            });
-            smoke.instanceMatrix.needsUpdate = puffs.needsUpdate = true;
+            smoke.update(dt);
         },
     };
 }

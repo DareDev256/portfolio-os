@@ -90,7 +90,8 @@ export function minimizable(node, title, { bounds, collapse, expand }) {
         node.inert = true;
         if (node.contains(document.activeElement)) document.activeElement.blur();
         closeWindow(node, () => {
-            collapse();
+            // A window that simply closes says so, and leaves no pill behind.
+            if (collapse() === false) { minimized = false; return; }
             pill.textContent = `${title.textContent} ↗`;
             pill.setAttribute('aria-label', `Expand ${title.textContent}`);
             pill.hidden = false;
@@ -112,5 +113,10 @@ export function minimizable(node, title, { bounds, collapse, expand }) {
         reset();
         expand(minimize);
     });
-    return { hide, reset, position, get minimized() { return minimized; } };
+    return {
+        hide, reset, position,
+        /** What its button does: put the window away for later, or close it. */
+        set closes(yes) { minimize.textContent = yes ? '×' : '−'; minimize.setAttribute('aria-label', yes ? 'Close' : 'Minimize window'); },
+        get minimized() { return minimized; },
+    };
 }
