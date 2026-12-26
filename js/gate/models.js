@@ -3,6 +3,7 @@ import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
 import { STORMY_URL, TAP_SEQUENCE } from '../studio/stormy.js';
 import { bringAlive } from '../studio/alive.js';
 import { dissolve, makeHood, makeOpenHood } from './walk-in.js';
+import { fetchHood, sewHood } from './hood.js';
 import { solver } from './rig.js';
 
 export function makeModels(T) {
@@ -46,7 +47,38 @@ export function makeModels(T) {
         return { ink, hull };
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a' } = {}) {
+    // His black clothes. A lamp up and to the left of the visitor gives every fold a lit side and a dark side, each with a
+    // hard edge like drawn cloth, and the picture behind him lights his outline.
+    const CLOTH = `
+        vec3 facing = normalize(vNormal);
+        float key = dot(facing, normalize(vec3(-.46, .62, .64)));
+        float edge = 1. - abs(dot(facing, normalize(vViewPosition)));
+        float side = mix(.32 + .68 * smoothstep(-.3, .85, -facing.x), 1., gateBoth);
+        float black = 1. - smoothstep(.10, .22, dot(diffuseColor.rgb, vec3(.3, .59, .11)));
+        // Cloth stretched between a raised arm and his side faces us flat: that is not an outline, so it does not light up.
+        vec3 plane = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+        side *= smoothstep(.14, .52, 1. - abs(dot(plane, normalize(vViewPosition))));
+        gl_FragColor.rgb *= mix(1., mix(.60, 1., smoothstep(-.02, .06, key)), black);
+        gl_FragColor.rgb += black * (.010 + smoothstep(.74, .79, key) * vec3(.062, .060, .076));`;
+    function clothe(material, energy, { rim, hood = false }) {
+        material.onBeforeCompile = (shader) => {
+            Object.assign(shader.uniforms, { gateRim: energy, gateTint: mood.tint, gateBoth: mood.both });
+            if (hood) shader.vertexShader = 'attribute vec3 gateCloth; varying vec3 cloth;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cloth = gateCloth;');
+            shader.fragmentShader = `${hood ? 'varying vec3 cloth;' : ''} uniform float gateRim, gateBoth; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
+                #include <dithering_fragment>
+                ${CLOTH}
+                float glow = smoothstep(${hood ? '.50, .86' : '.48, .96'}, edge) * side * (${rim.toFixed(3)} + gateRim * .57);
+                ${hood ? `
+                gl_FragColor.rgb *= mix(.50, 1., smoothstep(.10, .75, cloth.r));
+                gl_FragColor.rgb += cloth.b * (.045 + .22 * smoothstep(-.35, .7, facing.y + .5 * -facing.x)) * gateTint;
+                float outside = smoothstep(.30, .72, cloth.g);
+                gl_FragColor.rgb *= outside; glow *= outside * smoothstep(.04, .40, cloth.r);` : ''}
+                gl_FragColor.rgb += glow * gateTint;`);
+        };
+        material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}`;
+    }
+
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
@@ -64,6 +96,7 @@ export function makeModels(T) {
             `);
         };
         mesh.material.customProgramCacheKey = () => `gate-rim-${rim}`;
+        if (black) clothe(mesh.material, energy, { rim });
         return inkHull(mesh, width, scale, line);
     }
 
@@ -182,6 +215,8 @@ export function makeModels(T) {
     // hood: true closes it over his face, 'half' rests it on the back of his head.
     async function james(name, height = 1.62, face = false, hooding = false) {
         const hood = hooding === true;
+        // Asked for now, so it arrives with him and not after him.
+        if (hood) fetchHood(loader).catch(() => {});
         const root = (await loader.loadAsync(`/james-mock/${name}.glb`)).scene;
         const man = new T.Group();
         man.add(root);
@@ -198,7 +233,7 @@ export function makeModels(T) {
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
         const reveal = { value: 1, floor: { value: -100 } }, energy = { value: 0 };
-        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .80 : hooding ? .64 : .58, energy, ...(hooding === 'half' ? { line: '#7a35d6', width: .006 } : hooding ? { line: '#0d0912', width: .006 } : {}) });
+        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .80 : hooding ? .64 : .58, energy, black: hood, ...(hooding === 'half' ? { line: '#7a35d6', width: .006 } : hooding ? { line: '#0d0912', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
             for (const [bone, q, p] of rest) {
@@ -225,7 +260,9 @@ export function makeModels(T) {
         const figure = { man, B, skin, ink, reset, hipY, reveal, energy };
         if (face) figure.alive = bringAlive(T, figure);
         if (hood) {
-            const cut = skin.worldToLocal(wp('Neck')).y - .008;
+            const neck = skin.worldToLocal(wp('Neck')), cut = neck.y - .008, unit = 1 / skin.getWorldScale(v()).x;
+            // The cloth on his shoulders goes on up under the collar. His neck does not.
+            const shoulder = (i) => attributes.position.getY(i) < cut + .046 * unit && Math.hypot(attributes.position.getX(i) - neck.x, attributes.position.getZ(i) - neck.z) > .098 * unit;
             const { index, attributes } = skin.geometry;
             const hooded = [], tucked = [];
             const fingerBones = new Set(skin.skeleton.bones.flatMap((bone, i) => /Hand/.test(bone.name) ? [i] : []));
@@ -239,7 +276,7 @@ export function makeModels(T) {
             };
             for (let i = 0; i < index.count; i += 3) {
                 const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
-                if (Math.max(attributes.position.getY(a), attributes.position.getY(b), attributes.position.getY(c)) >= cut) continue;
+                if ([a, b, c].some((i) => attributes.position.getY(i) >= cut && !shoulder(i))) continue;
                 hooded.push(a, b, c);
                 if (Number(hand(a)) + Number(hand(b)) + Number(hand(c)) < 2) tucked.push(a, b, c);
             }
@@ -249,7 +286,18 @@ export function makeModels(T) {
             figure.hands(false);
             dissolve(skin.material, reveal, energy);
             dissolve(ink, reveal, energy);
-            makeHood(T, B.Head, reveal, energy, mood.hood);
+            try {
+                const cap = await sewHood(T, loader, figure);
+                // The plain cloth of his hoodie, read from its own picture, so the two are one garment.
+                cap.material = new T.MeshToonMaterial({ color: '#222021', gradientMap: ramp, emissive: '#222021', emissiveIntensity: .31 });
+                clothe(cap.material, energy, { rim: 1.02, hood: true });
+                const { ink: seam } = inkHull(cap, .005, skin.getWorldScale(v()).x, '#0d0912');
+                dissolve(cap.material, reveal, energy);
+                dissolve(seam, reveal, energy);
+            } catch {
+                // Without the file he still has a hood: the drawn one.
+                makeHood(T, B.Head, reveal, energy, mood.hood);
+            }
         }
         if (hooding === 'half') {
             // Purple ink belongs to the clothes. His face keeps the dark line the rest of the shoot has.

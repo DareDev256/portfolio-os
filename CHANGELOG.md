@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.106.0
+version: 4.107.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.107.0 — 2026-12-25 · A real hood
+
+- **James has a real hood.** It was a drawn oval. Now it is a hoodie hood made for him in Tripo: soft, a stitched rolled edge, a brow that leans forward, a collar that folds over his shoulders. His body, clothes, shoes and stance are the ones he had.
+- **Light on the cloth.** Every fold on his hoodie and trousers has a lit side and a dark side, and the picture on the wall lights his outline.
+- It holds in every pose and every move, in all the rooms he stands in. If the file cannot load, the drawn hood is still there.
+- The booking page, the 404 page and the picture that shows when the link is shared have the new hood too.
 
 ## 4.106.0 — 2026-12-25 · The S-Tier film plays on the front page
 
