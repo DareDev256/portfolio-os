@@ -1,10 +1,10 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, activityRows, relativeAge, reloadOnce } from './logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_LEAD, CREW_ROLES, EMAIL, ROGUE_LINES, rogueTour, proof, running } from './content.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_LEAD, CREW_ROLES, EMAIL, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT, STUDIO } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), rogueSwap = $('rogue-swap'), mute = $('gate-mute'), chime = systemChime();
@@ -50,7 +50,7 @@ function pillBounds() {
 }
 const panelMin = minimizable(panel, $('window-title'), {
     bounds: pillBounds,
-    collapse: () => { panel.hidden = true; },
+    collapse: () => { panel.hidden = true; fitRoom(); },
     expand: () => {
         setFree(false);
         focusWindow = true;
@@ -320,35 +320,139 @@ function home() {
 // The first screen says what he makes until somebody taps him: then the Home window says it better.
 const pitch = $('pitch');
 function drawPitch() {
+    drawStage();
     const show = tab === 'home' && !homeOpen && !free && !room && !computerMode && tourAt < 0
         && (says.hidden || !narrowView() || !says.classList.contains('is-high'));
     if (pitch.inert !== show) return;
     pitch.inert = !show;
     pitch.classList.toggle('is-away', !show);
+    fitRoom();
 }
 function openProject(id, event) {
     index = Math.max(0, WORK_PROJECTS.findIndex((project) => project.id === id));
     if (tab === 'work') selectProject(index, true);
     else go('work', { event, focus: true, piece: true });
 }
+
+// The front room. The pieces take turns on the wall until somebody picks one; from then on the wall waits for them.
+const rows5 = [...pitch.querySelectorAll('[data-project]')], onScreen = $('on-screen'), root = document.documentElement;
+const HOLD = 6, mouse = matchMedia('(hover: hover) and (pointer: fine)');
+let stageAt = 0, auto = !reduce, shownAt = null, accentOf = '';
+/** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. */
+function stagePiece(next, { from, picked = false } = {}) {
+    // A phone has four of the five rows, so the wall skips the one it does not list.
+    const step = next < stageAt ? -1 : 1;
+    for (let i = 0; i < ON_STAGE.length && !rows5[wrapIndex(next, ON_STAGE.length)].offsetParent; i++) next += step;
+    stageAt = wrapIndex(next, ON_STAGE.length);
+    if (picked) auto = false;
+    shownAt = null;
+    scene?.reel.show(ON_STAGE[stageAt], from);
+    for (const row of rows5) {
+        if (row.dataset.project === ON_STAGE[stageAt]) row.setAttribute('aria-current', 'true');
+        else row.removeAttribute('aria-current');
+    }
+    pitch.classList.toggle('is-auto', auto);
+    schedule();
+}
+function drawStage() {
+    const showing = scene?.reel.showing;
+    if (!showing) return;
+    if (accentOf !== showing) {
+        accentOf = showing;
+        root.style.setProperty('--light', ACCENT[showing]);
+    }
+    // Whose film it is changes with the cut.
+    const films = tab === 'home' || tab === 'work' ? WORK_PROJECTS.find(({ id }) => id === showing)?.films : null;
+    const name = films ? (films.filter(([at]) => scene.reel.second >= at).at(-1) ?? films[0])[1] : '';
+    if (onScreen.textContent !== name) onScreen.textContent = name;
+    if (tab !== 'home' || showing !== ON_STAGE[stageAt]) return;
+    if (shownAt === null) {
+        shownAt = time;
+        pitch.classList.remove('is-counting');
+        void pitch.offsetWidth;
+        pitch.classList.add('is-counting');
+        // The next one is in memory before its turn comes.
+        const ahead = ON_STAGE[wrapIndex(stageAt + 1, ON_STAGE.length)];
+        setTimeout(() => { if (tab === 'home') scene?.reel.fetch(ahead); }, 1800);
+    }
+    if (auto && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > HOLD) stagePiece(stageAt + 1);
+}
 pitch.addEventListener('click', (event) => {
     const target = event.target.closest('a');
     if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    if (target.dataset.project) openProject(target.dataset.project, event);
+    const { project } = target.dataset;
+    // The first tap puts it on the wall. A tap on the one that is up opens it.
+    if (project) {
+        const at = ON_STAGE.indexOf(project);
+        if (at === stageAt && !auto) openProject(project, event);
+        else stagePiece(at, { picked: true });
+    } else if (target.hash === '#work') openProject(ON_STAGE[stageAt], event);
     else go(tabId(target.hash), { event, focus: true });
 });
 
-// One of the pictures on the first screen is a film, so it moves: silent, small, and only once the room is up.
-function rollFilm() {
-    const still = pitch.querySelector('[data-loop]');
-    if (!still || reduce || lowEffects || navigator.connection?.saveData) return;
-    const film = element('video', { muted: '', loop: '', playsinline: '', 'aria-hidden': 'true', tabindex: '-1', width: '400', height: '250' });
-    film.muted = true;
-    film.addEventListener('playing', () => still.replaceWith(film), { once: true });
-    film.src = still.dataset.loop;
-    film.play().catch(() => {});
-    new MutationObserver(() => pitch.inert ? film.pause() : film.play().catch(() => {})).observe(pitch, { attributes: true, attributeFilter: ['inert'] });
+// One touch on the wall turns it to the next piece, from the panel that was touched.
+const KNOCK = [[0, 164.8, 'triangle', .040, .05], [.03, 329.6, 'sine', .022, .09], [.11, 493.9, 'sine', .016, .14]];
+function touchWall(event) {
+    const spot = scene?.reel.hit(event.clientX, event.clientY);
+    if (!spot || free) return false;
+    chime.play(event, KNOCK);
+    if (tab === 'work') { wallFrom = spot; selectProject(index + 1); }
+    else stagePiece(stageAt + 1, { from: spot, picked: true });
+    return true;
+}
+
+// Keys and a controller: left and right walk him, up and down change the wall.
+const held = new Set();
+let padWas = [], moveAt = 0;
+const loose = (target) => !target || target === document.body || target === canvas || target === panel;
+const stepping = () => Number(held.has('ArrowRight') || held.has('d')) - Number(held.has('ArrowLeft') || held.has('a'));
+function dance(event) {
+    const [id] = MOVES[moveAt++ % MOVES.length];
+    chime.play(event, KNOCK);
+    scene?.action(id, () => tab === 'home').catch(() => {});
+}
+addEventListener('keyup', (event) => {
+    if (held.delete(event.key.length === 1 ? event.key.toLowerCase() : event.key)) scene?.walk(stepping());
+});
+addEventListener('blur', () => { held.clear(); scene?.walk(0); });
+/** The keys of the front room. True when the key was for it. */
+function playKey(event) {
+    if (tab !== 'home' || homeOpen || !scene || pitch.inert) return false;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key, inBar = tabBar.contains(event.target);
+    if (!reduce && !inBar && ['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) {
+        held.add(key);
+        scene.walk(stepping());
+    } else if (['ArrowUp', 'ArrowDown', 'w', 's'].includes(key)) {
+        if (!event.repeat) stagePiece(stageAt + (['ArrowDown', 's'].includes(key) ? 1 : -1), { picked: true });
+        const row = rows5[rows5.findIndex((node) => node.dataset.project === ON_STAGE[stageAt])];
+        if (pitch.contains(document.activeElement)) row.focus({ preventScroll: true });
+    } else if (key === 'Enter' && loose(event.target)) openProject(ON_STAGE[stageAt], event);
+    else if (key === ' ' && loose(event.target) && !reduce) { if (!event.repeat) dance(event); }
+    else return false;
+    event.preventDefault();
+    return true;
+}
+function playPad() {
+    const pad = navigator.getGamepads?.().find((one) => one?.connected && one.mapping === 'standard');
+    if (!pad) return;
+    const now = pad.buttons.map(({ pressed }) => pressed), hit = (i) => now[i] && !padWas[i];
+    const tilt = Math.abs(pad.axes[0]) > .28 ? pad.axes[0] : Number(now[15]) - Number(now[14]);
+    if (!padWas.length) $('keys').replaceChildren(...[['Stick', 'walk'], ['D-pad', 'change the wall'], ['A', 'open'], ['Y', 'move']]
+        .map(([key, does]) => element('span', {}, element('kbd', {}, key), ` ${does}`)));
+    if (tab === 'home') {
+        if (!held.size) scene.walk(tilt);
+        if (hit(12)) stagePiece(stageAt - 1, { picked: true });
+        if (hit(13)) stagePiece(stageAt + 1, { picked: true });
+        if (hit(0)) openProject(ON_STAGE[stageAt]);
+        if (hit(3)) dance();
+    } else {
+        if (tab === 'work' && hit(14)) selectProject(index - 1);
+        if (tab === 'work' && hit(15)) selectProject(index + 1);
+        if (hit(1)) go('home');
+    }
+    for (const [i, by] of [[4, -1], [5, 1]]) if (hit(i)) go(TABS[wrapIndex(Math.max(0, TABS.findIndex(([id]) => id === tab)) + by, TABS.length)][0]);
+    padWas = now;
 }
 
 function startTickers(nodes) {
@@ -420,11 +524,6 @@ function projectCredits(project) {
     return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
         element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'), list)];
 }
-// The client sites are their own picture: four front pages, each one a link with its address under it.
-function siteGrid(project) {
-    return element('ul', { class: 'site-grid', 'aria-label': 'Client sites' }, ...project.sites.map(({ name, href, art }) =>
-        element('li', {}, element('a', { href }, element('img', { src: art, alt: name, width: 400, height: 250, decoding: 'async' }), element('span', {}, new URL(href).hostname)))));
-}
 const GLYPH = { play: 'M8 5.4v13.2L18.6 12z', pause: 'M7 5.4h3.7v13.2H7zm6.3 0H17v13.2h-3.7z' };
 function glyph(name) {
     const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
@@ -434,33 +533,7 @@ function glyph(name) {
     svg.append(path);
     return svg;
 }
-/** Whose film is on screen: it changes with the cut, and stays on the last one when the clip has ended. */
-function nameFilms(project, media) {
-    if (!project.films) return [];
-    const label = element('p', { class: 'now-showing' }, project.films.at(-1)[1]);
-    if (media.tagName === 'VIDEO') {
-        const say = () => { label.textContent = (project.films.filter(([at]) => media.currentTime >= at).at(-1) ?? project.films[0])[1]; };
-        media.addEventListener('timeupdate', say);
-        media.addEventListener('playing', say);
-    }
-    return [label];
-}
-function projectMedia(project) {
-    if (project.sites && !reelPlaying) return siteGrid(project);
-    const at = (narrowView() && innerHeight > 700 && project.tallAt) || project.at || '50% 50%';
-    const still = () => element('img', { src: project.art, alt: project.title, decoding: 'async', style: `object-position:${at}` });
-    const src = reelPlaying ? project.clip : reduce || lowEffects ? null : project.intro;
-    if (!src) return still();
-    // An intro plays once and holds its last frame. No poster on it: that would show the ending first.
-    const media = element('video', { playsinline: '', muted: '', style: `object-position:${at}`,
-        'aria-label': `${project.title} project clip`, ...(reelPlaying ? { poster: project.art } : {}) });
-    media.muted = true;
-    media.src = src;
-    const giveUp = () => { if (!reelPlaying) media.replaceWith(still()); };
-    media.addEventListener('error', giveUp);
-    media.play().catch(giveUp);
-    return media;
-}
+const studioLine = () => element('p', { class: 'studio-line' }, `${STUDIO.line} `, element('a', { href: STUDIO.href }, `${STUDIO.name} ↗`));
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
 /** Every piece with its picture and its name. A row under the window on a computer, the first thing in it on a phone. */
 function picks(kind) {
@@ -470,7 +543,16 @@ function picks(kind) {
         return element('li', {}, pick);
     }));
 }
-let overview = false, strip;
+let overview = false, strip, wallFrom = null;
+/** Tell the room where the picture goes. The page decides the place, and the wall is hung on it. */
+function hangWall() {
+    if (tab !== 'work' || !scene) return;
+    const slot = body.querySelector('.project-screen');
+    if (!slot || !windowTo) { scene.frame(null); return; }
+    let left = windowTo[0] - windowTo[2] / 2, top = windowTo[1] - windowTo[3] / 2;
+    for (let node = slot; node && node !== panel; node = node.offsetParent) { left += node.offsetLeft; top += node.offsetTop; }
+    scene.frame({ left, top: top - scroll.scrollTop, width: slot.offsetWidth, height: slot.offsetHeight });
+}
 const dropPager = () => { panel.querySelector('.project-nav')?.remove(); strip?.remove(); };
 function showAll() {
     overview = true;
@@ -483,18 +565,22 @@ function showAll() {
 function work() {
     if (overview && narrowView()) {
         dropPager();
-        body.replaceChildren(picks('is-grid'), actions(link('Everything else, on the Monitor ↗', '/monitor')));
+        body.replaceChildren(picks('is-grid'), actions(link('Everything else, on the Monitor ↗', '/monitor')), studioLine());
+        hangWall();
         schedule();
         return;
     }
     const project = WORK_PROJECTS[index];
     requestFigures();
     // The redraw is for reduced motion, where nothing else asks for a frame once the model is in.
-    scene?.feature(project.id, project.wall).then(schedule).catch((error) => console.warn('The wall beside the work did not load', error));
+    scene?.feature(project.id, project.beside).then(schedule).catch((error) => console.warn('What stands beside the work did not load', error));
+    scene?.reel.show(project.id, wallFrom);
+    wallFrom = null;
+    if (ON_STAGE.includes(project.id)) stageAt = ON_STAGE.indexOf(project.id);
+    scene?.reel.fetch(WORK_PROJECTS[wrapIndex(index + 1, WORK_PROJECTS.length)].id);
     window.clearTimeout(reelTimer);
     const details = projectCopy(project);
-    const media = projectMedia(project);
-    if (reelPlaying) reelTimer = window.setTimeout(() => selectProject(index + 1, false, true), 9500);
+    if (reelPlaying) reelTimer = window.setTimeout(() => selectProject(index + 1, false, true), 8000);
     const prev = button('←', () => selectProject(index - 1, true), { 'aria-label': 'Previous project' });
     const next = button('→', () => selectProject(index + 1, true), { 'aria-label': 'Next project' });
     const play = button(reelPlaying ? 'Pause' : 'Play', () => {
@@ -518,9 +604,9 @@ function work() {
     }
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
-            element('div', { class: 'project-screen' }, media, ...nameFilms(project, media)), details, ...projectCredits(project)),
+            element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project)), studioLine()),
     );
-    if (narrowView()) resizeWindow();
+    hangWall();
     schedule();
 }
 function selectProject(target, focus = false, preserveFocus = false) {
@@ -651,7 +737,7 @@ function showContact() {
     const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME}, or write to `, element('a', { href: `mailto:${EMAIL}` }, EMAIL), '.');
     contact.append(element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
         element('h3', { id: 'comm-title', class: 'sr-only' }, 'Talk to James'),
-        element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build.', element('span', { class: 'only-wide' }, ' Toronto time.')),
+        element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build. Toronto time.'),
         element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
         request,
         element('div', { class: 'comm-direct' },
@@ -947,19 +1033,25 @@ function hush() {
     clearInterval(sayTyping);
     if (says.hidden || windowClosing(says)) return;
     says.inert = true;
-    if (tourAt < 0) scene?.rogue.hold(null);
+    if (tourAt < 0) { scene?.rogue.hold(null); scene?.rogue.call(false); }
     closeWindow(says, () => { says.hidden = true; });
 }
 // Off the tour he only has one good place to talk from while James is standing: up by the hood.
-const PERCH = [.262, .25], PHONE_PERCH = [.2, .45];
+const PERCH = [.47, .24], PHONE_PERCH = [.2, .45];
+// With the first screen up there is an empty corner under its buttons, and from there he never covers the wall.
+function corner() {
+    const box = pitch.getBoundingClientRect(), foot = $('keys').offsetHeight ? $('keys').getBoundingClientRect().top : dockTop;
+    return foot - box.bottom > 146 ? [(box.left + 28) / innerWidth, (box.bottom + foot + 6) / 2 / innerHeight] : PERCH;
+}
 function chat(line, controls, hold, small = false) {
     const standing = ['home', 'contact', 'style', 'moves'].includes(tab);
     const narrow = narrowView();
     // While the first screen is up on a phone he speaks from the bottom edge: the sentence and the pictures stay in view.
     const under = narrow && tab === 'home' && !small && !pitch.classList.contains('is-away');
-    const spot = standing && !small && !under && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : PERCH) : null;
+    const spot = standing && !small && !under && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : tab === 'home' && !pitch.classList.contains('is-away') ? corner() : PERCH) : null;
+    scene.rogue.call(true);
     if (spot) scene.rogue.hold(spot);
-    say(line, controls, { spot, hold, small, high: tab === 'home' && !small && !under });
+    say(line, controls, { spot, side: 'right', hold, small, high: tab === 'home' && !small && !under });
 }
 // Where he hovers when something on the page has his attention: beside it, never on top of it.
 function visit(node, options) {
@@ -985,7 +1077,7 @@ function visit(node, options) {
     scene?.rogue.visit(Math.min(innerWidth - away, Math.max(away, x)), y, options);
     schedule();
 }
-const greetable = () => !(tab !== 'home' || tourAt >= 0 || homeOpen || free || settings.open || !says.hidden || !scene?.rogue.marker());
+const greetable = () => !!scene && tab === 'home' && tourAt < 0 && !homeOpen && !free && !settings.open && says.hidden && !held.size;
 function offerTour() {
     if (!greetable()) return;
     // On a phone the words on the first screen matter more than his: one short line over the two buttons.
@@ -1049,9 +1141,9 @@ function inSight(node) {
 }
 function showStop() {
     const { phone, ...stop } = TOUR[tourAt];
-    const { line, spot: place, side, point, high } = narrowView() ? { ...stop, ...phone } : stop;
+    const { line, spot: place, side, point } = narrowView() ? { ...stop, ...phone } : stop;
     scene?.rogue.hold(place);
-    say(line, tourControls(), { spot: place, side, high, label: `Rogue · ${tourAt + 1} of ${TOUR.length}` });
+    say(line, tourControls(), { spot: place, side, label: `Rogue · ${tourAt + 1} of ${TOUR.length}` });
     pointing.forEach(clearTimeout);
     const nodes = point ? [...document.querySelectorAll(point)].filter(inSight) : [];
     // One thing gets a close look. A row of things gets flown along, one after another.
@@ -1068,7 +1160,10 @@ function tour(stop) {
         else index = project;
     }
     scene?.cinema(true);
+    scene?.rogue.call(true);
     armTour(3400 + TOUR[tourAt].line.length * 48);
+    // He shows the room, so the Home window is out of the way while he is in it.
+    if (id === 'home' && homeOpen) { homeOpen = false; if (tab === 'home') showPanel(); }
     if (id === tab) { drawTour(); showStop(); }
     else go(id, { touring: true });
     saysActions.querySelector('.is-next')?.focus({ preventScroll: true });
@@ -1100,7 +1195,7 @@ const FITTED = ['contact', 'crew', 'build', 'style', 'moves', 'on-set'];
 const sizes = new ResizeObserver((changes) => {
     markMore();
     // The window and what it holds often change in the same frame, so every change is looked at, not the first.
-    if (windowTo && FITTED.includes(tab) && changes.some(({ target }) => target !== scroll)) { resizeWindow(); schedule(); }
+    if (windowTo && (FITTED.includes(tab) || (tab === 'home' && narrowView())) && changes.some(({ target }) => target !== scroll)) { resizeWindow(); schedule(); }
 });
 for (const node of [scroll, body, contact]) sizes.observe(node);
 
@@ -1136,7 +1231,7 @@ function go(id, options = {}) {
 
 function activateTab(id, { historyMode = 'push', touring = false, force = false, event, focus = false, piece = false } = {}) {
     focusWindow = focus;
-    // A phone shows all nine first. Asked for one piece, or on the tour, it goes straight to it.
+    // A phone shows every piece first. Asked for one piece, or on the tour, it goes straight to it.
     if (id === 'work' && (id !== tab || force)) overview = !piece && !touring;
     if (id === 'home' && event) openHome(event);
     showCharacterMenu(false);
@@ -1145,7 +1240,6 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     if (!force && revision && id === tab) {
         if (id === 'passion') enterRoof();
         if (free) setFree(false);
-        if (id === 'home' && event) scene?.replayWalk();
         showPanel();
         drawTour();
         schedule();
@@ -1169,7 +1263,9 @@ function activateTab(id, { historyMode = 'push', touring = false, force = false,
     }
     if (previous === 'passion' && id !== 'passion') leaveRoof();
     setFree(false);
+    held.clear();
     scene?.select(id);
+    if (id === 'home') stagePiece(stageAt);
     if (historyMode === 'push' && tabId(location.hash) !== id) history.pushState(null, '', `#${id}`);
     if (id === 'passion') enterRoof();
     render();
@@ -1253,6 +1349,8 @@ addEventListener('keydown', (event) => {
             return;
         }
     }
+    // Two letters into the word, A and S are letters and not his feet.
+    if (!room && !free && secretProgress < 2 && !menu.contains(event.target) && playKey(event)) return;
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     const direction = event.key === 'ArrowRight' ? 1 : -1;
@@ -1279,10 +1377,12 @@ for (const surface of [canvas, panel]) {
     }, { passive: true });
     surface.addEventListener('touchend', (e) => {
         if (!touch) return;
-        const dir = swipeDirection(e.changedTouches[0].clientX - touch[0], e.changedTouches[0].clientY - touch[1]);
+        const dir = swipeDirection(e.changedTouches[0].clientX - touch[0], e.changedTouches[0].clientY - touch[1]), from = touch;
         touch = null;
         if (!dir) return;
         if (tab === 'work') selectProject(index + dir);
+        // A swipe on the wall turns the wall. Anywhere else in the room it goes to the next tab.
+        else if (surface === canvas && scene?.reel.hit(...from)) stagePiece(stageAt + dir, { from: scene.reel.hit(...from), picked: true });
         else if (surface === canvas) go(TABS[wrapIndex(Math.max(0, TABS.findIndex(([id]) => id === tab)) + dir, TABS.length)][0]);
     }, { passive: true });
     surface.addEventListener('touchcancel', () => { touch = null; });
@@ -1298,7 +1398,7 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 canvas.addEventListener('pointermove', (event) => {
     if (!free) {
-        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY) || scene?.hitShrine(event.clientX, event.clientY)));
+        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY) || scene?.hitShrine(event.clientX, event.clientY) || scene?.reel.hit(event.clientX, event.clientY)));
         return;
     }
     if (!drag) {
@@ -1326,23 +1426,33 @@ canvas.addEventListener('click', (event) => {
     else {
         showCharacterMenu(false);
         if (scene?.greet(event.clientX, event.clientY) || scene?.hitStageProp(event.clientX, event.clientY)) return;
+        if (panel.hidden || tab === 'work') {
+            if (touchWall(event)) return;
+            if (scene?.walkTo(event.clientX, event.clientY)) return;
+            if (tab === 'work') return;
+        }
         if (!homeDetail.hidden && !detailMin.minimized) detailMin.hide();
         else if (!panel.hidden && !panelMin.minimized) panelMin.hide();
     }
 });
 
+/** How far a notch or larger type pushes the name and the role line down on a phone. */
+const headerRoom = () => Math.max(0, document.querySelector('.cf-role').getBoundingClientRect().bottom - 87);
+
 function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
-    const headerBottom = narrow ? $('cf').getBoundingClientRect().bottom : 0;
+    const notch = narrow ? headerRoom() : 0;
     dockTop = tabBar.getBoundingClientRect().top;
-    windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136), WORK_PROJECTS[index].id === 'g-wiki');
+    windowTo = windowPose(tab, innerWidth, innerHeight, notch);
     // These are exactly as tall as what they hold: nothing is cut at the lower edge, and none stands half empty.
-    if (FITTED.includes(tab) && !panel.hidden) {
-        const top = windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);
+    const under = narrow && UNDER_HIM.includes(tab) && homeDetail.hidden, foot = dockTop - 12;
+    if (narrow && tab === 'home' && !under) windowTo[1] = 148 + notch + windowTo[3] / 2;
+    if ((FITTED.includes(tab) || under) && !panel.hidden) {
+        const top = under ? 148 + notch : windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);
         const tall = held ? held.offsetTop + held.offsetHeight + parseFloat(getComputedStyle(scroll).paddingBottom) + 4 : 0;
         if (tall) {
-            windowTo[3] = Math.min(tall, tabBar.getBoundingClientRect().top - 14 - top);
-            windowTo[1] = top + windowTo[3] / 2;
+            windowTo[3] = Math.min(tall, dockTop - 14 - top);
+            windowTo[1] = under ? foot - windowTo[3] / 2 : top + windowTo[3] / 2;
         }
     }
     if (narrow && tab === 'home' && !homeDetail.hidden) {
@@ -1350,10 +1460,20 @@ function resizeWindow(fitDetail = false) {
         windowTo[3] = Math.min(originalHeight, 204);
         windowTo[1] -= (originalHeight - windowTo[3]) / 2;
     }
-    if (!windowFrom || (fitDetail && narrow && tab === 'home')) {
+    // Work is laid out once, at its full size: the wall is hung on it.
+    if (!windowFrom || tab === 'work' || (fitDetail && narrow && tab === 'home')) {
         windowFrom = windowTo.map((value) => ({ value, velocity: 0 }));
     }
+    hangWall();
     positionHomeDetail();
+    fitRoom();
+}
+/** A phone: the room is as large as the space from under his name to above the words, or above the open window. */
+function fitRoom() {
+    if (!scene || !windowTo || !narrowView()) return;
+    const open = UNDER_HIM.includes(tab) && homeDetail.hidden && !panel.hidden && !panelMin.minimized;
+    const words = open ? windowTo[1] - windowTo[3] / 2 : tab === 'home' && !homeOpen ? pitch.offsetTop : innerHeight * .63;
+    scene.stand(94 + headerRoom(), words - (innerHeight < 720 ? 10 : 36));
 }
 let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {
@@ -1414,14 +1534,24 @@ function frame(ms) {
             node.style.left = `${marker.x.toFixed(1)}px`;
             node.style.top = `${marker.y.toFixed(1)}px`;
         };
+        if (scene.leaving) openProject(ON_STAGE[stageAt]);
+        if (!computerMode && !room && !settings.open) playPad();
+        // The picture in the page gives way once the same one is on the wall, or if it never comes.
+        if (!root.classList.contains('room-up') && (scene.reel.lit || tab !== 'home' || time > 3)) root.classList.add('room-up');
         // Under his shoes, like a name plate, and never on the tab bar.
         const anchor = !free && scene.jamesMarker(-.02);
         if (anchor) anchor.y = Math.min(anchor.y, dockTop - 42);
         hint.hidden = !anchor;
-        hint.textContent = homeOpen || tab !== 'home' ? 'James' : 'Tap him';
+        const name = homeOpen || tab !== 'home' ? 'James' : mouse.matches ? 'Click him' : 'Tap him';
+        if (hint.textContent !== name) hint.textContent = name;
         if (!anchor && !menu.hidden) showCharacterMenu(false);
         place(hint, anchor);
-        if (!menu.hidden) place(menu, scene.jamesMarker(.97));
+        if (!menu.hidden) {
+            const over = scene.jamesMarker(.97), room = menu.offsetWidth / 2 + 36;
+            // Its buttons sit on the ring's edge, and on a phone he stands close to the left one.
+            if (over) over.x = Math.min(innerWidth - room, Math.max(room, over.x));
+            place(menu, over);
+        }
         const throne = free && scene.throneMarker();
         throneEntry.hidden = !throne;
         place(throneEntry, throne);
@@ -1452,7 +1582,7 @@ function frame(ms) {
 function resize() {
     resizeWindow();
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
-    scene?.resize(innerWidth, innerHeight, narrow ? Math.max(0, $('cf').getBoundingClientRect().bottom - 136) : 0);
+    scene?.resize(innerWidth, innerHeight, narrow ? headerRoom() : 0);
     for (const window of [panelMin, detailMin, settingsMin]) window.position();
     if (tourAt >= 0) showStop();
     else hush();
@@ -1486,10 +1616,11 @@ async function start() {
     }
     try {
         const { createScene } = await import('./scene.js');
-        scene = createScene(canvas, reduce, !reduce && tab === 'home');
+        scene = createScene(canvas, reduce, !reduce && tab === 'home', schedule);
         if (!scene) { location.replace('/monitor'); return; }
         scene.setTheme(theme);
         resize();
+        if (tab !== 'work') scene.reel.show(ON_STAGE[stageAt]);
         go(tab, { historyMode: 'none', force: true, touring: tourAt >= 0 });
         assetError = !(await scene.load);
     } catch (error) {
@@ -1499,7 +1630,6 @@ async function start() {
     ready = true;
     if (tab === 'home') home();
     schedule();
-    rollFilm();
     let met = null;
     try { met = localStorage.getItem('gate-rogue'); } catch { /* Offer it again next time. */ }
     // Once the walk-in has landed and everyone is standing. The tour offer is for a first visit only.

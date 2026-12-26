@@ -145,21 +145,22 @@ export function makeRise(T, root, height, reveal = { value: 1 }, energy = { valu
 }
 
 // Sewn profile from the raised collar to the opening, with a recessed black lining.
-function hoodCloth(T, energy) {
+function hoodCloth(T, energy, tint = { value: new T.Vector3(.48, .21, .84) }) {
     const material = new T.MeshToonMaterial({ vertexColors: true, side: T.DoubleSide });
     material.onBeforeCompile = (shader) => {
         shader.uniforms.gateHoodRim = energy;
-        shader.fragmentShader = 'uniform float gateHoodRim;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
+        shader.uniforms.gateTint = tint;
+        shader.fragmentShader = 'uniform float gateHoodRim; uniform vec3 gateTint;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
             float edge = smoothstep(.39, 1., 1. - abs(dot(normalize(vNormal), normalize(vViewPosition))));
             float cloth = smoothstep(.001, .012, vColor.b);
-            gl_FragColor.rgb += edge * cloth * vec3(.48,.21,.84) * (.85 + gateHoodRim * .72);
+            gl_FragColor.rgb += edge * cloth * gateTint * (.85 + gateHoodRim * .72);
         `);
     };
     material.customProgramCacheKey = () => 'gate-hood';
     return material;
 }
 
-export function makeHood(T, head, reveal, energy) {
+export function makeHood(T, head, reveal, energy, tint) {
     const group = new T.Group();
     const center = head.getWorldPosition(new T.Vector3());
     group.position.set(center.x, center.y + .143, center.z + .005);
@@ -195,7 +196,7 @@ export function makeHood(T, head, reveal, energy) {
     geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
-    const material = hoodCloth(T, energy);
+    const material = hoodCloth(T, energy, tint);
     dissolve(material, reveal, energy);
     group.add(new T.Mesh(geometry, material));
     head.attach(group);

@@ -69,17 +69,24 @@ export function frameBudget() {
     };
 }
 
-/** Where the Work window starts on a phone. The picture comes first: what stands above the window gets what is left,
- * and nothing at all on a short phone. Only Rogue keeps his full height (`guest`). */
-const workTop = (h, guest) => (guest ? Math.min(h * .56 - 142, 330) : h < 795 ? 150 : Math.min(h * .56 - 205, 268));
-export function windowPose(tab, w, h, safeTop = 0, guest = false) {
+/** The Work tab is the whole room between the buttons on top and the tab bar: words on the left, the wall on the right. */
+/** On a phone these windows stand at the bottom, with James above them. */
+export const UNDER_HIM = ['home', 'contact', 'style', 'moves'];
+const workPose = (w, h, phone, safeTop) => {
+    const top = phone ? 92 + safeTop : Math.min(84, h * .1), bottom = phone ? 74 : h < 500 ? 62 : 92;
+    return [w / 2, (top + h - bottom) / 2, phone ? w : w - 64, h - top - bottom, 0, 0];
+};
+export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
-    const large = ['work', 'computer'].includes(tab);
-    const x = (large && !phone ? (tab === 'computer' ? .62 : .612) : large || phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'contact' ? .765 : ['style', 'moves'].includes(tab) ? .745 : tab === 'home' ? .71 : .695) * w;
+    if (tab === 'work') return workPose(w, h, phone, safeTop);
+    const large = tab === 'computer';
+    const x = (large && !phone ? .62 : phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'contact' ? .765 : ['style', 'moves'].includes(tab) ? .745 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
-        const top = (tab === 'work' ? workTop(h, guest) : tab === 'computer' ? h * .244 : 148) + safeTop;
         const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .40 : tab === 'photo' ? .262 : large ? .43 : .33;
-        const height = Math.max(40, Math.min(h - top - (tab === 'work' ? 97 : 115), tab === 'work' ? 500 : Math.max(tab === 'photo' ? 214 : 165, h * fraction)));
+        const highest = (tab === 'computer' ? h * .244 : 148) + safeTop;
+        const height = Math.max(40, Math.min(h - highest - 115, Math.max(tab === 'photo' ? 214 : 165, h * fraction)));
+        // Where he is the picture, the window stands under him and never on his face.
+        const top = UNDER_HIM.includes(tab) ? h - 74 - height : highest;
         return [x, top + height / 2, w - 30, height, 0, 0];
     }
     const homeHeight = Math.min(510, h * .64);
@@ -87,18 +94,15 @@ export function windowPose(tab, w, h, safeTop = 0, guest = false) {
         : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
             : tab === 'contact' ? Math.min(470, w * .36)
                 : Math.min(390, w * (tab === 'build' ? .235 : .278));
-    // Work is as tall as its picture, the words beside it and the row of all nine under them.
-    const height = tab === 'home' ? homeHeight : tab === 'work' ? Math.max(homeHeight + 18, Math.min(width * .40 + 254, h * .655)) : large ? Math.max(homeHeight + 18, h * .49)
+    const height = tab === 'home' ? homeHeight : large ? Math.max(homeHeight + 18, h * .49)
         : tab === 'photo' ? 280 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
-    const y = h * (tab === 'work' ? .47 : large ? .458 : tab === 'photo' ? .43 : .467);
+    const y = h * (large ? .458 : tab === 'photo' ? .43 : .467);
     // A phone held sideways: stay between the buttons on top and the tab bar.
     if (h < 500) {
         const fits = Math.min(height, h - 128);
         return [x, Math.max(y, 62 + fits / 2), width, fits, 0, 0];
     }
-    // Contact and Crew are for reading, so they lean less than the rest.
-    const reads = tab === 'contact' || tab === 'crew';
-    return [x, y, width, height, large ? 0 : reads ? -5 : -9, large || tab === 'home' ? 0 : reads ? -1 : -2];
+    return [x, y, width, height, 0, 0];
 }
 
 // Where the monitor sits once you are using it. It opens wide, but the room and the crew stay in view.

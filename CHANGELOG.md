@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.102.0
+version: 4.103.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,19 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.103.0 — 2026-12-25 · Lit by the work
+
+- **The wall.** A wall of screens stands behind James on the front page and plays his work: Music videos, Nin Online, Many Roads, Bodies In Boxes, Final Cut Pro AI. Its light lands on him, the dog, pi.exe and the floor, frame by frame, from the clip itself.
+- **You can play it.** Left and right walk James and the dog follows. Up and down change the wall, Enter opens the piece, Space is a dance move. Walk him off the right side and you are in the Work room. A game controller works too, and the page says which keys do what.
+- **Touch the wall** and it turns over panel by panel from where you touched it. On a phone, swipe it.
+- **"I direct agents."** is the line on the front page again.
+- **Work is a room.** The words on the left, the wall on the right, every piece in a row under it. Music videos have the gold plaque in front of them, Nin Online has Rogue, the three newest products have their model.
+- **Eight pieces.** Videos and games come first. Client sites and the studio film are at S-Tier Solutions, with one line that points there.
+- **A credit put right.** On Masicka's "Everything Mi Want" James was behind the camera and somebody else directed. The front page said he directed it.
+- **Phone.** Contact, Style, Moves and Home stand under James instead of on his face, and the room fits the space above the words on any phone.
+- **One look.** White lines, black ground, no purple glow. The colour comes from the work on the wall.
+- **Faster to draw.** 13 draw calls instead of 27, at 60 frames a second on a small Mac.
 
 ## 4.102.0 — 2026-12-25 · The work gets the space
 

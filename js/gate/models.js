@@ -13,6 +13,8 @@ export function makeModels(T) {
     ramp.unpackAlignment = 1;
     ramp.needsUpdate = true;
     const outlines = new Map();
+    // The light in the room: which colour falls on everybody's edges, and from how many sides. The wall sets it.
+    const mood = { tint: { value: v(.69, .17, 1) }, hood: { value: v(.48, .21, .84) }, both: { value: 0 } };
     let gray = false;
     function setTheme(useGray) {
         gray = useGray;
@@ -52,11 +54,13 @@ export function makeModels(T) {
         source.dispose();
         mesh.material.onBeforeCompile = (shader) => {
             shader.uniforms.gateRim = energy;
-            shader.fragmentShader = 'uniform float gateRim;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
+            shader.uniforms.gateTint = mood.tint;
+            shader.uniforms.gateBoth = mood.both;
+            shader.fragmentShader = 'uniform float gateRim, gateBoth; uniform vec3 gateTint;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
                 float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
-                float side = .32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x);
-                gl_FragColor.rgb += rim * side * vec3(.69, .17, 1.) * (${rim.toFixed(3)} + gateRim * .57);
+                float side = mix(.32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x), 1., gateBoth);
+                gl_FragColor.rgb += rim * side * gateTint * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
         mesh.material.customProgramCacheKey = () => `gate-rim-${rim}`;
@@ -111,7 +115,7 @@ export function makeModels(T) {
         function play(name) {
             const next = actions.get(name);
             if (!next) return;
-            next.reset().setLoop(name === 'idle' ? T.LoopRepeat : T.LoopOnce, Infinity);
+            next.reset().setLoop(name === 'idle' || name === 'walk' ? T.LoopRepeat : T.LoopOnce, Infinity);
             next.clampWhenFinished = true;
             if (active && active !== next) next.crossFadeFrom(active, .24, false);
             next.play();
@@ -139,6 +143,16 @@ export function makeModels(T) {
         bounds.translate(v(0, -bounds.min.y, 0)).expandByScalar(.018);
         return {
             group, bounds,
+            /** At his heels: how many times its own pace, or nought to stand. */
+            trot(pace) {
+                const walking = active === actions.get('walk');
+                if (pace && !walking) {
+                    hold = idleFor = 0;
+                    queue = [];
+                    play('walk');
+                } else if (!pace && walking) play('idle');
+                if (pace) active.timeScale = Math.min(3, Math.max(.6, pace));
+            },
             greet() {
                 hold = 0;
                 idleFor = 0;
@@ -184,7 +198,7 @@ export function makeModels(T) {
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
         const reveal = { value: 1, floor: { value: -100 } }, energy = { value: 0 };
-        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .80 : hooding ? .64 : .58, energy, ...(hooding ? { line: '#7a35d6', width: .006 } : {}) });
+        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .80 : hooding ? .64 : .58, energy, ...(hooding === 'half' ? { line: '#7a35d6', width: .006 } : hooding ? { line: '#0d0912', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
             for (const [bone, q, p] of rest) {
@@ -235,7 +249,7 @@ export function makeModels(T) {
             figure.hands(false);
             dissolve(skin.material, reveal, energy);
             dissolve(ink, reveal, energy);
-            makeHood(T, B.Head, reveal, energy);
+            makeHood(T, B.Head, reveal, energy, mood.hood);
         }
         if (hooding === 'half') {
             // Purple ink belongs to the clothes. His face keeps the dark line the rest of the shoot has.
@@ -359,5 +373,5 @@ export function makeModels(T) {
             return null;
         }
     }
-    return { james, prop, dog, optional, style, setTheme };
+    return { james, prop, dog, optional, style, setTheme, mood };
 }

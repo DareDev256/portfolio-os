@@ -1,9 +1,8 @@
 import { GATES, DASH, fig, asOfLabel } from '../studio/slates.js';
 import { SHIPS } from '../studio/ships.js';
+import { CLIPS } from './wall.js';
 
 const wall = '/assets/studio/wall/';
-const gateArt = ['fcp', 'nin-logo', 'bib'];
-const reel = '/assets/system/reel/';
 const cuts = '/assets/gate/work/';
 /** A hand-counted figure (figures.json "manual"), a dash when it is missing. */
 const counted = (data, key) => data?.manual?.[key]?.value ?? DASH;
@@ -34,7 +33,7 @@ export const running = (data) => data ? [
  * wiki for Keldo, Leno and the boomerang, James and the artist for the rest. The pictures are the ones the
  * public wiki already shows. */
 export const NIN = {
-    title: 'Creative, Nin Online', type: 'Hitspark', intro: `${wall}nin-logo.mp4`, at: '50% 42%',
+    title: 'Creative, Nin Online', type: 'Hitspark',
     role: 'Creative direction and films for the ninja MMORPG.',
     commissioned: [
         ['Reyha, the boss of the Wooden Boomerang', 'Luu', { art: `${cuts}nin-reyha.webp` }],
@@ -51,33 +50,23 @@ export const NIN = {
 };
 
 const FILMS = {
-    id: 'films', title: 'Music videos', type: 'Director', art: `${cuts}films.webp`, intro: `${cuts}films-work.mp4`, wall: { plaque: true },
-    // Whose film is on screen, and from which second. The names are the ones on the Monitor's reel.
-    films: [[0, 'Masicka · Everything Mi Want'], [2.15, 'Casper TNG · Dope Boy'], [3.2, 'Street Bud · No Cap']],
+    id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
+    // Whose film is on the wall, and from which second.
+    films: [[0, 'Shortiie Raw, Fire'], [2.87, 'Casper TNG, Dope Boy'], [4.03, 'Street Bud, No Cap'], [5.2, 'Masicka, Everything Mi Want']],
     link: { href: '/monitor#reel', text: 'Watch the reel' },
+    // On the Masicka film he was behind the camera and somebody else directed, so it is never counted as his direction.
     detail: (data) => [
-        'I directed them, over ten years: Masicka, Casper TNG, King Louie, Street Bud.',
+        'I made them, over ten years: Casper TNG, King Louie, Street Bud, Shortiie Raw. For Masicka I was behind the camera.',
         `${counted(data, 'musicVideos')} made. ${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube.`,
     ],
 };
 const MANY_ROADS = {
-    id: 'manyroads', title: 'Many Roads', type: 'My game', art: `${reel}site-manyroads.jpg`, wall: { poster: `${cuts}poster-manyroads.webp` },
+    id: 'manyroads', title: 'Many Roads', type: 'My game',
     link: { href: 'https://playmanyroads.com', text: 'Play free' },
     detail: () => ['A Battle Network style roguelite in real Toronto. Fight as a duo on a grid where every attack is announced before it lands.', 'Free alpha, in your browser.'],
 };
-const CLIENT_SITES = {
-    id: 'sites', title: 'Client sites', type: 'My studio, S-Tier Solutions', art: `${reel}site-kmoney.jpg`, wall: { poster: `${cuts}poster-sites.webp` },
-    link: { href: '/monitor#sites', text: 'See them all' },
-    // The number is the sites that answered when the figures were read, never the length of the list.
-    detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} sites live, built end to end: design, build, domain, deploy, mail.`,
-        'Each picture opens the site.'],
-    /** Four front pages in place of one picture, large enough to read and as different as the clients are. The Monitor has
-     * them all. Names and addresses match /data/client-sites.json. */
-    sites: [
-        ['KMoney', 'https://officialkmoney.com', 'kmoney'], ['NirvanaDeshaun Custom Builds', 'https://nirvanadeshaunbuilds.com', 'nirvana'],
-        ['Dancehall Princess Canada', 'https://dancehallprincess.ca', 'dancehall'], ['Edson Legal', 'https://edsonlegal.com', 'edson'],
-    ].map(([name, href, file]) => ({ name, href, art: `${cuts}site-${file}.webp` })),
-};
+/** Client sites and the studio's own film are on the studio's site. This one is about James. */
+export const STUDIO = { name: 'S-Tier Solutions', href: 'https://stiersolutions.ca', line: 'Websites and software for businesses are at my studio.' };
 
 // What each cleared gate is, in one line, before its numbers.
 const GATE_WHAT = {
@@ -86,12 +75,12 @@ const GATE_WHAT = {
 };
 // What the words over the title say after "Cleared gate", what the button opens, and what hangs beside it.
 const GATE_CARD = {
-    'g-fcp': { intro: `${cuts}g-fcp-work.mp4`, title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', art: `${cuts}g-fcp.webp`, at: '50% 40%', open: 'See the code', wall: { poster: `${cuts}poster-g-fcp.webp` } },
+    'g-fcp': { title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', open: 'See the code' },
     'g-wiki': { short: 'Nin Online', label: 'Game studio · Hitspark' },
-    'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it', wall: { poster: `${cuts}poster-g-bib.webp` } },
+    'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it' },
 };
-const cleared = GATES.map((gate, i) => ({
-    ...gate, type: 'Cleared gate', art: `${wall}${gateArt[i]}.webp`, at: '0 60%', ...GATE_CARD[gate.id],
+const cleared = GATES.map((gate) => ({
+    ...gate, type: 'Cleared gate', ...GATE_CARD[gate.id],
     link: { href: gate.link, text: GATE_CARD[gate.id]?.open ?? 'See it live' },
     detail: (data) => [
         ...(GATE_WHAT[gate.id] ? [GATE_WHAT[gate.id]] : []),
@@ -106,21 +95,16 @@ const SHIP_WHAT = {
     paystub: 'A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.',
 };
 
-// A tall phone shows a wide slice of the picture: this is where the slice sits so it cuts between two lines.
-const SHIP_TALL = { paystub: '50% 65%' };
-
 export const PROJECTS = [
-    // The plaque on this wall is for one of these, so the films open the room.
+    // The films open the room, then the games, then the tools.
     FILMS,
-    fcp,
     // The role leads. The bot's live count stays, under it.
     { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
-    bib,
     MANY_ROADS,
-    CLIENT_SITES,
-    // A real picture of each product. The files beside the 3D figures are their skins, not pictures.
+    bib,
+    fcp,
     ...SHIPS.map((ship) => ({
-        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', art: `${cuts}${ship.id}.webp`, at: '50% 0', tallAt: SHIP_TALL[ship.id], wall: { figure: ship.id },
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
     {
@@ -130,15 +114,14 @@ export const PROJECTS = [
     },
 ];
 
-const WORK_CLIPS = {
-    'g-fcp': '/assets/studio/wall/fcp.mp4',
-    'g-wiki': '/assets/studio/feeds/site-ninonline-v2.mp4',
-    films: `${cuts}films-work.mp4`,
-    manyroads: '/assets/studio/feeds/site-manyroads.mp4',
-    sites: '/assets/studio/feeds/site-kmoney.mp4',
-};
+/** Everything on the Work tab. The first five take turns on the wall in the front room. */
 export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
-    .map((project) => ({ ...project, clip: WORK_CLIPS[project.id], thumb: `${cuts}${project.id}-s.webp` }));
+    .map((project) => ({ ...project, thumb: `${cuts}wall-${CLIPS[project.id].file}-t.webp` }));
+export const ON_STAGE = ['films', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp'];
+/** The colour each piece gives the page: the line under the open row, the tab you are on. */
+export const ACCENT = {
+    films: '#ff7a45', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+};
 
 export const STYLE = [
     ['j4', 'Black Cat 4s'],
@@ -208,12 +191,13 @@ export const ROGUE_LINES = {
 };
 // Each stop: the tab, the line, where he holds (fractions of the screen), which side his bubble
 // sits on, and what he flies over to point at.
+const called = (project, other) => project?.short ?? project?.title ?? other;
 export const rogueTour = (projects) => [
-    { tab: 'home', line: 'James builds it, I try to break it. Stay close.', spot: [.262, .25], side: 'left', phone: { spot: [.2, .45], high: true } },
-    { tab: 'home', line: 'Five doors down here. Tap one, or use your arrow keys.', spot: [.262, .25], side: 'left', point: '#tabs [role=tab]',
-        phone: { spot: [.2, .45], high: true, line: 'Five doors down here. Tap one, or swipe.' } },
-    { tab: 'work', project: 0, line: `This is the work. First up, ${projects[0]?.title ?? 'his projects'}.`, spot: [.055, .745], side: 'right', point: '#window-title', phone: { spot: [.17, .24] } },
-    { tab: 'work', project: 1, line: `Then ${projects[1]?.title ?? 'the next one'}. Keep flipping, there’s more.`, spot: [.055, .745], side: 'right', point: '.project-nav', phone: { spot: [.17, .24] } },
+    { tab: 'home', line: 'James builds it, I try to break it. Stay close.', spot: [.47, .24], side: 'right', phone: { spot: [.2, .45] } },
+    { tab: 'home', line: 'Five doors down here. Or walk him off the right-hand side.', spot: [.47, .24], side: 'right', point: '#tabs [role=tab]',
+        phone: { spot: [.2, .45], line: 'Five doors down here. Tap one, or swipe.' } },
+    { tab: 'work', project: 0, line: `This is the work. First up, ${called(projects[0], 'his projects')}.`, spot: [.36, .62], side: 'right', point: '.project h3', phone: { spot: [.17, .24] } },
+    { tab: 'work', project: 1, line: `Then ${called(projects[1], 'the next one')}. Keep flipping, there’s more.`, spot: [.36, .62], side: 'right', point: '.project-nav', phone: { spot: [.17, .24] } },
     { tab: 'crew', line: 'The crew. pi.exe and me up front. The shadowbots keep to the back.', spot: [.408, .38], side: 'above', point: '.stage-cards button', phone: { spot: [.70, .61], point: '.crew-cards button' } },
     { tab: 'build', line: 'pi.exe is getting a new body. Mind the sparks.', spot: [.40, .21], side: 'right', phone: { spot: [.80, .57] } },
     { tab: 'on-set', line: 'The throne. Free look gets you here on your own.', spot: [.055, .745], side: 'right', point: '#gate-look', phone: { spot: [.16, .57] } },

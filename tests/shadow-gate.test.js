@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
-import { CREW_CAST, CREW_ROLES, INSPIRATION, PROJECTS, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
+import { ACCENT, CREW_CAST, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
+import { CLIPS, lightAt, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,15 +35,10 @@ describe('Shadow Gate navigation', () => {
 
     it('leads with the films, keeps every cleared gate and recent ship, and links each one', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'films', 'g-fcp', 'g-wiki', 'g-bib', 'manyroads', 'sites', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'films', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'onelesson', 'paystub', 'stagecheck', 'gold',
         ]);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
-        for (const { link, art } of PROJECTS) {
-            expect(link.href).toMatch(/^(https:\/\/|\/)/);
-            expect(existsSync(`public${art}`), art).toBe(true);
-            // The files in ships/ are wrapped round 3D boxes. Shown flat they read as a broken picture.
-            expect(art).not.toContain('/ships/');
-        }
+        for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
 
     it('says the same work in plain text for readers that do not run the room', () => {
@@ -67,32 +63,59 @@ describe('Shadow Gate navigation', () => {
         expect(existsSync(`public${INSPIRATION.art}`)).toBe(true);
     });
 
-    it('has a picture for every piece, and hangs only files that exist', () => {
-        for (const { id, thumb, wall } of WORK_PROJECTS) {
+    it('has a film, a still, a thumbnail and its light for every piece on the wall', () => {
+        expect(Object.keys(CLIPS).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
+        for (const { id, thumb, beside } of WORK_PROJECTS) {
+            for (const end of ['.mp4', '-s.mp4', '.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
             expect(existsSync(`public${thumb}`), thumb).toBe(true);
-            if (wall?.poster) expect(existsSync(`public${wall.poster}`), wall.poster).toBe(true);
-            if (wall?.figure) expect(existsSync(`public/assets/studio/ships/${wall.figure}.gltf`), wall.figure).toBe(true);
-            // Nin brings Rogue; every other piece says what belongs beside it.
-            expect(!!wall, id).toBe(id !== 'g-wiki');
+            expect(ACCENT[id], id).toMatch(/^#[0-9a-f]{6}$/);
+            // The room is lit by the clip itself, so a clip nobody measured would leave him in the dark.
+            expect(Math.max(...[0, 1, 2, 3].map((second) => lightAt(id, second)[3])), id).toBeGreaterThan(.02);
+            if (beside?.figure) expect(existsSync(`public/assets/studio/ships/${beside.figure}.gltf`), beside.figure).toBe(true);
         }
-        const page = readFileSync('gate/index.html', 'utf8');
-        const first = [...page.matchAll(/data-project="([^"]+)"><i class="shot"><img src="([^"]+)"/g)];
-        expect(first.map(([, id]) => id)).toEqual(['films', 'g-fcp', 'g-wiki', 'manyroads']);
-        for (const [, id, src] of first) expect(src).toBe(WORK_PROJECTS.find((project) => project.id === id).thumb);
-        expect(existsSync(`public${page.match(/data-loop="([^"]+)"/)[1]}`)).toBe(true);
     });
 
-    it('links the four client pictures to real client sites, and counts the ones that answered', () => {
-        const list = JSON.parse(readFileSync('data/client-sites.json', 'utf8'));
-        const known = (Array.isArray(list) ? list : list.sites).map(({ url }) => url);
-        const { sites, detail } = WORK_PROJECTS.find(({ id }) => id === 'sites');
-        expect(sites).toHaveLength(4);
-        for (const { href, art } of sites) {
-            expect(known).toContain(href);
-            expect(existsSync(`public${art}`), art).toBe(true);
+    it('lists the same pieces on the first screen as the wall plays, and opens on the first of them', () => {
+        const page = readFileSync('gate/index.html', 'utf8');
+        const rows = [...page.matchAll(/data-project="([^"]+)"[^>]*><b>([^<]+)<\/b>/g)];
+        expect(rows.map(([, id]) => id)).toEqual(ON_STAGE);
+        for (const [, id, name] of rows) {
+            const { short, title } = WORK_PROJECTS.find((project) => project.id === id);
+            expect(name).toBe(short ?? title);
         }
-        expect(detail({ figures: { clientSites: 16, clientSitesUp: 15 } })[0]).toMatch(/^15 sites live/);
+        expect(page.match(/<picture id="first"[^>]*><img src="([^"]+)"/)[1]).toBe(`/assets/gate/work/wall-${CLIPS[ON_STAGE[0]].file}.webp`);
+    });
+
+    it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
+        const { films, detail } = WORK_PROJECTS[0];
+        expect(films[0][0]).toBe(0);
+        expect(films.map(([from]) => from)).toEqual(films.map(([from]) => from).sort((a, b) => a - b));
+        const words = detail(null)[0];
+        for (const [, credit] of films) expect(words, credit).toContain(credit.split(',')[0]);
+        expect(words).toMatch(/For Masicka I was behind the camera/);
+    });
+
+    it('leaves client work to the studio’s own site, with one way there', () => {
+        expect(new URL(STUDIO.href).hostname).toBe('stiersolutions.ca');
+        expect(STUDIO.name).toBe('S-Tier Solutions');
+        const plain = readFileSync('gate/index.html', 'utf8').split('<noscript>')[1].split('</noscript>')[0];
+        expect(plain).toContain(STUDIO.href);
+        for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/nirvana|edson|dimes|kenora/i);
         expect(INSPIRATION.line).toBe('One mind, many bodies.');
+    });
+
+    it('finds the panel a click lands on, and lets a miss go by', () => {
+        const place = { x: 0, y: -1, z: -2, w: 5, h: 2.6, r: 7.5, foot: .1 };
+        const from = { x: 0, y: 0, z: 5 }, at = (x, y) => {
+            const length = Math.hypot(x, y, 7);
+            return wallHit(from, { x: x / length, y: y / length, z: -7 / length }, place);
+        };
+        const middle = at(0, .2);
+        expect(middle[0]).toBeCloseTo(.5, 2);
+        expect(middle[1]).toBeGreaterThan(.3);
+        expect(at(1, .2)[0]).toBeGreaterThan(middle[0]);
+        expect(at(0, 6)).toBe(null);
+        expect(at(9, .2)).toBe(null);
     });
 
     it('lists the Crew by role and matches each card to a stage character', () => {
@@ -111,21 +134,25 @@ describe('Shadow Gate window', () => {
     it('gives Work and Computer large screens and clears the phone HUD', () => {
         const home = windowPose('home', 1584, 990);
         const work = windowPose('work', 1584, 990);
-        // With Rogue standing on a phone the Work window steps down for him, and it still ends above the buttons.
-        const [, y, , height] = windowPose('work', 390, 844), [, down, , shorter] = windowPose('work', 390, 844, 0, true);
-        expect(down - shorter / 2).toBeGreaterThan(y - height / 2);
-        for (const [middle, tall] of [[y, height], [down, shorter]]) expect(middle + tall / 2).toBeLessThanOrEqual(844 - 90);
-        expect(work[0]).toBeGreaterThan(792);
+        // Work is the whole room: the words, the wall and the row of pieces, between the buttons and the tab bar.
+        expect(work[2]).toBeGreaterThan(1500);
+        const [, middle, wide, tall] = windowPose('work', 390, 844);
+        expect(wide).toBe(390);
+        expect(middle - tall / 2).toBeGreaterThanOrEqual(87);
+        expect(middle + tall / 2).toBeLessThanOrEqual(844 - 72);
         expect(windowPose('computer', 1584, 990)[0]).toBeGreaterThan(792);
         expect(work[2]).toBeGreaterThan(home[2]);
         expect(work[3]).toBeGreaterThan(home[3]);
-        for (const [tab] of [...TABS, ...SETTINGS_SCENES]) {
+        for (const [tab] of [...TABS, ...SETTINGS_SCENES].filter(([id]) => id !== 'work')) {
             const [x, y, w, h, turn] = windowPose(tab, 390, 844);
             expect(x).toBe(195);
             expect(turn).toBe(0);
             expect(x - w / 2).toBeGreaterThanOrEqual(10);
             expect(y - h / 2).toBeGreaterThan(112);
-            expect(y + h / 2).toBeLessThan(750);
+            // The tab bar starts at 782.
+            expect(y + h / 2).toBeLessThanOrEqual(772);
+            // Where James is the picture his face stays clear: he stands in the upper half, the window under him.
+            if (UNDER_HIM.includes(tab)) expect(y - h / 2, tab).toBeGreaterThan(380);
         }
     });
 
@@ -196,7 +223,7 @@ describe('Rogue', () => {
             }
         }
         expect(stops.at(-1).tab).toBe('contact');
-        expect(stops.filter(({ project }) => project !== undefined).every(({ project, line }) => line.includes(WORK_PROJECTS[project].title))).toBe(true);
+        expect(stops.filter(({ project }) => project !== undefined).every(({ project, line }) => line.includes(WORK_PROJECTS[project].short ?? WORK_PROJECTS[project].title))).toBe(true);
         expect(new Set(ROGUE_LINES.pokes).size).toBe(ROGUE_LINES.pokes.length);
     });
 

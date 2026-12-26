@@ -30,9 +30,8 @@
     <meta name="twitter:description" content="Software engineer and video director in Toronto. See the work, or book a call." />
     <meta name="twitter:image" content="https://www.jamesdare.com/thumbnails/og-gate.jpg" />
 
-    <!-- Structured Data: the Monitor's Person record, with the name as the site
-         says it ("James": public copy carries no surname while the name change
-         is pending). tests/studio.test.js keeps the rest identical to the Monitor's. -->
+    <!-- Structured Data: the Monitor's Person record, with the name as this site says it.
+         tests/studio.test.js keeps the rest identical to the Monitor's. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -62,33 +61,38 @@
     <script src="/warp-arrive.js"></script>
 </head>
 <body data-tab="home">
+    <!-- The wall before the room is up: the same picture in the same place, so the first second is never black. -->
+    <picture id="first" aria-hidden="true"><img src="/assets/gate/work/wall-films.webp" width="960" height="540" alt="" fetchpriority="high"></picture>
     <canvas id="gl" aria-hidden="true"></canvas>
-    <div class="cf-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <p class="uc"><span>System // </span>under construction</p>
+    <p class="uc">Under construction</p>
     <p class="sr-only">James is a software engineer in Toronto building production AI, open to roles. <a href="/monitor">All projects</a>, <a href="/os">James OS</a>, <a href="/cv">Résumé</a>, <a href="/book">Book a call</a>.</p>
     <header id="cf">
-        <h1 class="cf-tag">Character file<b>James</b></h1>
-        <p class="cf-role"><span>Software engineer,</span> <span>video director.</span> <span>Toronto</span></p>
+        <h1 class="cf-tag"><b>James</b></h1>
+        <p class="cf-role">Software engineer and video director<span>, Toronto</span></p>
         <div class="cf-tools">
-            <button id="gate-theme" type="button" aria-pressed="false"><span aria-hidden="true">◐</span> Theme</button>
+            <button id="gate-theme" class="only-wide" type="button" aria-pressed="false">Theme</button>
             <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet">Settings</button>
-            <button id="gate-look" type="button" aria-pressed="false" aria-keyshortcuts="F">Free look</button>
-            <button id="gate-mute" type="button" aria-pressed="false" aria-label="Mute system chime">Sound on</button>
+            <button id="gate-look" class="only-wide" type="button" aria-pressed="false" aria-keyshortcuts="F">Free look</button>
+            <button id="gate-mute" class="only-wide" type="button" aria-pressed="false" aria-label="Mute system chime">Sound on</button>
         </div>
     </header>
     <main aria-label="Shadow Gate">
         <!-- What he makes and the way in, painted before the room loads. It gives way to the Home window.
-             The figures come from /data/figures.json: nothing is typed here. -->
+             The rows change the wall. The figures come from /data/figures.json: nothing is typed here. -->
         <section id="pitch" aria-label="What James makes">
-            <p class="pitch-line">I build AI tools and games, and I direct music videos.</p>
-            <ul class="pitch-proof">
-                <li><a href="#work" data-project="films"><i class="shot"><img src="/assets/gate/work/films-s.webp" width="400" height="250" alt="" fetchpriority="high" data-loop="/assets/gate/work/films-loop.mp4"></i><b>Music videos</b><span data-proof="films">Director</span></a></li>
-                <li><a href="#work" data-project="g-fcp"><i class="shot"><img src="/assets/gate/work/g-fcp-s.webp" width="400" height="250" alt=""></i><b>Final Cut Pro AI</b><span data-proof="g-fcp">Open source</span></a></li>
-                <li><a href="#work" data-project="g-wiki"><i class="shot"><img src="/assets/gate/work/g-wiki-s.webp" width="400" height="250" alt=""></i><b>Nin Online</b><span>Creative direction</span></a></li>
-                <li><a href="#work" data-project="manyroads"><i class="shot"><img src="/assets/gate/work/manyroads-s.webp" width="400" height="250" alt=""></i><b>Many Roads</b><span>My game, free to play</span></a></li>
+            <p class="pitch-line">I direct agents.</p>
+            <p class="pitch-more">I build AI tools and games with them, and I direct music videos.</p>
+            <ul class="pitch-list">
+                <li><a href="#work" data-project="films" aria-current="true"><b>Music videos</b><span data-proof="films">Director</span></a></li>
+                <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative direction</span></a></li>
+                <li><a href="#work" data-project="manyroads"><b>Many Roads</b><span>My game, free to play</span></a></li>
+                <li><a href="#work" data-project="g-bib"><b>Bodies In Boxes</b><span>A song you can play</span></a></li>
+                <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">Open source</span></a></li>
             </ul>
             <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a></p>
         </section>
+        <p id="on-screen" aria-hidden="true"></p>
+        <p id="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> walk</span><span><kbd>↑</kbd><kbd>↓</kbd> change the wall</span><span><kbd>Enter</kbd> open</span><span><kbd>Space</kbd> move</span></p>
         <section class="gate-window system-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">
                 <header class="window-title">
@@ -152,16 +156,16 @@
             <p>James is a software engineer and video director in Toronto. He builds production AI, and he has directed music videos for over ten years. This page is a 3D room, so it needs JavaScript. The work is here in plain text.</p>
             <h2>Work</h2>
             <ul>
-                <li><a href="/monitor#reel">Music videos</a>: directed for Masicka, Casper TNG, King Louie and Street Bud.</li>
-                <li><a href="https://github.com/DareDev256/fcp-mcp-server">AI editing for Final Cut Pro</a>: fcp-mcp-server, the open source tool that lets an AI edit in Final Cut Pro.</li>
+                <li><a href="/monitor#reel">Music videos</a>: made for Casper TNG, King Louie, Street Bud and Shortiie Raw, and filmed for Masicka.</li>
                 <li><a href="/fandom-flow">Creative, Nin Online</a>: creative direction and films for the ninja MMORPG, with Hitspark. He also runs its wiki.</li>
-                <li><a href="https://savv4x.com/play?ref=portfolio">Bodies In Boxes</a>: a game for a Savv4x song. The video plays on top and the song is the level.</li>
                 <li><a href="https://playmanyroads.com">Many Roads</a>: a Battle Network style roguelite in real Toronto, in free alpha.</li>
-                <li><a href="/monitor#sites">Client sites</a>: designed, built and launched end to end for artists and businesses.</li>
+                <li><a href="https://savv4x.com/play?ref=portfolio">Bodies In Boxes</a>: a game for a Savv4x song. The video plays on top and the song is the level.</li>
+                <li><a href="https://github.com/DareDev256/fcp-mcp-server">AI editing for Final Cut Pro</a>: fcp-mcp-server, the open source tool that lets an AI edit in Final Cut Pro.</li>
                 <li><a href="https://onelesson.jamesdare.com">One Lesson</a>: teach one home robot a skill and the whole fleet gets it. The robots are simulated.</li>
                 <li><a href="https://ontariopaystubchecker.ca">Ontario Paystub Checker</a>: a free check of a paystub against Ontario’s Employment Standards Act.</li>
                 <li><a href="https://stagecheck.app">StageCheck</a>: GO or NO-GO before you walk on stage, with free guides for demo day.</li>
             </ul>
+            <p>Websites and software for businesses are at his studio, <a href="https://stiersolutions.ca">S-Tier Solutions</a>.</p>
             <h2>Contact</h2>
             <p><a href="/book">Book a 15-minute call</a>, <a href="https://wa.me/@JamesOD6">message on WhatsApp</a>, or write to <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a>. <a href="/cv">Résumé</a>. <a href="/monitor">Every project with its numbers</a>.</p>
         </div>
