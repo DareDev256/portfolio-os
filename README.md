@@ -150,7 +150,7 @@ These figures were measured, and each can be measured again from a clean clone:
 
 | Figure (measured 2026-12-26, 4.115.0) | Measure it |
 |---|---|
-| 1096 tests in 73 files | `npm test` |
+| 1099 tests in 74 files | `npm test` |
 | 169 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
 | 58 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 

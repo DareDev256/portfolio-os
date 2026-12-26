@@ -9,12 +9,14 @@
 # Deploys from a clean temporary worktree of HEAD, never the shared working tree
 # (it routinely holds other sessions' unfinished edits). Refuses off main.
 # DRY_RUN=1 builds and stops before the deploy. SITE_URL overrides the probe host.
+# The proof compares the live files with the ones this build made. Most of those are the committed bytes; the wiki's counts
+# go into data/figures.json while the site is built (tools/wiki-count.mjs), so that one is not.
 # Exit: 0 live matches HEAD · 1 refused or build/deploy failed · 3 deployed but the live site still differs.
 set -uo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SITE="${SITE_URL:-https://www.jamesdare.com}"
-# committed generated files that are served byte for byte (public/<path> -> /<path>)
+# generated files that are served byte for byte (dist/<path> -> /<path>)
 PROBES=(data/figures.json data/activity.json data/availability.json data/client-sites.json fandom-flow/app.js)
 say() { echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] deploy-committed: $*"; }
 
@@ -43,11 +45,12 @@ fi
 (cd "$TMP/wt" && bash scripts/cf-deploy.sh) >"$TMP/deploy.log" 2>&1 || { tail -20 "$TMP/deploy.log"; say "FAIL: deploy of $SHA"; exit 1; }
 grep -E 'Current Version ID' "$TMP/deploy.log" | head -1
 
-# Proof: the live bytes equal the committed bytes.
+# Proof: the live bytes equal the bytes built from HEAD.
+for p in "${PROBES[@]}"; do [ -s "$TMP/wt/dist/$p" ] || { say "FAIL: the build of $SHA has no $p"; exit 1; }; done
 for attempt in $(seq 1 12); do
     stale=()
     for p in "${PROBES[@]}"; do
-        want=$(git -C "$REPO" show "$SHA:public/$p" 2>/dev/null | shasum | cut -d' ' -f1)
+        want=$(shasum <"$TMP/wt/dist/$p" | cut -d' ' -f1)
         got=$(curl -fsS -m 20 -H 'Cache-Control: no-cache' "$SITE/$p?v=$SHA$attempt" 2>/dev/null | shasum | cut -d' ' -f1)
         [ "$want" = "$got" ] || stale+=("$p")
     done

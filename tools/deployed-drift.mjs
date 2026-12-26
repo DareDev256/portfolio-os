@@ -18,6 +18,7 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
+import { countsOn } from './wiki-count.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE = 'https://www.jamesdare.com/data/figures.json';
@@ -26,6 +27,8 @@ const asJson = process.argv.includes('--json');
 let local;
 try {
     local = JSON.parse(readFileSync(resolve(ROOT, 'public/data/figures.json'), 'utf8'));
+    // A build takes the wiki's counts from the wiki page, so that is what the live file should say.
+    Object.assign(local.figures ?? {}, countsOn(readFileSync(resolve(ROOT, 'public/fandom-flow/index.html'), 'utf8')));
 } catch (err) {
     console.error(`✗ local figures.json unreadable: ${err.message}`);
     process.exit(1);
