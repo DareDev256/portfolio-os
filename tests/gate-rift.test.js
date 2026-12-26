@@ -161,5 +161,6 @@ describe('what else he does with it', () => {
     it('stands first on Moves, before the dances', () => {
         expect(MOVES.slice(0, 3).map(([id]) => id)).toEqual(['palm', 'cut', 'hood']);
         expect(MOVES.length).toBe(6);
+        expect(read('js/gate/index.js')).toMatch(/if \(tab === 'moves'\) body\.replaceChildren\(reduce \? message\(/);
     });
 });

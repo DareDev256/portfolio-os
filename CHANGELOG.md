@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.123.0
+version: 4.124.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.124.0 — 2026-12-26 · James opens a way into Passion's world
+
+- **In Free look a crack of light stands in the room.** Click it: James walks over with one hand in his pocket, gets his fingers in and throws it open. Behind it is Passion's rooftop, and the camera goes through. Escape brings you back at any moment. Whoever just stands on the front page sees the crack flicker for half a second now and then.
+- **Three new things he does with his hand,** on Moves and now and then by himself: he opens a small rift over his palm and shuts it in his fist, he cuts the air beside him, and he tugs his hood. Called away in the middle of it, he lets the hand sink.
+- **RATED R Squats, his Snapchat filter, is the twelfth piece** on Work and in James OS. Its film draws how it counts: only full depth does.
+- The first tap on Work finds its pictures already there, also right after loading.
 
 ## 4.123.0 — 2026-12-26 · The stage is lit from the floor, and the numbers are counted again
 

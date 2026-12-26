@@ -1082,7 +1082,8 @@ function render() {
         actions(button('Enter', enterComputer, { id: 'computer-enter', ...disabled }), button('Play his games', () => playHere('arcade'), disabled)));
     }
     if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => scene?.action(id, valid), 'j4'));
-    if (tab === 'moves') body.replaceChildren(choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
+    // No button that does nothing: he stands still for whoever asked their device for less motion.
+    if (tab === 'moves') body.replaceChildren(reduce ? message('Your device asks for less motion, so he stands still.') : choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
     if (tab === 'contact') showContact();
     if (tab === 'photo') body.replaceChildren(element('p', { class: 'photo-lead' }, 'A photo shoot. Pick an angle and save it.'), prepared
         ? choiceButtons([...PHOTO_SHOTS, ['save', 'Save photo']], async (id) => {
