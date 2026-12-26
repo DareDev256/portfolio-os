@@ -166,6 +166,14 @@ export function makeTear(T, reel) {
                 });
             }
         },
+        /** A small one that stands in his open hand, or the one he cuts beside him. */
+        stand({ at, tall, wide, lean = .06, life, size: k, time, chips = 6 }) {
+            add(AIR, life, time, { at, tall: tall * k, wide: wide * k, lean });
+            for (let i = 0; i < chips; i++) add(PIECE, .40 + .30 * Math.random(), time + .03, {
+                at: [at[0], at[1] + tall * k * Math.random() * .7, at[2] + .02 * k], go: [(Math.random() - .5) * 1.5 * k, (.3 + 1.1 * Math.random()) * k, (.1 + .5 * Math.random()) * k],
+                wide: (.010 + .022 * Math.random()) * k, spin: 5 + 9 * Math.random(), k,
+            });
+        },
         /** A door in the air gives: pieces fly out of it, most of them away from the hand that pulled. */
         shatter({ x, y, z, size: k, time }) {
             for (let i = 0; i < 24; i++) {

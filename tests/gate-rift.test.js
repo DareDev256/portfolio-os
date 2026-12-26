@@ -1,7 +1,8 @@
 /* The wall on the front page changes because he opens it: his hand in js/gate/gestures.js, the rift in js/gate/wall.js. */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACTS, CUT, HOME, KINDS, PULL, WIND, cut, lasts, reach } from '../js/gate/gestures.js';
+import { ACTS, CUT, HOME, KINDS, OWN, PULL, WIND, cut, lasts, own, reach } from '../js/gate/gestures.js';
+import { MOVES } from '../js/gate/content.js';
 import { GLIMPSE, PICTURE, RIP, TURN, makeReel } from '../js/gate/wall.js';
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -71,7 +72,7 @@ describe('the wall', () => {
         expect(wall).toMatch(/due = time \+ \(plain \? 0 : this\.hand\?\.lead\(!!touch\) \?\? 0\)/);
         // The same piece, the first one, or a visitor who asked for less motion: it is simply there.
         expect(wall).toMatch(/const plain = coming && \(!up \|\| up\.id === coming\.id \|\| reduce\);/);
-        expect(scene).toMatch(/const handFree = \(\) => .*pose === 'stand'.*!free && !reduce && !walkPending && !move && !hero\.speed;/);
+        expect(scene).toMatch(/const handFree = \(\) => .*pose === 'stand'.*!free && !reduce && !walkPending && !move && !doing && !hero\.speed;/);
         expect(scene).toMatch(/return touched \? 0 : wind \+ CUT \* \.35;/);
     });
     it('is opened where his fingers are', () => {
@@ -84,7 +85,7 @@ describe('the wall', () => {
     });
     it('throws nothing about on a slow machine', () => {
         expect(scene).toMatch(/place\.mesh\.visible && !budget\.low\) tear\.burst\(/);
-        expect(scene).toMatch(/trail\?\.update\(hand && !atDoor && !budget\.low \? /);
+        expect(scene).toMatch(/trail\?\.update\(!hand \|\| atDoor \|\| budget\.low \? null : /);
     });
 });
 
@@ -124,5 +125,41 @@ describe('the film the page opens with', () => {
         for (let time = 5; time < 5 + TURN + .2; time += .05) reel.update(time, .05);
         expect(reel.showing).toBe('stier');
         expect(video).toMatchObject({ paused: false, currentTime: 0 });
+    });
+});
+
+describe('what else he does with it', () => {
+    const SHOULDER = [.162, 1.189, -.05];
+    it.each(Object.keys(OWN))('comes out of the pocket and goes back into it, without a jump, never longer than his arm (%s)', (name) => {
+        const { ends } = OWN[name], step = 1 / 60;
+        for (const t of [0, ends]) {
+            expect(far(own(name, t).at, reach(0).at)).toBeLessThan(1e-6);
+            expect(own(name, t)).toMatchObject({ out: false });
+            expect(own(name, t).strength).toBeLessThan(1e-6);
+        }
+        for (let t = step; t <= ends; t += step) {
+            const before = own(name, t - step), now = own(name, t);
+            expect(far(before.at, now.at), `${t}`).toBeLessThan(.045);
+            expect(Math.abs(before.nod - now.nod), `${t}`).toBeLessThan(.06);
+            expect(far(now.at, SHOULDER), `${t}`).toBeLessThan(.465);
+        }
+    });
+
+    it('opens the air over an open hand, and closes the fist when it is over', () => {
+        const { spark, ends } = OWN.palm;
+        expect(own('palm', spark - .12).curl).toBeGreaterThan(1.1);
+        expect(own('palm', spark + .20).curl).toBeLessThan(.3);
+        expect(own('palm', spark + 1.36).curl).toBeGreaterThan(1.1);
+        expect(ends).toBeGreaterThan(spark + 1.5);
+    });
+
+    it('pulls the hood down with his head, not only with his hand', () => {
+        expect(own('hood', 1.2).nod).toBeGreaterThan(.24);
+        expect(own('hood', 1.2).at[1]).toBeLessThan(own('hood', .82).at[1]);
+    });
+
+    it('stands first on Moves, before the dances', () => {
+        expect(MOVES.slice(0, 3).map(([id]) => id)).toEqual(['palm', 'cut', 'hood']);
+        expect(MOVES.length).toBe(6);
     });
 });

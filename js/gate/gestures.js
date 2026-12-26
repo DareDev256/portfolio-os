@@ -62,6 +62,51 @@ export function reach(t, kind = 'up', wind = WIND.slow) {
     };
 }
 
+/* What else he does with that hand, when somebody asks him on Moves and now and then by himself. An act is a row of holds: the
+ * second he is there, how he gets there, and what is different from the hold before. `spark` is when the air opens over it. */
+const REST = { ...POCKET, turn: 0, roll: 0, nod: 0, look: 0, dip: 0, lift: 0 };
+const line = (u) => u;
+export const OWN = {
+    // Two fingers on the edge of his hood, and he pulls it down over the dark in it.
+    hood: { ends: 2.55, holds: [
+        [.32, smooth, { at: [.265, 1.060, .345], elbow: [.92, -.30, -.10], palm: [-.05, .80, .55], thumb: [-.75, .10, .40], curl: .34, look: .06 }],
+        [.68, smooth, { at: [.135, 1.555, .215], elbow: [.88, .16, .42], palm: [-.22, .26, -.94], thumb: [.94, -.24, -.16], curl: .30, fan: .10, lift: .16, nod: .04 }],
+        [.84, smooth, { curl: .98, fan: 0 }],
+        [1.04, snap, { at: [.128, 1.490, .235], nod: .30, look: -.05, dip: .016, roll: .02 }],
+        [1.52, line, { at: [.128, 1.482, .238], nod: .27 }],
+        [1.78, smooth, { at: [.225, 1.400, .335], palm: [-.10, .70, .45], thumb: [-.40, .30, .60], curl: .30, nod: .14, dip: 0, roll: 0 }],
+        [2.55, smooth, REST],
+    ] },
+    // He holds out an open hand, closes it, and when it opens again there is a rift standing in it. Then he shuts it like a lighter.
+    palm: { ends: 3.40, spark: 1.24, holds: [
+        [.36, smooth, { at: [.235, 1.000, .350], elbow: [.86, -.50, -.20], palm: [.12, .35, .93], thumb: [.55, .60, -.20], curl: .30 }],
+        [.76, smooth, { at: [.330, 1.150, .360], elbow: [.52, -.84, -.16], palm: [.36, .10, .93], thumb: [.92, .16, -.36], curl: .34, fan: .22, look: .34, nod: .10, turn: .10 }],
+        [1.04, snap, { at: [.325, 1.125, .355], curl: 1.24, fan: 0, nod: .13 }],
+        [1.16, line, { curl: 1.28 }],
+        [1.32, snap, { at: [.338, 1.170, .372], curl: .14, fan: .40, nod: .03 }],
+        [2.42, line, { at: [.342, 1.182, .372], curl: .20, nod: .01 }],
+        [2.56, snap, { at: [.334, 1.150, .365], curl: 1.26, fan: 0, nod: .09 }],
+        [2.74, line, {}],
+        [3.40, smooth, REST],
+    ] },
+};
+const blend = (a, b, u) => Object.fromEntries(Object.keys(a).map((key) => [key, mix(a[key], b[key], u)]));
+function holdAt({ holds }, t) {
+    let from = REST, start = 0;
+    for (const [till, ease, change] of holds) {
+        const to = { ...from, ...change };
+        if (t < till) return blend(from, to, ease(span(t, start, till)));
+        from = to;
+        start = till;
+    }
+    return from;
+}
+/** An act of his own at `t` seconds. Looked at a little before and after, so he goes through a hold instead of stopping in it. */
+export function own(name, t) {
+    const act = OWN[name], { ends } = act, soft = Math.max(0, Math.min(.045, t, ends - t)), a = holdAt(act, Math.max(0, t - soft)), b = holdAt(act, t), c = holdAt(act, t + soft);
+    return { ...blend(blend(a, c, .5), b, .4), strength: smooth(span(t, 0, .16)) * (1 - smooth(span(t, ends - .16, ends))), out: t > .12 && t < ends - .13 };
+}
+
 /** The light behind the hand: a blade that is widest where the hand is and runs out where it came from. Made once per kind,
  *  drawn for a third of a second. `man` is his figure, so it turns and walks with him. */
 export function makeTrail(T, man) {

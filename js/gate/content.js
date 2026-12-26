@@ -220,7 +220,9 @@ export const STYLE = [
     ['stand', 'On his feet'], ['seated', 'In the chair'],
     ['lean', 'Lean in'], ['crouch', 'Crouch'],
 ];
+// His own first (js/gate/gestures.js), then the dances.
 export const MOVES = [
+    ['palm', 'Open a rift'], ['cut', 'Cut the air'], ['hood', 'Hood down'],
     ['bodyroll', 'Body roll'], ['armpump', 'Arm pump'], ['hipreach', 'Reach'],
 ];
 

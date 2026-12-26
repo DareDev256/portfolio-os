@@ -10,7 +10,7 @@ import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
 import { makeBots, makePart } from './bots.js';
 import { makeKnight } from './knight.js';
-import { ACTS, CUT, KINDS, WIND, lasts, makeTrail, reach } from './gestures.js';
+import { ACTS, CUT, KINDS, OWN, WIND, lasts, makeTrail, own, reach } from './gestures.js';
 import { HALF, RIPPED, hand as gripping, makeDoor, ready, story } from './rift-door.js';
 
 const TRAVEL = 10;
@@ -170,7 +170,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
      * from where his fingers are. Where he has no hand free, or is not in the room, it opens by itself. */
     const act = { kind: KINDS[0], wind: 0, from: -Infinity, cut: Infinity, count: 0, hold: 0, asked: false, was: null, last: null }, fingers = new T.Vector3();
     let trail = null, torn = 1;
-    const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !hero.speed;
+    const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !doing && !hero.speed;
     reel.hand = {
         lead(touched) {
             act.asked = handFree() && (tab === 'home' || tab === 'contact') && jamesSlot.visible && cast.visible && wall.mesh.visible;
@@ -189,6 +189,26 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             return { from: wall.hit(ray.ray) ?? undefined, slant: slant + (Math.random() - .5) * .08 };
         },
     };
+    /* His own acts: he is asked for one on Moves, and on Home he does one when he has stood still for a while. */
+    let doing = null, bored = 21;
+    function ownAct(time, dt) {
+        if (!doing && tab === 'home' && handFree() && !(time - act.from < lasts(act.wind)) && !budget.low) {
+            bored -= dt;
+            if (bored < 0) { bored = 34 + 16 * Math.random(); doing = { name: act.count % 2 ? 'palm' : 'hood', from: time, sparked: false }; }
+        }
+        if (!doing) return null;
+        const t = time - doing.from, cutting = doing.name === 'cut', ends = cutting ? lasts(WIND.slow) : OWN[doing.name].ends;
+        if (t >= ends || hero.speed || free || pose !== 'stand' || move) { doing = null; return null; }
+        const now = cutting ? reach(t, 'up', WIND.slow) : own(doing.name, t);
+        // The air opens where his hand is.
+        if (!doing.sparked && t >= (cutting ? WIND.slow + CUT * .6 : OWN[doing.name].spark ?? Infinity)) {
+            doing.sparked = hero.heard = true;
+            const k = jamesSlot.scale.x, { x, y, z } = current.man.localToWorld(fingers.set(...(cutting ? ACTS.up.over : now.at)));
+            if (cutting) tear.stand({ at: [x, y - .62 * k, z - .10 * k], tall: 1.55, wide: .62, lean: -.42, life: 1.25, size: k, time, chips: 12 });
+            else tear.stand({ at: [x + .02 * k, y + .055 * k, z + .05 * k], tall: .52, wide: .26, life: 1.32, size: k, time });
+        }
+        return now;
+    }
     /** What his left hand is doing at this moment, or null for nothing. */
     function handAct(time, dt) {
         const t = time - act.from;
@@ -912,6 +932,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 jamesSlot.add(styleChair);
             }
             setPose(id);
+        } else if (id === 'cut' || OWN[id]) {
+            // In the middle of a dance he finishes his step first.
+            if (!reduce && current?.reach) { move = null; setPose('stand'); doing = { name: id, from: lastT, sparked: false }; }
         } else if (!reduce) {
             const clips = await once('moves', async () => {
                 const response = await fetch('/assets/studio/james-moves.json');
@@ -1344,9 +1367,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
                 const isStriding = walkPending && walkingAt !== null, strolling = moving > .02 && !walkPending;
                 if (move && time - move.t >= move.end) move = null;
-                const atDoor = doorHand(time, dt, .065 + turned), hand = atDoor ?? handAct(time, dt);
+                const atDoor = doorHand(time, dt, .065 + turned), mine = atDoor ? null : ownAct(time, dt), hand = atDoor ?? mine ?? handAct(time, dt);
                 current.hands?.(move ? 'both' : hand?.out ? 'Left' : null);
-                trail?.update(hand && !atDoor && !budget.low ? time - act.from : null, act.kind, act.wind, act.count * 3.7);
+                trail?.update(!hand || atDoor || budget.low ? null : mine ? doing?.name === 'cut' ? time - doing.from : null : time - act.from, mine ? 'up' : act.kind, mine ? WIND.slow : act.wind, act.count * 3.7);
                 if (isStriding || move || strolling || hand) {
                     // Both solvers use the original rig frame, before responsive cast placement.
                     current.man.removeFromParent();
