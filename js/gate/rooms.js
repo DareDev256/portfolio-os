@@ -60,7 +60,7 @@ export function nookFor({ nook, ledge, height }, foot) {
     return room >= 92 ? { x: nook.left + nook.width * .5, foot: ground, tall: room / .82 } : null;
 }
 
-/** What stands in front of the wall at Work: the gold plaque for the films, Rogue for Nin, a small figure for a product.
+/** What stands in front of the wall at Work: the gold plaque for the films, the ninja for Nin, a small figure for a product.
  *  The wall itself is in wall.js, and the page says where it goes. */
 export async function makeWork(T) {
     const root = new T.Group();
@@ -91,7 +91,7 @@ export async function makeWork(T) {
         shrine?.setSpots(...spots);
     };
     // What stands there, what should, and how far the one that is there has come out (0 to 1). On a phone the picture has
-    // nothing in front of it but Rogue, whose piece it is.
+    // nothing in front of it but the ninja, whose piece it is.
     let shown = null, wanted = {}, amount = 0, open = true, clear = false;
     const wear = (next) => { shown = next; toys?.show(next?.figure ?? null); stand(); };
     return {
@@ -106,7 +106,7 @@ export async function makeWork(T) {
             if (!thing?.figure) return;
             mine.figure = await toys?.load(thing.figure);
         },
-        /** The floor is cleared at once, under the smoke, while Rogue is standing there. */
+        /** The floor is cleared at once, under the smoke, while the ninja is standing there. */
         hang(up) {
             open = up;
             if (up || (!shown && !amount)) return;
@@ -126,7 +126,7 @@ export async function makeWork(T) {
             toys?.update(time, shown?.figure ? out : 0);
             return amount > 0 && amount < 1;
         },
-        /** `hole` is the picture's place on the page: Rogue and the plaque stand at its lower right, on the floor in front of it.
+        /** `hole` is the picture's place on the page: the ninja and the plaque stand at its lower right, on the floor in front of it.
          *  `hole.ledge` is the upper edge of the row of pictures under it: where his is, how far apart they are, and how high.
          *  `hole.edge` is where the window ends.
          *  `hole.nook` is the empty floor under the words, where a small figure hides nothing of the film it belongs to. */
@@ -144,7 +144,7 @@ export async function makeWork(T) {
             const at = new T.Object3D();
             place(at, x, foot, 1, 1, -.12);
             // His mark on the stone, and the far side of the picture, where he comes running from.
-            // Rogue is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
+            // The ninja is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
             const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6, stone = hole.left + far, perch = [-.23, .10, .10];
             const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch), show = along && wallRun(along[1], (hole.edge - stone) / (tall * size));
             const over = (px) => at.position.x + (px - x) * at.scale.y;

@@ -543,7 +543,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const gliding = () => glide.on && !!hole;
     const glassFade = { value: 1, velocity: 0 }, glassCorner = new T.Vector3();
     let diving = false, screenOn = false, watching = false;
-    // Which picture is open on the Work wall. Nin brings Rogue out in his real body.
+    // Which picture is open on the Work wall. Nin brings the ninja out in his real body.
     let featured = null;
     const shrineBox = new T.Box3(), shrinePoint = new T.Vector3();
     const roomOffset = new T.Vector3();
@@ -824,7 +824,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         await renderer.compileAsync(root, camera, world);
     }
 
-    // Rogue in person: one body for the whole visit, fetched when Nin is about to come up and never before.
+    // The ninja in person: one body for the whole visit, fetched when Nin is about to come up and never before.
     let runner = null;
     const inPerson = () => once('runner', async () => {
         const { makeRogue } = await import('./rogue.js');
@@ -1547,8 +1547,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         },
         /** Where a point of the wall is on the page while he stands on his mark: `u` along it and `v` up, each 0 to 1. */
         spot: spotOn,
-        /** Rogue in person: fetched ahead of his turn, sent over the tabs, and whether he is on his way. */
-        fetchRogue: () => (reduce || phone ? null : inPerson().catch((error) => console.warn('Rogue did not load', error))),
+        /** The ninja in person: fetched ahead of his turn, sent over the tabs, and whether he is on his way. */
+        fetchRogue: () => (reduce || phone ? null : inPerson().catch((error) => console.warn('The ninja did not load', error))),
         cross,
         get crossing() { return !!runner?.crossing; },
         /** How far he has been walked from his mark, as a share of the width. */

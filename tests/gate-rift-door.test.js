@@ -58,5 +58,7 @@ describe('the rift he throws open', () => {
         expect(scene).toContain("'/assets/gate/rooftop.webp'");
         expect(style).toMatch(/#roof \{[^}]*url\(\/assets\/gate\/rooftop\.webp\) center \/ cover/);
         expect(statSync('public/assets/gate/rooftop.webp').size).toBeLessThan(90_000);
+        // Her page has a menu of its own where ours is: only one of them can be there.
+        expect(style).toMatch(/body\[data-tab=passion\] :is\([^)]*\.cf-tabs\) \{[^}]*visibility: hidden/);
     });
 });

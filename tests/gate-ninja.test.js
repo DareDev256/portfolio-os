@@ -19,7 +19,7 @@ function flows(frames, most = .045) {
     }
 }
 
-describe('Rogue runs to his stone', () => {
+describe('The ninja runs to his stone', () => {
     const way = straight(FROM, STONE), frames = film(way);
 
     it('sets off where the smoke is and ends exactly on his mark, standing', () => {
@@ -134,7 +134,7 @@ describe('When he comes by on the first screen', () => {
         ['he was here less than a minute ago', { since: 59 }], ['Nin has only just come up', { up: .2 }], ['Nin is about to go', { up: 3.4 }]])('is not when %s', (_, but) => expect(comesBy({ ...now, ...but })).toBe(false));
 });
 
-describe('Rogue, dot by dot', () => {
+describe('The ninja, dot by dot', () => {
     const sprite = readFileSync('js/gate/sprite.js', 'utf8'), rogue = readFileSync('js/gate/rogue.js', 'utf8'), ninja = readFileSync('js/gate/ninja.js', 'utf8');
 
     it.each([[1440, 900, 3], [2880, 1800, 7], [1169, 2532, 5]])('covers a canvas of %i x %i with whole dots', (w, h, cell) => {
@@ -222,6 +222,35 @@ describe('His mantle', () => {
         const cloth = make(), round = [-.3, .35, .02, .3, .35, .02, .08, .08];
         for (let i = 0; i < 200; i++) cloth.step(1 / 90, { pins: pins(), round });
         for (let i = COLS * 2 * 3; i < cloth.now.length; i += 3) expect(Math.hypot(cloth.now[i + 1] - .35, cloth.now[i + 2] - .02)).toBeGreaterThan(.078);
+    });
+
+    it('comes back in front of his arm after a flip has thrown it behind', () => {
+        // His arm hangs just inside it, and the cloth has ended up on the far side of that arm.
+        const arm = [-.3, .35, .02, .3, .35, .02, .08, .08], middle = (4 * COLS + 4) * 3 + 2;
+        const after = (how) => {
+            const cloth = make();
+            cloth.put((x, y, z) => [x, y, y > .53 ? z : -.16]);
+            for (let i = 0; i < 240; i++) cloth.step(.01, { pins: pins(), round: arm, ...how(cloth) });
+            return cloth;
+        };
+        // Left to itself it stays there, and so it does when he pulls at it without letting it slip past his arm.
+        expect(after(() => ({})).now[middle]).toBeLessThan(-.04);
+        expect(after(({ pattern }) => ({ home: pattern, keep: .05 })).now[middle]).toBeLessThan(-.04);
+        const drawn = after(({ pattern }) => ({ home: pattern, keep: .05, loose: 0 }));
+        expect(drawn.now[middle]).toBeGreaterThan(.09);
+        expect(drawn.stretch).toBeLessThan(1.1);
+    });
+
+    it('is drawn to where it hangs, and is not set swinging by that', () => {
+        const cloth = make(), middle = (4 * COLS + 4) * 3 + 2, off = () => cloth.pattern[middle] - cloth.now[middle];
+        cloth.put((x, y, z) => [x, y, y > .53 ? z : z - .16]);
+        expect(off()).toBeCloseTo(.16, 5);
+        for (let i = 0; i < 80; i++) {
+            cloth.step(.01, { pins: pins(), gravity: 0, home: cloth.pattern, keep: .05 });
+            // Its own threads carry it a hair past the place. A push would send it a good way past.
+            expect(off()).toBeGreaterThan(-.015);
+        }
+        expect(Math.abs(off())).toBeLessThan(.002);
     });
 
     it('is drawn with every point in place and every side facing one way', () => {

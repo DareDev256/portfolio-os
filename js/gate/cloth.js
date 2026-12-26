@@ -29,14 +29,17 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
     for (let r = pinned; r < rows; r++) { const i = r * cols * 3, j = i + (cols - 1) * 3; tie(r * cols, r * cols + cols - 1, CLASP, .22, Math.max(.018, Math.hypot(pattern[i] - pattern[j], pattern[i + 2] - pattern[j + 2]))); }
     const line = new Float32Array(list), give = new Float32Array(4), length = new Float32Array(4), push = new Float32Array(3);
 
-    /** `round` holds eight numbers for each part of him the cloth lies on: one end, the other end, and how thick it is at both. */
-    function rest(round, floor) {
+    /** `round` holds eight numbers for each part of him the cloth lies on: one end, the other end, and how thick it is at both.
+     *  Those from number `loose` on are his arms, and they can end up on the wrong side of it: while he draws it shut, a point
+     *  that belongs on the far side of an arm slips past it instead of being held there. */
+    function rest(round, floor, home, loose) {
         for (let i = from * 3; i < count * 3; i += 3) {
             for (let k = 0; k < round.length; k += 8) {
                 const ax = round[k], ay = round[k + 1], az = round[k + 2], dx = round[k + 3] - ax, dy = round[k + 4] - ay, dz = round[k + 5] - az;
                 const px = now[i] - ax, py = now[i + 1] - ay, pz = now[i + 2] - az, u = Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / (dx * dx + dy * dy + dz * dz || 1)));
                 const ox = px - dx * u, oy = py - dy * u, oz = pz - dz * u, wide = round[k + 6] + (round[k + 7] - round[k + 6]) * u, away = ox * ox + oy * oy + oz * oz;
                 if (away >= wide * wide || away < 1e-10) continue;
+                if (home && k >= loose * 8 && ox * (home[i] - ax - dx * u) + oy * (home[i + 1] - ay - dy * u) + oz * (home[i + 2] - az - dz * u) < 0) continue;
                 const out = wide / Math.sqrt(away) - 1;
                 now[i] += ox * out;
                 now[i + 1] += oy * out;
@@ -60,8 +63,10 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
             }
         },
         /** One moment. The sewn points are `u` of the way from `pinsWas` to `pins`. `gather` draws it in from side to side, `long`
-         *  lets it out behind him, `shut` holds the two front edges to each other, and `air(x, y, z, i, push)` writes what the air does there. */
-        step(h, { pins, pinsWas = pins, u = 1, round = [], floor = 0, gravity = 8.5, drag = 6, gather = 0, long = 1, shut = 0, air }) {
+         *  lets it out behind him, `shut` holds the two front edges to each other, and `air(x, y, z, i, push)` writes what the air does there.
+         *  `home` is where every point hangs when he stands still and `keep` how much of the way there it goes in this moment. It is a
+         *  hand on the cloth and no push: it brings nothing into motion. */
+        step(h, { pins, pinsWas = pins, u = 1, round = [], floor = 0, gravity = 8.5, drag = 6, gather = 0, long = 1, shut = 0, air, home = null, keep = 0, loose = Infinity }) {
             const slow = Math.exp(-drag * h), hh = h * h;
             for (let i = 0; i < from * 3; i++) { was[i] = now[i]; now[i] = pinsWas[i] + (pins[i] - pinsWas[i]) * u; }
             push.fill(0);
@@ -74,6 +79,7 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
                     was[k + a] = at;
                 }
             }
+            if (home && keep) for (let i = from * 3; i < count * 3; i++) { const way = (home[i] - now[i]) * keep; now[i] += way; was[i] += way; }
             length[DOWN] = long; length[ACROSS] = 1 - gather; length[SLANT] = Math.hypot(long, 1 - gather) / Math.SQRT2; length[CLASP] = 1;
             give[DOWN] = give[ACROSS] = give[SLANT] = 1; give[CLASP] = shut;
             for (let turn = 0; turn < 4; turn++) {
@@ -87,7 +93,7 @@ export function makeCloth({ cols, rows, pinned = 2, cut }) {
                     if (!heldA) { now[i] += dx * pull * share; now[i + 1] += dy * pull * share; now[i + 2] += dz * pull * share; }
                     if (!heldB) { now[j] -= dx * pull * share; now[j + 1] -= dy * pull * share; now[j + 2] -= dz * pull * share; }
                 }
-                if (turn & 1) rest(round, floor);
+                if (turn & 1) rest(round, floor, keep ? home : null, loose);
             }
         },
         /** How far the most stretched thread down the cloth is from its own length: 1 is not stretched at all. */

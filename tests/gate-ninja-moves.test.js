@@ -58,15 +58,58 @@ describe.each(NEXT)('%s', (name) => {
     });
 });
 
+describe('The way he stands', () => {
+    it('has his weight on one leg, and no two sides alike', () => {
+        const [hip, head] = [REST.bend[2], REST.bend[2] + 3 * REST.spine[2] + REST.neck[2] + REST.head[2]];
+        expect(Math.abs(hip)).toBeGreaterThan(.04);
+        expect(REST.hip[0]).toBeGreaterThan(.015);
+        for (const part of ['foot', 'toe', 'hand']) expect(REST[`${part}L`].map(Math.abs)).not.toEqual(REST[`${part}R`].map(Math.abs));
+        // Three joints in his back take most of it away again: his head is nearly upright, or he looks as if he falls over.
+        expect(Math.abs(head)).toBeLessThan(.08);
+        // Looking down he had no eyes under that hood.
+        expect(REST.bend[0] + 3 * REST.spine[0] + REST.neck[0] + REST.head[0]).toBeLessThan(.09);
+    });
+    it('has both feet on the stone and his elbows behind him, inside his mantle', () => {
+        for (const side of ['L', 'R']) {
+            const [x, , z] = REST[`foot${side}`], [tx, , tz] = REST[`toe${side}`];
+            expect(Math.hypot(x + tx * .1, z + tz * .1)).toBeLessThan(.29);
+            expect(REST[`elbow${side}`][2]).toBeLessThan(-.5);
+        }
+    });
+});
+
+describe('His mantle in a move', () => {
+    it('is in order again by the end of every one, and never while it is thrown open or the air takes it', () => {
+        for (const name of NEXT) {
+            const frames = film(name);
+            expect(frames.at(-1).neat, name).toBe(true);
+            for (const { t, open, wind, neat } of frames) if (open || wind) expect(neat, `${name} at ${t.toFixed(2)}`).toBe(false);
+        }
+    });
+    it('hangs still while he has his back to you', () => {
+        for (const { t, neat, yaw, lift } of film('watch')) {
+            expect(lift).toBe(0);
+            if (t > .7 && t < 2.9) { expect(neat).toBe(true); expect(apart(yaw, Math.PI)).toBeLessThan(.5); }
+        }
+        expect(MOVES.watch.open).toEqual([0, 0]);
+    });
+    it('covers him down to the stone while he sits on his heels', () => {
+        for (const { t, pose, open, lift } of film('perch')) {
+            expect([open, lift]).toEqual([false, 0]);
+            if (t > .3 && t < 2.5) expect(pose.hip[1]).toBeLessThan(-.115);
+        }
+    });
+});
+
 describe('What he does with nobody asking', () => {
     const run = (training, from, to, calm = false) => { const seen = []; for (let t = from; t < to; t += STEP) { const beats = training.tick(t, calm); seen.push({ t, what: training.now(t)?.name ?? null, beats }); } return seen; };
     const names = (seen) => seen.map(({ what }) => what).filter((what, i, all) => what && what !== all[i - 1]);
 
     it('starts with the signs soon after he stands, and goes on to the next thing after a pause', () => {
-        const seen = run(makeTraining(), 10, 40), first = seen.find(({ what }) => what).t, flip = seen.find(({ what }) => what === 'flip').t;
+        const seen = run(makeTraining(), 10, 50), first = seen.find(({ what }) => what).t, flip = seen.find(({ what }) => what === 'flip').t;
         expect(first - 10).toBeCloseTo(STANDS, 1);
         expect(flip - first).toBeCloseTo(MOVES.signs.ends + PAUSE, 1);
-        expect(names(seen).slice(0, 4)).toEqual(['signs', 'flip', 'blows', 'signs']);
+        expect(names(seen).slice(0, 6)).toEqual(['signs', 'flip', 'perch', 'blows', 'watch', 'signs']);
         expect(new Set(NEXT)).toEqual(new Set(Object.keys(MOVES)));
     });
 

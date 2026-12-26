@@ -5,6 +5,7 @@
 // He is built like his sprite: 44 dots tall, 20 of them hood, and one dot is `DOT`. +z is where he faces, his feet are on
 // y = 0 and he is about one unit tall. `root` is the floor he runs on, in the same units.
 import { makeCloth, smoothCloth } from './cloth.js';
+import { finer } from './finer.js';
 import { AIR, FALLS, LOW, MOVES, REST, TUCK, moveAt, round as turnsOver } from './ninja-moves.js';
 import { solver } from './rig.js';
 import { COLOURS, RAW, SPRITE, held } from './sprite.js';
@@ -16,6 +17,8 @@ export const TALL = 1.034;
 /** What he turns round when he turns over, above his feet, and how long he sits against a wall before he leaves it. */
 export const WAIST = .46;
 const GRIP = .09, TUMBLE = 40;
+/** How long he takes to have his mantle in order again, how firm his hand on it is then, and which of the shapes it lies on are his arms. */
+const DRAWN = .7, KEEP = .05, LOOSE = 4, EDGE = .45;
 /** How far he leans back as he comes down in front of a wall: feet first, so his head never goes through it. */
 const LEAN = .62;
 /** His outfits: the file, the colours of him as a sprite, and his eyes: iris and its rim, and how much of a pupil there is. */
@@ -156,7 +159,7 @@ const around = (c, reach) => (c / (COLS - 1) * 2 - 1) * reach;
 /** The cut of it: from his waist down the two front edges lie apart, wider and wider. */
 const cut = (c, r) => ring(around(c, SHUT - .17 * smooth(r / (ROWS - 1), .42, 1)), r);
 
-const CLOTH = '#373a3f', FOLD = '#25282b', SHEEN = '#424549', TRIM = '#4b4e52', LINING = '#17181a';
+const CLOTH = '#373a3f', FOLD = '#25282b', SHEEN = '#424549', TRIM = '#4b4e52', LINING = '#202226';
 
 // His eyes, in dots: how far from the middle, how high above his chin, and how wide. The rest of his face stays dark.
 const EYES = `
@@ -227,7 +230,11 @@ export function makeNinja(T, models, { reduce = false } = {}) {
                 float sheen = smoothstep(.0, .03, smoothstep(.30, 1.5, vHem.y) * .20 - abs(fract(lane + .36) - .5));
                 diffuseColor.rgb = mix(mix(mix(${c(CLOTH)}, ${c(SHEEN)}, sheen), ${c(FOLD)}, wedge), ${c(TRIM)}, band);
                 diffuseColor.rgb *= smoothstep(.0030, .0050, hem) * mix(.35, 1., smoothstep(.0225, .0265, hem) + band);
-                if (!gl_FrontFacing) diffuseColor.rgb = ${c(LINING)} * smoothstep(.0030, .0050, hem);`)
+                // His hood throws its shadow on his shoulders, lower on the side the lamp does not reach.
+                float under = .150 + .050 * cos((vHem.x - .80) * 6.2832) + .010 * sin(vHem.x * 44.);
+                diffuseColor.rgb *= mix(.52, 1., smoothstep(under - .010, under + .010, vHem.y));
+                // Inside it is dark, but it is cloth: the folds are there too, and it gets darker towards his neck.
+                if (!gl_FrontFacing) diffuseColor.rgb = ${c(LINING)} * smoothstep(.0030, .0050, hem) * mix(1., .62, wedge) * mix(.45, 1., smoothstep(.10, .70, vHem.y));`)
                 .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = diffuseColor.rgb * .46;')}`;
         };
         const key = material.customProgramCacheKey();
@@ -252,7 +259,7 @@ export function makeNinja(T, models, { reduce = false } = {}) {
     // --- his bodies, one for each outfit: the joints live outside the room, in his own space, so a pose is the same wherever
     // he is running. The mantle, the hood's eyes and every pose are shared, because every body is built on the same joints.
     const bodies = {}, loads = {};
-    let B = {}, rest = [], body = null, skin = null, rig = null, aim, reach, chestBack = null, headBack = null, dots = false;
+    let B = {}, rest = [], body = null, skin = null, rig = null, aim, reach, chestBack = null, headBack = null, soles = null, dots = false;
     /** Fetches an outfit. He goes on wearing the one he has until he is told to change. */
     const bring = (name) => loads[name] ??= models.optional(OUTFITS[name].model).then((gl) => {
         if (!gl) return null;
@@ -271,12 +278,19 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         man.add(mesh);
         mesh.bindMode = 'detached';
         mesh.updateMatrixWorld(true);
+        // Seen this close the round of his hood had corners.
+        finer(T, mesh, { bone: made.B.Head, longest: DOT * 1.05 });
         made.line = models.style(mesh, { width: .0062, rim: .46, emission: .46, black: true, plain: true, energy }).hull;
         mesh.frustumCulled = false;
         mesh.visible = made.line.visible = false;
         for (const bone of Object.values(made.B)) made.rest.push([bone, bone.quaternion.clone(), bone.position.clone()]);
         made.chestBack = made.B.Spine2.matrixWorld.clone().invert();
         made.headBack = made.B.Head.matrixWorld.clone().invert();
+        // Which way is across his foot while he stands flat on it, as the foot itself sees it.
+        made.soles = Object.fromEntries(['Left', 'Right'].map((side) => {
+            const foot = made.B[side + 'Foot'], way = made.B[side + 'ToeBase'].getWorldPosition(V()).sub(foot.getWorldPosition(V()));
+            return [side, V(way.z, 0, -way.x).normalize().applyQuaternion(foot.getWorldQuaternion(new T.Quaternion()).invert())];
+        }));
         Object.assign(made, solver(T, made.B));
         return bodies[name] = made;
     });
@@ -285,7 +299,7 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         const next = bodies[name];
         if (!next || next === body) return false;
         if (body) body.skin.visible = body.line.visible = false;
-        ({ B, rest, rig, skin, aim, reach, chestBack, headBack } = body = next);
+        ({ B, rest, rig, skin, aim, reach, chestBack, headBack, soles } = body = next);
         const { eyes: { iris, rim, pupil } } = OUTFITS[name], { uIris, uRim, uPupil } = eyes.material.uniforms;
         uIris.value.set(...iris);
         uRim.value.set(...rim);
@@ -305,6 +319,19 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         bone.parent.getWorldQuaternion(above);
         bone.quaternion.premultiply(above).premultiply(spin).premultiply(above.invert());
     }
+    const toe = V(), flat = V(), side = V(), tipped = V();
+    /** A foot that is set down lies flat, whichever way it points: the leg above it leans, and took it onto its edge. */
+    function level(foot, sole, way) {
+        toe.set(...way).normalize();
+        const down = smooth(Math.hypot(toe.x, toe.z), .55, .80);
+        if (!down) return;
+        side.copy(sole).applyQuaternion(foot.getWorldQuaternion(spin));
+        side.addScaledVector(toe, -side.dot(toe));
+        flat.set(toe.z, 0, -toe.x);
+        spin.setFromAxisAngle(toe, Math.atan2(tipped.crossVectors(side, flat).dot(toe), side.dot(flat)) * down);
+        foot.parent.getWorldQuaternion(above);
+        foot.quaternion.premultiply(above).premultiply(spin).premultiply(above.invert());
+    }
     function strike(p) {
         for (const [bone, q, at] of rest) { bone.quaternion.copy(q); bone.position.copy(at); }
         B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').add(V(...p.hip))));
@@ -315,6 +342,7 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         for (const [side, s] of [['Left', 'L'], ['Right', 'R']]) {
             reach(B[side + 'UpLeg'], B[side + 'Leg'], B[side + 'Foot'], V(...p['foot' + s]), V(...p['knee' + s]));
             aim(B[side + 'Foot'], B[side + 'ToeBase'], V(...p['toe' + s]));
+            level(B[side + 'Foot'], soles[side], p['toe' + s]);
             const shoulder = wp(side + 'Arm');
             reach(B[side + 'Arm'], B[side + 'ForeArm'], B[side + 'Hand'], shoulder.add(V(...p['hand' + s])), V(...p['elbow' + s]));
         }
@@ -327,6 +355,10 @@ export function makeNinja(T, models, { reduce = false } = {}) {
     const chest = new T.Matrix4(), seat = new T.Matrix4(), spot = V(), sewn = COLS * 2;
     const pins = new Float32Array(sewn * 3), pinsWas = new Float32Array(sewn * 3), round = new Float32Array(10 * 8), roundWas = new Float32Array(10 * 8), roundNow = new Float32Array(10 * 8);
     let clock = 0, fresh = true;
+    // Where every point of it hangs while he stands there, and how firmly he has it in hand: nothing while it flies, all of it a
+    // moment after he has drawn it shut. Left to itself it stayed where a flip had thrown it, inside out or behind his arm.
+    const home = new Float32Array(COLS * ROWS * 3);
+    let hand = 0;
     /** Where the cloth is sewn to him and which parts of him it lies on, in the room, for the pose he is in. */
     function wear(open) {
         man.updateMatrix();
@@ -338,20 +370,21 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         const body = (x, y, z) => spot.set(x, y, z).applyMatrix4(chest);
         const rod = (a, b, ra, rb) => { a().toArray(round, n); b().toArray(round, n + 3); round[n + 6] = ra; round[n + 7] = rb; n += 8; };
         for (const x of [-1, 1]) {
-            rod(() => body(x * .056, .500, MIDDLE + .004), () => joint('Hips', x * .052, .02, 0), .096, .112);
+            rod(() => body(x * .056, .500, MIDDLE + .004), () => joint('Hips', x * .052, .02, 0), .096, .124);
             const leg = x > 0 ? 'Left' : 'Right';
-            rod(() => joint(leg + 'UpLeg', x * .012), () => joint(leg + 'Leg', x * .010, .02), .112, .108);
+            rod(() => joint(leg + 'UpLeg', x * .012), () => joint(leg + 'Leg', x * .010, .02), .128, .110);
         }
         // His arms are inside it while it is shut and in front of it once it is open. In between it slips past them.
         const arms = Math.max(1 - open * 6, open * 6 - 5, 0);
         for (const leg of ['Left', 'Right']) {
-            rod(() => joint(leg + 'Arm'), () => joint(leg + 'ForeArm'), .052 * arms, .046 * arms);
-            rod(() => joint(leg + 'ForeArm'), () => joint(leg + 'Hand'), .048 * arms, .056 * arms);
+            rod(() => joint(leg + 'Arm'), () => joint(leg + 'ForeArm'), .054 * arms, .064 * arms);
+            rod(() => joint(leg + 'ForeArm'), () => joint(leg + 'Hand'), .064 * arms, .058 * arms);
             rod(() => joint(leg + 'Hand'), () => joint(leg + 'HandMiddle1'), .056 * arms, .054 * arms);
         }
         if (fresh) { pinsWas.set(pins); roundWas.set(round); fresh = false; }
+        if (hand) for (let i = 0; i < home.length; i += 3) spot.fromArray(cloth.pattern, i).applyMatrix4(chest).toArray(home, i);
     }
-    let fast = 0, brake = 0, gust = 0, tumble = 0;
+    let fast = 0, brake = 0, gust = 0, tumble = 0, neat = true;
     // From his head to his feet, whatever way up he is.
     const along = V();
     // A light draught while he stands, and a flutter that runs down the cloth when he is fast.
@@ -360,6 +393,10 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         push[0] = Math.sin(clock * 1.3 + y * 5) * .55;
         push[1] = Math.sin(clock * 1.9 + c) * .15 + Math.sin(clock * 31 - r * 1.05 + c * .55) * fast * 16;
         push[2] = Math.sin(clock * 1.7 + x * 4) * .7 + Math.cos(clock * 23 + c * .9) * fast * 6;
+        // Now and then a gust that goes across him from one side to the other.
+        const blow = hand * Math.max(0, Math.sin(clock * .74 - (x - man.position.x) * 2.2)) ** 6 * r / ROWS;
+        push[0] += blow * (4.6 + 2 * Math.sin(clock * 9 - c * .7));
+        push[1] += blow * (2 + 2.4 * Math.sin(clock * 11 + c * .9 - r));
         // Turning over he takes the mantle round with him. Left to itself it comes down over his head.
         for (let k = 0; tumble && k < 3; k++) push[k] += along.getComponent(k) * TUMBLE * tumble;
         if (!gust) return;
@@ -370,6 +407,9 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         push[2] += az / far * 7 * gust * wave;
     };
     function drape(dt, floor, show = true) {
+        // In a quick turn he has it by the edge. Thrown open it is on its own.
+        const firm = open > .5 || gust ? 0 : neat ? 1 : EDGE;
+        hand = firm > hand ? Math.min(firm, hand + dt / DRAWN) : firm;
         wear(open);
         const steps = Math.min(5, Math.max(1, Math.ceil(dt * 100))), h = dt / steps, goal = clamp01(state.speed / RUN);
         // It lets out behind him as he gets up to speed and comes back as he stops.
@@ -383,7 +423,7 @@ export function makeNinja(T, models, { reduce = false } = {}) {
             for (let i = 0; i < round.length; i++) roundNow[i] = roundWas[i] + (round[i] - roundWas[i]) * u;
             cloth.step(h, {
                 pins, pinsWas, u, round: roundNow, floor, gravity: mix(8.5, 2.2, fast) * (1 - gust * .8) * (1 - tumble), drag: mix(6.4, 15, brake), gather: open * .34, long: 1 + fast * .42,
-                shut: 1 - Math.min(1, open * 3), air,
+                shut: 1 - Math.min(1, open * 3), air, home, keep: KEEP * hand * hand, loose: LOOSE,
             });
         }
         pinsWas.set(pins);
@@ -409,9 +449,15 @@ export function makeNinja(T, models, { reduce = false } = {}) {
         // In a move he has eyes for nothing else, but he goes into it and comes out of it breathing.
         const still = act ? 1 - smooth(state.act.t, 0, .15) * (1 - smooth(state.act.t, MOVES[state.act.name].ends - .3, MOVES[state.act.name].ends)) : stands;
         gust = act?.wind ?? 0;
+        neat = act?.neat ?? true;
         p.hip[1] += breath * .0035 * still;
         p.spine[0] += breath * .010 * still;
-        p.hip[0] += (reduce ? 0 : Math.sin(time * .52) * .006) * still;
+        // His weight goes from one leg to the other and back, never quite the same way, and his shoulders make up for it.
+        const lean = reduce ? 0 : (Math.sin(time * .47) * .7 + Math.sin(time * 1.13 + 1) * .3) * still;
+        p.hip[0] += lean * .011;
+        p.bend[2] += lean * .024;
+        p.spine[2] -= lean * .013;
+        p.head[2] += lean * .018;
         // He looks where he is going, and at you.
         const glance = (state.run + state.leap) * state.glance;
         p.neck[1] += glance * .30;

@@ -743,7 +743,7 @@ function hangWall() {
     const { left, top } = placeOf(slot);
     // On a very wide window the wall stops at two to one, so no film loses its top and its foot.
     const width = narrowView() ? slot.offsetWidth : Math.min(slot.offsetWidth, slot.offsetHeight * 2.06);
-    // The row of pictures under it is what Rogue runs along.
+    // The row of pictures under it is what the ninja runs along.
     const pick = !narrowView() && strip?.isConnected && strip.children[index]?.offsetWidth ? strip.children : null, foot = windowTo[1] - windowTo[3] / 2, side = windowTo[0] - windowTo[2] / 2;
     const ledge = pick && { x: side + strip.offsetLeft + pick[index].offsetLeft + pick[index].offsetWidth / 2, y: foot + strip.offsetTop, step: pick[1].offsetLeft - pick[0].offsetLeft };
     // What the words leave free of their column.

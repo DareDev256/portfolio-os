@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.124.0
+version: 4.125.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.125.0 — 2026-12-26 · The ninja stands like one
+
+- **Ninja and Raw have a better finish.** He stands with his weight on one leg and shifts it now and then, his feet lie flat on the stone, his hood is round and throws its shadow on his shoulders, and a breeze goes through his mantle.
+- **His mantle stays on him.** After a flip it could hang inside out or behind his arm. Now he draws it back into place.
+- **Two new things he does on his stone:** he sits down on his heels and keeps watch, and he turns round to see what is on the wall.
+- **On Passion's rooftop only her own menu shows.** The bar of this page lay on top of it. "‹ Studio · Esc" and Escape lead back.
 
 ## 4.124.0 — 2026-12-26 · James opens a way into Passion's world
 

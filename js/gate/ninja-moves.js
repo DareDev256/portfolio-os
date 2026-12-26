@@ -1,4 +1,5 @@
 // What the ninja does when he has his stone to himself: signs with both hands, a flip, and a round of blows that ends in one.
+// Between those he sits on his heels and keeps watch, or turns round to see what is on the wall.
 // A move is a row of marks. A mark says when it starts, how long he takes to get there, the pose, and how he gets there. What
 // is left until the next mark he holds, because a pose nobody has time to see is not a pose.
 //
@@ -8,11 +9,12 @@
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const mix = (a, b, u) => a + (b - a) * u;
 
-/** How he stands when nothing is going on. */
+/** How he stands when nothing is going on: his weight on one leg, that hip out, the shoulder over it down, and his head the other
+ *  way, so he looks up at you from under his hood. His elbows stay close to him, or they come through his mantle. */
 export const REST = {
-    hip: [.012, -.008, 0], bend: [0, .06, .035], spine: [-.012, -.03, -.022], neck: [.02, .02, .01], head: [.05, .03, -.02],
-    footL: [.090, .052, .110], footR: [-.112, .052, .136], toeL: [.10, -.47, .88], toeR: [-.34, -.47, .81], kneeL: [.14, 0, 1], kneeR: [-.30, 0, 1],
-    handL: [.100, -.232, .020], handR: [-.104, -.228, .036], elbowL: [1, .1, -.35], elbowR: [-1, .1, -.35],
+    hip: [.024, -.020, .002], bend: [.025, .17, .062], spine: [.002, -.060, -.042], neck: [.02, -.01, .03], head: [.020, 0, .050],
+    footL: [.090, .052, .092], footR: [-.120, .052, .148], toeL: [.10, -.47, .88], toeR: [-.42, -.47, .77], kneeL: [.14, 0, 1], kneeR: [-.36, 0, 1],
+    handL: [.088, -.258, .030], handR: [-.090, -.254, .044], elbowL: [.8, .1, -.6], elbowR: [-.8, .1, -.6],
 };
 /** Down after a jump, one hand on the ground. */
 export const LOW = {
@@ -71,6 +73,16 @@ const COIL = but(BRACE, { hip: [0, -.100, -.018], bend: [.36, 0, 0], spine: [.12
 const SPRING = but(BRACE, { hip: [0, .034, .006], bend: [-.12, 0, 0], spine: [-.08, 0, 0], neck: [-.06, 0, 0], head: [-.20, 0, 0], footL: [.076, .046, .090], footR: [-.078, .046, .070], toeL: [.06, -.92, .38], toeR: [-.06, -.92, .38], kneeL: [.2, 0, 1], kneeR: [-.2, 0, 1], handL: [.110, .170, .110], handR: [-.110, .170, .110], elbowL: [1, 0, .3], elbowR: [-1, 0, .3] });
 /** Opening up before he comes down: he looks for the ground. */
 const REACH = but(LOW, { hip: [0, .004, -.010], bend: [.20, 0, 0], spine: [.05, 0, 0], neck: [-.04, 0, 0], head: [.06, 0, 0], footL: [.108, .066, .166], footR: [-.112, .078, .084], toeL: [.16, -.70, .70], toeR: [-.14, -.80, .58], handL: [.196, .010, -.020], handR: [-.196, .010, -.020], elbowL: [.6, -.6, -.2], elbowR: [-.6, -.6, -.2] });
+/** Down on his heels and all but gone in his mantle, with both hands inside it. */
+const PERCH = but(BRACE, {
+    hip: [0, -.128, -.012], bend: [.24, 0, 0], spine: [.10, 0, 0], neck: [-.14, 0, 0], head: [-.30, 0, 0],
+    footL: [.112, .052, .146], footR: [-.114, .052, .124], toeL: [.34, -.47, .81], toeR: [-.42, -.47, .77], kneeL: [.80, .3, .9], kneeR: [-.86, .3, .9],
+    handL: [-.020, -.176, .058], handR: [.026, -.180, .050], elbowL: [.45, .1, -.9], elbowR: [-.45, .1, -.9],
+});
+const LEFT = but(PERCH, { bend: [.22, .18, .03], neck: [-.12, .18, 0], head: [-.27, .26, .05] }), RIGHT = but(PERCH, { bend: [.22, -.18, -.03], neck: [-.12, -.20, 0], head: [-.27, -.30, -.05] });
+/** His back to you and his head up: something is on. */
+const WATCH = but(REST, { hip: [-.020, -.018, 0], bend: [-.02, 0, -.055], spine: [-.02, .02, .038], neck: [-.08, .04, -.02], head: [-.20, .06, -.06] });
+const NODS = but(WATCH, { hip: [.018, -.018, 0], bend: [-.02, -.04, .050], spine: [-.02, -.02, -.034], head: [-.15, -.10, .07] });
 
 const EASE = {
     // At once, and then it settles.
@@ -120,8 +132,9 @@ function flying(flips, t) {
 }
 
 const signs = (at) => [[at, .06, TIGER, 'snap'], [at + .15, .05, SNAKE, 'snap'], [at + .27, .05, BIRD, 'snap'], [at + .38, .05, BOAR, 'snap'], [at + .48, .05, TIGER, 'snap']];
-/** Every move by its name. `ends` is how long it takes; `open` is while his mantle is thrown back; `wind` is when the air round
- *  him rises; `beats` are the moments the stone answers, and how hard. */
+/** Every move by its name. `ends` is how long it takes; `open` is while his mantle is thrown back; `keeps` is while he stands still
+ *  in the middle of it and has his mantle in order; `wind` is when the air round him rises; `beats` are the moments the stone
+ *  answers, and how hard. */
 export const MOVES = {
     signs: {
         marks: [[0, .13, THROW, 'snap'], ...signs(.20), [.86, .10, KAI, 'over'], [1.72, .42, REST]],
@@ -141,17 +154,26 @@ export const MOVES = {
         // Side on, so the blows are seen, and once round with the kick.
         turn: [[0, .20, -.95], [.80, .13, -1.25, 'heave'], [.93, .30, Math.PI * 2 - 1.30, 'snap'], [2.10, .30, Math.PI * 2]], beats: [[.97, .6], [1.41, .5], [2.01, .9], [2.36, .7]], ends: 3.4,
     },
+    perch: {
+        marks: [[0, .22, PERCH, 'over'], [.62, .20, LEFT, 'snap'], [1.40, .24, RIGHT, 'snap'], [2.24, .20, PERCH], [2.56, .44, REST]],
+        open: [0, 0], wind: null, flips: [], beats: [[.15, .3]], ends: 3.1,
+    },
+    watch: {
+        // Round on the ball of one foot, and the mantle flies out round him. He goes on round when he has seen enough.
+        marks: [[0, .10, BRACE], [.12, .44, WATCH, 'over'], [1.70, .46, NODS], [3.00, .10, BRACE], [3.14, .48, REST]],
+        open: [0, 0], wind: null, flips: [], turn: [[.08, .50, Math.PI + .34], [3.04, .54, Math.PI * 2]], keeps: [.60, 3.02], beats: [[.14, .15], [3.14, .15]], ends: 3.8,
+    },
 };
 
 /** Everything about him `t` seconds into a move: his pose, how high he is, how far he has turned over (`pitch`, backwards) and
- *  round (`yaw`), whether his mantle is thrown back, and how hard the air rises round him, 0 to 1. */
+ *  round (`yaw`), whether his mantle is thrown back or in order (`neat`), and how hard the air rises round him, 0 to 1. */
 export function moveAt(name, t) {
-    const { marks, open, wind, flips, turn = [], ends } = MOVES[name];
+    const { marks, open, wind, flips, turn = [], keeps = [0, 0], ends } = MOVES[name];
     const gust = wind && t > wind[0] && t < wind[1] ? Math.sin(Math.PI * clamp01((t - wind[0]) / (wind[1] - wind[0]))) ** .6 : 0;
-    return { pose: poseAt(marks, t), ...flying(flips, t), yaw: along(turn, t), open: t >= open[0] && t < open[1], wind: gust, over: t >= ends };
+    return { pose: poseAt(marks, t), ...flying(flips, t), yaw: along(turn, t), open: t >= open[0] && t < open[1], neat: t > marks.at(-1)[0] + .10 || (t > keeps[0] && t < keeps[1]), wind: gust, over: t >= ends };
 }
 /** What he does, one after the other: never the same thing twice in a row. */
-export const NEXT = ['signs', 'flip', 'blows'];
+export const NEXT = ['signs', 'flip', 'perch', 'blows', 'watch'];
 /** How long he stands there before he does something, and how long between two of those. */
 export const STANDS = 1.1, PAUSE = 4.2;
 
