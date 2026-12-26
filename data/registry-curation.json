@@ -104,15 +104,15 @@
     {
       "repo": "passion-dashboard",
       "tier": "shipped",
-      "disclosed": "linked as The dashboard on this page",
+      "disclosed": "linked as The board on this page",
       "what": "Mission control for the agent: what it ran, what it changed, and what it is blocked on.",
-      "proves": "Serving live agent telemetry daily. The public view runs on demo data so client names never leave the machine.",
+      "proves": "It runs every day. The public page is a small copy with sample rows, so client names never leave the machine.",
       "stack": [
         "Next.js 16",
         "React 19"
       ],
       "live": {
-        "label": "Open the dashboard \u2192",
+        "label": "See the board \u2192",
         "url": "/passion"
       }
     },

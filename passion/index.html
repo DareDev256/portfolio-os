@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+
+    <!-- Google tag (gtag.js) -->
+    <script src="/ga4.js"></script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TG10CNCMJY"></script>
+
+    <title>Passion Agent, the board | James, Toronto</title>
+    <meta name="description" content="The board of my own AI agent: what needs me, what ran, and how old every number is. This public copy runs on sample rows. One of its real runs is filmed every morning." />
+    <link rel="canonical" href="https://www.jamesdare.com/passion" />
+
+    <!-- Open Graph / Social Sharing: the card is a real frame of the page. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Passion Agent, the board" />
+    <meta property="og:description" content="What needs me, what ran, and how old every number is. The board of my own AI agent, on sample rows." />
+    <meta property="og:url" content="https://www.jamesdare.com/passion" />
+    <meta property="og:site_name" content="jamesdare.com" />
+    <meta property="og:image" content="https://www.jamesdare.com/thumbnails/og-passion.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Passion Agent, the board" />
+    <meta name="twitter:description" content="What needs me, what ran, and how old every number is. The board of my own AI agent, on sample rows." />
+    <meta name="twitter:image" content="https://www.jamesdare.com/thumbnails/og-passion.jpg" />
+
+    <link rel="icon" type="image/svg+xml" href="/assets/mahoraga-wheel.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/css/board.css">
+    <link rel="preload" as="image" href="/assets/passion/passion.webp" fetchpriority="high">
+</head>
+<body>
+    <a href="#board" class="skip-link">Skip to the board</a>
+    <main>
+        <!-- Her side of the room: a wall in her colour, Passion in front of it, and what she says. -->
+        <section class="host" id="host" aria-label="Passion">
+            <h1 class="plate">Passion</h1>
+            <div class="wall" id="wall" aria-hidden="true"></div>
+            <img class="her" id="her" src="/assets/passion/passion.webp" width="768" height="808" alt="Passion: a drawn heroine in a dark and red helmet with pink fins" />
+            <div class="talk" id="talk">
+                <p class="name" aria-hidden="true">Passion</p>
+                <p class="says" id="says" aria-live="polite">Three things need James. The rest ran without him.</p>
+            </div>
+        </section>
+
+        <nav class="top" aria-label="This page">
+            <a href="/monitor#agent"><span>Back to the&nbsp;</span>Monitor</a>
+            <button id="sound" type="button" aria-pressed="true" hidden>Sound on</button>
+        </nav>
+
+        <div class="board" id="board">
+            <header class="head">
+                <h2>My own AI agent</h2>
+                <p>She runs the schedule overnight and tells me what needs me. This is a small copy of her board with sample rows, so press anything. The real one is private, and nothing here is sent, paid or saved.</p>
+            </header>
+
+            <section class="tile needs" aria-labelledby="needs-title">
+                <header><h3 id="needs-title">Needs me</h3><p id="left">3 open</p></header>
+                <ul id="rows">
+                    <li data-row="reply">
+                        <details name="needs" open>
+                            <summary><b>Answer the designer about the logo</b><span class="state">Draft ready</span></summary>
+                            <p>The answer is written and waits for my yes. The row closes itself when the mail shows up in my sent folder.</p>
+                            <div class="do" hidden><button type="button" class="yes">Send it</button><button type="button" class="later">Not now</button></div>
+                        </details>
+                    </li>
+                    <li data-row="domain">
+                        <details name="needs">
+                            <summary><b>Renew the domain of the test site</b><span class="state">My click</span></summary>
+                            <p>She fills in the form and stops there. Money is always my click.</p>
+                            <div class="do" hidden><button type="button" class="yes">I paid it</button><button type="button" class="later">Not now</button></div>
+                        </details>
+                    </li>
+                    <li data-row="drive">
+                        <details name="needs">
+                            <summary><b>Copy the photo drive</b><span class="state is-amber">Unknown</span></summary>
+                            <p>The drive is not plugged in, so she cannot look. The row says unknown. It never says done without proof.</p>
+                            <div class="do" hidden><button type="button" class="yes">Plug it in</button><button type="button" class="later">Not now</button></div>
+                        </details>
+                    </li>
+                </ul>
+                <button type="button" class="again" id="again" hidden>Start over</button>
+            </section>
+
+            <section class="tile film" aria-labelledby="film-title">
+                <header><h3 id="film-title">A real run</h3><p data-filmed>Filmed every morning</p></header>
+                <a class="screen" href="/monitor#agent" aria-label="Watch the run big, on the Monitor"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" width="960" height="540" poster="/assets/system/monitor/feed-agent.jpg" data-src="/assets/system/monitor/feed-agent.mp4"></video></a>
+                <p>She checks the numbers on this site against the live sources. This one is not a sample. <a href="/monitor#agent">Watch it big</a></p>
+            </section>
+
+            <section class="tile run" aria-labelledby="run-title">
+                <header><h3 id="run-title">Last run</h3><p>A sample: five agents, <span id="clock">2 min 51 s</span></p><button type="button" id="replay" hidden>Play it again</button></header>
+                <div class="graph" id="graph">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M21 50H24.5C26 50 26 24 27.5 24M21 50H24.5C26 50 26 76 27.5 76M47.5 24C50.5 24 50 50 53.5 50M47.5 76C50.5 76 50 50 53.5 50M74 50H79" /></svg>
+                    <ol>
+                        <li><button type="button" class="agent" aria-pressed="false" data-from="0" data-to="47" data-told="List every page and every number on it. Name the file each number comes from." data-back="14 pages, 31 numbers. Two of them have no source."><b>Map the pages</b><span>47 s</span></button></li>
+                        <li>
+                            <button type="button" class="agent" aria-pressed="false" data-from="47" data-to="79" data-told="Open each source and compare it with the page. Do not believe the page." data-back="29 numbers match. Two are old."><b>Check the numbers</b><span>32 s</span></button>
+                            <button type="button" class="agent" aria-pressed="false" data-from="47" data-to="76" data-told="Open every link as a stranger, without signing in." data-back="88 links open. One leads to a private page."><b>Check the links</b><span>29 s</span></button>
+                        </li>
+                        <li><button type="button" class="agent" aria-pressed="false" data-from="79" data-to="132" data-told="Try to show that each finding is false. Say so when you cannot." data-back="Two findings stand. One was a slow server."><b>Prove them wrong</b><span>53 s</span></button></li>
+                        <li><button type="button" class="agent" aria-pressed="false" data-from="132" data-to="171" data-told="Put what is left in order of what it costs a visitor. One line each." data-back="Two fixes, the wrong number first."><b>Write the list</b><span>39 s</span></button></li>
+                    </ol>
+                </div>
+                <dl class="told" id="told"><div><dt>Told</dt><dd>List every page and every number on it. Name the file each number comes from.</dd></div><div><dt>Came back</dt><dd>14 pages, 31 numbers. Two of them have no source.</dd></div></dl>
+            </section>
+
+            <section class="tile ages" aria-labelledby="ages-title">
+                <header><h3 id="ages-title">How old is it</h3></header>
+                <ul>
+                    <li><b>Repositories</b><span>12 min</span><i style="--old: .01"></i></li>
+                    <li><b>Runs</b><span>3 h</span><i style="--old: .1"></i></li>
+                    <li><b>Training log</b><span>9 h</span><i style="--old: .3"></i></li>
+                    <li class="is-amber"><b>Routines</b><span>31 h, late</span><i style="--old: 1"></i></li>
+                </ul>
+                <p>Every number carries its age. A quiet source turns amber before anybody trusts it.</p>
+            </section>
+        </div>
+    </main>
+    <script type="module" src="/js/passion/index.js"></script>
+</body>
+</html>

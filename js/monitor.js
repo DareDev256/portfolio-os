@@ -11,7 +11,10 @@
  */
 
 import { drawCrew } from './crew.js';
+import { MONTHS, dayText } from './day.js';
 import { makeTurn, paint, panelTurn } from './panels.js';
+
+export { dayText };
 
 const VIEWS = ['monitor', 'crew', 'reel', 'call'];
 /* The caption over the robots shows until the first pick, once per browser. Storage can be blocked (private
@@ -29,7 +32,6 @@ const FIGURES = '/data/figures.json';
 /* build-activity reads a 36 hour window. Past that the file describes a day that is over, so the feed says
  * how old it is instead of passing as current. */
 const ACTIVITY_STALE_HOURS = 36;
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 const pad = (n) => (n < 10 ? `0${n}` : `${n}`);
 
@@ -37,15 +39,6 @@ export function hudDate(iso) {
     const d = new Date(iso);
     if (!Number.isFinite(d.getTime())) return '';
     return `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`;
-}
-
-/** The day something was read or filmed, with its age once it is more than a day and a half old. */
-export function dayText(iso, now = Date.now()) {
-    const d = new Date(iso);
-    if (!Number.isFinite(d.getTime())) return '';
-    const month = MONTHS[d.getMonth()];
-    const days = Math.round((now - d.getTime()) / 86400000);
-    return `${d.getDate()} ${month[0]}${month.slice(1).toLowerCase()} ${d.getFullYear()}${days >= 2 ? `, ${days} days ago` : ''}`;
 }
 
 /* The agent feed's closing line. Exported so the stale branch is testable without a clock: a feed that cannot

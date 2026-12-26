@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.112.0
+version: 4.113.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.113.0 — 2026-12-26 · Passion has her own page
+
+- **`/passion` is the board of Passion Agent, drawn for visitors.** Passion stands in front of a wall of panels and says what she found. Her board is next to her: what needs James, a run of five agents, and how old every number is. The rows are samples and the page says so.
+- **Press anything.** A row does not close because somebody pressed a button: she looks first, then it closes, the wall lights up and the next row opens. Every agent shows what it was told and what came back. On a phone her words follow you down the page.
+- **One real run.** The film of the morning's check of this site's numbers plays beside the samples.
+- The page is part of this site now, with the same look and the same security rules. It used to be a dashboard passed on from another server, in small grey type, asking that server for things it is not allowed to have. Its other addresses lead to the one page.
+- The Monitor's buttons say what opens: the board.
 
 ## 4.112.0 — 2026-12-26 · James OS is the home screen of a console
 

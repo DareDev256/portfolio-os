@@ -31,13 +31,14 @@ Node.js 20.19 or newer. License: MIT, see [LICENSE](LICENSE).
 
 ## The pages
 
-One Vite config builds five pages (`grep -c "resolve(import.meta.dirname" vite.config.js`). The room, the Monitor and James OS share one look since 4.112.0: black, white type, one-pixel lines, and light that comes from whatever is playing.
+One Vite config builds six pages (`grep -c "resolve(import.meta.dirname" vite.config.js`). The room, the Monitor, James OS and Passion's board share one look: black, white type, one-pixel lines, and light that comes from whatever is playing.
 
 | Route | Entry | What it is |
 |---|---|---|
 | `/` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page since 4.97.0. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
 | `/os` | `os/index.html` + `css/os.css` + `js/os/` | **JAMES OS**, the home screen of a console since 4.112.0. Each cover plays its film behind the page, and the second press opens it. The apps run in windows: résumé, videos, code, a terminal, the games, a way to reach James. |
 | `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its rooms are Monitor, Numbers, Reel and Call, and none of them scrolls. Every figure and link is plain HTML. Older addresses (`/about`, `/work`, `/resume`...) land here. |
+| `/passion` | `passion/index.html` + `css/board.css` + `js/passion/` | **PASSION**, the board of my own AI agent since 4.113.0: what needs me, what ran, and how old every number is. The rows are samples; the film of the morning's run is real. |
 | `/coldopen` | `coldopen/index.html` | **COLD OPEN**, how the artist-site engine at [github.com/DareDev256/musician-website-builder](https://github.com/DareDev256/musician-website-builder) works. |
 | `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96. Its source stays; since 4.105.0 the address sends visitors to `/`. |
 
@@ -70,6 +71,12 @@ One Vite config builds five pages (`grep -c "resolve(import.meta.dirname" vite.c
 | `js/arcade.js` | The games. One only opens inside when its own site allows jamesdare.com in `frame-ancestors` and `vercel.json` names it in `frame-src`. |
 
 `/os/<name>` or `/os?open=<name>` opens a cover or an app, and `/os?play=<game>` starts a game.
+
+### Passion's board
+
+![Passion, a drawn heroine in a dark and red helmet, in front of a pink wall of panels, beside her board with sample rows](docs/pictures/passion.jpg)
+
+The rows, the run and the ages stand in `passion/index.html`, so they read without a script. `js/passion/index.js` adds what moves, and `js/passion/logic.js` holds what she says and the rules that can be tested without a page. The board talks to no server: the one file it reads is the date of the film (`public/data/agent-feed.json`).
 
 **The old desktop.** Until 4.111.0 `/os` was Passion OS, a desktop with icons and a dock. The tag [`passion-os-classic`](https://github.com/DareDev256/portfolio-os/tree/passion-os-classic) is its last version and [its description](docs/archive/passion-os-classic.md) is kept. Its files are still in `js/` and `css/`, and no page loads them (`tests/old-desktop.test.js`).
 
@@ -133,11 +140,11 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2026-12-26, 4.112.0) | Measure it |
+| Figure (measured 2026-12-26, 4.113.0) | Measure it |
 |---|---|
-| 1021 tests in 66 files | `npm test` |
-| 163 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
-| 56 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
+| 1037 tests in 67 files | `npm test` |
+| 166 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
+| 57 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 
 ```bash
 npm run dev       # Vite dev server on localhost:5173

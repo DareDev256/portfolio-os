@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 // what is built into the public site (api/ holds an origin allowlist, never rendered)
-const PUBLIC = ['index.html', 'os', 'coldopen', 'studio', 'js', 'css', 'public', 'work', 'resume'];
+const PUBLIC = ['index.html', 'os', 'coldopen', 'passion', 'studio', 'js', 'css', 'public', 'work', 'resume'];
 const TEXT = /\.(html|js|mjs|css|json|xml|txt|svg|webmanifest)$/;
 
 function walk(p, out = []) {

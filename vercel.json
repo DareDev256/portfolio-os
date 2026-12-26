@@ -31,6 +31,11 @@
       "permanent": true
     },
     {
+      "source": "/passion/(graph|fitness|operations|companion-demo)",
+      "destination": "/passion",
+      "permanent": false
+    },
+    {
       "source": "/cv",
       "destination": "/resume/JamesOlusoga-AI-Engineer.pdf",
       "permanent": false
@@ -59,11 +64,7 @@
     },
     {
       "source": "/passion",
-      "destination": "https://passion-dashboard.vercel.app/passion"
-    },
-    {
-      "source": "/passion/:path*",
-      "destination": "https://passion-dashboard.vercel.app/passion/:path*"
+      "destination": "/passion/index.html"
     },
     {
       "source": "/monitor",
@@ -80,7 +81,7 @@
   ],
   "headers": [
     {
-      "source": "/((?!passion$|passion/).*)",
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",

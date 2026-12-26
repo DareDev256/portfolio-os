@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { posix } from 'node:path';
 
-const PAGES = ['gate/index.html', 'index.html', 'os/index.html', 'coldopen/index.html', 'studio/index.html'];
+const PAGES = ['gate/index.html', 'index.html', 'os/index.html', 'coldopen/index.html', 'passion/index.html', 'studio/index.html'];
 
 /* Every file of ours a page loads: its own scripts and stylesheets, then every import and @import, all the way down. */
 function loads(page) {

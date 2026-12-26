@@ -1,0 +1,173 @@
+/* board.css: the board of Passion Agent (4.113.0).
+ *
+ * The same black room as the front page (css/gate.css), with a wall in her colour. She stands in front of it and says
+ * what she found; her board is on the other side. On a computer all of it fits on one screen. A phone scrolls. */
+
+:root {
+    color-scheme: dark;
+    --paper: #f5f2fa;
+    --dim: #c9c2d6;
+    --line: #ffffff2e;
+    --light: #ff6fae;
+    --late: #ffb340;
+    --display: Archivo, "Arial Narrow", sans-serif;
+    --body: "IBM Plex Sans", system-ui, sans-serif;
+    --ease-out: cubic-bezier(.23, 1, .32, 1);
+    --pad: clamp(20px, 2.2vw, 32px);
+    --host: clamp(350px, 30vw, 620px);
+    /* One measure for the board, so it fills a big screen the way it fills a small one. */
+    --u: clamp(14px, min(1.04vw, 1.67vh), 23px);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: var(--paper); }
+body { font: 500 15px/1.42 var(--body); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+a { color: inherit; text-underline-offset: 3px; }
+:is(button, a, summary):focus-visible { outline: 2px solid #22e5ff; outline-offset: 2px; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+.skip-link { position: fixed; z-index: 20; left: 12px; top: -60px; padding: 10px 14px; color: #000; background: #fff; }
+.skip-link:focus { top: 12px; }
+
+main { display: grid; grid-template-columns: var(--host) minmax(0, 1fr); min-height: 100dvh; }
+
+/* ---------- her side ---------- */
+.host { position: sticky; top: 0; height: 100dvh; min-height: 620px; overflow: hidden; }
+.plate { position: absolute; z-index: 3; left: var(--pad); top: clamp(14px, 2.6vh, 24px); width: max-content; padding: 0 .5em .05em .18em; color: #fff; background: #592894; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); font: 900 italic clamp(38px, 6.7vh, 60px)/1 var(--display); font-stretch: 68%; letter-spacing: .02em; }
+.wall { position: absolute; inset: 0; display: grid; grid-template: repeat(7, 1fr) / repeat(4, 1fr); background: radial-gradient(96% 50% at 50% 44%, #ffd6ea, #ff94c6 36%, #f0529a 72%, #bd2a6d); -webkit-mask-image: linear-gradient(#000 62%, #0000 94%); mask-image: linear-gradient(#000 62%, #0000 94%); }
+.wall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#4a062a8c 1px, #0000 1px) 0 0 / 100% calc(100% / 7), linear-gradient(90deg, #4a062a8c 1px, #0000 1px) 0 0 / 25% 100%; }
+.wall i { background: #4d0530; opacity: calc(var(--off) * .3); transition: opacity 1100ms ease-in-out; }
+.wall.is-lit i { opacity: 0; transition: opacity 90ms ease-out calc(var(--n) * 9ms); }
+.her { position: absolute; z-index: 1; left: 50%; bottom: clamp(104px, 15vh, 150px); width: min(108%, 66vh); height: auto; translate: -50% 0; transform-origin: 50% 100%; will-change: transform; }
+.host::after { content: ''; position: absolute; z-index: 2; inset: auto 0 0; height: 34%; background: linear-gradient(#0000, #000c 52%, #000); pointer-events: none; }
+.talk { position: absolute; z-index: 3; left: var(--pad); right: calc(var(--pad) * .6); bottom: clamp(16px, 3vh, 28px); padding: 25px 18px 16px; border: 1px solid #ffffff5c; background: #08070bf2; }
+.name { position: absolute; left: 12px; top: -15px; padding: 3px 14px 4px 10px; color: #000; background: var(--light); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 0 100%); font: 900 italic 18px/1.2 var(--display); font-stretch: 76%; }
+.says { min-height: 2.6em; font-size: clamp(17px, 1.32vw, 21px); line-height: 1.32; text-wrap: pretty; }
+.says span { animation: word 160ms ease-out calc(var(--n) * 42ms) backwards; }
+@keyframes word { from { opacity: 0; } }
+
+/* ---------- the switches ---------- */
+.top { position: absolute; z-index: 4; right: calc(var(--pad) - 10px); top: clamp(8px, 1.9vh, 17px); display: flex; align-items: center; }
+.top > * { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font: 600 15px/1.3 var(--body); text-decoration: none; white-space: nowrap; }
+.top > :hover { text-decoration: underline; }
+
+/* ---------- the board ---------- */
+.board { display: grid; grid-template: "head head" auto "needs film" minmax(0, auto) "run ages" minmax(0, 1fr) / minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; padding: clamp(16px, 2.9vh, 27px) var(--pad) clamp(16px, 3vh, 28px) calc(var(--pad) * .5); font-size: var(--u); }
+.head { grid-area: head; }
+.head h2 { padding-right: 250px; font: 900 italic clamp(34px, 3.6vw, 66px)/1 var(--display); font-stretch: 70%; word-spacing: .07em; }
+.head p { max-width: 100ch; margin: 7px 0 4px; color: var(--dim); font-size: 1.067em; text-wrap: pretty; }
+.tile { display: flex; flex-direction: column; min-width: 0; padding: 14px 18px 16px; border: 1px solid var(--line); background: #0b0b0e; }
+.tile > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 9px; }
+.tile h3 { flex: 1; font: 900 italic 1.68em/1.1 var(--display); font-stretch: 72%; text-transform: uppercase; white-space: nowrap; }
+.tile > header p { color: var(--dim); }
+.needs { grid-area: needs; }
+.film { grid-area: film; }
+.run { grid-area: run; }
+.ages { grid-area: ages; }
+
+/* What waits for him: one row open at a time. */
+.needs li { border-top: 1px solid var(--line); }
+.needs summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 48px; padding: 6px 0; list-style: none; cursor: pointer; }
+.needs summary::-webkit-details-marker { display: none; }
+.needs summary b { font: 700 1.14em/1.25 var(--display); text-wrap: pretty; }
+.needs summary:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.state { flex: none; color: var(--light); font-weight: 600; white-space: nowrap; }
+.state.is-amber { color: var(--late); }
+.needs details > p { max-width: 62ch; padding-bottom: 12px; color: var(--dim); text-wrap: pretty; }
+.do { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 15px; }
+.do button, .again, #replay { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 15px; border: 1px solid var(--line); background: #000; color: var(--paper); font: 700 1em/1.2 var(--display); white-space: nowrap; transition: background-color 140ms ease-out, border-color 140ms ease-out; }
+:is(.do button, .again, #replay):hover { border-color: #fff; background: #221d2b; }
+.do .yes { border-color: var(--paper); background: var(--paper); color: #000; }
+.do .yes:hover { background: #fff; }
+.is-checking .state { color: var(--paper); }
+.is-checking .do { opacity: .45; pointer-events: none; }
+:is(.is-closed, .is-later) :is(summary b, .state) { color: #a9a3b4; font-weight: 600; }
+.is-closed summary b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.is-closed .do, .is-later .do { display: none; }
+.again { align-self: flex-start; margin-top: 12px; }
+
+/* The run of this morning. It is a film, and it is real. */
+.screen { display: block; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 140ms ease-out; }
+.screen:hover video { box-shadow: 0 0 0 2px var(--light); }
+.film > p { margin-top: 11px; color: var(--dim); text-wrap: pretty; }
+.film > p a { color: var(--paper); white-space: nowrap; }
+
+/* A run: who worked, on what, and for how long. */
+.run > header { align-items: center; }
+.run h3 { flex: none; }
+.run > header p { flex: 1; }
+#clock { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#replay { min-height: 40px; margin: -4px 0; font-size: .94em; }
+.graph { position: relative; display: grid; flex: 1; align-content: center; min-height: 170px; }
+.graph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graph path { fill: none; stroke: #ffffff52; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.graph ol { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 6.6%; align-items: center; }
+.graph li { display: grid; gap: 10px; }
+.agent { --done: 1; position: relative; display: grid; gap: 2px; width: 100%; min-height: 70px; padding: 9px 11px 12px; border: 1px solid var(--line); background: #15131a; text-align: left; transition: border-color 140ms ease-out, background-color 140ms ease-out; }
+.agent b { font: 700 1em/1.18 var(--display); text-wrap: balance; }
+.agent span { color: var(--dim); font-size: .94em; font-variant-numeric: tabular-nums; }
+.agent::after { content: ''; position: absolute; inset: auto 0 0; height: 4px; background: var(--light); transform: scaleX(var(--done)); transform-origin: 0 50%; }
+.agent:hover { border-color: #fff; }
+.agent[aria-pressed=true] { border-color: var(--light); background: #2a1420; }
+.agent.is-waiting { opacity: .5; }
+.told { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 26px; margin-top: 14px; }
+.told dt { color: var(--light); font-weight: 600; }
+.told dd { min-height: 4.2em; font-size: 1.04em; text-wrap: pretty; }
+
+/* How old every number is. */
+.ages ul { flex: 1; display: grid; align-content: space-evenly; }
+.ages li { position: relative; display: flex; justify-content: space-between; gap: 12px; padding: 7px 0 11px; }
+.ages li b { font-weight: 600; }
+.ages li span { color: var(--dim); font-variant-numeric: tabular-nums; }
+.ages li::before, .ages li i { content: ''; position: absolute; left: 0; bottom: 3px; width: 100%; height: 3px; background: #ffffff24; }
+.ages li i { background: var(--light); transform: scaleX(max(.02, var(--old))); transform-origin: 0 50%; }
+.ages .is-amber span { color: var(--late); }
+.ages .is-amber i { background: var(--late); }
+.ages > p { margin-top: 10px; color: var(--dim); text-wrap: pretty; }
+
+/* A short window of a computer scrolls the board; she stays. */
+@media (max-width: 1180px) and (min-width: 761px) {
+    .board { grid-template: "head" auto "needs" auto "film" auto "run" auto "ages" auto / minmax(0, 1fr); padding-top: 62px; }
+    .head { padding-right: 0; }
+}
+
+/* ---------- a phone ---------- */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    main { display: block; }
+    .host { position: relative; height: min(66svh, 128vw); min-height: 400px; }
+    .plate { left: 14px; top: 13px; font-size: min(38px, 9vw); }
+    .her { bottom: 80px; width: min(92%, 48svh); }
+    .talk { left: 14px; right: 14px; }
+    /* She scrolled away: what she says comes up from the bottom, and goes again. */
+    .talk.is-away { position: fixed; z-index: 9; background: #08070b; bottom: max(12px, env(safe-area-inset-bottom)); visibility: hidden; transform: translateY(150%); transition: transform 260ms var(--ease-out), visibility 0s 260ms; }
+    .talk.is-away.is-speaking { visibility: visible; transform: none; transition-delay: 0s; }
+    .top { right: 4px; top: 8px; }
+    .top span { display: none; }
+    .board { display: grid; grid-template: none; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 14px 40px; font-size: 15px; }
+    .board > * { grid-area: auto; }
+    .head { padding: 0 4px; }
+    .head h2 { padding-right: 0; }
+    .head p { font-size: 16px; }
+    .run > header p { flex: 1 1 100%; order: 3; }
+    .run h3 { flex: 1; }
+    .ages ul { display: block; }
+    .told dd { min-height: 0; }
+    .told > div:last-child dd { min-height: 3em; }
+    .says { font-size: 17px; }
+    .graph svg { display: none; }
+    .graph ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .graph li { gap: 8px; }
+    .agent { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; min-height: 48px; padding: 12px 12px 14px; }
+    .told { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .told > div + div { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .says span { animation: none; }
+    .talk.is-away { transition: none; }
+    .wall i, .wall.is-lit i { transition: none; }
+}

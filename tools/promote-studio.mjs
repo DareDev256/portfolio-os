@@ -12,7 +12,7 @@
  * Monitor, and moving the file would break each of them silently. The swap
  * happens once, in the bundle, below; dev and preview get the same paths from
  * the middleware, so every environment serves what production serves.
- * `/os` is the Passion OS desktop and `/coldopen` the method page (4.21.0).
+ * `/os` is James OS, `/coldopen` the method page and `/passion` the board of Passion Agent; all three stay where they are.
  */
 export const SERVED = { 'gate/index.html': 'index.html', 'index.html': 'monitor/index.html', 'studio/index.html': 'old/index.html' };
 

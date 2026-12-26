@@ -16,6 +16,7 @@ export default defineConfig({
                 main: resolve(import.meta.dirname, 'index.html'),
                 os: resolve(import.meta.dirname, 'os/index.html'),
                 coldopen: resolve(import.meta.dirname, 'coldopen/index.html'),
+                passion: resolve(import.meta.dirname, 'passion/index.html'),
                 studio: resolve(import.meta.dirname, 'studio/index.html'),
                 gate: resolve(import.meta.dirname, 'gate/index.html'),
             },

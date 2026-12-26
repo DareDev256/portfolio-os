@@ -2,7 +2,7 @@
 // Static files are served by Workers static assets (dist/, with _headers).
 // This script runs first only for the paths in wrangler.jsonc run_worker_first:
 // the /api routes (the original Vercel Node handlers, unchanged, behind a small
-// req/res adapter), the vercel.json redirects and rewrites, and the /passion proxy.
+// req/res adapter), the vercel.json redirects and the rewrites.
 import chat from '../api/chat.js';
 import draft from '../api/draft.js';
 import slots from '../api/slots.js';
@@ -13,13 +13,12 @@ import GLOBAL_HEADERS from './global-headers.json' with { type: 'json' };
 
 const API = { '/api/chat': chat, '/api/draft': draft, '/api/slots': slots, '/api/book': book, '/api/agent-call': agentCall };
 
-const PASSION_ROOT = new Set(['/manifest.json', '/pact-icon.svg', '/favicon-16.png', '/favicon-32.png', '/favicon-180.png', '/boot/passion-intro.mp4']);
-
 // vercel.json rewrites (only used when no real file answers first).
 const REWRITES = [
   [/^\/book\/?$/, '/book/'],
   [/^\/os(\/.*)?$/, '/os/'],
   [/^\/coldopen(\/.*)?$/, '/coldopen/'],
+  [/^\/passion\/?$/, '/passion/'],
   [/^\/monitor(\/.*)?$/, '/monitor/'],
   [/^\/(about|work|media|connect|contact|settings|resume|terminal|services)\/?$/, '/monitor/'],
 ];
@@ -79,19 +78,8 @@ export default {
     if (p === '/old' || p.startsWith('/old/')) return Response.redirect(new URL('/', url), 307);
     if (p === '/cv') return Response.redirect(new URL('/resume/JamesOlusoga-AI-Engineer.pdf', url), 307);
 
-    // The proxied dashboard names a few of its files from the site root; none of them exist here.
-    if (PASSION_ROOT.has(p)) return Response.redirect(new URL('/passion' + p, url), 307);
-
-    // /passion proxy (no CSP on these, same as the vercel.json negative lookahead)
-    if (p === '/passion' || p.startsWith('/passion/')) {
-      const upstream = new URL('https://passion-dashboard.mini-outage-watch.workers.dev' + p + url.search);
-      let up;
-      try { up = await fetch(new Request(upstream, request)); } catch { up = null; }
-      if (up && (up.status < 400 || up.status === 404)) return up;
-      // Upstream paused or down: say so plainly instead of passing through a raw 402.
-      const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard demo offline | James Olusoga</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#0a0a0b;font:16px/1.5 -apple-system,system-ui,sans-serif}main{max-width:32rem;padding:24px}h1{font-size:1.5rem;margin:0 0 .5rem}a{color:#d1381a}</style></head><body><main><h1>The dashboard demo is offline for a moment.</h1><p>It is moving to a new host. The rest of the site works: <a href="/">go back home</a>, or email <a href="mailto:james@stiersolutions.ca">james@stiersolutions.ca</a>.</p></main></body></html>';
-      return withGlobalHeaders(new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'retry-after': '3600', 'cache-control': 'no-store' } }));
-    }
+    // Until 4.113.0 /passion was the agent's dashboard, passed on from a Worker of its own. Its other pages lead to the one page now.
+    if (/^\/passion\/(graph|fitness|operations|companion-demo)\/?$/.test(p)) return Response.redirect(new URL('/passion', url), 307);
 
     if (p.endsWith('.mp4')) return part(await env.ASSETS.fetch(request), request);
 
