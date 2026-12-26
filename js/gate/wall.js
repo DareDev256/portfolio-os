@@ -44,7 +44,8 @@ export function wallHit(origin, direction, { x, y, z, w, h, r, foot }) {
     return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? [u, v] : null;
 }
 
-const PICTURE = `
+/** The film as a shader reads it: `picture(at)` is what is on the wall at a fraction of its width and height. */
+export const PICTURE = `
     uniform sampler2D mapA, mapB;
     uniform vec3 cropA, cropB;
     uniform vec2 size, from;
@@ -259,7 +260,7 @@ export function makeWall(T, reel) {
     };
 }
 
-const PEOPLE = 9;
+const PEOPLE = 12;
 /** The stage floor. It follows each line of sight down, back up and onto the wall, so it mirrors the picture without
  *  drawing the room a second time. The people on it are told to it as upright shapes. */
 export function makeFloor(T, reel) {

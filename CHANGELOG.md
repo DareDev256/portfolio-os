@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.109.0
+version: 4.110.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.110.0 — 2026-12-26 · He tears the room open
+
+- **Front room.** Walk James with the arrow keys and every step rips a slit in the picture behind him and one in the floor. Through it you see the same film from the other side, in its opposite colours: a red wall opens to blue, a white one to black. Then it closes behind him.
+- He comes into the room the same way, out of one large tear.
+- The rips have a soft sound, after the first key or tap. The sound switch in Settings turns it off.
+- It is one extra draw while he moves and none while he stands. With reduced motion he stands still, as before.
 
 ## 4.109.0 — 2026-12-25 · What he works on now
 

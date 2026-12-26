@@ -4,6 +4,7 @@ import { makeProps } from './props.js';
 import { frameBudget, spring, screenPose, windowPose } from './logic.js';
 import { dissolve, makeRise } from './walk-in.js';
 import { makeFloor, makeReel, makeWall } from './wall.js';
+import { footfalls, makeTear } from './tear.js';
 import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
 import { makeBots, makeKnight, makePart } from './bots.js';
@@ -45,7 +46,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const models = makeModels(T);
     const props = makeProps(T);
     const reel = makeReel(T, { reduce, changed, page }), wall = makeWall(T, reel), workWall = makeWall(T, reel), stageFloor = makeFloor(T, reel);
-    world.add(wall.mesh, workWall.mesh, stageFloor.mesh);
+    const tear = makeTear(T, reel);
+    world.add(wall.mesh, workWall.mesh, stageFloor.mesh, tear.mesh);
     const roomColor = { fill: new T.Color('#dbc9ef'), ground: new T.Color('#35134f') }, mixed = new T.Color();
     let gray = false;
     function setTheme(theme) {
@@ -107,7 +109,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
     /* He is the visitor's to walk: along the wall in his own steps, with the dog at his heels. Everything is measured from
      * his mark, in the units of the room. */
-    const hero = { x: 0, speed: 0, want: 0, to: null, step: 0, yaw: channel(), dog: channel(), dogYaw: { value: .96, velocity: 0 }, behind: false, trail: 1, low: -1, high: 1, held: 0, left: false };
+    const hero = { x: 0, speed: 0, want: 0, to: null, step: 0, yaw: channel(), dog: channel(), dogYaw: { value: .96, velocity: 0 }, behind: false, trail: 1, low: -1, high: 1, held: 0, left: false, lands: 0, heard: false };
     const canWalk = () => tab === 'home' && !free && !walkPending && !reduce && !!current;
     /** Hold a direction, -1 to 1. Nought lets go. */
     function walk(direction) {
@@ -136,8 +138,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (Math.abs(hero.speed) < .004) hero.speed = 0;
         const was = hero.x;
         hero.x = T.MathUtils.clamp(hero.x + hero.speed * dt, hero.low, hero.high);
+        const stepped = hero.step;
         hero.step += Math.abs(hero.x - was) / jamesSlot.scale.x;
         const moving = Math.min(1, Math.abs(hero.x - was) / Math.max(dt, .001) / pace);
+        // Which way he goes when a foot comes down. The room tears there.
+        hero.lands = moving > .3 && footfalls(stepped, hero.step) ? Math.sign(hero.speed) : 0;
         // Kept walking at the right-hand edge: he leaves the picture and the work opens.
         hero.held = home && hero.want > 0 && hero.x >= hero.high ? hero.held + dt : 0;
         if (hero.held > .22) { hero.left = true; hero.held = 0; hero.want = 0; }
@@ -354,6 +359,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             Object.assign(room.wall, { x: (2 * left - 1) * half + r * Math.sin(bend), y: -1.06, z, w: 2 * bend * r, h: 2.655, r, foot: .1 });
         }
         wall.set(room.wall);
+        tear.setWall(room.wall);
         reel.size(phone);
         const front = spanAt(frames.home[0][2]) * camera.aspect;
         room.mark = ((phone ? .288 : .375) - .5) * front;
@@ -892,7 +898,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             // On a phone the words stand on the floor, so it is dark again before they start.
             stageFloor.under(seen.at, phone ? .794 * room.size : 1, phone ? .56 : 1);
             stageFloor.uniforms.power.value = near ? .62 * Math.min(1, power ** 2.2 + idle) : .40 * power ** 2.2;
-            stageFloor.people(near && LIFTED.has(tab) ? standing() : []);
+            stageFloor.people(near && LIFTED.has(tab) ? [...standing(), ...tear.glints] : []);
         }
         // Until the room is open the film plays in the page, where everybody can see it.
         if (opened) reel.rest(power < .01 || !(wall.mesh.visible || workWall.mesh.visible) || !!diving);
@@ -909,6 +915,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         fill.color.copy(roomColor.fill).lerp(mixed.setRGB(.35 + r * .65, .35 + g * .65, .35 + b * .65), amount);
         fill.groundColor.copy(roomColor.ground).lerp(mixed.setRGB(r * .5, g * .5, b * .5), amount);
         rim.intensity = mix(1.55, 1.2 + l * 1.6, amount);
+        // An open slit is a light at his back.
+        rim.intensity += tear.light * 1.3;
         rim.color.set('#a447ff').lerp(mixed.setRGB(r, g, b), amount);
     }
     // Who the floor mirrors: his two legs and his body, the dog, and pi.exe with its keyboard.
@@ -936,7 +944,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         // The room opens first, then he steps out in front of the wall. A picture that never comes does not keep him.
         if (walkPending && current && opened && walkingAt === null) {
             waited += dt;
-            if (Math.abs(travel.value) < .13 && (burn.value > .5 || waited > 2.5)) walkingAt = time;
+            if (Math.abs(travel.value) < .13 && (burn.value > .5 && waited > .24 || waited > 2.5)) walkingAt = time;
         }
         const elapsed = walkingAt === null ? 0 : time - walkingAt;
         if (walkPending && elapsed >= ENTRY_TIME) skipWalk(true);
@@ -966,10 +974,17 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const theta = step(turns, tab === 'crew' ? .20 : .03, 7);
         const homeCameraX = step(orbitX, orbit[0], 9), homeCameraY = step(orbitY, orbit[1], 9);
         fitSlots(dt);
+        // He comes in through a tear in the picture, and it closes behind him.
+        if (walkingAt === time) tear.door({ x: jamesSlot.position.x, y: room.floor, z: jamesSlot.position.z - (ENTRY + .16) * jamesSlot.scale.x, size: jamesSlot.scale.x, time, life: ENTRY_TIME });
+        if (hero.lands && !budget.low) {
+            tear.step({ x: jamesSlot.position.x, y: room.floor, z: jamesSlot.position.z, way: hero.lands, size: jamesSlot.scale.x, time });
+            hero.heard = true;
+        }
 
         const viewX = TRAVEL * trip + homeCameraX;
         placeRift(time, viewX);
         lightRoom(step, viewX);
+        tear.update(time, lit);
         const photoVisible = !!stage.photo && Math.abs(viewX - TRAVEL) < 6.6;
         stage.photo?.setVisible(photoVisible);
         if (stage.throne) {
@@ -1060,7 +1075,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 current.man.position.y = 0;
                 current.pose(fromPose, pose, mix);
                 current.man.rotation.y = 0;
-                current.reveal.value = walkPending ? T.MathUtils.smoothstep(u, .035, .79) : 1;
+                current.reveal.value = walkPending ? T.MathUtils.smoothstep(u, .10, .34) : 1;
                 current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
                 const isStriding = walkPending && walkingAt !== null, strolling = moving > .02 && !walkPending;
                 if (move && time - move.t >= move.end) move = null;
@@ -1231,6 +1246,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         stand(top, bottom) { Object.assign(band, { top, bottom }); },
         /** True once, when he has been walked out of the picture. */
         get leaving() { const was = hero.left; hero.left = false; return was; },
+        /** True once for every step that tore the room. */
+        get stepped() { const was = hero.heard; hero.heard = false; return was; },
         dive(active) { diving = active; },
         diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },
         light(on) { screenOn = on; },

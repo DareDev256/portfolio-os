@@ -422,6 +422,7 @@ function playKey(event) {
     if (tab !== 'home' || homeOpen || !scene || pitch.inert) return false;
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key, inBar = tabBar.contains(event.target);
     if (!reduce && !inBar && ['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(key)) {
+        if (!event.repeat) chime.rip(event);
         held.add(key);
         scene.walk(stepping());
     } else if (['ArrowUp', 'ArrowDown', 'w', 's'].includes(key)) {
@@ -1547,6 +1548,7 @@ function frame(ms) {
             node.style.top = `${marker.y.toFixed(1)}px`;
         };
         if (scene.leaving) openProject(ON_STAGE[stageAt]);
+        if (scene.stepped) chime.rip();
         if (!computerMode && !room && !settings.open) playPad();
         // The film plays in the page while the room loads. The room opens when everybody is in and has that film on its wall.
         if (!root.classList.contains('room-up') && (scene.ready || tab !== 'home' || ms > 6000)) {
