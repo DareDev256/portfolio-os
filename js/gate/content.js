@@ -45,13 +45,15 @@ export const NIN = {
         ['Mai, Cornrows and Double Cornrow hair', 'Fuze'],
     ],
     links: [
-        { href: 'https://www.youtube.com/watch?v=H1BgFunLqYw', text: 'Watch a film' },
+        { href: 'https://www.youtube.com/watch?v=H1BgFunLqYw', text: 'Watch a film', art: `${cuts}nin-film.webp` },
         { href: '/fandom-flow', text: 'The wiki' },
     ],
 };
 
 const FILMS = {
-    id: 'films', title: 'Music videos', type: 'Director', art: `${reel}E7ZStZMn-ac.jpg`, at: '74% 50%', wall: { plaque: true },
+    id: 'films', title: 'Music videos', type: 'Director', art: `${cuts}films.webp`, intro: `${cuts}films-work.mp4`, wall: { plaque: true },
+    // Whose film is on screen, and from which second. The names are the ones on the Monitor's reel.
+    films: [[0, 'Masicka · Everything Mi Want'], [2.15, 'Casper TNG · Dope Boy'], [3.2, 'Street Bud · No Cap']],
     link: { href: '/monitor#reel', text: 'Watch the reel' },
     detail: (data) => [
         'I directed them, over ten years: Masicka, Casper TNG, King Louie, Street Bud.',
@@ -69,11 +71,11 @@ const CLIENT_SITES = {
     // The number is the sites that answered when the figures were read, never the length of the list.
     detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} sites live, built end to end: design, build, domain, deploy, mail.`,
         'Each picture opens the site.'],
-    /** Nine front pages in place of one picture, each a link to the real thing. Names and addresses match /data/client-sites.json. */
+    /** Four front pages in place of one picture, large enough to read and as different as the clients are. The Monitor has
+     * them all. Names and addresses match /data/client-sites.json. */
     sites: [
-        ['KMoney', 'https://officialkmoney.com', 'kmoney'], ['100BandPlan', 'https://100bandplan.com', 'bandplan'], ['Shortiie Raw', 'https://shortiieraw.com', 'shortiie'],
-        ['NirvanaDeshaun Custom Builds', 'https://nirvanadeshaunbuilds.com', 'nirvana'], ['Dancehall Princess Canada', 'https://dancehallprincess.ca', 'dancehall'], ['Street Bud', 'https://officialstreetbud.com', 'streetbud'],
-        ['ShopBayHQ', 'https://shopbayhq.com', 'shopbayhq'], ['Edson Legal', 'https://edsonlegal.com', 'edson'], ['SAVV4X', 'https://savv4x.com', 'savv4x'],
+        ['KMoney', 'https://officialkmoney.com', 'kmoney'], ['NirvanaDeshaun Custom Builds', 'https://nirvanadeshaunbuilds.com', 'nirvana'],
+        ['Dancehall Princess Canada', 'https://dancehallprincess.ca', 'dancehall'], ['Edson Legal', 'https://edsonlegal.com', 'edson'],
     ].map(([name, href, file]) => ({ name, href, art: `${cuts}site-${file}.webp` })),
 };
 
@@ -84,7 +86,7 @@ const GATE_WHAT = {
 };
 // What the words over the title say after "Cleared gate", what the button opens, and what hangs beside it.
 const GATE_CARD = {
-    'g-fcp': { title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', art: `${cuts}g-fcp.webp`, at: '50% 84%', open: 'See the code', wall: { poster: `${cuts}poster-g-fcp.webp` } },
+    'g-fcp': { intro: `${cuts}g-fcp-work.mp4`, title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', art: `${cuts}g-fcp.webp`, at: '50% 40%', open: 'See the code', wall: { poster: `${cuts}poster-g-fcp.webp` } },
     'g-wiki': { short: 'Nin Online', label: 'Game studio · Hitspark' },
     'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it', wall: { poster: `${cuts}poster-g-bib.webp` } },
 };
@@ -131,7 +133,7 @@ export const PROJECTS = [
 const WORK_CLIPS = {
     'g-fcp': '/assets/studio/wall/fcp.mp4',
     'g-wiki': '/assets/studio/feeds/site-ninonline-v2.mp4',
-    films: `${reel}E7ZStZMn-ac.mp4`,
+    films: `${cuts}films-work.mp4`,
     manyroads: '/assets/studio/feeds/site-manyroads.mp4',
     sites: '/assets/studio/feeds/site-kmoney.mp4',
 };
@@ -183,11 +185,11 @@ export const CREW_CAST = [
 export const COMPUTER = [
     {
         title: 'James OS', href: '/os',
-        art: new URL('../../docs/screenshots/2026-11-15_passion-os-window-1280.png', import.meta.url).href,
+        art: '/assets/gate/work/os.webp',
     },
     {
         title: 'Monitor', href: '/monitor',
-        art: new URL('../../docs/screenshots/2026-11-19_deglow-after-monitor-1440.png', import.meta.url).href,
+        art: '/assets/gate/work/monitor.webp',
     },
 ];
 

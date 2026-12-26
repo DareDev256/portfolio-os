@@ -69,7 +69,7 @@ export async function makeWork(T) {
     const screen = panel(T, '#20172c', new T.BoxGeometry(1, 1, .075));
     root.add(wall, frame, plaque, screen);
     // The Nin corner stands where the frame hangs. It is only fetched when someone opens Nin.
-    let shrine = null, toys = null, corner = null, bounds = null;
+    let shrine = null, toys = null, corner = null, bounds = null, bare = false;
     const stand = () => {
         if (!corner) return;
         const { unit, x, foot, tall, spots } = corner;
@@ -126,16 +126,19 @@ export async function makeWork(T) {
                 if (!amount) wear(ready);
             } else if (shown) amount = still ? 1 : Math.min(1, amount + dt / .34);
             const out = 1 - (1 - amount) ** 3;
-            plaque.visible = frame.visible = !!shown?.map && amount > .001;
+            plaque.visible = frame.visible = !bare && !!shown?.map && amount > .001;
             plaque.rotation.y = frame.rotation.y = (1 - out) * -Math.PI / 2;
-            toys?.update(time, shown?.figure ? out : 0);
+            toys?.update(time, shown?.figure && !bare ? out : 0);
             return amount > 0 && amount < 1;
         },
         setTheme: wallTheme(wall),
         fit(place, w, h, phone, view) {
             place(wall, w / 2, h / 2, w * 1.14, h * 1.02, WALL_Z);
             // On a phone it hangs between the menu words (they end near 138) and the window, whatever is left there.
-            const tall = phone ? Math.max(64, Math.min(h * .192, 170, view[1] - view[3] / 2 - 156)) : Math.min(h * .425, w * .29);
+            const room = view[1] - view[3] / 2 - 156;
+            // Under 60 px there is nothing worth looking at, so the picture in the window has the space to itself.
+            bare = phone && room < 60;
+            const tall = phone ? Math.max(64, Math.min(h * .192, 170, room)) : Math.min(h * .425, w * .29);
             const x = phone ? w * .5 : Math.max(tall * .49 + 34, view[0] - view[2] / 2 - w * .135);
             const y = phone ? view[1] - view[3] / 2 - tall / 2 - 18 : view[1] - tall * .03;
             // A wide picture keeps to the space between the edge of the screen and the window.

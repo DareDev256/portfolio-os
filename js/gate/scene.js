@@ -281,6 +281,8 @@ export function createScene(canvas, reduce, walkIn) {
     const travel = { value: 0, velocity: 0 };
     const photoBlend = { value: 0, velocity: 0 };
     const computerBlend = { value: 0, velocity: 0 };
+    // On a phone the window steps down to give Rogue his full height, at the speed the window itself moves.
+    const guest = { value: 0, velocity: 0 };
     const glassFade = { value: 1, velocity: 0 }, glassCorner = new T.Vector3();
     let diving = false, screenOn = false, watching = false;
     // Which picture is open on the Work wall. Nin brings Rogue out in his real body.
@@ -299,10 +301,9 @@ export function createScene(canvas, reduce, walkIn) {
                 mesh.scale.set(w * unit, h * unit, 1);
             };
             let view = windowPose(id, width, height, safeTop);
-            if (id === 'computer') {
-                const wide = screenPose(width, height, safeTop);
-                view = view.map((value, i) => value + (wide[i] - value) * computerBlend.value);
-            }
+            const lean = (other, by) => { view = view.map((value, i) => value + (other[i] - value) * by); };
+            if (id === 'computer') lean(screenPose(width, height, safeTop), computerBlend.value);
+            else if (guest.value) lean(windowPose(id, width, height, safeTop, true), guest.value);
             room.fit(place, width, height, phone, view, computerBlend.value);
         }
     }
@@ -865,8 +866,10 @@ export function createScene(canvas, reduce, walkIn) {
             figure.breathe(time);
         }
         cast.visible = Math.abs(viewX) < 6.6;
-        const wasOpen = computerBlend.value;
+        const wasOpen = computerBlend.value, wasGuest = guest.value;
         step(computerBlend, Number(diving), 9);
+        step(guest, Number(phone && featured === 'g-wiki'), 9.5);
+        if (guest.value !== wasGuest) fitRooms();
         if (stage.computer) {
             if (computerBlend.value !== wasOpen) fitRooms();
             stage.computer.glass.material.opacity = step(glassFade, screenOn ? 0 : 1, 11);

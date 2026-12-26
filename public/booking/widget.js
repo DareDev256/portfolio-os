@@ -28,7 +28,7 @@
 .bk form{display:grid;gap:10px}.bk input,.bk textarea{font:inherit;width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .bk .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.bk .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;flex:1}
 .bk .wa{background:transparent;flex:1;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-align:center;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
-.bk button:disabled{opacity:.45;cursor:not-allowed}.bk .msg{margin-top:12px;font-weight:500}.bk .hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
+.bk label{display:grid;gap:5px;font-size:14px;color:var(--mute)}.bk button:disabled{background:transparent;border-color:var(--line);color:var(--mute);cursor:not-allowed}.bk .msg{margin-top:12px;font-weight:500}.bk .hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .bk .tz{font-size:12px;color:var(--mute);margin:-6px 0 12px}`;
     const fmtDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
     const fmtTime = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
@@ -38,6 +38,8 @@
         for (const c of kids) n.append(c);
         return n;
     };
+    // The name of a field stays on the screen while someone types in it.
+    const field = (label, input) => el('label', {}, label, input);
 
 
     /* data-skin="system": jamesdare.com's own look (the pre-4.56 static panel): .avail, NEXT OPEN head,
@@ -68,7 +70,7 @@
         const byDay = new Map();
         for (const s of data.slots) { const d = fmtDay(s).toUpperCase(); byDay.set(d, [...(byDay.get(d) || []), s]); }
         let picked = null;
-        const go = el('button', { class: 'btn ghost', type: 'submit', disabled: '' }, 'PICK A TIME');
+        const go = el('button', { class: 'btn ghost', type: 'submit', disabled: '' }, 'CHOOSE A TIME ABOVE');
         const list = el('ul', { class: 'avail-list' });
         [...byDay.entries()].slice(0, 4).forEach(([d, slots]) => {
             const chips = el('span', { class: 'avail-slots' }, ...slots.slice(0, 4).map((s) => el('button', { type: 'button', class: 'avail-slot', 'aria-pressed': 'false', on: { click: (e) => {
@@ -77,9 +79,9 @@
             } } }, fmtTime(s))));
             list.append(el('li', { class: 'avail-row' }, el('span', { class: 'avail-day' }, d), chips));
         });
-        const name = el('input', { class: 'chat-input', name: 'name', placeholder: 'Your name', autocomplete: 'name', required: '' });
-        const email = el('input', { class: 'chat-input', name: 'email', type: 'email', placeholder: 'Email: the invite goes here', autocomplete: 'email', required: '' });
-        const note = el('input', { class: 'chat-input', name: 'note', placeholder: 'What should James know? (optional)', maxlength: '500' });
+        const name = el('input', { class: 'chat-input', name: 'name', autocomplete: 'name', required: '' });
+        const email = el('input', { class: 'chat-input', name: 'email', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', required: '' });
+        const note = el('input', { class: 'chat-input', name: 'note', maxlength: '500' });
         const hp = el('input', { name: 'website', class: 'bk-hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
         const msg = el('p', { class: 'avail-note', role: 'status', 'aria-live': 'polite' });
         const form = el('form', { class: 'bk-form', on: { submit: async (e) => {
@@ -91,7 +93,7 @@
                 if (j.ok) { list.remove(); form.replaceChildren(el('p', { class: 'avail-note' }, `Booked: ${fmtDay(picked)}, ${fmtTime(picked)} Toronto time. The invite with a Meet link is on its way to ${email.value}.`)); stamp.textContent = 'BOOKED'; return; }
                 msg.textContent = j.error || 'Something went wrong. Try WhatsApp.'; go.disabled = false;
             } catch { msg.textContent = 'Could not reach the booking service. Try WhatsApp.'; go.disabled = false; }
-        } } }, name, email, note, hp, go, msg);
+        } } }, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, go, msg);
         box.append(list, el('p', { class: 'avail-note' }, 'Free 15-minute call. Pick a time and Google sends the invite. ', el('a', { href: '/book' }, 'More times →')), form);
     }
     async function mount(host) {
@@ -131,11 +133,11 @@
             const more = el('button', { type: 'button', class: 'more', on: { click: () => { later.forEach((b) => { b.hidden = false; }); more.remove(); later[0].focus(); } } }, 'More dates');
             days.append(more);
         }
-        const name = el('input', { name: 'name', placeholder: 'Your name', autocomplete: 'name', required: '' });
-        const email = el('input', { name: 'email', type: 'email', placeholder: 'Email (the invite goes here)', autocomplete: 'email', required: '' });
-        const note = el('textarea', { name: 'note', rows: '2', placeholder: 'What should James know? (optional)', maxlength: '500' });
+        const name = el('input', { name: 'name', autocomplete: 'name', required: '' });
+        const email = el('input', { name: 'email', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', required: '' });
+        const note = el('textarea', { name: 'note', rows: '2', maxlength: '500' });
         const hp = el('input', { name: 'website', class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-        const go = el('button', { class: 'go', type: 'submit', disabled: '' }, 'Pick a time');
+        const go = el('button', { class: 'go', type: 'submit', disabled: '' }, 'Choose a time above');
         const msg = el('div', { class: 'msg', role: 'status', 'aria-live': 'polite' });
         const form = el('form', { on: { submit: async (e) => {
             e.preventDefault(); if (!picked) return;
@@ -146,7 +148,7 @@
                 if (j.ok) { form.replaceChildren(el('p', { class: 'msg' }, `Booked: ${fmtDay(picked)}, ${fmtTime(picked)} (Toronto time). The invite with a Meet link is on its way to ${email.value}.`)); days.remove(); times.remove(); return; }
                 msg.textContent = j.error || 'Something went wrong. Try WhatsApp.'; go.disabled = false;
             } catch { msg.textContent = 'Could not reach the booking service. Try WhatsApp.'; go.disabled = false; }
-        } } }, name, email, note, hp, el('div', { class: 'row' }, go), msg);
+        } } }, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, el('div', { class: 'row' }, go), msg);
         body.append(el('div', { class: 'tz' }, 'Times shown in Toronto time (ET).'), days, times, form);
     }
 

@@ -123,10 +123,11 @@ function save() {
 }
 
 // ── Notification ─────────────────────────────────────────────────────
-// A window on a phone fills the screen, and a trophy over it hides the button someone is reaching for.
-// It waits until the window is closed; only the newest one is kept.
+// A trophy never lies over a window: on a phone it hides the button someone is reaching for, and on a
+// computer it is one box too many. It waits until the desktop is clear; only the newest one is kept.
 let waiting = null, waitTimer = 0;
-const inTheWay = () => matchMedia('(max-width: 600px)').matches && !!document.querySelector('.window:not(.minimized, .closing)');
+const inTheWay = () => !!document.querySelector('.window:not(.minimized, .closing)');
+document.addEventListener('passion:window-open', () => document.querySelector('.achievement-popup')?.remove());
 function whenThereIsRoom(achievement) {
     waiting = achievement;
     clearInterval(waitTimer);

@@ -164,4 +164,13 @@ describe('Notify', () => {
         const entry = Notify.info('fallback');
         expect(entry.el.classList.contains('toast-info')).toBe(true);
     });
+
+    // ── A window comes first ─────────────────────────────────────────
+
+    it('takes a hint away once a window opens, and leaves an error up', () => {
+        const hint = Notify.info('Tap an icon to open it.', 60000), error = Notify.error('Could not send.', 60000);
+        document.dispatchEvent(new CustomEvent('passion:window-open', { detail: { id: 'contact' } }));
+        expect(hint.dismissed).toBe(true);
+        expect(error.dismissed).toBe(false);
+    });
 });

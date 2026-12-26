@@ -131,9 +131,27 @@ export const SkillsUniverse = {
         this.isRunning = true;
         this.loop();
 
-        // Spread out before the first frame a visitor sees, so no two names start on top of each other.
-        this.burst();
-        for (let i = 0; i < 260; i++) this.update();
+        this.settle();
+    },
+
+    // Spread out before the first frame a visitor sees, so no two names start on top of each other.
+    // A start that ends with two names touching is thrown again.
+    settle() {
+        for (let tries = 0; tries < 12; tries++) {
+            this.burst();
+            for (let i = 0; i < 260; i++) this.update();
+            if (!this.crowded()) return;
+        }
+    },
+
+    crowded() {
+        const touch = (a, b) => {
+            if (b.id === 'core') [a, b] = [b, a];
+            const dx = Math.abs(a.x - b.x), dy = b.y - a.y;
+            if (a.id === 'core') return dx < 78 && dy > -a.radius - 32 && dy < a.radius + 12;
+            return dx < 76 && Math.abs(dy) < 36;
+        };
+        return this.nodes.some((a, i) => this.nodes.slice(i + 1).some((b) => touch(a, b)));
     },
 
     stop() {
@@ -164,7 +182,11 @@ export const SkillsUniverse = {
         this.ctx.scale(dpr, dpr);
     },
 
+    // A phone with its browser bars showing: everything is a size smaller so all the names still have room.
+    isTight() { return this.width < 500 && this.height < 600; },
+
     buildGraph() {
+        const tight = this.isTight();
         // Create Nodes
         this.nodes = this.skillData.map(d => ({
             ...d,
@@ -173,7 +195,7 @@ export const SkillsUniverse = {
             vx: 0,
             vy: 0,
             mass: d.type === 'core' ? 5 : 1,
-            radius: d.r || this.config.nodeRadius,
+            radius: d.r ? (tight ? 40 : d.r) : tight ? 10 : this.config.nodeRadius,
             color: this.config.colors[d.type]
         }));
 
@@ -218,6 +240,7 @@ export const SkillsUniverse = {
         // Physics Steps
         const nodes = this.nodes;
         const cfg = this.config;
+        const narrow = this.width < 500;
 
         // 1. Repulsion (Nodes push apart)
         for (let i = 0; i < nodes.length; i++) {
@@ -253,8 +276,9 @@ export const SkillsUniverse = {
             let dist = Math.hypot(dx, dy);
             if (dist === 0) dist = 0.1; // Prevent NaN from division by zero
 
-            const stretch = dist - cfg.springLength;
-            const force = stretch * cfg.springStiffness;
+            // A phone is too narrow for long springs, so the names decide where things stand there.
+            const stretch = dist - (narrow ? 88 : cfg.springLength);
+            const force = stretch * (narrow ? 0.012 : cfg.springStiffness);
             const fx = (dx / dist) * force;
             const fy = (dy / dist) * force;
 
@@ -290,22 +314,35 @@ export const SkillsUniverse = {
             node.vx *= cfg.friction;
             node.vy *= cfg.friction;
 
-            // A name is wider than its dot, so the walls leave room for it.
-            node.x = Math.max(56, Math.min(this.width - 56, node.x));
-            node.y = Math.max(26, Math.min(this.height - 40, node.y));
         });
 
         // 4. Every name keeps its own patch of space (a label is about 90 wide, a dot and its label about 46 tall).
+        // Several passes, because pushing two names apart can push one of them onto a third.
+        for (let pass = 0; pass < 6; pass++) {
+            this.separate(nodes);
+            nodes.forEach(node => {
+                if (node.id === 'core' || node === this.draggedNode) return;
+                // A name is wider than its dot, so the walls leave room for it.
+                node.x = Math.max(56, Math.min(this.width - 56, node.x));
+                node.y = Math.max(26, Math.min(this.height - 40, node.y));
+            });
+        }
+    },
+
+    separate(nodes) {
+        const tight = this.isTight();
         for (let i = 0; i < nodes.length; i++) {
             for (let j = i + 1; j < nodes.length; j++) {
                 const a = nodes[i], b = nodes[j];
                 const core = a.id === 'core' || b.id === 'core';
-                const wide = core ? 100 : 94, tall = core ? 78 : 48;
                 const dx = b.x - a.x, dy = b.y - a.y;
+                // A name hangs under its dot, so one that stands over the core needs the height of its name too.
+                const over = core && (a.id === 'core' ? dy < 0 : dy > 0);
+                const wide = core ? (tight ? 92 : 100) : 94, tall = core ? (tight ? (over ? 78 : 58) : over ? 88 : 68) : tight ? 42 : 48;
                 const overX = wide - Math.abs(dx), overY = tall - Math.abs(dy);
                 if (overX <= 0 || overY <= 0) continue;
                 const still = (n) => n.id === 'core' || n === this.draggedNode;
-                const share = still(a) || still(b) ? 0.3 : 0.15;
+                const share = still(a) || still(b) ? 0.6 : 0.3;
                 const [px, py] = overX / wide < overY / tall ? [Math.sign(dx || 1) * overX * share, 0] : [0, Math.sign(dy || 1) * overY * share];
                 if (!still(a)) { a.x -= px; a.y -= py; }
                 if (!still(b)) { b.x += px; b.y += py; }

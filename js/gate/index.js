@@ -392,10 +392,17 @@ function requestFigures() {
 }
 function projectCopy(project) {
     const [what, ...facts] = project.detail(figures);
-    const links = (project.links ?? [project.link]).map(({ href, text }) => link(`${text} ↗`, href));
+    const links = (project.links ?? [project.link]).map(({ href, text, art }) => {
+        const to = link(`${text} ↗`, href);
+        if (art) {
+            to.classList.add('has-shot');
+            to.prepend(element('img', { src: art, alt: '', width: 320, height: 180, decoding: 'async' }));
+        }
+        return to;
+    });
     // A phone has no row of pictures under the piece, so the way back to all of them sits beside the button.
     const all = button('', showAll, { class: 'action only-phone' });
-    all.append(element('i', { class: 'grid-mark', 'aria-hidden': 'true' }), `All ${COUNT}`);
+    all.append(element('i', { class: 'grid-mark', 'aria-hidden': 'true' }), 'All', element('span', {}, `\u00a0${COUNT}`));
     return element('div', { class: 'project-copy' },
         element('header', { class: 'project-head' }, element('p', { class: 'readout' }, project.label ?? project.type), element('h3', {}, project.title)),
         element('p', { class: 'project-what' }, what),
@@ -407,16 +414,36 @@ function projectCredits(project) {
     const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, { href, art } = {}]) =>
         element('li', art ? { class: 'has-art' } : {}, ...(art ? [drawn(art)] : []),
             element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`)))));
-    // On a phone the list opens from one row, so its heading is never half a line at the edge of the window.
-    if (narrowView()) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
+    // On a phone or a short screen the list opens from one row, so its heading is never half a line at the edge of the window.
+    if (narrowView() || innerHeight < 800) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
         ...project.commissioned.flatMap(([, , { art } = {}]) => (art ? [drawn(art)] : [])), 'Art I commissioned for the game'), list)];
     return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
         element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'), list)];
 }
-// The client sites are their own picture: nine front pages, each one a link.
+// The client sites are their own picture: four front pages, each one a link with its address under it.
 function siteGrid(project) {
     return element('ul', { class: 'site-grid', 'aria-label': 'Client sites' }, ...project.sites.map(({ name, href, art }) =>
-        element('li', {}, element('a', { href, title: name }, element('img', { src: art, alt: name, width: 400, height: 250, decoding: 'async' })))));
+        element('li', {}, element('a', { href }, element('img', { src: art, alt: name, width: 400, height: 250, decoding: 'async' }), element('span', {}, new URL(href).hostname)))));
+}
+const GLYPH = { play: 'M8 5.4v13.2L18.6 12z', pause: 'M7 5.4h3.7v13.2H7zm6.3 0H17v13.2h-3.7z' };
+function glyph(name) {
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', GLYPH[name]);
+    svg.append(path);
+    return svg;
+}
+/** Whose film is on screen: it changes with the cut, and stays on the last one when the clip has ended. */
+function nameFilms(project, media) {
+    if (!project.films) return [];
+    const label = element('p', { class: 'now-showing' }, project.films.at(-1)[1]);
+    if (media.tagName === 'VIDEO') {
+        const say = () => { label.textContent = (project.films.filter(([at]) => media.currentTime >= at).at(-1) ?? project.films[0])[1]; };
+        media.addEventListener('timeupdate', say);
+        media.addEventListener('playing', say);
+    }
+    return [label];
 }
 function projectMedia(project) {
     if (project.sites && !reelPlaying) return siteGrid(project);
@@ -473,11 +500,12 @@ function work() {
     const play = button(reelPlaying ? 'Pause' : 'Play', () => {
         reelPlaying = !reelPlaying;
         work();
-        // A piece without a clip has no Play button once the reel is paused.
-        (body.querySelector('[data-play]') ?? panel).focus({ preventScroll: true });
-    }, { class: 'action project-play', 'aria-label': reelPlaying ? 'Pause project reel' : 'Play project reel', 'data-play': '' });
+        panel.querySelector('[data-play]').focus({ preventScroll: true });
+    }, { class: 'action project-play', 'aria-label': reelPlaying ? 'Pause project reel' : 'Play project reel', title: reelPlaying ? 'Pause' : 'Play all', 'data-play': '' });
+    play.replaceChildren(glyph(reelPlaying ? 'pause' : 'play'));
     // The pager sits in the title bar: it stays put while the words scroll, and the picture gets its room.
-    const pager = element('div', { class: 'project-nav' }, prev, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next);
+    // Play runs through every piece, so it stands with the arrows and never on a picture.
+    const pager = element('div', { class: 'project-nav' }, prev, element('output', {}, `${number(index)} / ${WORK_PROJECTS.length}`), next, play);
     dropPager();
     $('window-title').after(pager);
     if (!narrowView()) {
@@ -490,8 +518,9 @@ function work() {
     }
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
-            element('div', { class: 'project-screen' }, media, ...((project.clip && !project.sites) || reelPlaying ? [play] : [])), details, ...projectCredits(project)),
+            element('div', { class: 'project-screen' }, media, ...nameFilms(project, media)), details, ...projectCredits(project)),
     );
+    if (narrowView()) resizeWindow();
     schedule();
 }
 function selectProject(target, focus = false, preserveFocus = false) {
@@ -838,7 +867,7 @@ function render() {
     if (tab === 'style') body.replaceChildren(choiceButtons(STYLE, (id, valid) => scene?.action(id, valid), 'j4'));
     if (tab === 'moves') body.replaceChildren(choiceButtons(MOVES, (id, valid) => scene?.action(id, valid)));
     if (tab === 'contact') showContact();
-    if (tab === 'photo') body.replaceChildren(prepared
+    if (tab === 'photo') body.replaceChildren(element('p', { class: 'photo-lead' }, 'A photo shoot. Pick an angle and save it.'), prepared
         ? choiceButtons([...PHOTO_SHOTS, ['save', 'Save photo']], async (id) => {
             if (id !== 'save') return scene.shot(id);
             const requestedAt = revision;
@@ -1306,7 +1335,7 @@ function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     const headerBottom = narrow ? $('cf').getBoundingClientRect().bottom : 0;
     dockTop = tabBar.getBoundingClientRect().top;
-    windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136));
+    windowTo = windowPose(tab, innerWidth, innerHeight, Math.max(0, headerBottom - 136), WORK_PROJECTS[index].id === 'g-wiki');
     // These are exactly as tall as what they hold: nothing is cut at the lower edge, and none stands half empty.
     if (FITTED.includes(tab) && !panel.hidden) {
         const top = windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);

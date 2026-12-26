@@ -112,7 +112,7 @@ body.galaxy-active .desktop .taskbar {
 /* Brand text — shift from gold metallic to cobalt/platinum */
 body.galaxy-active .brand {
     text-shadow: none !important;
-    color: #5b8fd9 !important;
+    color: #cfe0ff !important;
 }
 
 /* Logo wheel — apply galaxy hue-rotate */
@@ -131,7 +131,7 @@ body.galaxy-active .top-bar {
 
 /* Version text — slightly brighter for readability */
 body.galaxy-active .version {
-    color: rgba(80, 130, 200, 0.5);
+    color: #a9bfe6;
 }
 
 /* HUD mini bars — galaxy-colored with subtle pulse */
@@ -194,7 +194,7 @@ body.galaxy-active .dock-separator {
 
 /* Dock section labels — galaxy-tinted */
 body.galaxy-active .dock-section-label {
-    color: rgba(80, 130, 200, 0.5);
+    color: #9db8e6;
 }
 
 /* Dock icon buttons — galaxy-tinted borders */

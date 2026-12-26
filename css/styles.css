@@ -605,8 +605,8 @@ body::before {
 .brand {
     font-family: var(--font-display);
     font-weight: 300;
-    font-size: 12px;
-    letter-spacing: 6px;
+    font-size: 13px;
+    letter-spacing: 3px;
     filter: none;
     text-shadow: none;
     color: #fff;
@@ -618,17 +618,17 @@ body::before {
 }
 
 .version {
-    color: rgba(255, 255, 255, 0.3);
-    font-size: 11px;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 12px;
 }
 
 .status-item {
-    color: rgba(0, 240, 255, 0.6);
-    font-size: 11px;
+    color: rgba(0, 240, 255, 0.88);
+    font-size: 12px;
 }
 
 .status-item.text-green {
-    color: rgba(0, 255, 136, 0.6);
+    color: rgba(0, 255, 136, 0.88);
 }
 
 .status-item.time-display {
@@ -638,9 +638,9 @@ body::before {
 }
 
 .status-item.status-uptime {
-    color: rgba(139, 92, 246, 0.7);
+    color: #b9a2ff;
     font-family: var(--font-mono, 'JetBrains Mono', monospace);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.5px;
 }
 
@@ -1132,15 +1132,15 @@ body::before {
 
 .desktop-icon-label {
     font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 1.2px;
+    font-size: 12px;
+    letter-spacing: 0;
     text-align: center;
     max-width: 120px;
     color: rgba(0, 240, 255, 0.95);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     font-weight: 500;
     background: rgba(5, 5, 20, 0.8);
-    padding: 4px 10px;
+    padding: 4px 8px;
     border-radius: 10px;
     border: 1px solid rgba(0, 240, 255, 0.1);
     backdrop-filter: blur(4px);
@@ -1197,9 +1197,9 @@ body::before {
 
 .dock-section-label {
     font-family: var(--font-display);
-    font-size: 7px;
-    letter-spacing: 2.5px;
-    color: rgba(0, 240, 255, 0.4);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(0, 240, 255, 0.8);
     text-transform: uppercase;
     font-weight: 500;
 }

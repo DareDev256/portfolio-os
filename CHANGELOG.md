@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.101.0
+version: 4.102.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,19 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.102.0 — 2026-12-25 · The work gets the space
+
+- **Work on a phone.** The picture of each piece is up to twice as tall. The window sits higher, the toy above it is smaller, and the play button moved next to the arrows so nothing covers the picture.
+- **Music videos.** The first tile and the first piece run on real frames from three videos: Masicka, Casper TNG and Street Bud, with the title in the corner while each one plays.
+- **Final Cut Pro AI.** The picture shows the request and what the tool did with it: two rests cut, 2.83 seconds removed.
+- **Nin Online.** "Watch a film" shows a frame of the film.
+- **Client sites.** Four front pages, each large enough to recognise, with its address under it.
+- **Monitor on a phone.** Text is 12 px or larger, titles are no longer cut, the hint card is off the film, links are easier to hit, and it still fits one screen without scrolling.
+- **James OS.** A trophy or a hint never lies over an open window. The names on the skills map no longer touch. Dim labels are brighter.
+- **Booking.** The name of each field stays on the screen while you type. The button says "Choose a time above" until a time is picked.
+- **The room.** Labels are 12 px or larger. The Photo set says what it is.
+- **One sentence for the wiki.** Edits reverted, of the last 500, on every page.
 
 ## 4.101.0 — 2026-12-25 · Fourteen things a stranger tripped over
 

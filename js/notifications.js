@@ -121,6 +121,11 @@ function showToast(type, message, duration = 4000) {
     return entry;
 }
 
+// A hint about the desktop has done its job once a window is open, and it would lie on what that window says.
+document.addEventListener('passion:window-open', () => {
+    for (const entry of queue.filter(({ type }) => type === 'info')) dismissToast(entry);
+});
+
 export const Notify = {
     success: (msg, ms) => showToast('success', msg, ms),
     error: (msg, ms) => showToast('error', msg, ms),

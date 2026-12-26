@@ -541,7 +541,7 @@ export const Desktop = {
                     <div class="hud-scan-ring"></div>
                     <div class="hud-scan-ring"></div>
                 </div>
-                <span class="desktop-icon-label" style="color: ${safeColor};">${safeLabel}</span>
+                <span class="desktop-icon-label" style="color: color-mix(in srgb, ${safeColor} 58%, #fff);">${safeLabel}</span>
             `;
 
             // Initialize Drag
@@ -822,7 +822,7 @@ export const Desktop = {
     openSkills() {
         createLazyWindow({
             id: 'skills',
-            title: 'SKILLS_UNIVERSE // PHYSICS_ENGINE_V1',
+            title: 'SKILLS_UNIVERSE',
             icon: '🕸️',
             width: 900,
             height: 600,

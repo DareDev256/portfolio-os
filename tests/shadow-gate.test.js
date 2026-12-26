@@ -82,11 +82,11 @@ describe('Shadow Gate navigation', () => {
         expect(existsSync(`public${page.match(/data-loop="([^"]+)"/)[1]}`)).toBe(true);
     });
 
-    it('links the nine client pictures to real client sites, and counts the ones that answered', () => {
+    it('links the four client pictures to real client sites, and counts the ones that answered', () => {
         const list = JSON.parse(readFileSync('data/client-sites.json', 'utf8'));
         const known = (Array.isArray(list) ? list : list.sites).map(({ url }) => url);
         const { sites, detail } = WORK_PROJECTS.find(({ id }) => id === 'sites');
-        expect(sites).toHaveLength(9);
+        expect(sites).toHaveLength(4);
         for (const { href, art } of sites) {
             expect(known).toContain(href);
             expect(existsSync(`public${art}`), art).toBe(true);
@@ -111,6 +111,10 @@ describe('Shadow Gate window', () => {
     it('gives Work and Computer large screens and clears the phone HUD', () => {
         const home = windowPose('home', 1584, 990);
         const work = windowPose('work', 1584, 990);
+        // With Rogue standing on a phone the Work window steps down for him, and it still ends above the buttons.
+        const [, y, , height] = windowPose('work', 390, 844), [, down, , shorter] = windowPose('work', 390, 844, 0, true);
+        expect(down - shorter / 2).toBeGreaterThan(y - height / 2);
+        for (const [middle, tall] of [[y, height], [down, shorter]]) expect(middle + tall / 2).toBeLessThanOrEqual(844 - 90);
         expect(work[0]).toBeGreaterThan(792);
         expect(windowPose('computer', 1584, 990)[0]).toBeGreaterThan(792);
         expect(work[2]).toBeGreaterThan(home[2]);

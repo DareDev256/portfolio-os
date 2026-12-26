@@ -124,7 +124,11 @@ export function initMonitor(doc = document, win = window) {
         const el = $('hudCam');
         const role = doc.createElement('b');
         role.textContent = b.dataset.role || '';
-        el.replaceChildren(`CAM ${n} · `, ...(b.dataset.role ? [role, ' · '] : []), `${b.dataset.scene.toUpperCase()}${tag}`);
+        // A phone shows the scene alone: the crew member is the lit button right under the picture.
+        const who = doc.createElement('span');
+        who.className = 'cam-who';
+        who.append(`CAM ${n} · `, ...(b.dataset.role ? [role, ' · '] : []));
+        el.replaceChildren(who, `${b.dataset.scene.toUpperCase()}${tag}`);
     }
 
     function stopClip() {
