@@ -16,7 +16,8 @@
     const WA = 'https://wa.me/@JamesOD6?text='; // the handle js/whatsapp-rail.js uses: no phone number on the site
     const TZ = 'America/Toronto';
     const COPY = {
-        jamesdare: { h: 'Talk to James', sub: 'A free 15-minute intro call: a role, a collaboration, or an AI build.', wa: 'Hi James, I found you on jamesdare.com.' },
+        // The same words as on Contact and on the Monitor's Call: one booking, in three places.
+        jamesdare: { h: 'Book a 15-minute call', sub: 'Free: a role, a collaboration or an AI build. Google sends the invite.', wa: 'Hi James, I found you on jamesdare.com.', talk: 'Request a time on WhatsApp', zone: 'Live, Toronto time' },
         tdots: { h: 'Book a free 15-min call', sub: 'Tell me about your business. Website, video, or an AI tool. No pitch deck needed.', wa: 'Hi James, I want a site. My Instagram is @' },
     };
     const css = `
@@ -104,13 +105,13 @@
                 msg.textContent = j.error || 'Something went wrong. Try WhatsApp.'; go.disabled = false;
             } catch { msg.textContent = 'Could not reach the booking service. Try WhatsApp.'; go.disabled = false; }
         } } }, when, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, go, msg);
-        box.append(list, el('p', { class: 'avail-note' }, 'Free 15-minute call. Pick a time and Google sends the invite. ', el('a', { href: '/book' }, 'More times →')), form);
+        box.append(list, el('p', { class: 'avail-note' }, `${COPY.jamesdare.sub} `, el('a', { href: '/book' }, `All ${data.slots.length} open times`)), form);
     }
     async function mount(host) {
         const site = COPY[host.dataset.site] ? host.dataset.site : 'jamesdare';
         const c = COPY[site];
         const box = el('section', { class: 'bk', 'data-theme': host.dataset.theme === 'dark' ? 'dark' : 'light', 'aria-label': c.h });
-        const wa = el('a', { class: 'wa', href: WA + encodeURIComponent(c.wa), target: '_blank', rel: 'noopener' }, 'WhatsApp');
+        const wa = el('a', { class: 'wa', href: WA + encodeURIComponent(c.wa), target: '_blank', rel: 'noopener' }, c.talk || 'WhatsApp');
         box.append(el('h3', {}, c.h), el('p', {}, c.sub));
         const body = el('div', {}, el('p', {}, 'Loading open times…'));
         box.append(body, el('div', { class: 'row' }, wa));
@@ -162,7 +163,7 @@
                 msg.textContent = j.error || 'Something went wrong. Try WhatsApp.'; go.disabled = false;
             } catch { msg.textContent = 'Could not reach the booking service. Try WhatsApp.'; go.disabled = false; }
         } } }, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, el('div', { class: 'row' }, go), msg);
-        const zone = el('div', { class: 'tz' }, 'Times shown in Toronto time (ET).');
+        const zone = el('div', { class: 'tz' }, c.zone || 'Times shown in Toronto time (ET).');
         /* On a phone James's own page takes one step at a time: the open times, and once one is picked, the form in their place. */
         const phone = site === 'jamesdare' && window.matchMedia?.('(max-width: 860px)');
         const chosen = el('button', { type: 'button', class: 'chosen', on: { click: () => { picked = null; go.disabled = true; times.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); step(); days.querySelector('[aria-pressed=true]')?.focus(); } } });

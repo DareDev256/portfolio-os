@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.126.0
+version: 4.126.1
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.126.1 — 2026-12-26 · The same words everywhere
+
+- Both résumés say that the wiki agent has made about two thirds of the wiki's edits, which is what the site counts. They still carried yesterday's exact count, one step behind the live one.
+- Booking a call reads the same on the booking page, on Contact and on the Monitor: one title, one line, the same count of open times, the same WhatsApp button.
 
 ## 4.126.0 — 2026-12-26 · The work shows itself first
 
