@@ -8,7 +8,8 @@ import { RIP, between, makeFloor, makeReel, makeWall, tallPhone } from './wall.j
 import { footfalls, makeTear } from './tear.js';
 import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
-import { makeBots, makeKnight, makePart } from './bots.js';
+import { makeBots, makePart } from './bots.js';
+import { makeKnight } from './knight.js';
 import { ACTS, CUT, KINDS, WIND, lasts, makeTrail, reach } from './gestures.js';
 
 const TRAVEL = 10;
@@ -166,7 +167,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
     /* The wall changes because he opens it. When the next film is here the wall asks for his hand, waits for the cut, and tears
      * from where his fingers are. Where he has no hand free, or is not in the room, it opens by itself. */
-    const act = { kind: KINDS[0], wind: 0, from: -Infinity, count: 0, hold: 0, asked: false, was: null, last: null }, fingers = new T.Vector3();
+    const act = { kind: KINDS[0], wind: 0, from: -Infinity, cut: Infinity, count: 0, hold: 0, asked: false, was: null, last: null }, fingers = new T.Vector3();
     let trail = null, torn = 1;
     const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !hero.speed;
     reel.hand = {
@@ -175,7 +176,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (!act.asked) return 0;
             const wind = touched ? WIND.quick : WIND.slow;
             // On Contact PiKnight stands where the cut down would end, so there he cuts up.
-            Object.assign(act, { kind: tab === 'contact' ? 'up' : KINDS[act.count++ % KINDS.length], wind, from: lastT, hold: 1, was: act.last });
+            Object.assign(act, { kind: tab === 'contact' ? 'up' : KINDS[act.count++ % KINDS.length], wind, from: lastT, cut: lastT + wind, hold: 1, was: act.last });
             // Somebody who picks a piece sees it open under the pointer at once, and his hand comes after it.
             return touched ? 0 : wind + CUT * .35;
         },
@@ -218,7 +219,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     world.add(...shades.map(({ root }) => root), ...floorMarks);
     knightSlot.add(knightDesk);
     knightDesk.add(keyboard.root);
-    keyboard.root.position.set(.009, .335, .225);
+    keyboard.root.position.set(.002, .335, .215);
     keyboard.root.rotation.x = .09;
     const ray = new T.Raycaster(), cursor = new T.Vector2(), dogHit = new T.Box3();
     const jamesBounds = new T.Box3(new T.Vector3(-.30, .02, -.26), new T.Vector3(.30, 1.72, .26));
@@ -485,7 +486,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     let placed = false, viewPlaced = false;
     let free = false, tab = 'home', photoShot = 'main';
     let knight, current, dog, seatedJames, throneRise, throneAt, move, styleChair;
-    const typing = { value: 1, velocity: 0 }, knightYaw = channel(), knightNod = channel();
+    const typing = { value: 1, velocity: 0 }, knightYaw = channel();
     let pose = 'stand', fromPose = pose, poseAt = 0, lastT = 0, photoOffset = 0;
     const cache = new Map();
 
@@ -498,7 +499,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
 
     // He stands at the corner of the monitor with his back half to you, reading along.
-    function watchScreen(time) {
+    function watchScreen(time, dt) {
         const open = computerBlend.value;
         knightSlot.visible = !!knight;
         if (phone) at(knightSlot, .77, .90, .1, .40);
@@ -508,7 +509,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (!knight) return;
         knight.begin();
         if (!reduce) knight.stand(time, 1.1, .8);
-        for (const [side, sign] of [['Left', 1], ['Right', -1]]) knight.turn(`${side}Arm`, 0, 0, sign * .17);
+        for (const [side, sign] of [['Left', 1], ['Right', -1]]) knight.turn(`${side}Arm`, 0, 0, sign * .04);
         // Now and then he checks on you over his shoulder.
         const glance = reduce ? 0 : ramp(Math.sin(time * .42), .86, .97);
         // Crossing over, he turns into his walk and takes real steps. Standing, he faces the screen.
@@ -517,6 +518,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const facing = T.MathUtils.lerp(-1.15, 2.55, open);
         knight.root.rotation.y = T.MathUtils.lerp(facing, diving ? -Math.PI / 2 : Math.PI / 2, going);
         knight.look((open ? -.12 : -.2) + glance * (open > .5 ? -.75 : .7), -.10 * open + glance * .06, reduce ? 0 : Math.sin(time * .9) * .025);
+        knight.update(dt, { time, reduce, body: false });
     }
 
     function fitSlots(dt) {
@@ -608,7 +610,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             jamesSlot.add(figure.man);
             trail = makeTrail(T, figure.man);
         }),
-        models.optional('/james-mock/piknight-rig.glb').then((gl) => {
+        models.optional('/assets/gate/piknight.glb').then((gl) => {
             if (!gl) return;
             knight = makeKnight(T, gl.scene, 1.10, models.style);
             fadeCrew(knight.root, 0);
@@ -863,14 +865,20 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         orbit[0] = (T.MathUtils.clamp(next, DESTINATION.computer, DESTINATION.work) - origin) * TRAVEL;
     }
 
-    function greet(x, y) {
-        if (!dog || free || !cast.visible || !dogSlot.visible || Math.abs(travel.value) > .13) return false;
+    const knightBounds = new T.Box3(new T.Vector3(-.27, 0, -.20), new T.Vector3(.27, 1.10, .24));
+    /** Who of the two who answer is under the pointer: the dog, PiKnight, or nobody. */
+    function company(x, y) {
+        if (free || !cast.visible || Math.abs(travel.value) > .13) return null;
         cursor.set(2 * x / width - 1, 1 - 2 * y / height);
         ray.setFromCamera(cursor, camera);
-        dogHit.copy(dog.bounds).applyMatrix4(dog.group.matrixWorld);
-        if (!ray.ray.intersectsBox(dogHit)) return false;
-        if (!reduce) dog.greet();
-        return true;
+        const over = (box, object) => ray.ray.intersectsBox(dogHit.copy(box).applyMatrix4(object.matrixWorld));
+        if (dog && dogSlot.visible && over(dog.bounds, dog.group)) return 'dog';
+        return knight && knightSlot.visible && over(knightBounds, knightSlot) ? 'knight' : null;
+    }
+    function greet(x, y) {
+        const who = company(x, y);
+        if (who && !reduce) who === 'dog' ? dog.greet() : knight.ask('salute');
+        return !!who;
     }
 
     // One frame of one bot: where it looks, how it steps, how much of it is lit.
@@ -973,6 +981,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     function focusCrew(actor) {
         crewActor = actor;
         reactionAt = null;
+        if (actor === 0 && !reduce) knight?.ask('salute');
     }
 
     // Crew: pi.exe and Rogue hold the front. The shadowbots stand back in the dark, eyes lit.
@@ -1193,7 +1202,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         watching = !!stage.computer?.root.visible && !cast.visible;
         const knightHome = watching ? stage.computer.root : cast;
         if (knightSlot.parent !== knightHome) knightHome.add(knightSlot);
-        if (watching) watchScreen(time);
+        if (watching) watchScreen(time, dt);
         else if (knight) knight.root.rotation.y = 0;
         if (stage.build) {
             stage.build.root.visible = tab === 'build';
@@ -1276,22 +1285,14 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (knight && knightSlot.visible) {
                 // He types on Home. On Crew he stands ready, and goes back to work when you pick him.
                 const work = step(typing, inCrew && crewActor !== 0 ? 0 : 1, 6);
-                const left = reduce ? 0 : (.5 + .5 * Math.sin(time * 19)) ** 4 * work;
-                const right = reduce ? 0 : (.5 + .5 * Math.sin(time * 23 + 2.1)) ** 4 * work;
-                const glanceUp = work > .5 ? ramp(Math.sin(time * .55), .72, .9) : 1;
                 const gaze = gazeAt(inCrew ? (column ? .55 : .2) : phone ? .74 : .55) ?? Math.sin(time * .47) * .45;
                 knightDesk.rotation.y = theta;
-                knight.begin();
-                if (!reduce) knight.stand(time, 1.3, .9);
-                for (const [side, sign] of [['Left', 1], ['Right', -1]]) knight.turn(`${side}Arm`, 0, 0, sign * .17 * (1 - work));
-                knight.blend('type', work);
-                knight.turn('LeftForeArm', left * .10);
-                knight.turn('RightForeArm', right * .10);
-                knight.turn('Spine1', work * .05, reduce ? 0 : (left - right) * .02);
-                knight.look(step(knightYaw, reduce ? 0 : gaze * glanceUp * .8, 5), step(knightNod, work * .20 * (1 - glanceUp), 5), reduce ? 0 : Math.sin(time * 1.3) * .03);
+                // The wall is cut open behind him, and he notices.
+                if (time >= act.cut) { act.cut = Infinity; knight.startle(); }
+                const keys = knight.update(dt, { time, work, wait: Number(inCrew), gaze: step(knightYaw, reduce ? 0 : gaze * .8, 5), reduce });
                 keyboard.root.visible = work > .04;
                 keyboard.root.scale.setScalar(Math.max(.001, work));
-                if (!reduce) keyboard.update(left, right);
+                if (!reduce) keyboard.update(keys.left, keys.right);
             }
             if (dog) {
                 if (!reduce && dogSlot.visible) dog.update(dt);
@@ -1404,7 +1405,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
 
     return {
-        load, resize, select, prepare, action, cinema, rogue, controls, draw, greet, roam, walk, walkTo, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
+        load, resize, select, prepare, action, cinema, rogue, controls, draw, company, greet, roam, walk, walkTo, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
         /** The wall: which piece is on it, where a pointer touches it, and whether it shows anything yet. */
         reel: {
             show: reel.show, fetch: reel.fetch,

@@ -1537,7 +1537,7 @@ canvas.addEventListener('pointerdown', (event) => {
 });
 canvas.addEventListener('pointermove', (event) => {
     if (!free) {
-        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY) || scene?.hitShrine(event.clientX, event.clientY) || scene?.reel.hit(event.clientX, event.clientY)));
+        canvas.classList.toggle('computer-hover', !!(scene?.hitComputer(event.clientX, event.clientY) || scene?.rogue.hit(event.clientX, event.clientY) || scene?.hitShrine(event.clientX, event.clientY) || scene?.company(event.clientX, event.clientY) || scene?.reel.hit(event.clientX, event.clientY)));
         return;
     }
     if (!drag) {

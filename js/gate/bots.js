@@ -238,41 +238,6 @@ export function makeBots(T, source, count, height, fade) {
     });
 }
 
-// pi.exe: toon body from the shared styler, lit eyes, and a typing pose solved onto the keyboard.
-export function makeKnight(T, object, height, style) {
-    const actor = makeActor(T, object, height);
-    for (const mesh of actor.skins.slice()) {
-        mesh.geometry.computeBoundingBox();
-        const { min, max } = mesh.geometry.boundingBox;
-        const { ink } = style(mesh, { scale: mesh.getWorldScale(new T.Vector3()).x, rim: .76, emission: .44 });
-        for (const material of [mesh.material, ink]) {
-            const before = material.onBeforeCompile, key = material.customProgramCacheKey.bind(material);
-            material.onBeforeCompile = (shader, renderer) => {
-                before(shader, renderer);
-                shader.vertexShader = 'varying vec2 gateKnight;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
-                    #include <begin_vertex>
-                    gateKnight = vec2((position.y - ${min.y.toFixed(5)}) / ${(max.y - min.y).toFixed(5)}, (position.z - ${min.z.toFixed(5)}) / ${(max.z - min.z).toFixed(5)});
-                `);
-                shader.fragmentShader = 'varying vec2 gateKnight;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
-                    gl_FragColor.rgb *= mix(.72, 1., smoothstep(.014, .22, gateKnight.x));
-                `);
-                if (material === mesh.material) shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
-                    #include <emissivemap_fragment>
-                    float eye = smoothstep(.50, .57, gateKnight.x) * (1. - smoothstep(.69, .74, gateKnight.x));
-                    eye *= smoothstep(.46, .72, gateKnight.y) * smoothstep(.55, .83, diffuseColor.b);
-                    totalEmissiveRadiance += eye * vec3(.45, .12, 1.);
-                `);
-            };
-            material.customProgramCacheKey = () => `${key()}-gate-knight`;
-        }
-    }
-    actor.learn('type', ({ limb, v }) => {
-        for (const [side, sign] of SIDES)
-            limb(side, v(sign * .112 * height, .338 * height, .165 * height), v(sign, -.5, -.6), v(-sign * .18, -.22, 1));
-    });
-    return actor;
-}
-
 // The part the third bot carries to the bay.
 export function makePart(T) {
     const part = new T.Group();

@@ -83,7 +83,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}-${plain}`;
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, fine, ink = true } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, thin = false, fine, ink = true } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
@@ -97,13 +97,17 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 #include <dithering_fragment>
                 float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
                 float side = mix(.32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x), 1., gateBoth);
+                ${thin ? `
+                // A small hand that faces us flat is not an outline: it stays dark and only its edge lights up.
+                vec3 plane = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+                side *= smoothstep(.16, .60, 1. - abs(dot(plane, normalize(vViewPosition))));` : ''}
                 ${fur ? `
                 float lamp = dot(normalize(vNormal), normalize(vec3(-.46, .62, .64)));
                 gl_FragColor.rgb *= mix(vec3(.50, .46, .52), vec3(1.), smoothstep(.16, .20, lamp)) * (1. + .20 * smoothstep(.76, .80, lamp));` : ''}
                 gl_FragColor.rgb += rim * side * gateTint * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
-        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}`;
+        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}-${thin}`;
         if (black) clothe(mesh.material, energy, { rim, plain });
         return ink ? inkHull(mesh, width, scale, line, fine) : {};
     }

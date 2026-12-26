@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.121.0
+version: 4.122.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,16 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.122.0 — 2026-12-26 · PiKnight has a new body
+
+- **PiKnight is rebuilt: a true black shadow body and his horned helmet, no cape.** The pi on his chest is drawn as clean lines, so it reads as a pi at any size, and nothing covers it while he waits.
+- **His eyes are alive.** They blink, narrow, open wide when he is startled, and follow your pointer.
+- **He answers.** Click him and his fist goes to the pi, it flares, and his hand opens to you.
+- **He notices the wall.** The first time James cuts it open PiKnight jumps and ducks behind his arms. Later he gets used to it, and now and then he cheers.
+- **He types like somebody who thinks:** a burst, one firm last key, and a look at what he wrote. On Crew he stands with his fists on his hips.
+- The pointer turns into a hand over PiKnight and over Stormy, because both answer a click.
+- With reduced motion he stands still with his eyes open.
 
 ## 4.121.0 — 2026-12-26 · James opens the wall by hand
 

@@ -1,25 +1,25 @@
 {
-  "generatedAt": "2026-12-26T17:42:10.509Z",
+  "generatedAt": "2026-12-26T18:19:06.286Z",
   "windowHours": 36,
   "ranInWindow": 4,
   "jobsWatched": 6,
   "onTime": 6,
   "events": [
     {
+      "id": "life-rhythm",
+      "label": "Sent the day’s reminders",
+      "source": "life-rhythm",
+      "at": "2026-12-26T17:42:31.242Z",
+      "time": "12:42",
+      "ageMinutes": 37
+    },
+    {
       "id": "branch-shepherd",
       "label": "Looked for finished work that was never merged",
       "source": "branch-shepherd",
       "at": "2026-12-26T14:14:33.170Z",
       "time": "09:14",
-      "ageMinutes": 208
-    },
-    {
-      "id": "life-rhythm",
-      "label": "Sent the day’s reminders",
-      "source": "life-rhythm",
-      "at": "2026-12-26T14:12:27.901Z",
-      "time": "09:12",
-      "ageMinutes": 210
+      "ageMinutes": 245
     },
     {
       "id": "check-daily-rollup",
@@ -27,7 +27,7 @@
       "source": "check-daily-rollup",
       "at": "2026-12-26T13:00:01.116Z",
       "time": "08:00",
-      "ageMinutes": 282
+      "ageMinutes": 319
     },
     {
       "id": "daily-brief",
@@ -35,17 +35,17 @@
       "source": "daily-brief · Discord",
       "at": "2026-12-26T11:45:53.786Z",
       "time": "06:45",
-      "ageMinutes": 356
+      "ageMinutes": 393
     }
   ],
   "skipped": [
     {
       "id": "portfolio-traffic-radar",
-      "why": "last ran 123h ago"
+      "why": "last ran 124h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 139h ago"
+      "why": "last ran 140h ago"
     }
   ],
   "definitions": {
