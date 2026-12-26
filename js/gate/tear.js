@@ -2,7 +2,7 @@
  * under it. Through both you see the other side: the film on the wall, turned round and in its opposite colours, so a slit is
  * bright in a dark picture and dark in a bright one. Then they close. He comes into the room through a large one.
  * Cost: a handful of small sheets in one draw, and nothing at all while he stands. */
-import { PICTURE } from './wall.js';
+import { GLIMPSE } from './wall.js';
 
 /** A foot comes down every half stride. See walk() in models.js. */
 export const STEP = .56;
@@ -38,12 +38,10 @@ const VERTEX = `
         here = at.xyz;
         gl_Position = projectionMatrix * viewMatrix * at;
     }`;
-const FRAGMENT = `${PICTURE}
+const FRAGMENT = `${GLIMPSE}
     uniform vec4 wall; uniform vec3 tint; uniform float ground, clock, day;
     varying vec2 on; varying vec3 here; varying vec4 one; varying vec2 half_;
-    float dice(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
-    // Straight lines between thrown points. A torn edge has corners, a wave has none.
-    float jag(float y, float seed) { float i = floor(y), f = y - i; return mix(dice(i + seed), dice(i + 1. + seed), f); }
+    float thread(vec2 p, vec2 a, vec2 b) { vec2 e = b - a; return length(p - a - e * clamp(dot(p - a, e) / max(dot(e, e), 1e-6), 0., 1.)); }
     // Where this line of sight meets the wall, as a fraction of the picture.
     vec2 behind() {
         vec3 way = normalize(here - cameraPosition);
@@ -57,7 +55,6 @@ const FRAGMENT = `${PICTURE}
         vec3 film = vec3(picture(spot + vec2(.0026, 0.)).r, picture(spot).g, picture(spot - vec2(.0026, 0.)).b);
         return (1. - film) * mix(tint, vec3(1.08), day);
     }
-    float thread(vec2 p, vec2 a, vec2 b) { vec2 e = b - a; return length(p - a - e * clamp(dot(p - a, e) / max(dot(e, e), 1e-6), 0., 1.)); }
     float edge(vec2 p, vec2 a, vec2 b) { vec2 e = b - a; return ((p.x - a.x) * e.y - (p.y - a.y) * e.x) / length(e); }
     void main() {
         float kind = one.x, seed = one.y, run = one.z, gape = one.w;
@@ -156,6 +153,19 @@ export function makeTear(T, reel) {
         },
         /** The slit he comes in through. It is wider than he is and starts under the floor, so he stands inside it. */
         door({ x, y, z, size: k, time, life }) { add(AIR, life, time, { at: [x, y - .15 * k, z], tall: 2.46 * k, wide: 2.30 * k, lean: .03 }); },
+        /** The picture on the wall is torn open along a line: what breaks off flies out of it. `place` is that wall. */
+        burst({ place, from: [u, v], slant, time }) {
+            const { w, h } = place.at;
+            for (let i = 0; i < 16; i++) {
+                const s = -.35 + 1.75 * Math.random(), side = i % 2 ? 1 : -1, x = u + Math.cos(slant) * s * h / w, y = v + Math.sin(slant) * s;
+                if (x < .02 || x > .98 || y < .02 || y > .98) continue;
+                place.point(x, y, at);
+                add(PIECE, .46 + .40 * Math.random(), time + .06 * Math.random(), {
+                    at: [at.x, at.y, at.z + .05], go: [-side * Math.sin(slant) * 1.1 + .7 * (Math.random() - .3), side * (.5 + 1.1 * Math.random()) + .5, .5 + 1.3 * Math.random()],
+                    wide: (.014 + .032 * Math.random()) * h, spin: 4 + 8 * Math.random(), k: 1,
+                });
+            }
+        },
         clear() { live = []; },
         setWall({ x, y, z, w, h, r, foot }) { size.value.set(w, h); wall.value.set(x, z, r, foot); ground.value = y; },
         update(time, colour) {

@@ -259,15 +259,15 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         const hips = wp('Hips'), hipY = hips.y, hx = Math.abs(wp('LeftUpLeg').x), fy = wp('LeftFoot').y;
         const sides = [['Left', 1], ['Right', -1]];
 
-        const { aim, limb } = solver(T, B);
+        const { aim, limb } = solver(T, B), turnTo = new T.Quaternion();
         const arm = (side, ...args) => limb(side, ...args);
         const leg = (side, ...args) => limb(side, ...args, false);
         const drop = (y) => B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').setY(y)));
         const snap = () => ({ hip: B.Hips.position.clone(), q: Object.values(B).map((bone) => bone.quaternion.clone()) });
 
-        function pockets() {
+        function pockets(which = sides) {
             const hip = wp('Hips');
-            for (const [side, sign] of sides) {
+            for (const [side, sign] of which) {
                 const pocket = hip.clone().add(v(sign * .116, -.050, .043));
                 arm(side, pocket, v(sign * .93, .06, -.57), v(-sign * .32, -1, -.38));
             }
@@ -279,26 +279,27 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             // The cloth on his shoulders goes on up under the collar. His neck does not.
             const shoulder = (i) => attributes.position.getY(i) < cut + .046 * unit && Math.hypot(attributes.position.getX(i) - neck.x, attributes.position.getZ(i) - neck.z) > .098 * unit;
             const { index, attributes } = skin.geometry;
-            const hooded = [], tucked = [];
-            const fingerBones = new Set(skin.skeleton.bones.flatMap((bone, i) => /Hand/.test(bone.name) ? [i] : []));
+            // His hands come last in the list of triangles, the right one at the very end, so a hand in a pocket is not drawn.
+            const body = [], hands = { Left: [], Right: [] };
+            const owner = skin.skeleton.bones.map(({ name }) => /(Left|Right)Hand/.exec(name)?.[1]);
             const hand = (vertex) => {
-                let weight = 0;
+                const weight = { Left: 0, Right: 0 };
                 for (let j = 0; j < 4; j++) {
-                    if (fingerBones.has(attributes.skinIndex.getComponent(vertex, j)))
-                        weight += attributes.skinWeight.getComponent(vertex, j);
+                    const side = owner[attributes.skinIndex.getComponent(vertex, j)];
+                    if (side) weight[side] += attributes.skinWeight.getComponent(vertex, j);
                 }
-                return weight > .55;
+                return weight.Left > .55 ? 'Left' : weight.Right > .55 ? 'Right' : null;
             };
             for (let i = 0; i < index.count; i += 3) {
                 const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
                 if ([a, b, c].some((i) => attributes.position.getY(i) >= cut && !shoulder(i))) continue;
-                hooded.push(a, b, c);
-                if (Number(hand(a)) + Number(hand(b)) + Number(hand(c)) < 2) tucked.push(a, b, c);
+                const [one, two, three] = [a, b, c].map(hand);
+                (hands[one && (one === two || one === three) ? one : two === three ? two : null] ?? body).push(a, b, c);
             }
-            const extended = new T.BufferAttribute(new index.array.constructor(hooded), 1);
-            const inside = new T.BufferAttribute(new index.array.constructor(tucked), 1);
-            figure.hands = (moving) => skin.geometry.setIndex(moving ? extended : inside);
-            figure.hands(false);
+            skin.geometry.setIndex(new T.BufferAttribute(new index.array.constructor([...body, ...hands.Left, ...hands.Right]), 1));
+            /** Which hands are out of his pockets: none, his left, or both. */
+            figure.hands = (shown) => skin.geometry.setDrawRange(0, body.length + (shown ? hands.Left.length : 0) + (shown === 'both' ? hands.Right.length : 0));
+            figure.hands(null);
             dissolve(skin.material, reveal, energy);
             dissolve(ink, reveal, energy);
             try {
@@ -418,6 +419,37 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             B.Neck.rotateZ(-shift * .5);
             B.Head.rotateY(yaw);
             B.Head.rotateX(pitch + Math.sin(time * 1.41 - .8) * .017);
+        };
+        // His left hand out of its pocket: js/gate/gestures.js says where it is, and his back and knees go with it. His feet stay
+        // where they are, unless he is on them.
+        if (hood) figure.reach = ({ at, elbow, palm, thumb, curl, fan, turn, roll, nod, look, dip, lift, strength }, standing = true) => {
+            const now = wp('LeftHand');
+            if (standing) {
+                drop(wp('Hips').y - dip * strength);
+                sides.forEach(([side, sign], i) => leg(side, feet[i], v(sign * .12, 0, 1), v(sign * .10, -.57, 1)));
+            }
+            for (const [bone, part] of [['Spine', .30], ['Spine1', .34], ['Spine2', .30]]) {
+                B[bone].rotateY(turn * part * strength);
+                B[bone].rotateZ(roll * part * strength);
+            }
+            B.Neck.rotateX(nod * .4 * strength);
+            B.Head.rotateY((look - turn * .55) * strength);
+            B.Head.rotateX(nod * .6 * strength);
+            B.LeftShoulder.rotateZ(lift * strength);
+            pockets([sides[1]]);
+            arm('Left', now.lerp(v(...at), strength), v(...elbow), v(...palm));
+            // Which way the thumb points, half of it turned in the forearm, where a real arm does it.
+            const along = v(...palm).normalize(), flat = (to) => to.addScaledVector(along, -to.dot(along)).normalize();
+            const from = flat(wp('LeftHandThumb1').sub(wp('LeftHand'))), to = flat(v(...thumb)), twist = Math.atan2(along.dot(v().crossVectors(from, to)), from.dot(to)) * strength;
+            const spin = (bone, axis, angle) => bone.quaternion.premultiply(turnTo.setFromAxisAngle(axis.applyQuaternion(bone.parent.getWorldQuaternion(turnTo).invert()), angle));
+            spin(B.LeftForeArm, wp('LeftHand').sub(wp('LeftForeArm')).normalize(), twist * .5);
+            aim(B.LeftHand, B.LeftHandMiddle1, along);
+            const left = flat(wp('LeftHandThumb1').sub(wp('LeftHand')));
+            spin(B.LeftHand, along.clone(), Math.atan2(along.dot(v().crossVectors(left, to)), left.dot(to)) * strength);
+            for (const [finger, wide] of [['Thumb', 1.5], ['Index', 1], ['Middle', .15], ['Ring', -.7], ['Pinky', -1.5]]) {
+                for (const i of [1, 2, 3]) B[`LeftHand${finger}${i}`]?.rotateX((finger === 'Thumb' ? .45 : i === 1 ? .8 : 1.15) * (curl - .43) * strength);
+                B[`LeftHand${finger}1`]?.rotateZ(wide * fan * strength);
+            }
         };
         figure.pose('stand');
         return figure;

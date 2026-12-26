@@ -33,7 +33,8 @@ export const CLIPS = {
  *  wall is wide again and shows the wide film. gate/index.html asks for its first film by the same line. */
 export const TALL = 10 / 19;
 export const tallPhone = (width, height) => width / height <= TALL;
-export const TURN = .92;
+/** How long one film takes to give way to the next, in seconds, and after which share of that it is torn open. */
+export const TURN = 1.05, RIP = .30;
 const PLACE = ['x', 'y', 'z', 'w', 'h', 'r', 'foot'];
 /** The point of a film that stays in view on a cut of this shape. */
 export const focusOf = (id, shape) => (shape < 1.5 && CLIPS[id].tall) || CLIPS[id].focus;
@@ -63,12 +64,11 @@ export function wallHit(origin, direction, { x, y, z, w, h, r, foot }) {
     return u >= 0 && u <= 1 && v >= 0 && v <= 1 ? [u, v] : null;
 }
 
-/** The film as a shader reads it: `picture(at)` is what is on the wall at a fraction of its width and height. */
-export const PICTURE = `
+const FILMS = `
     uniform sampler2D mapA, mapB;
     uniform vec3 cropA, cropB, workA, workB;
     uniform vec2 size, from;
-    uniform float turn, show, idle, near;
+    uniform float turn, show, idle, near, slant, cut;
     // Which part of a picture fills the wall: crop is what stays in view, and the picture's own shape. At Work nobody stands
     // in front of it, so a picture that leaves room for him comes closer on the way there.
     vec2 cover(vec2 at, vec3 crop, vec3 work) {
@@ -77,26 +77,66 @@ export const PICTURE = `
         return mix(whole, work.xy + whole * work.z, near);
     }
     vec2 panels() { return vec2(max(4., floor(size.x / size.y * 4. / 2. + .5) * 2.), 4.); }
-    // Every panel turns on its own axis, the nearest to the touch first.
+    float dice(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
+    // Straight lines between thrown points. A torn edge has corners, a wave has none.
+    float jag(float y, float seed) { float i = floor(y), f = y - i; return mix(dice(i + seed), dice(i + 1. + seed), f); }`;
+const RIFT = `
+    // The change from one film to the next is a rift. It runs through the picture from the point it was opened at, strains for a
+    // moment, and then the old picture is pulled apart like cloth with the new one behind it. All lengths are in wall heights.
     vec3 picture(vec2 at) {
         if (turn >= 1.) return texture2D(mapB, cover(at, cropB, workB)).rgb;
-        vec2 grid = panels(), cell = floor(at * grid), inside = fract(at * grid);
-        vec2 way = ((cell + .5) / grid - from) * vec2(size.x / size.y, 1.);
-        float wait = clamp(length(way) / 2.1, 0., 1.) * .66;
-        float t = smoothstep(0., 1., clamp((turn - wait) / .34, 0., 1.));
-        float face = cos(t * 3.14159);
-        float across = (inside.x - .5) / max(abs(face), .02) + .5;
-        if (across < 0. || across > 1.) return vec3(0.);
-        vec2 spot = (cell + vec2(across, inside.y)) / grid;
-        vec3 color = face > 0. ? texture2D(mapA, cover(spot, cropA, workA)).rgb : texture2D(mapB, cover(spot, cropB, workB)).rgb;
-        return color * (.30 + .70 * abs(face));
-    }
+        float wide = size.x / size.y, run = 1. - pow(1. - clamp(turn / .17, 0., 1.), 2.), held = smoothstep(.01, .15, turn), flung = clamp((turn - ${RIP.toFixed(2)}) / .66, 0., 1.);
+        flung = pow(flung, 1.7) * (1.35 - .35 * flung);
+        vec2 e = vec2(cos(slant), sin(slant)), n = vec2(-e.y, e.x), p = (at - from) * vec2(wide, 1.);
+        float again = floor(turn * 13.), shake = (dice(again + cut) - .5) * .020 * held * (1. - flung);
+        float s = dot(p, e), half_ = dot(p, n) - (jag(s * 2.3 + 60., cut) - .5) * .20 - (jag(s * 7.1 + 90., cut + 5.) - .5) * .050 - shake;
+        float up = sign(half_), side = up * 8.5 + 9.;
+        // Pointed at both ends while it strains. Then it opens past every corner.
+        float taper = pow(max(0., 1. - abs(s) / max(run * (wide + .7), .001)), .55), gape = .046 * held * taper + (abs(e.y) * wide * .80 + 1.12) * flung * mix(taper, 1., min(1., flung * 1.6));
+        float teeth = gape * .55 * (jag(s * 3.3 + 80., cut + side) - .5) + min(gape, .11) * .62 * (jag(s * 15. + 70., cut + side + again) - .5);
+        float d = abs(half_) - gape - teeth, fine = .0022;
+        if (taper <= 0.) d = max(d, fine);
+        // The new film, seen from a little further off until it is all there. It lies in the shadow of the sheet in front of it.
+        vec3 color = texture2D(mapB, cover(.5 + (at - .5) * mix(.84, 1., smoothstep(.29, 1., turn)), cropB, workB)).rgb;
+        float glow = 1. - flung;
+        color *= mix(1., .45 + .55 * smoothstep(0., .10, -d), glow);
+        color = mix(color, vec3(.80, .56, 1.), max((1. - smoothstep(.14, .46, turn)) * .80, .90 * exp(d / .020)) * step(d, 0.));
+        if (d > -fine) {
+            // The old one: each half goes its own way and takes the cracks with it.
+            float pull = gape * mix(1., .72, smoothstep(0., 1.1, d));
+            vec2 q = p - n * up * pull, back = from + q / vec2(wide, 1.);
+            float far = length(p), ring = exp(-pow((far - turn * 7.) / .16, 2.)) * exp(-turn * 6.);
+            vec3 old = texture2D(mapA, cover(clamp(back - p / max(far, .001) * ring * .030, .002, .998), cropA, workA)).rgb;
+            old *= mix(1., .62, held) * mix(1., .30 + .70 * smoothstep(0., .15, d), held);
+            // Hair cracks run on from it into what is still whole.
+            float hair = 1.;
+            if (d < .62) for (int i = 0; i < 7; i++) {
+                float k = float(i), where = (k / 6. - .44) * wide * .96 + (dice(cut + k + 20.) - .5) * .26, hand = mod(k, 2.) < 1. ? 1. : -1., lean = hand * (.70 + .75 * dice(cut + k + 30.));
+                vec2 m = vec2(dot(q, e) - where, dot(q, n) - (jag(where * 2.3 + 60., cut) - .5) * .20 - (jag(where * 7.1 + 90., cut + 5.) - .5) * .050), way = vec2(cos(lean), sin(lean));
+                float l = dot(m, way), whole = (.20 + .34 * dice(cut + k + 40.)) * smoothstep(0., .12, turn - abs(where) / (wide + .7) * .13);
+                float w = m.y * way.x - m.x * way.y - (jag(l * 15. + 60., cut + k * 3.) - .5) * .085 * smoothstep(0., .07, l);
+                if (l > -.01 && l < whole) hair = min(hair, abs(w) - .0052 * (1. - l / whole));
+            }
+            old = mix(old, vec3(.90, .76, 1.), (1. - smoothstep(0., .0022, hair)) * held * .92);
+            // The sheet has a thickness: its torn edge is dark, with the light of the other side along it.
+            old = mix(old, vec3(.024, .014, .036), (1. - smoothstep(.010, .010 + fine, d + .006 * jag(s * 23. + 50., cut + side))) * held);
+            old += vec3(.46, .20, .92) * .50 * exp(-max(d, 0.) / .048) * held * glow;
+            color = mix(color, old, smoothstep(-fine, fine, d));
+        }
+        return mix(color, vec3(.97, .92, 1.), (1. - smoothstep(.0016, .0052, abs(d))) * held * min(1., glow * 3. + .35));
+    }`;
+const FACE = `
     // Where no film plays it is on standby: a quiet violet wash that lifts black clothes off a black room.
     vec3 face(vec2 at) {
         vec2 off = (at - vec2(.36, .10)) * vec2(1.5, 1.05);
         vec3 wash = vec3(.27, .13, .46) * exp(-dot(off, off) * 1.7) + vec3(.030, .022, .048);
         return (show > .002 ? picture(at) * show : vec3(0.)) + wash * idle;
     }`;
+/** The film as a shader reads it: `picture(at)` is what is on the wall at a fraction of its width and height. */
+export const PICTURE = FILMS + RIFT + FACE;
+/** The same for something small that looks at the wall several times over. There one film simply follows the other. */
+export const GLIMPSE = `${FILMS}
+    vec3 picture(vec2 at) { return (turn > .5 ? texture2D(mapB, cover(at, cropB, workB)) : texture2D(mapA, cover(at, cropA, workA))).rgb; }${FACE}`;
 
 const AV1 = 'video/mp4; codecs="av01.0.05M.08"';
 /** The picture itself: which piece is up, its film, and the change from one to the next.
@@ -108,11 +148,11 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     const shared = {
         mapA: { value: dark }, mapB: { value: dark }, cropA: { value: new T.Vector3(.5, .5, 16 / 9) }, cropB: { value: new T.Vector3(.5, .5, 16 / 9) },
         workA: { value: new T.Vector3(0, 0, 1) }, workB: { value: new T.Vector3(0, 0, 1) }, near: { value: 0 },
-        turn: { value: 1 }, from: { value: new T.Vector2(.5, .5) }, show: { value: 1 }, idle: { value: 0 },
+        turn: { value: 1 }, from: { value: new T.Vector2(.5, .5) }, slant: { value: .3 }, cut: { value: 1 }, show: { value: 1 }, idle: { value: 0 },
     };
     const loader = new T.TextureLoader(), stills = new Map(), films = new Map();
     const light = { r: .42, g: .16, b: .72, l: .22 };
-    let tall = false, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1, nudged = 0, ending = null;
+    let tall = false, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1, due = -1, turns = 0, nudged = 0, ending = null;
 
     const raw = (map) => { map.colorSpace = T.NoColorSpace; map.minFilter = map.magFilter = T.LinearFilter; map.generateMipmaps = false; return map; };
     const name = (id) => `${CLIPS[id].wide ? REEL_FILES : FILES}${CLIPS[id].file}`;
@@ -156,8 +196,8 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         if (!one?.video) return;
         one.video.pause();
         one.map.dispose();
-        // The page's own film is kept for the next time its piece is up.
-        if (one.video === page?.video) return;
+        // The page's own film is kept for the next time its piece is up, and starts from its first scene then.
+        if (one.video === page?.video) { one.video.currentTime = 0; return; }
         one.video.removeAttribute('src');
         one.video.load();
     }
@@ -212,8 +252,13 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     const seen = () => coming && begun >= 0 ? coming : up;
     return {
         shared, light,
+        /** Who opens the wall. `lead(touched)` is asked once when the next film is here and says how many seconds his hand needs
+         *  to get there; `aim()` then says where on the wall that is and how the rift lies. Nobody there: it opens by itself. */
+        hand: null,
         get id() { return wanted; },
-        /** What is really on the wall: a piece counts from the moment its panels start to turn. */
+        /** How far the change has come, 0 to 1. One when the wall is at rest. */
+        get opening() { return shared.turn.value; },
+        /** What is really on the wall: a piece counts from the moment the rift begins. */
         get showing() { return seen()?.id ?? null; },
         get lit() { return !!up || begun >= 0; },
         /** How far in that film is. */
@@ -237,16 +282,21 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
             for (const one of [up, coming, queued]) if (one?.video) { if (on) one.video.pause(); else one.video.play().catch(() => {}); }
         },
         update(time, dt) {
-            if (coming && begun < 0) {
-                begun = time;
+            // Nothing was up yet, or it is the same piece, or nothing may move: it is simply there.
+            const plain = coming && (!up || up.id === coming.id || reduce);
+            if (coming && begun < 0 && due < 0) due = time + (plain ? 0 : this.hand?.lead(!!touch) ?? 0);
+            if (coming && begun < 0 && time >= due) {
+                const { from = [.08, .5], slant = turns % 2 ? -.25 : .27 } = plain ? {} : this.hand?.aim() ?? {};
+                begun = plain ? -Infinity : time;
+                due = -1;
                 shared.mapB.value = coming.map;
                 crop(coming);
-                shared.from.value.set(...(touch ?? [.08, .5]));
+                shared.from.value.set(...(touch ?? from));
+                shared.slant.value = slant;
+                shared.cut.value = 3 + (turns++ * 7.31) % 97;
                 touch = null;
-                // Nothing was up yet, or it is the same piece, or nothing may move: it is simply there.
-                if (!up || up.id === coming.id || reduce) begun = -Infinity;
             }
-            if (coming) {
+            if (coming && begun !== -1) {
                 shared.turn.value = Math.min(1, (time - begun) / TURN);
                 if (shared.turn.value >= 1) { swap(); begun = -1; }
             }
@@ -314,6 +364,11 @@ export function makeWall(T, reel, { copy, soft }) {
             mesh.position.set(at.x, at.y, at.z);
         },
         hit(ray) { return mesh.visible ? wallHit(ray.origin, ray.direction, at) : null; },
+        /** Where a point of the picture is in the room. */
+        point(u, v, to) {
+            const a = (u - .5) * at.w / at.r;
+            return to.set(at.x + Math.sin(a) * at.r, at.y + at.foot + v * at.h, at.z + at.r - Math.cos(a) * at.r);
+        },
     };
 }
 

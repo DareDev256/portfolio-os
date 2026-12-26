@@ -1,0 +1,128 @@
+/* The wall on the front page changes because he opens it: his hand in js/gate/gestures.js, the rift in js/gate/wall.js. */
+import { readFileSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ACTS, CUT, HOME, KINDS, PULL, WIND, cut, lasts, reach } from '../js/gate/gestures.js';
+import { GLIMPSE, PICTURE, RIP, TURN, makeReel } from '../js/gate/wall.js';
+
+const read = (path) => readFileSync(path, 'utf8');
+const far = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
+const every = [['up', WIND.slow], ['down', WIND.slow], ['up', WIND.quick], ['down', WIND.quick]];
+
+describe('his hand', () => {
+    it.each(every)('leaves the pocket and goes back into it without anybody seeing a seam (%s, %d s)', (kind, wind) => {
+        const start = reach(0, kind, wind), end = reach(lasts(wind), kind, wind);
+        expect(far(start.at, end.at)).toBeLessThan(1e-6);
+        for (const one of [start, end]) {
+            expect(one.strength).toBeLessThan(1e-6);
+            expect(one.out).toBe(false);
+            for (const key of ['turn', 'roll', 'nod', 'look', 'dip', 'lift']) expect(Math.abs(one[key])).toBeLessThan(1e-6);
+        }
+        expect(reach(wind + CUT, kind, wind)).toMatchObject({ strength: 1, out: true });
+    });
+    it.each(every)('never jumps (%s, %d s)', (kind, wind) => {
+        const step = 1 / 120;
+        for (let t = step; t <= lasts(wind); t += step) {
+            const a = reach(t - step, kind, wind), b = reach(t, kind, wind), fast = t > wind && t < wind + CUT + step || t > wind + PULL && t < wind + PULL + .22, quick = wind < .3 && t < wind + step;
+            expect(far(a.at, b.at), `hand at ${t.toFixed(3)}`).toBeLessThan(fast ? .19 : quick ? .13 : .035);
+            expect(Math.abs(a.turn - b.turn), `back at ${t.toFixed(3)}`).toBeLessThan(fast ? .20 : quick ? .12 : .035);
+            expect(Math.abs(a.strength - b.strength)).toBeLessThan(.13);
+        }
+    });
+    it('winds up against the cut, cuts in a sixth of a second, and pulls as the picture gives way', () => {
+        for (const kind of KINDS) {
+            const coil = reach(WIND.slow - .01, kind), open = reach(WIND.slow + CUT, kind), fist = reach(WIND.slow + PULL + .22, kind);
+            expect(coil.at[0]).toBeLessThan(0);
+            expect(open.at[0]).toBeGreaterThan(.5);
+            expect(Math.sign(coil.turn)).toBe(-Math.sign(open.turn));
+            expect(open.curl).toBeLessThan(.2);
+            expect(fist.curl).toBeGreaterThan(1);
+        }
+        expect(CUT).toBeLessThan(.2);
+        // The rift starts while the hand goes by, and it is torn open within a tenth of a second of the pull.
+        expect(Math.abs(CUT * .35 + TURN * RIP - PULL)).toBeLessThan(.1);
+    });
+    it('goes one way and then the other, along the line of the rift', () => {
+        expect(KINDS).toEqual(['up', 'down']);
+        for (const kind of KINDS) expect(Math.sign(cut(kind, 1)[1] - cut(kind, 0)[1])).toBe(Math.sign(ACTS[kind].slant));
+    });
+    it('is home before the wall can change again', () => {
+        // Nothing stays on the wall for less than seven seconds.
+        expect(lasts(WIND.slow)).toBeLessThan(2.4);
+        expect(HOME).toBeGreaterThan(.4);
+    });
+    it('is his left hand only', () => {
+        const models = read('js/gate/models.js'), act = models.slice(models.indexOf('figure.reach = '), models.indexOf("figure.pose('stand');\n        return figure;"));
+        expect(act).toMatch(/pockets\(\[sides\[1\]\]\)/);
+        expect(act).not.toMatch(/Right(Arm|ForeArm|Hand)/);
+        expect(models).toMatch(/const sides = \[\['Left', 1\], \['Right', -1\]\]/);
+    });
+});
+
+describe('the wall', () => {
+    const wall = read('js/gate/wall.js'), scene = read('js/gate/scene.js');
+    it('costs one look at one film while nothing changes', () => {
+        expect(PICTURE).toMatch(/vec3 picture\(vec2 at\) \{\s*if \(turn >= 1\.\) return texture2D\(mapB, /);
+        expect(PICTURE).toContain(`(turn - ${RIP.toFixed(2)})`);
+        // The slits he walks out of look at the wall five times for every point. They get the short version.
+        expect(GLIMPSE).not.toMatch(/for \(/);
+        expect(read('js/gate/tear.js')).toMatch(/\$\{GLIMPSE\}/);
+    });
+    it('waits for his hand and for nobody else', () => {
+        expect(wall).toMatch(/due = time \+ \(plain \? 0 : this\.hand\?\.lead\(!!touch\) \?\? 0\)/);
+        // The same piece, the first one, or a visitor who asked for less motion: it is simply there.
+        expect(wall).toMatch(/const plain = coming && \(!up \|\| up\.id === coming\.id \|\| reduce\);/);
+        expect(scene).toMatch(/const handFree = \(\) => .*pose === 'stand'.*!free && !reduce && !walkPending && !move && !hero\.speed;/);
+        expect(scene).toMatch(/return touched \? 0 : wind \+ CUT \* \.35;/);
+    });
+    it('is opened where his fingers are', () => {
+        expect(scene).toMatch(/aim\(\) \{\s*if \(!act\.asked\) return null;/);
+        expect(scene).toMatch(/current\.man\.localToWorld\(fingers\.set\(/);
+        expect(scene).toMatch(/wall\.hit\(ray\.ray\)/);
+    });
+    it('is cut upwards on Contact, where PiKnight stands under his other cut', () => {
+        expect(scene).toMatch(/kind: tab === 'contact' \? 'up' : KINDS\[act\.count\+\+ % KINDS\.length\]/);
+    });
+    it('throws nothing about on a slow machine', () => {
+        expect(scene).toMatch(/place\.mesh\.visible && !budget\.low\) tear\.burst\(/);
+        expect(scene).toMatch(/trail\?\.update\(hand && !budget\.low \? /);
+    });
+});
+
+describe('the film the page opens with', () => {
+    afterEach(() => vi.unstubAllGlobals());
+    class Vector { constructor(...of) { this.set(...of); } set(...of) { this.of = of; } copy(other) { this.of = [...other.of]; } }
+    const T = {
+        Vector2: Vector, Vector3: Vector, DataTexture: class {},
+        TextureLoader: class { loadAsync() { return Promise.resolve({ image: { width: 16, height: 9 } }); } },
+        VideoTexture: class { constructor(video) { this.image = video; } dispose() {} },
+    };
+    const film = () => ({
+        readyState: 4, currentTime: 0, paused: true, videoWidth: 1600, videoHeight: 900,
+        play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }, addEventListener() {},
+    });
+    const settled = () => new Promise((done) => setTimeout(done, 5));
+    it('is kept for its next turn, and starts from its first scene then', async () => {
+        const connection = { saveData: false }, video = film();
+        vi.stubGlobal('navigator', { connection });
+        const reel = makeReel(T, { page: { id: 'stier', video } });
+        reel.show('stier');
+        await settled();
+        reel.update(0, .016);
+        reel.update(.02, .016);
+        expect(reel.showing).toBe('stier');
+        expect(video.paused).toBe(false);
+        video.currentTime = 20;
+        connection.saveData = true;
+        reel.show('g-wiki');
+        await settled();
+        for (let time = 1; time < 1 + TURN + .2; time += .05) reel.update(time, .05);
+        expect(reel.showing).toBe('g-wiki');
+        expect(video).toMatchObject({ paused: true, currentTime: 0 });
+        connection.saveData = false;
+        reel.show('stier');
+        await settled();
+        for (let time = 5; time < 5 + TURN + .2; time += .05) reel.update(time, .05);
+        expect(reel.showing).toBe('stier');
+        expect(video).toMatchObject({ paused: false, currentTime: 0 });
+    });
+});

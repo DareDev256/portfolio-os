@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T16:08:40.999Z",
+  "generatedAt": "2026-12-26T17:42:10.509Z",
   "windowHours": 36,
   "ranInWindow": 4,
   "jobsWatched": 6,
@@ -11,7 +11,7 @@
       "source": "branch-shepherd",
       "at": "2026-12-26T14:14:33.170Z",
       "time": "09:14",
-      "ageMinutes": 114
+      "ageMinutes": 208
     },
     {
       "id": "life-rhythm",
@@ -19,7 +19,7 @@
       "source": "life-rhythm",
       "at": "2026-12-26T14:12:27.901Z",
       "time": "09:12",
-      "ageMinutes": 116
+      "ageMinutes": 210
     },
     {
       "id": "check-daily-rollup",
@@ -27,7 +27,7 @@
       "source": "check-daily-rollup",
       "at": "2026-12-26T13:00:01.116Z",
       "time": "08:00",
-      "ageMinutes": 189
+      "ageMinutes": 282
     },
     {
       "id": "daily-brief",
@@ -35,17 +35,17 @@
       "source": "daily-brief · Discord",
       "at": "2026-12-26T11:45:53.786Z",
       "time": "06:45",
-      "ageMinutes": 263
+      "ageMinutes": 356
     }
   ],
   "skipped": [
     {
       "id": "portfolio-traffic-radar",
-      "why": "last ran 122h ago"
+      "why": "last ran 123h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 138h ago"
+      "why": "last ran 139h ago"
     }
   ],
   "definitions": {

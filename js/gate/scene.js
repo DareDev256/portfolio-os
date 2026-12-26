@@ -4,11 +4,12 @@ import { makeProps } from './props.js';
 import { painted } from './painted.js';
 import { frameBudget, inColumn, spring, screenPose, windowPose } from './logic.js';
 import { dissolve, makeRise } from './walk-in.js';
-import { between, makeFloor, makeReel, makeWall, tallPhone } from './wall.js';
+import { RIP, between, makeFloor, makeReel, makeWall, tallPhone } from './wall.js';
 import { footfalls, makeTear } from './tear.js';
 import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
 import { makeBots, makeKnight, makePart } from './bots.js';
+import { ACTS, CUT, KINDS, WIND, lasts, makeTrail, reach } from './gestures.js';
 
 const TRAVEL = 10;
 const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
@@ -162,6 +163,43 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         dog?.trot(going ? Math.abs(run) / (.42 * dogSlot.scale.x) : 0);
         spring(hero.dogYaw, going ? (run > 0 ? 1.50 : -1.50) : .96, dt, 8);
         return { moving, turned };
+    }
+    /* The wall changes because he opens it. When the next film is here the wall asks for his hand, waits for the cut, and tears
+     * from where his fingers are. Where he has no hand free, or is not in the room, it opens by itself. */
+    const act = { kind: KINDS[0], wind: 0, from: -Infinity, count: 0, hold: 0, asked: false, was: null, last: null }, fingers = new T.Vector3();
+    let trail = null, torn = 1;
+    const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !hero.speed;
+    reel.hand = {
+        lead(touched) {
+            act.asked = handFree() && (tab === 'home' || tab === 'contact') && jamesSlot.visible && cast.visible && wall.mesh.visible;
+            if (!act.asked) return 0;
+            const wind = touched ? WIND.quick : WIND.slow;
+            // On Contact PiKnight stands where the cut down would end, so there he cuts up.
+            Object.assign(act, { kind: tab === 'contact' ? 'up' : KINDS[act.count++ % KINDS.length], wind, from: lastT, hold: 1, was: act.last });
+            // Somebody who picks a piece sees it open under the pointer at once, and his hand comes after it.
+            return touched ? 0 : wind + CUT * .35;
+        },
+        aim() {
+            if (!act.asked) return null;
+            const { slant, far: { at, palm } } = ACTS[act.kind];
+            ray.ray.origin.copy(camera.position);
+            ray.ray.direction.copy(current.man.localToWorld(fingers.set(...at.map((value, i) => value + palm[i] * .10)))).sub(camera.position).normalize();
+            return { from: wall.hit(ray.ray) ?? undefined, slant: slant + (Math.random() - .5) * .08 };
+        },
+    };
+    /** What his left hand is doing at this moment, or null for nothing. */
+    function handAct(time, dt) {
+        const t = time - act.from;
+        if (!handFree()) act.hold = Math.max(0, act.hold - dt / .14);
+        if (!(t < lasts(act.wind)) || !act.hold) { act.from = -Infinity; return act.last = null; }
+        let now = reach(t, act.kind, act.wind);
+        // Asked again before he was done: he goes on from where his hand is.
+        if (act.was && t < .16) {
+            const k = T.MathUtils.smoothstep(t, 0, .16), { was } = act, to = now;
+            now = Object.fromEntries(Object.keys(to).map((key) => [key, Array.isArray(to[key]) ? to[key].map((value, i) => was[key][i] + (value - was[key][i]) * k) : key === 'out' ? true : was[key] + (to[key] - was[key]) * k]));
+        }
+        act.last = now;
+        return { ...now, strength: now.strength * act.hold, out: now.out && act.hold > .3 };
     }
     const contact = props.blob(floorScan), dogContact = props.blob();
     const knightDesk = new T.Group();
@@ -568,6 +606,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             current = figure;
             figure.reveal.value = walkPending ? 0 : 1;
             jamesSlot.add(figure.man);
+            trail = makeTrail(T, figure.man);
         }),
         models.optional('/james-mock/piknight-rig.glb').then((gl) => {
             if (!gl) return;
@@ -1007,9 +1046,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         fill.color.copy(roomColor.fill).lerp(mixed.setRGB(.35 + r * .65, .35 + g * .65, .35 + b * .65), amount);
         fill.groundColor.copy(roomColor.ground).lerp(mixed.setRGB(r * .5, g * .5, b * .5), amount);
         rim.intensity = mix(1.55, 1.2 + l * 1.6, amount);
-        // An open slit is a light at his back.
-        rim.intensity += tear.light * 1.3;
-        rim.color.set('#a447ff').lerp(mixed.setRGB(r, g, b), amount);
+        // An open slit is a light at his back, and so is the rift while it strains and gives.
+        const flash = near ? Math.sin(Math.PI * Math.min(1, reel.opening / .62)) * power : 0;
+        rim.intensity += tear.light * 1.3 + flash * 1.1;
+        rim.color.set('#a447ff').lerp(mixed.setRGB(r, g, b), amount * (1 - .7 * flash));
     }
     /** Both places are measured on the screen, with the picture raised as far as it is right now. */
     function glideWall(viewX, way, step) {
@@ -1099,6 +1139,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const viewX = TRAVEL * trip + homeCameraX;
         placeRift(time, viewX);
         lightRoom(step, viewX);
+        // The moment the picture gives way, pieces of it come out into the room.
+        const before = torn, place = wall.mesh.visible ? wall : workWall;
+        torn = reel.opening;
+        if (before < RIP && torn >= RIP && torn < 1 && place.mesh.visible && !budget.low) tear.burst({ place, from: reel.shared.from.value.toArray(), slant: reel.shared.slant.value, time });
         tear.update(time, lit);
         const photoVisible = !!stage.photo && Math.abs(viewX - TRAVEL) < 6.6;
         stage.photo?.setVisible(photoVisible);
@@ -1199,18 +1243,24 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
                 const isStriding = walkPending && walkingAt !== null, strolling = moving > .02 && !walkPending;
                 if (move && time - move.t >= move.end) move = null;
-                current.hands?.(!!move);
-                if (isStriding || move || strolling) {
+                const hand = handAct(time, dt);
+                current.hands?.(move ? 'both' : hand?.out ? 'Left' : null);
+                trail?.update(hand && !budget.low ? time - act.from : null, act.kind, act.wind, act.count * 3.7);
+                if (isStriding || move || strolling || hand) {
                     // Both solvers use the original rig frame, before responsive cast placement.
                     current.man.removeFromParent();
                     if (isStriding) current.walk(walked, strideWeight);
                     else if (strolling) current.walk(hero.step, T.MathUtils.smoothstep(moving, .02, .55));
-                    else {
+                    else if (move) {
                         const elapsed = time - move.t;
                         const fadeIn = T.MathUtils.smoothstep(elapsed, 0, .24);
                         const fadeOut = 1 - T.MathUtils.smoothstep(elapsed, Math.max(.24, move.end - .42), move.end);
                         current.alive.dance(move.clip, elapsed, Math.min(fadeIn, fadeOut), 0);
+                    } else {
+                        current.breathe(time);
+                        if (homeIdle) current.settle(time, headYaw, headPitch);
                     }
+                    if (hand) current.reach(hand, !strolling && !move);
                     jamesSlot.add(current.man);
                 } else if (!reduce && !walkPending) {
                     current.breathe(time);

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.120.0
+version: 4.121.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,15 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.121.0 — 2026-12-26 · James opens the wall by hand
+
+- **The wall changes because James opens it.** He brings his hand up to his shoulder, cuts across, and the film on the wall splits along the line of his fingers. Then his fist pulls and the old film is torn off the new one. His other hand stays in his pocket. It goes up one time and down the next.
+- **Pieces of the old picture fly out of the cut** and the light of the rift runs along his edges and over the floor.
+- **On Work the wall opens from the tile or the spot you touched.** Phones get the same rift.
+- **It costs what the squares cost:** 60 pictures a second on a desktop and on a phone, four cuts in a row. While nothing changes the wall reads its film once per point, as before.
+- **The studio's film starts from its first scene every time.** After the first round it came back on its last picture.
+- With reduced motion the next film is simply there, and a slow machine gets the rift without the flying pieces.
 
 ## 4.120.0 — 2026-12-26 · The ninja trains, and has a second outfit
 
