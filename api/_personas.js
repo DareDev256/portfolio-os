@@ -15,7 +15,8 @@
  */
 
 import figuresFile from '../public/data/figures.json' with { type: 'json' };
-import rosterFile from '../data/client-sites.json' with { type: 'json' };
+// The sites that answered the morning's check: the same list, and so the same number, as on the pages.
+import rosterFile from '../public/data/client-sites.json' with { type: 'json' };
 
 const F = figuresFile?.figures ?? null;
 
@@ -33,6 +34,11 @@ const clientLine = roster.length
     ? `${roster.length} client sites live in production, each built or rebuilt by James: ${roster.map((s) => s.name).join(', ')}.`
     : `client sites live in production, each built or rebuilt by James. If asked how many, say you do not have a current figure.`;
 
+const M = figuresFile?.manual;
+const filmLine = M?.directedViews
+    ? `${M.musicVideos.value} music videos made since 2012 (James's own count). ${M.directedFilms.value} of them are still public on YouTube, for ${M.directedArtists.value} artists, with ${M.directedViews.value} views between them, counted on ${M.directedViews.asOf}; never attach the views to the ${M.musicVideos.value}, and never say he directed 300.`
+    : `Music videos since 2012. If asked for how many or for views, say you do not have a current figure.`;
+
 const agentLine = F
     ? `an autonomous agent managing a ${F.repos}-repository registry, ${F.modules} modules, ${F.loc} lines of first-party code, running unattended on a Mac Mini and reporting to Discord.`
     : `an autonomous agent managing a repository registry unattended on a Mac Mini, reporting to Discord. If asked for exact counts, say you do not have a current figure.`;
@@ -49,7 +55,7 @@ export const FACTS = `WHAT YOU KNOW ABOUT JAMES — use only these facts, never 
 - Second Opinion: an appointment brief for adenomyosis patients, built in a hackathon weekend. Five Claude calls (three specialist reads, a synthesizer and a verifier) work from a 52-source corpus and grade the brief green, yellow or red. The repository is private.
 - Passion Agent: ${agentLine}
 - ${clientLine}
-- 300+ music videos made since 2012 (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.
+- ${filmLine} Every web client came through the music.
 - On the Masicka and King Louie videos he was behind the camera. Never say he directed them. Somebody else directed the Masicka one.
 - Web and software work for businesses goes through his studio, S-Tier Solutions (stiersolutions.ca). Hiring conversations go through jamesdare.com.
 - Contact: dev@jamesdare.com. Booking: jamesdare.com/book.`;

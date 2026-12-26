@@ -1,4 +1,4 @@
-import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
+import { openWindow, closeWindow, windowClosing, fadeOver, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
 import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, comesBy, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
@@ -1345,12 +1345,10 @@ function go(id, options = {}) {
         leaveComputer();
     }
     if (id !== tab) dismissDetail();
-    const { force } = options;
-    if (force || free || panel.hidden || panelMin.minimized || id === tab) {
-        pendingTab = null;
-        activateTab(id, options);
-        return;
-    }
+    const { force } = options, change = () => { pendingTab = null; activateTab(id, options); };
+    // A phone has no room beside a window to show it closing.
+    if (id !== tab && narrowView() && !windowClosing(panel)) { fadeOver(change, reduce || lowEffects); return; }
+    if (force || free || panel.hidden || panelMin.minimized || id === tab) { change(); return; }
     pendingTab = [id, options];
     if (windowClosing(panel)) return;
     panel.inert = true;

@@ -2,10 +2,10 @@
 /* Home is always the first screen. The facts about James are a card: it comes up when somebody clicks him, and it closes.
  * On 26 December the Home tab brought that card instead, after every other tab, and nothing on the page led back to the
  * first screen. His own scenes (Style, Moves, Photo, The Throne, Computer) stand beside him in the same click. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { HIS_SCENES, TABS } from '../js/gate/logic.js';
-import { minimizable } from '../js/gate/window-motion.js';
+import { fadeOver, minimizable } from '../js/gate/window-motion.js';
 
 const page = readFileSync('js/gate/index.js', 'utf8'), html = readFileSync('gate/index.html', 'utf8'), style = readFileSync('css/gate.css', 'utf8');
 const body = (name) => { const at = page.indexOf(`function ${name}(`), end = page.indexOf('\n}\n', at); return page.slice(at, end); };
@@ -81,5 +81,36 @@ describe('the menu beside him', () => {
     it('has room for a finger on a phone', () => {
         const [, phone] = style.match(/#james-menu button \{ min-height: (\d+)px; padding: 0 10px; \}/);
         expect(Number(phone)).toBeGreaterThanOrEqual(44);
+    });
+});
+
+describe('from tab to tab on a phone', () => {
+    const browser = (start) => { document.startViewTransition = start; };
+    afterEach(() => { delete document.startViewTransition; });
+
+    it('keeps the old view up until the new one is set', () => {
+        const order = [];
+        browser((change) => { order.push('old view kept'); change(); return { ready: Promise.resolve() }; });
+        fadeOver(() => order.push('new view set'));
+        expect(order).toEqual(['old view kept', 'new view set']);
+    });
+
+    it('changes at once where nothing may move, or where the browser cannot do it', () => {
+        const start = vi.fn(), change = vi.fn();
+        fadeOver(change);
+        browser(start);
+        fadeOver(change, true);
+        expect(change).toHaveBeenCalledTimes(2);
+        expect(start).not.toHaveBeenCalled();
+    });
+
+    it('is quiet when the next tap ends it early', async () => {
+        const wrong = vi.fn();
+        process.on('unhandledRejection', wrong);
+        browser((change) => { change(); return { ready: Promise.reject(new DOMException('skipped', 'AbortError')) }; });
+        fadeOver(() => {});
+        await new Promise((done) => setTimeout(done, 5));
+        process.off('unhandledRejection', wrong);
+        expect(wrong).not.toHaveBeenCalled();
     });
 });

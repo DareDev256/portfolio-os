@@ -31,14 +31,16 @@
 .bk .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.bk .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;flex:1}
 .bk .wa{background:transparent;flex:1;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-align:center;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
 .bk label{display:grid;gap:5px;font-size:14px;color:var(--mute)}.bk button:disabled{background:transparent;border-color:var(--line);color:var(--mute);cursor:not-allowed}.bk .msg{margin-top:12px;font-weight:500}.bk .hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
-.bk .tz{font-size:12px;color:var(--mute);margin:-6px 0 12px}`;
-    const fmtDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
+.bk .tz{font-size:12px;color:var(--mute);margin:-6px 0 12px}.bk [hidden]{display:none!important}
+.bk .chosen{display:flex;justify-content:space-between;gap:12px;width:100%;margin:0 0 14px;font-weight:600;text-align:left}.bk .chosen u{font-weight:500;text-underline-offset:3px}`;
+    // One way to write a day and a time on all of James's pages, Mon 28 Dec, 4:45 pm: js/gate/contact-card.js writes them like this too.
+    const fmtDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
     /* The first days, and in the last place the next Saturday or Sunday when none of them is one: not everybody is free on a weekday. */
     const firstDays = (days, count) => {
         const head = days.slice(0, count), weekend = (day) => /^S/.test(day), next = days.slice(count).find(weekend);
         return next && !head.some(weekend) ? [...head.slice(0, -1), next] : head;
     };
-    const fmtTime = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+    const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP])M/, (_, half) => `\u00a0${half.toLowerCase()}m`);
     const el = (tag, attrs = {}, ...kids) => {
         const n = document.createElement(tag);
         for (const [k, v] of Object.entries(attrs)) k === 'on' ? Object.entries(v).forEach(([e, f]) => n.addEventListener(e, f)) : n.setAttribute(k, v);
@@ -132,6 +134,7 @@
             times.replaceChildren(...byDay.get(d).map((s) => el('button', { type: 'button', 'aria-pressed': String(s === picked), on: { click: (e) => {
                 picked = s; times.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
                 go.textContent = `Book ${fmtDay(s)}, ${fmtTime(s)}`; go.disabled = false;
+                step(true);
             } } }, fmtTime(s))));
         };
         const dayButtons = [...byDay.keys()].map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false', on: { click: () => showDay(d, b) } }, d); days.append(b); if (picked ? fmtDay(picked) === d : !i) setTimeout(() => showDay(d, b)); return b; });
@@ -155,11 +158,24 @@
             try {
                 const r = await fetch(`${API}/book`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: name.value, email: email.value, note: note.value, website: hp.value, site, start: picked }) });
                 const j = await r.json();
-                if (j.ok) { form.replaceChildren(el('p', { class: 'msg' }, `Booked: ${fmtDay(picked)}, ${fmtTime(picked)} (Toronto time). The invite with a Meet link is on its way to ${email.value}.`)); days.remove(); times.remove(); return; }
+                if (j.ok) { form.replaceChildren(el('p', { class: 'msg' }, `Booked: ${fmtDay(picked)}, ${fmtTime(picked)} (Toronto time). The invite with a Meet link is on its way to ${email.value}.`)); days.remove(); times.remove(); chosen.remove(); return; }
                 msg.textContent = j.error || 'Something went wrong. Try WhatsApp.'; go.disabled = false;
             } catch { msg.textContent = 'Could not reach the booking service. Try WhatsApp.'; go.disabled = false; }
         } } }, field('Your name', name), field('Your email, for the invite', email), field('What should James know? (optional)', note), hp, el('div', { class: 'row' }, go), msg);
-        body.append(el('div', { class: 'tz' }, 'Times shown in Toronto time (ET).'), days, times, form);
+        const zone = el('div', { class: 'tz' }, 'Times shown in Toronto time (ET).');
+        /* On a phone James's own page takes one step at a time: the open times, and once one is picked, the form in their place. */
+        const phone = site === 'jamesdare' && window.matchMedia?.('(max-width: 860px)');
+        const chosen = el('button', { type: 'button', class: 'chosen', on: { click: () => { picked = null; go.disabled = true; times.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); step(); days.querySelector('[aria-pressed=true]')?.focus(); } } });
+        function step(focus) {
+            const form2 = !!phone?.matches && !!picked;
+            chosen.hidden = !form2; form.hidden = !!phone?.matches && !picked;
+            for (const part of [zone, days, times]) part.hidden = form2;
+            if (form2) chosen.replaceChildren(`${fmtDay(picked)}, ${fmtTime(picked)}`, el('u', {}, 'Change'));
+            if (form2 && focus) chosen.focus({ preventScroll: true });
+        }
+        phone?.addEventListener?.('change', () => step());
+        body.append(zone, days, times, chosen, form);
+        step();
     }
 
     const start = () => {

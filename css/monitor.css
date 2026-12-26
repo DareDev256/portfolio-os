@@ -403,6 +403,9 @@ dialog.ask::backdrop { background: #000000c7; }
     .take:not([hidden]) { display: flex; flex-direction: column; }
     .take > .why { order: 1; margin-top: 11px; }
     .take > .made { order: 2; }
+    /* Every client in view at once: the list is what this card is for. */
+    #take-sites .job { display: none; }
+    .roster { gap: 0 12px; margin-top: 7px; line-height: 24px; }
     body:is([data-view=monitor], [data-view=reel]) .copy { --edge: linear-gradient(#000 calc(100% - var(--fold, 40px)), #0000 calc(100% - var(--fold, 40px) + var(--soft, 40px))); padding-bottom: 40px; -webkit-mask-image: var(--edge); mask-image: var(--edge); }
     .has-more .copy { --soft: 6px; }
     .has-more::after { content: ''; position: absolute; left: calc(50% - 5px); bottom: 9px; width: 8px; height: 8px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }

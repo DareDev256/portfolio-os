@@ -140,8 +140,8 @@ describe('Shadow Gate navigation', () => {
             expect(films.at(id === 'stier' ? -1 : 0)[1], id).toBe(short ?? title);
             for (const [, who, what] of films) expect(who && what, id).toBeTruthy();
         }
-        // His film of the game is his. The game studio did not make it.
-        expect(WORK_PROJECTS.find(({ id }) => id === 'g-wiki').films.at(-1).slice(1)).toEqual(['Nin Online on Mac', 'a film I made']);
+        // His film of the game is his. The game studio did not make it, and the fights in it were recorded by the players it names.
+        expect(WORK_PROJECTS.find(({ id }) => id === 'g-wiki').films.slice(1).map((one) => one.slice(1))).toEqual([['Nin Online on Mac', 'a film I made'], ['Nin Online on Mac', 'players\u2019 clips, my edit']]);
     });
 
     it('stands a small figure on the empty floor under the words, never on the film it belongs to', () => {

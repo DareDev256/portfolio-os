@@ -46,7 +46,7 @@ export const NIN = {
     // One time round, and the shorter turn it has the first time. The logo is the studio's own and the rest is his film of the
     // game on a Mac, which is on its channel.
     stay: 8.9, first: 5.9,
-    films: [[0, 'Nin Online', 'creative direction and films'], [2.29, 'Nin Online on Mac', 'a film I made']],
+    films: [[0, 'Nin Online', 'creative direction and films'], [2.29, 'Nin Online on Mac', 'a film I made'], [6.16, 'Nin Online on Mac', 'players’ clips, my edit']],
     role: 'Creative direction and films for the ninja MMORPG.',
     // His list of 25 December, with the names their public wiki pages carry (ninonline.fandom.com). Only what James said may be listed.
     commissioned: [

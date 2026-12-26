@@ -53,6 +53,13 @@ export function closeWindow(node, onEnd) {
     }
 }
 
+/** What is on the screen stays up while `change` sets the next view, and fades into it. `still`: nothing may move. */
+export function fadeOver(change, still = false) {
+    if (still || document.hidden || !document.startViewTransition) change();
+    // Another tap before this one is through ends it early, and that is fine.
+    else document.startViewTransition(change).ready.catch(() => {});
+}
+
 export function windowClosing(node) {
     return node.dataset.windowMotion === 'close';
 }

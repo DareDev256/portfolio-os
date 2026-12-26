@@ -32,7 +32,7 @@ describe('the times on the wall', () => {
         expect(book.disabled).toBe(true);
         second.click();
         expect(second.getAttribute('aria-pressed')).toBe('true');
-        expect($('.bk-when').textContent).toMatch(/^Mon, Jan\.? 4, 5:00/);
+        expect($('.bk-when').textContent).toMatch(/^Mon 4 Jan, 5:00\u00a0pm/);
         expect(book.textContent).toBe(`Book ${$('.bk-when').textContent}`);
         expect(book.disabled).toBe(false);
         first.click();

@@ -336,7 +336,8 @@ function probeServices() {
 }
 
 function filmFigures({ readOn, count, artists, total, films }) {
-    const short = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1e3)}K`);
+    // Rounded down, like the 25M+ under his name: the page never says more than was counted.
+    const short = (n) => (n >= 1e6 ? `${(Math.floor(n / 1e5) / 10).toFixed(1)}M` : `${Math.floor(n / 1e3)}K`);
     const views = `public YouTube views of the ${count} music videos still online. On the Masicka video he was the camera and somebody else directed`;
     return {
         directedViews: { value: total.toLocaleString('en-US'), asOf: readOn, note: views },

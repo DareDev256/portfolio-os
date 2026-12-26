@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.122.0
+version: 4.123.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,20 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.123.0 — 2026-12-26 · The stage is lit from the floor, and the numbers are counted again
+
+- **Crew, Contact, Build and Style stand on a lit stage.** Behind the figures hung a blurred leftover of the last film. Now nothing is left of the picture but its light: a cloth lit from the floor, darker the higher it goes, in the colours of whatever plays.
+- **A phone goes from tab to tab without a black moment.** The old view stays up until the new one is there and fades into it.
+- **The music video views are counted again: 25,965,233 on 101 videos, read from YouTube on 26 December.** They were ten months old. `tools/count-film-views.mjs` reads them, refuses an answer that is lower than the last one, and the pages round down. The assistant in the chat reads the same numbers as the pages.
+- **On a phone every music video shows its views,** and the line under his name says what is viewed.
+- **Dimes Caribbean stands in the list of client sites,** with its link. It opens the wall, and nobody could find it.
+- **The wiki page says how its edits happen:** in runs James starts, and one a day by itself from a list he reviewed.
+- **The Nin film says whose clips the fights are:** the players', in his edit. The mirrored letters at its edge are gone.
+- **The house in the studio's film fills the wall and stands still,** where it dissolved three times in a second.
+- **Booking on a phone takes one step at a time.** Pick a time, and the form stands in its place. A day and a time are written the same way everywhere.
+- **What the agent found reads as text on a phone.** The film of her run is too small there.
+- James OS on a phone keeps its buttons clear of the dock, the Monitor shows every client at once, and it says how many of the repositories are public.
 
 ## 4.122.0 — 2026-12-26 · PiKnight has a new body
 

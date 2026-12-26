@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:40:09.505Z",
+  "generatedAt": "2026-12-26T19:53:51.031Z",
   "sites": [
     {
       "name": "Edson Legal",
@@ -60,6 +60,10 @@
     {
       "name": "Dancehall Princess Canada",
       "url": "https://dancehallprincess.ca"
+    },
+    {
+      "name": "Dimes Caribbean",
+      "url": "https://dimescaribbean.com"
     }
   ]
 }

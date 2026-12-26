@@ -327,18 +327,20 @@ export function makeWall(T, reel, { copy, soft }) {
         fragmentShader: `${PICTURE}
             uniform sampler2D copy; uniform float soft;
             varying vec2 spot;
-            // The way a camera holds the person in front of a screen: every point becomes a disc, and the bright ones win.
+            // The way a camera holds the person in front of a screen: every point becomes a disc, and the bright ones win. All the
+            // way out nothing of the picture is left but its light: a stage cloth lit from the floor, darker the higher it goes.
             vec3 away(vec2 at) {
                 vec3 sum = vec3(0.);
-                float all = 0.;
+                float all = 0., cloth = smoothstep(.40, .80, soft);
                 for (int i = 0; i < 28; i++) {
-                    float far = sqrt((float(i) + .5) / 28.) * soft * .042, round_ = float(i) * 2.39996;
-                    vec3 one = textureLod(copy, clamp(at + vec2(cos(round_), sin(round_) * size.x / size.y) * far, .003, .997), .6 + 1.2 * soft).rgb;
+                    float far = sqrt((float(i) + .5) / 28.) * (soft * .042 + cloth * .20), round_ = float(i) * 2.39996;
+                    vec3 one = textureLod(copy, clamp(at + vec2(cos(round_), sin(round_) * size.x / size.y) * far, .003, .997), .6 + 1.2 * soft + 2.2 * cloth).rgb;
                     float w = 1. + 3. * dot(one, one);
                     sum += one * w;
                     all += w;
                 }
-                return sum / all;
+                float low = 1. - smoothstep(-.05, 1.05, at.y), side = 1. - .42 * smoothstep(.10, .62, abs(at.x - .5));
+                return sum / all * mix(1., (.10 + .74 * low * low) * side, cloth);
             }
             void main() {
                 if (spot.y < 0.) { gl_FragColor = vec4(.020, .016, .027, 1.); return; }

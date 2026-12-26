@@ -72,19 +72,45 @@ describe('the calendar', () => {
     it('opens on the day and the time in the address, ready to book', async () => {
         await mount('data-days="1"', `?at=${encodeURIComponent(at(6, 22, 15))}`, '.go');
         expect(pressed()).toHaveLength(2);
-        expect(pressed()[0]).toMatch(/Wed, Jan\.? 6/);
+        expect(pressed()[0]).toBe('Wed 6 Jan');
         expect(pressed()[1]).toMatch(/^5:15/);
         // The page shows one day at first. The one that was asked for is in view all the same.
         expect(all('.days button').find((button) => button.getAttribute('aria-pressed') === 'true').hidden).toBe(false);
         expect($('.go').disabled).toBe(false);
-        expect($('.go').textContent).toMatch(/^Book Wed, Jan\.? 6, 5:15/);
+        expect($('.go').textContent).toBe('Book Wed 6 Jan, 5:15\u00a0pm');
     });
 
     it('chooses nothing when that time is gone', async () => {
         await mount('data-days="1"', `?at=${encodeURIComponent(at(6, 23, 45))}`, '.go');
         expect(pressed()).toHaveLength(1);
-        expect(pressed()[0]).toMatch(/Mon, Jan\.? 4/);
+        expect(pressed()[0]).toMatch(/^Mon 4 Jan/);
         expect($('.go').disabled).toBe(true);
+    });
+
+    it('takes one step at a time on a phone: the times, and once one is picked, the form in their place', async () => {
+        const phone = (matches) => vi.stubGlobal('matchMedia', () => ({ matches, addEventListener() {} })), gone = (selector) => $(selector).hidden;
+        phone(true);
+        await mount('data-site="jamesdare" data-days="5"', '', '.chosen');
+        expect([gone('.times'), gone('.days'), gone('form'), gone('.chosen')]).toEqual([false, false, true, true]);
+        $('.times button').click();
+        expect([gone('.times'), gone('.days'), gone('form'), gone('.chosen')]).toEqual([true, true, false, false]);
+        expect($('.chosen').textContent).toBe('Mon 4 Jan, 4:45\u00a0pmChange');
+        expect(document.activeElement).toBe($('.chosen'));
+        $('.chosen').click();
+        expect([gone('.times'), gone('form'), $('.go').disabled]).toEqual([false, true, true]);
+        expect(pressed()).toEqual(['Mon 4 Jan']);
+        // Sent here with a time, a phone opens on the form.
+        await mount('data-site="jamesdare" data-days="5"', `?at=${encodeURIComponent(at(6, 22, 15))}`, '.chosen');
+        expect([gone('.times'), gone('form')]).toEqual([true, false]);
+        // A computer has room for both, and his other site keeps them together everywhere.
+        phone(false);
+        await mount('data-site="jamesdare"', '', '.chosen');
+        $('.times button').click();
+        expect([gone('.times'), gone('form'), gone('.chosen')]).toEqual([false, false, true]);
+        phone(true);
+        await mount('data-site="tdots"', '', '.chosen');
+        $('.times button').click();
+        expect([gone('.times'), gone('form'), gone('.chosen')]).toEqual([false, false, true]);
     });
 
     it('keeps the last place for the next weekend day when the first days have none, on both pages', async () => {

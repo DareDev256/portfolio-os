@@ -51,7 +51,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .cf-tag b { display: block; width: max-content; font: 900 italic 60px/1 var(--display); font-stretch: 68%; letter-spacing: .02em; background: #592894; color: #fff; padding: 0 27px 3px 11px; clip-path: polygon(0 0,100% 0,86% 100%,0 100%); }
 /* What he does, in plain words, and what it came to. Two lines beside the wall, one on a phone. */
 .cf-role { left: max(33px, env(safe-area-inset-left)); top: calc(max(24px, env(safe-area-inset-top)) + 73px); margin: 0; font: 650 var(--role)/1.36 var(--body); color: #fff; white-space: nowrap; }
-.cf-role > span { display: block; }
+.cf-role > span:not(.only-wide) { display: block; }
 .cf-role i { display: none; }
 .cf-tools {
     pointer-events: auto; display: flex; gap: 6px;
@@ -116,7 +116,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
     .cf-tag { left: 16px; top: calc(14px + env(safe-area-inset-top)); }
     .cf-tag b { font-size: 44px; padding: 0 20px 2px 9px; }
     .cf-role { left: 17px; top: calc(66px + env(safe-area-inset-top)); font-size: min(15px, 3.86vw); }
-    .cf-role > span, .cf-role i { display: inline; font-style: normal; }
+    .cf-role > span:not(.only-wide), .cf-role i { display: inline; font-style: normal; }
     #cf > .cf-tools { right: 5px; margin-right: 0; top: calc(12px + env(safe-area-inset-top)); }
     .cf-tabs { width: calc(100vw - 20px); max-width: none; bottom: calc(10px + env(safe-area-inset-bottom)); }
     .cf-tabs button { min-width: 0; min-height: 50px; padding: 0 4px; }
@@ -220,6 +220,8 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
     63%, 69% { opacity: .78; transform: translateX(3px); animation-timing-function: steps(1, end); }
     70%, 100% { opacity: 1; transform: none; }
 }
+/* A phone goes from tab to tab: the old view stays up until the new one is there. */
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; animation-timing-function: ease-out; }
 @keyframes window-fade-open { from { opacity: 0; } to { opacity: 1; } }
 @keyframes window-fade-close { from { opacity: 1; } to { opacity: 0; } }
 .gate-low-effects .system-window[data-window-motion=open] { animation: window-fade-open 150ms ease-out; }
@@ -396,8 +398,11 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
     .project-credits[open] summary { min-height: 38px; }
     .project-credits[open] .credits { margin-top: 4px; }
     .videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-bottom: 8px; }
-    .video { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 44px; padding: 5px 0; font-size: 13px; line-height: 1.25; }
-    .videos small { display: none; }
+    .video { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; min-height: 44px; padding: 5px 0; font-size: 13px; line-height: 1.25; }
+    .videos b { grid-column: 1 / -1; }
+    .videos small { font-size: 13px; }
+    /* A year beside the others' views would read as views too. */
+    .videos small:not(:has(i)) { display: none; }
     .project-words { display: flex; flex-direction: column; }
     .project-words > * { flex: none; }
     /* The row of pictures takes what the words leave, up to a size where two and a half of them fill the screen. Less than a
@@ -614,7 +619,7 @@ body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
     .cf-tag { top: 12px; }
     .cf-tag b { font-size: 34px; }
     .cf-role { top: 51px; width: 182px; font-size: 12.5px; white-space: normal; }
-    .cf-role :is(span, i) { display: inline; }
+    .cf-role :is(span:not(.only-wide), i) { display: inline; }
     .cf-role .only-wide { display: none; }
     body:not([data-tab=home]) .cf-role { display: none; }
     .cf-tools { top: 6px; }

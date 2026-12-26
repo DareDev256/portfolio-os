@@ -91,7 +91,7 @@ main { display: grid; grid-template-columns: var(--host) minmax(0, 1fr); min-hei
 .screen { display: block; }
 .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #000; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 140ms ease-out; }
 .screen:hover video { box-shadow: 0 0 0 2px var(--light); }
-/* On a phone the letters in the film are too small to read, so what she found stands under it. */
+/* On a phone the letters in the film are too small to read, so what she found stands there in words. */
 .checks { display: none; }
 .film > p { margin-top: 11px; color: var(--dim); text-wrap: pretty; }
 .film > p a { color: var(--paper); white-space: nowrap; }
@@ -151,8 +151,11 @@ main { display: grid; grid-template-columns: var(--host) minmax(0, 1fr); min-hei
     .head h2 { padding-right: 0; }
     .head p { font-size: 16px; }
     .run > header p { flex: 1 1 100%; order: 3; }
-    .checks:not([hidden]) { display: grid; margin-top: 10px; }
-    .checks > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .checks:not([hidden]) { display: grid; margin-top: 4px; border-top: 1px solid var(--line); }
+    .film:has(.checks:not([hidden])) .screen { display: none; }
+    .checks > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .checks dt { font-weight: 600; }
+    .checks small { display: block; color: var(--dim); font: 500 14px/1.4 'JetBrains Mono', monospace; }
     .checks dd { font-weight: 600; }
     .checks .is-behind { color: var(--late, #ffb02e); }
     .run h3 { flex: 1; }

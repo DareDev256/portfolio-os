@@ -172,9 +172,10 @@ export function startBoard(doc = document, win = window) {
         if (!film?.recordedAt) return;
         doc.querySelector('[data-filmed]').textContent = `Filmed ${dayText(film.recordedAt)}`;
         doc.querySelector('[data-found]').textContent = foundText(film.drift);
-        const found = checked(film.drift).map(([name, right]) => {
-            const row = doc.createElement('div'), what = doc.createElement('dt'), is = doc.createElement('dd');
-            what.textContent = name;
+        const found = checked(film.drift, film.said).map(([name, right, words]) => {
+            const row = doc.createElement('div'), what = doc.createElement('dt'), is = doc.createElement('dd'), both = doc.createElement('small');
+            both.textContent = words;
+            what.append(name, both);
             is.textContent = right ? 'Matched' : 'Behind, corrected';
             is.classList.toggle('is-behind', !right);
             row.append(what, is);

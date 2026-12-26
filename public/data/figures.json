@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T14:40:12.447Z",
+  "generatedAt": "2026-12-26T19:53:54.817Z",
   "figures": {
     "stars": 198,
     "forks": 36,
@@ -7,19 +7,19 @@
     "pypiVersion": "0.51.0",
     "fcpTools": 15,
     "fcpOps": 123,
-    "wikiArticles": "2,740",
-    "clientSites": 16,
-    "clientSitesUp": 15,
-    "wikiShare": "64%",
-    "wikiEdits": "21,492",
-    "wikiTotal": "33,492",
+    "wikiArticles": "2,842",
+    "clientSites": 17,
+    "clientSitesUp": 16,
+    "wikiShare": "66%",
+    "wikiEdits": "22,989",
+    "wikiTotal": "34,989",
     "wikiSince": 2013,
     "wikiReverted": 0,
     "wikiRevertSample": "500",
     "wikiStood": "500",
     "wikiRevertRate": "0.0%",
-    "bibRuns": "8,864",
-    "bibPlayers": "4,433",
+    "bibRuns": "8,866",
+    "bibPlayers": "4,436",
     "bibSurvived": "3,961",
     "bibShares": "642",
     "bibCompletion": "45%",
@@ -27,8 +27,8 @@
     "bibVersion": "1.26.0",
     "bibBuildHours": 7,
     "bibCommits": 113,
-    "bibAsOf": "Dec 26 2026, 09:33 ET",
-    "bibReadAt": "2026-12-26T14:33:45.000Z",
+    "bibAsOf": "Dec 26 2026, 14:44 ET",
+    "bibReadAt": "2026-12-26T19:44:48.000Z",
     "repos": 227,
     "modules": 97,
     "loc": "63K",
@@ -38,7 +38,7 @@
     "snapshotDate": "26•12•20",
     "snapshotDay": "20 Dec 2026",
     "snapshotAt": "2026-12-20T14:30:09Z",
-    "siteVersion": "4.122.0",
+    "siteVersion": "4.123.0",
     "passionVersion": "4.94.0"
   },
   "definitions": {
@@ -80,7 +80,7 @@
     "snapshotDay": "the day the weekly count of the agent and its jobs was last taken"
   },
   "services": {
-    "checkedAt": "2026-12-26T14:40:12.463Z",
+    "checkedAt": "2026-12-26T19:53:54.825Z",
     "host": "up",
     "services": [
       {
@@ -105,13 +105,13 @@
   },
   "manual": {
     "directedViews": {
-      "value": "25,332,774",
-      "asOf": "2026-02-11",
+      "value": "25,965,233",
+      "asOf": "2026-12-26",
       "note": "public YouTube views of the 101 music videos still online. On the Masicka video he was the camera and somebody else directed"
     },
     "directedViewsShort": {
-      "value": "25.3M",
-      "asOf": "2026-02-11",
+      "value": "25.9M",
+      "asOf": "2026-12-26",
       "note": "public YouTube views of the 101 music videos still online. On the Masicka video he was the camera and somebody else directed"
     },
     "musicVideos": {
@@ -121,42 +121,42 @@
     },
     "directedFilms": {
       "value": 101,
-      "asOf": "2026-02-11",
+      "asOf": "2026-12-26",
       "note": "music videos he made that are still public on YouTube"
     },
     "directedArtists": {
       "value": 54,
-      "asOf": "2026-02-11",
+      "asOf": "2026-12-26",
       "note": "different artists in the music videos still on YouTube"
     },
     "viewsFire": {
       "value": "8K",
-      "asOf": "2026-02-11",
+      "asOf": "2026-12-26",
       "note": "YouTube views of Shortiie Raw, Fire"
     },
     "viewsCheck": {
-      "value": "426K",
-      "asOf": "2026-02-11",
+      "value": "429K",
+      "asOf": "2026-12-26",
       "note": "YouTube views of Street Bud, Run My Check Up"
     },
     "viewsDope": {
-      "value": "5.2M",
-      "asOf": "2026-02-11",
+      "value": "5.4M",
+      "asOf": "2026-12-26",
       "note": "YouTube views of Casper TNG ft. Fresh, Dope Boy"
     },
     "viewsNocap": {
       "value": "1.1M",
-      "asOf": "2026-02-11",
+      "asOf": "2026-12-26",
       "note": "YouTube views of Street Bud, No Cap"
     },
     "viewsDrill": {
       "value": "2.7M",
-      "asOf": "2026-02-11",
+      "asOf": "2026-12-26",
       "note": "YouTube views of King Louie, Made Drill"
     },
     "viewsMasicka": {
-      "value": "5.7M",
-      "asOf": "2026-02-11",
+      "value": "5.8M",
+      "asOf": "2026-12-26",
       "note": "YouTube views of Masicka, Everything Mi Want"
     }
   }
