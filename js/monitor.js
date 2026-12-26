@@ -103,6 +103,7 @@ export function initMonitor(doc = document, win = window) {
     const matches = (query) => !!win.matchMedia && win.matchMedia(query).matches;
     const reduce = matches('(prefers-reduced-motion: reduce)');
     const small = matches('(max-width: 760px)');
+    const upright = () => matches('(max-width: 760px), (max-aspect-ratio: 4/5)');
     const canDraw = !!win.CanvasRenderingContext2D;
 
     let view = null;
@@ -115,8 +116,9 @@ export function initMonitor(doc = document, win = window) {
     const pause = (v) => { try { v.pause(); } catch { /* not loaded */ } };
     const clipsOf = (b) => (b.dataset.clips || '').split(/\s+/).filter(Boolean);
     const isFilm = (b) => b?.dataset.kind === 'rec' || b?.dataset.kind === 'play';
-    /* The front room's films are here in their wide cut: the small one is four by three, for the wall on a phone in there.
-     * A browser that decodes AV1 gets the same picture in fewer bytes. The six films of the reel have a small cut of this shape. */
+    /* On a phone the wall is four by three, and a film with `data-tall` has a cut of that shape: closer in, so its words can be read.
+     * A browser that decodes AV1 gets the front room's films in fewer bytes. The six films of the reel have a small cut of the wide shape. */
+    const cut = (b, url) => (upright() && 'tall' in b.dataset ? url.replace(/(-full)?(\.\w+)$/, '-s$2') : url);
     const av1 = pgm.canPlayType?.('video/mp4; codecs="av01.0.05M.08"') === 'probably';
     const file = (url) => {
         if (/\/wall-[^/]+\.mp4$/.test(url)) return av1 ? url.replace(/\.mp4$/, '-av1.mp4') : url;
@@ -125,7 +127,7 @@ export function initMonitor(doc = document, win = window) {
 
     const pictures = new Map();
     function pictureOf(b) {
-        const url = b.dataset.poster;
+        const url = b.dataset.poster && cut(b, b.dataset.poster);
         if (!url || !win.Image) return null;
         if (!pictures.has(url)) { const img = new win.Image(); img.src = url; pictures.set(url, img); }
         return pictures.get(url);
@@ -215,7 +217,7 @@ export function initMonitor(doc = document, win = window) {
         if (onWall.textContent !== text) onWall.textContent = text;
     }
     function start(url) {
-        pgm.src = file(url);
+        pgm.src = file(cut(up, url));
         if (!held) play(pgm);
         credit();
     }
@@ -233,7 +235,7 @@ export function initMonitor(doc = document, win = window) {
         graphfeed.hidden = kind !== 'graph';
         pgm.hidden = !isFilm(b);
         if (isFilm(b)) {
-            pgm.poster = b.dataset.poster || '';
+            pgm.poster = b.dataset.poster ? cut(b, b.dataset.poster) : '';
             pgm.loop = clips.length === 1 && !b.dataset.hold;
             start(clips[0]);
         } else {

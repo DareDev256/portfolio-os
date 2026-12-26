@@ -55,6 +55,13 @@ describe('monitor markup', () => {
         // The front room's films come in AV1 for a browser that decodes it, the six films of the reel in a small cut.
         expect(missing(walls.map((p) => p.replace(/\.mp4$/, '-av1.mp4')))).toEqual([]);
         expect(missing(films.map((p) => p.replace(/\.mp4$/, '-s.mp4')))).toEqual([]);
+        // Whoever has a cut for a window held upright says so, and it is there with its still. Only the agent's own log has none.
+        const robots = [...html.matchAll(/<button[^>]*class="src"[^>]*>/g)].map(([tag]) => tag), tall = robots.filter((tag) => /\sdata-tall\s/.test(tag));
+        expect(robots.filter((tag) => /data-clips/.test(tag) && !tall.includes(tag)).map((tag) => tag.match(/data-src="(\w+)"/)[1])).toEqual(['agent']);
+        const cuts = tall.flatMap((tag) => [...tag.match(/data-clips="([^"]+)"/)[1].split(/\s+/), tag.match(/data-poster="([^"]+)"/)[1]]).map((p) => p.replace(/(-full)?(\.\w+)$/, '-s$2'));
+        expect(cuts.length).toBeGreaterThan(26);
+        expect(missing(cuts)).toEqual([]);
+        expect(missing(cuts.filter((p) => /\/wall-.*\.mp4$/.test(p)).map((p) => p.replace(/\.mp4$/, '-av1.mp4')))).toEqual([]);
     });
 
     it('labels every tag list one-to-one with its clips, and a film with addresses in it needs no label', () => {
@@ -281,7 +288,7 @@ describe('the room', () => {
         expect(words('bib').hidden).toBe(false);
         expect(words('fcp').hidden).toBe(true);
         expect(document.querySelectorAll('.take:not([hidden])').length).toBe(1);
-        expect($('monitor').querySelector('[data-at]').textContent).toBe('06');
+        expect($('monitor').querySelector('[data-at]').textContent).toBe('09');
         expect(robot('bib').tabIndex).toBe(0);
         expect(robot('fcp').tabIndex).toBe(-1);
         expect(document.querySelectorAll('#switcher [aria-selected="true"]').length).toBe(1);
@@ -324,19 +331,28 @@ describe('the room', () => {
         expect($('pgm').loop).toBe(true);
     });
 
-    it('takes the lighter copy of a wall film where the browser decodes it, and a small cut only for the reel', () => {
-        const small = { matches: true, addEventListener() {} }, plain = window.matchMedia, can = window.HTMLMediaElement.prototype.canPlayType;
-        window.matchMedia = (query) => query.includes('reduced-motion') ? { matches: false, addEventListener() {} } : small;
-        window.HTMLMediaElement.prototype.canPlayType = (type) => type.includes('av01') ? 'probably' : '';
-        fill();
-        api = initMonitor(document, window);
-        robot('films').click();
-        expect($('pgm').getAttribute('src')).toBe('/assets/gate/work/wall-films-av1.mp4');
-        go('#reel/check');
-        api.route();
-        expect($('pgm').getAttribute('src')).toMatch(/\/film-check-s\.mp4$/);
-        window.matchMedia = plain;
-        window.HTMLMediaElement.prototype.canPlayType = can;
+    it.each([
+        ['a wide window', false, '/assets/gate/work/wall-films-av1.mp4', '/assets/system/monitor/feed-learning.mp4', /\/film-check\.mp4$/],
+        ['a phone held upright', true, '/assets/gate/work/wall-films-s-av1.mp4', '/assets/system/monitor/feed-learning-s.mp4', /\/film-check-s\.mp4$/],
+    ])('takes the cut that fits %s, and the lighter copy where the browser decodes it', (_, phone, wall, page, reel) => {
+        const plain = window.matchMedia, can = window.HTMLMediaElement.prototype.canPlayType;
+        try {
+            window.matchMedia = (query) => ({ matches: phone && !query.includes('reduced-motion'), addEventListener() {} });
+            window.HTMLMediaElement.prototype.canPlayType = (type) => type.includes('av01') ? 'probably' : '';
+            fill();
+            api = initMonitor(document, window);
+            robot('films').click();
+            expect($('pgm').getAttribute('src')).toBe(wall);
+            robot('learning').click();
+            expect($('pgm').getAttribute('src')).toBe(page);
+            // The six music videos keep their own shape. On a phone they come smaller.
+            go('#reel/check');
+            api.route();
+            expect($('pgm').getAttribute('src')).toMatch(reel);
+        } finally {
+            window.matchMedia = plain;
+            window.HTMLMediaElement.prototype.canPlayType = can;
+        }
     });
 
     it('slides the row on a small phone so whoever is up stands in the middle of it', () => {
@@ -438,13 +454,13 @@ describe('the room', () => {
 
     it('chooses with the arrow keys from anywhere, and takes the focus along inside the row', () => {
         press(document.body, 'ArrowRight');
-        expect(api.current).toBe('films');
-        expect(document.activeElement).not.toBe(robot('films'));
-        robot('films').focus();
-        press(robot('films'), 'ArrowRight');
         expect(api.current).toBe('fandom');
-        expect(document.activeElement).toBe(robot('fandom'));
-        press(robot('fandom'), 'End');
+        expect(document.activeElement).not.toBe(robot('fandom'));
+        robot('fandom').focus();
+        press(robot('fandom'), 'ArrowRight');
+        expect(api.current).toBe('films');
+        expect(document.activeElement).toBe(robot('films'));
+        press(robot('films'), 'End');
         expect(api.current).toBe('registry');
         press(robot('registry'), 'ArrowRight');
         expect(api.current).toBe('fcp');
@@ -460,7 +476,7 @@ describe('the room', () => {
     it('steps with the arrows over the words', () => {
         const [back, on] = $('monitor').querySelectorAll('[data-step]');
         on.click();
-        expect(api.current).toBe('films');
+        expect(api.current).toBe('fandom');
         back.click();
         back.click();
         expect(api.current).toBe('registry');
@@ -481,7 +497,7 @@ describe('the room', () => {
         expect(api.held).toBe(true);
         point('pointerdown', 300);
         point('pointerup', 200);
-        expect(api.current).toBe('films');
+        expect(api.current).toBe('fandom');
     });
 
     it('starts on hold under reduced motion, with the picture up', () => {

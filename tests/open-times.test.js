@@ -87,6 +87,26 @@ describe('the calendar', () => {
         expect($('.go').disabled).toBe(true);
     });
 
+    it('keeps the last place for the next weekend day when the first days have none, on both pages', async () => {
+        const days = [4, 5, 6, 7, 8, 9, 10, 11].flatMap((day) => [at(day, 21, 45), at(day, 22)]), was = slots.splice(0, slots.length, ...days);
+        const shown = () => all('.days button:not(.more)').filter((button) => !button.hidden).map((button) => button.textContent.slice(0, 3));
+        try {
+            await mount('data-days="5"', '', '.go');
+            expect(shown()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Sat']);
+            $('.more').click();
+            expect(shown()).toHaveLength(8);
+            // A weekday somebody was sent to is there too, and nothing is taken away for it.
+            await mount('data-days="5"', `?at=${encodeURIComponent(at(8, 22))}`, '.go');
+            expect(shown()).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+            await mount('data-skin="system" data-days="5"', '', '.avail-row');
+            expect(all('.avail-row').map((row) => row.textContent.trim().slice(0, 3))).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Sat']);
+            // Nothing is moved when the weekend is among them already.
+            slots.splice(0, slots.length, ...days.slice(8));
+            await mount('data-days="4"', '', '.go');
+            expect(shown().slice(0, 3)).toEqual(['Fri', 'Sat', 'Sun']);
+        } finally { slots.splice(0, slots.length, ...was); }
+    });
+
     it('says how many more times a day has, and opens the calendar there', async () => {
         const many = Array.from({ length: 7 }, (_, i) => at(4, 21, 45 + i * 15));
         document.body.innerHTML = '<div data-book-intro data-skin="system"></div>';

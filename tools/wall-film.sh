@@ -5,12 +5,13 @@
 #
 # The wide master is 1280x720 and the phone's is 896x672 (or larger, in the same shapes), 24 pictures a second, no sound,
 # and one time round is what the visitor sees: 7 to 11 seconds. The still is the second shown when nothing may move.
+# A dash in place of a master leaves that shape's files as they are.
 # On the front page he stands on the left 17 % of the wall and the credit on its lower left corner: nothing to read goes there.
 # The cover may be a part of the still, in the wide master's pixels (the same part as `work` in js/gate/wall.js).
 # Writes wall-<name>{,-s}.mp4 (H.264), {,-s}-av1.mp4, {,-s}.webp and -t.webp (the cover). Then run tools/wall-light.py.
 set -euo pipefail
 export SVT_LOG=1
-[ $# -ge 3 ] || { sed -n '4,12p' "$0"; exit 2; }
+[ $# -ge 3 ] || { sed -n '4,13p' "$0"; exit 2; }
 name=$1 wide=$2 phone=$3 at=${4:-0} part=(${@:5:4})
 cd "$(dirname "$0")/.."; out=public/assets/gate/work; tmp=$(mktemp -d); trap 'rm -r "$tmp"' EXIT
 command -v cwebp > /dev/null || { echo "wall-film: cwebp is missing (brew install webp)"; exit 1; }
@@ -24,8 +25,8 @@ cut() { # master, suffix, width:height, AV1 quality, H.264 quality, still qualit
     ffmpeg -nostdin -v error -y -ss "$at" -i "$out/wall-$name$2.mp4" -frames:v 1 -vf "$full" "$tmp/still$2.png"
     cwebp -quiet -q "$6" -m 6 ${7:+-resize $7} "$tmp/still$2.png" -o "$out/wall-$name$2.webp"
 }
-cut "$wide" '' 1280:720 40 27 80 '960 540'
-cut "$phone" -s 896:672 42 28 78
-cwebp -quiet -q 80 -m 6 ${part:+-crop ${part[@]}} -resize 400 225 "$tmp/still.png" -o "$out/wall-$name-t.webp"
+[ "$wide" = - ] || cut "$wide" '' 1280:720 40 27 80 '960 540'
+[ "$phone" = - ] || cut "$phone" -s 896:672 42 28 78
+[ "$wide" = - ] || cwebp -quiet -q 80 -m 6 ${part:+-crop ${part[@]}} -resize 400 225 "$tmp/still.png" -o "$out/wall-$name-t.webp"
 ls -l "$out/wall-$name"{,-av1,-s,-s-av1}.mp4 | awk '{ printf "%-60s %5.0f KB\n", $NF, $5 / 1024 }'
 echo "Next: name it in CLIPS (js/gate/wall.js), then python3 tools/wall-light.py"

@@ -197,6 +197,10 @@ const tabButtons = new Map(TABS.map(([id, title], i) => {
     tabBar.append(node);
     return [id, node];
 }));
+// The film Work opens on is fetched while the pointer is still on its way to the button.
+for (const node of [tabButtons.get('work'), document.querySelector('.pitch-actions .is-main')]) {
+    for (const kind of ['pointerenter', 'focus']) node.addEventListener(kind, (event) => { if (event.pointerType !== 'touch' && !narrowView()) scene?.reel.fetch(WORK_PROJECTS[index].id); });
+}
 
 function activity() {
     const heading = element('li', { class: 'readout' }, 'What the crew did last');
@@ -495,8 +499,7 @@ pitch.addEventListener('click', (event) => {
     if (project) {
         stageAt = ON_STAGE.indexOf(project);
         openProject(project, event);
-    } else if (target.hash === '#work') openProject(ON_STAGE[stageAt], event);
-    else go(tabId(target.hash), { event, focus: true });
+    } else go(tabId(target.hash), { event, focus: true });
 });
 // On a phone Rogue does not come out unasked: his box would stand on the work. The tour is a button.
 $('tour-ask').addEventListener('click', () => tour(0));
@@ -614,7 +617,7 @@ function videoList({ videos }) {
     return [element('ul', { class: 'videos', 'aria-label': 'Six of the videos' }, ...videos.map(({ id, title, artist, part, views, year }) => {
         const row = button('', () => {
             videoUp = videoUp === id ? null : id;
-            scene?.reel.show(videoUp ? `video-${videoUp}` : 'films');
+            scene?.reel.show(videoUp ? `video-${videoUp}` : 'films', null, 500);
             markVideo();
             schedule();
         }, { class: 'video', 'data-video': id, 'data-name': title });
@@ -724,6 +727,12 @@ function showStrip(along, moving) {
     strip.scrollLeft = along;
     centreStrip(moving && !reduce ? 'smooth' : 'auto');
 }
+/** Where a thing of the window stands on the page once the window is at rest. */
+function placeOf(node) {
+    let left = windowTo[0] - windowTo[2] / 2, top = windowTo[1] - windowTo[3] / 2;
+    for (; node && node !== panel; node = node.offsetParent) { left += node.offsetLeft; top += node.offsetTop; }
+    return { left, top };
+}
 /** Tell the room where the picture goes. The page decides the place, and the wall is hung on it. */
 function hangWall() {
     if (tab !== 'work' || !scene) return;
@@ -731,14 +740,16 @@ function hangWall() {
     if (!slot || !windowTo) { scene.frame(null); return; }
     // A closed window measures nothing. The wall stays where it was.
     if (!slot.offsetWidth) return;
-    let left = windowTo[0] - windowTo[2] / 2, top = windowTo[1] - windowTo[3] / 2;
-    for (let node = slot; node && node !== panel; node = node.offsetParent) { left += node.offsetLeft; top += node.offsetTop; }
+    const { left, top } = placeOf(slot);
     // On a very wide window the wall stops at two to one, so no film loses its top and its foot.
     const width = narrowView() ? slot.offsetWidth : Math.min(slot.offsetWidth, slot.offsetHeight * 2.06);
     // The row of pictures under it is what Rogue runs along.
     const pick = !narrowView() && strip?.isConnected && strip.children[index]?.offsetWidth ? strip.children : null, foot = windowTo[1] - windowTo[3] / 2, side = windowTo[0] - windowTo[2] / 2;
     const ledge = pick && { x: side + strip.offsetLeft + pick[index].offsetLeft + pick[index].offsetWidth / 2, y: foot + strip.offsetTop, step: pick[1].offsetLeft - pick[0].offsetLeft };
-    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight, ledge });
+    // What the words leave free of their column.
+    const words = narrowView() ? null : body.querySelector('.project-words'), last = words?.lastElementChild, end = last && placeOf(last);
+    const nook = end && { left: end.left, width: words.clientWidth, top: end.top + last.offsetHeight };
+    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight, ledge, nook });
 }
 const dropPager = () => { panel.querySelector('.project-nav')?.remove(); strip?.remove(); };
 function showAll() {
@@ -765,7 +776,7 @@ function work() {
     requestFigures();
     // The redraw is for reduced motion, where nothing else asks for a frame once the model is in.
     scene?.feature(project.id, project.beside).then(schedule).catch((error) => console.warn('What stands beside the work did not load', error));
-    scene?.reel.show(project.id, wallFrom);
+    scene?.reel.show(project.id, wallFrom, 500);
     wallFrom = null;
     if (ON_STAGE.includes(project.id)) stageAt = ON_STAGE.indexOf(project.id);
     scene?.reel.fetch(WORK_PROJECTS[wrapIndex(index + 1, WORK_PROJECTS.length)].id);

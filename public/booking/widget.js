@@ -3,7 +3,7 @@
  * Drop-in for any page:  <div data-book-intro data-site="tdots" data-theme="dark"></div>
  *                        <script src="https://jamesdare.com/booking/widget.js" defer></script>
  * data-site: "jamesdare" (default) | "tdots"  · data-theme: "light" (default) | "dark"
- * data-days="5": show that many days first, the rest behind "More dates". Without it every day shows.
+ * data-days="5": show that many days first (the last one the next Saturday or Sunday), the rest behind "More dates". Without it every day shows.
  * With data-skin="system" the rest is on /book, and without data-days there are four.
  * /book?at=<ISO start> opens on that day with that time chosen, when it is still open.
  *
@@ -33,6 +33,11 @@
 .bk label{display:grid;gap:5px;font-size:14px;color:var(--mute)}.bk button:disabled{background:transparent;border-color:var(--line);color:var(--mute);cursor:not-allowed}.bk .msg{margin-top:12px;font-weight:500}.bk .hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .bk .tz{font-size:12px;color:var(--mute);margin:-6px 0 12px}`;
     const fmtDay = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
+    /* The first days, and in the last place the next Saturday or Sunday when none of them is one: not everybody is free on a weekday. */
+    const firstDays = (days, count) => {
+        const head = days.slice(0, count), weekend = (day) => /^S/.test(day), next = days.slice(count).find(weekend);
+        return next && !head.some(weekend) ? [...head.slice(0, -1), next] : head;
+    };
     const fmtTime = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
     const el = (tag, attrs = {}, ...kids) => {
         const n = document.createElement(tag);
@@ -73,7 +78,8 @@
             go.disabled = !button;
             if (button) { when.textContent = `${fmtDay(s)}, ${fmtTime(s)}`; go.textContent = `Book ${when.textContent}`; }
         };
-        [...byDay.entries()].slice(0, Number(host.dataset.days) || 4).forEach(([d, slots]) => {
+        firstDays([...byDay.keys()], Number(host.dataset.days) || 4).forEach((d) => {
+            const slots = byDay.get(d);
             const chips = el('span', { class: 'avail-slots' }, ...slots.slice(0, 4).map((s) => el('button', { type: 'button', class: 'avail-slot', 'aria-pressed': 'false', on: { click: ({ currentTarget: button }) => {
                 choose(button.getAttribute('aria-pressed') === 'true' ? null : button, s);
             } } }, fmtTime(s))));
@@ -129,9 +135,10 @@
             } } }, fmtTime(s))));
         };
         const dayButtons = [...byDay.keys()].map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false', on: { click: () => showDay(d, b) } }, d); days.append(b); if (picked ? fmtDay(picked) === d : !i) setTimeout(() => showDay(d, b)); return b; });
-        const first = host.dataset.days ? Math.max(Number(host.dataset.days), picked ? [...byDay.keys()].indexOf(fmtDay(picked)) + 1 : 0) : 0;
-        if (first && dayButtons.length > first + 1) {
-            const later = dayButtons.slice(first);
+        // A day someone was sent to always shows, whatever its place in the list.
+        const all = [...byDay.keys()], first = host.dataset.days ? new Set([...firstDays(all, Number(host.dataset.days)), ...(picked ? [fmtDay(picked)] : [])]) : null;
+        if (first && dayButtons.length > first.size + 1) {
+            const later = dayButtons.filter((b, i) => !first.has(all[i]));
             later.forEach((b) => { b.hidden = true; });
             const more = el('button', { type: 'button', class: 'more', on: { click: () => { later.forEach((b) => { b.hidden = false; }); more.remove(); later[0].focus(); } } }, 'More dates');
             days.append(more);

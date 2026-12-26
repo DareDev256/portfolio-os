@@ -42,6 +42,14 @@ export function ledgeRun({ x, y, step }, stone, foot, unit, perch) {
     return [[from, up, near], [...stops, [mark, high, near, 'land']]];
 }
 
+/** Where a small figure stands: on the empty floor under the words, over the row of pictures, never on the film it belongs to.
+ *  With its stone it is about .82 of its scale high. Where the words need the column there is no place for it (null). */
+export function nookFor({ nook, ledge, height }, foot) {
+    if (!nook) return null;
+    const ground = ledge ? Math.min(foot, ledge.y - 26) : foot, room = Math.min(ground - nook.top - 24, nook.width * .58, height * .36);
+    return room >= 92 ? { x: nook.left + nook.width * .5, foot: ground, tall: room / .82 } : null;
+}
+
 /** What stands in front of the wall at Work: the gold plaque for the films, Rogue for Nin, a small figure for a product.
  *  The wall itself is in wall.js, and the page says where it goes. */
 export async function makeWork(T) {
@@ -61,23 +69,21 @@ export async function makeWork(T) {
     disc.add(frame, plaque);
     root.add(disc);
     // The Nin corner is only fetched when someone opens Nin.
-    let shrine = null, toys = null, corner = null, spot = {};
+    let shrine = null, toys = null, corner = null;
     const stand = () => {
         if (!corner) return;
-        const { unit, x, foot, tall, spots, left, wide, rogue } = corner;
-        for (const each of [shrine, toys]) if (each) {
-            // A figure can name its own place along the picture, where that picture has nothing to read.
-            const { at = null, size = 1 } = each === toys ? spot : rogue;
-            each.root.position.set(at === null ? x : left + wide * at, foot, -.12);
-            each.root.scale.setScalar(tall * size * unit);
-            each.root.userData.size = tall * size * unit;
+        const { unit, foot, spots, rogue, toy } = corner;
+        for (const [each, place] of [[shrine, rogue], [toys, toy]]) if (each && place) {
+            each.root.position.set(place.x, place.foot ?? foot, -.12);
+            each.root.scale.setScalar(place.tall * unit);
+            each.root.userData.size = place.tall * unit;
         }
         shrine?.setSpots(...spots);
     };
     // What stands there, what should, and how far the one that is there has come out (0 to 1). On a phone the picture has
     // nothing in front of it but Rogue, whose piece it is.
     let shown = null, wanted = {}, amount = 0, open = true, clear = false;
-    const wear = (next) => { shown = next; spot = next?.spot ?? {}; toys?.show(next?.figure ?? null); stand(); };
+    const wear = (next) => { shown = next; toys?.show(next?.figure ?? null); stand(); };
     return {
         root, plaque,
         get shrine() { return shrine; },
@@ -88,7 +94,6 @@ export async function makeWork(T) {
         async choose(thing) {
             const mine = wanted = thing?.plaque ? { plaque: true } : {};
             if (!thing?.figure) return;
-            mine.spot = thing;
             mine.figure = await toys?.load(thing.figure);
         },
         /** The floor is cleared at once, under the smoke, while Rogue is standing there. */
@@ -100,7 +105,7 @@ export async function makeWork(T) {
         },
         /** One thing swings away edge-on before the next swings in, so there are never two. */
         update(time, dt, still) {
-            const ready = open && !clear && (wanted.plaque || wanted.figure) ? wanted : null;
+            const ready = open && !clear && (wanted.plaque || (wanted.figure && corner?.toy)) ? wanted : null;
             if (shown !== ready) {
                 amount = still || !shown ? 0 : Math.max(0, amount - dt / .13);
                 if (!amount) wear(ready);
@@ -111,8 +116,9 @@ export async function makeWork(T) {
             toys?.update(time, shown?.figure ? out : 0);
             return amount > 0 && amount < 1;
         },
-        /** `hole` is the picture's place on the page: these stand at its lower right, on the floor in front of it. `hole.ledge`
-         *  is the upper edge of the row of pictures under it: where his is, how far apart they are, and how high. */
+        /** `hole` is the picture's place on the page: Rogue and the plaque stand at its lower right, on the floor in front of it.
+         *  `hole.ledge` is the upper edge of the row of pictures under it: where his is, how far apart they are, and how high.
+         *  `hole.nook` is the empty floor under the words, where a small figure hides nothing of the film it belongs to. */
         fit(place, phone, hole) {
             clear = phone;
             const tall = hole.height * (phone ? .46 : .42), foot = hole.top + hole.height + (phone ? -5 : 16);
@@ -130,9 +136,12 @@ export async function makeWork(T) {
             // Rogue is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
             const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6, stone = hole.left + far, perch = [-.23, .10, .10];
             const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch);
+            const over = (px) => at.position.x + (px - x) * at.scale.y;
+            const spot = nookFor(hole, foot);
             corner = {
-                unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, left: at.position.x + (hole.left - x) * at.scale.y, wide: hole.width * at.scale.y,
-                rogue: { at: far / hole.width, size }, spots: along ? [perch, ...along] : [perch, [-far / (tall * size) + .64, 0, .20]],
+                unit: at.scale.y, foot: at.position.y,
+                rogue: { x: over(hole.left + far), tall: tall * size }, spots: along ? [perch, ...along] : [perch, [-far / (tall * size) + .64, 0, .20]],
+                toy: spot && { x: over(spot.x), tall: spot.tall, foot: at.position.y + (foot - spot.foot) * at.scale.y },
             };
             stand();
         },

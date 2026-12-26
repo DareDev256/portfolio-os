@@ -16,8 +16,9 @@
   :root{color-scheme:dark;--bg:#000;--fg:#f5f2fa;--dim:#c9c2d6;--accent:#f5f2fa;--line:#ffffff2e}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;padding:0 0 56px}
-  main{max-width:720px;margin:0 auto;padding:56px 20px 0}
-  h1{font:900 italic 56px/.98 Archivo,"Arial Narrow",sans-serif;font-stretch:72%;text-transform:uppercase;margin:0 0 22px}
+  .text{max-width:720px;margin:0 auto;padding:0 20px}
+  .opening{padding-bottom:20px}
+  @media (max-width:760px),(max-aspect-ratio:4/5){.text{padding:0 16px}}
   h2{font:800 20px/1.25 Archivo,sans-serif;margin:34px 0 8px}
   p,li{color:var(--fg)} .dim{color:var(--dim);font-size:14px}
   main a{color:var(--accent);text-underline-offset:3px} ul{padding-left:20px}
@@ -27,9 +28,15 @@
 <body>
 <header class="sitebar"><p class="sitebar-name"><a href="/" aria-label="James, front page">James</a></p><nav class="sitebar-links" aria-label="Site"><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/os">James OS</a><a href="/#contact">Contact</a></nav></header>
 <main>
+<div class="opening">
+  <div>
   <h1>Privacy</h1>
   <p>This site is operated by James Olusoga, a software engineer in Toronto, Ontario, Canada. It exists to show work and to let you get in touch. It collects as little as it can and sells nothing.</p>
 
+  </div>
+  <figure class="opening-wall is-room"><img src="/assets/gate/room-violet.webp" width="1600" height="1074" alt="The front room of this site with the lights low: James in his hood, his dog, and two of the crew." fetchpriority="high" /></figure>
+</div>
+<div class="text">
   <h2>What is collected</h2>
   <ul>
     <li><strong>Usage analytics.</strong> Google Analytics 4 (property G-TG10CNCMJY) records anonymised page views and clicks. IP addresses are truncated by Google before storage, and advertising personalisation is off. This is used only to see which pages are read.</li>
@@ -54,6 +61,7 @@
   <footer>
     <span class="dim">Last updated 2026-12-25 · <a href="/">Back to jamesdare.com</a></span>
   </footer>
+</div>
 </main>
 </body>
 </html>

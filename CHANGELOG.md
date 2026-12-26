@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.118.0
+version: 4.119.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,18 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.119.0 — 2026-12-26 · Work opens on Nin Online
+
+- **Work opens on Nin Online, then Edson Legal, then the most valuable first.** The Work tab, "See the work", James OS and the robots on the Monitor all follow that order. The first screen keeps its own, with the studio's film first.
+- **The mini ninja is called the ninja.** The purple guide keeps the name Rogue.
+- **A picked piece is on the wall within the second.** Its still steps in when the film is not there yet, and the film Work opens on is fetched while the pointer is still on its way.
+- **Four plain pages look like the rest of the site.** Cold Open and the wiki board open with their film on the curved wall. Privacy and the booking page stand in the room.
+- **The calendar shows the next weekend day** in the last place when the first days are all weekdays.
+- **Nothing stands on the films.** The small figures of One Lesson, Paystub Checker and StageCheck moved to the empty floor under the words, and the credits of the four players in the Nin Online film moved clear of the people in the room.
+- **The Monitor on a phone** plays a cut made for it: fourteen robots have one, so their words can be read.
+- **Every client site on the wall says what it is,** in one line beside its picture.
+- **Fixes.** The Final Cut Pro picture shows the cut and not an empty timeline. The pager on Work no longer breaks onto two lines. In a short window James OS keeps its header off the film, and its words always stand on a dark corner.
 
 ## 4.118.0 — 2026-12-26 · Rogue comes in person
 

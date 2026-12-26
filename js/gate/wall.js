@@ -176,8 +176,9 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         // Where nothing moves by itself, the page has to be told that there is something new to draw.
         changed();
     }
-    /** Put a piece up. `at` is the point on the wall the change starts from. */
-    function show(id, at) {
+    /** Put a piece up. `at` is the point on the wall the change starts from, `patience` how long its film may take (ms) before
+     *  its still steps in: long for a turn nobody asked for, short for a piece somebody picked. */
+    function show(id, at, patience = 2500) {
         if (!CLIPS[id] || id === wanted) return;
         // The page shows the first film by itself, so nothing has to stand in for it.
         const first = !wanted && page?.id !== id, mine = ++ticket;
@@ -185,8 +186,9 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         touch = at ?? null;
         const flat = () => picture(id).then((map) => ({ id, map, video: null }));
         if (!moving()) { flat().then((one) => bring(one, mine)).catch(() => {}); return; }
-        // A film gets two and a half seconds before its still steps in. A first picture that nobody shows yet is a still at once.
+        // A first picture that nobody shows yet is a still at once.
         let shown = false;
+        if (patience < 1000) picture(id).catch(() => {});
         const settle = (one) => { shown = true; bring(one, mine); };
         // Its still is up already: the film picks up from that very picture.
         const follow = async (one) => {
@@ -194,7 +196,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
             if (shown) await new Promise((done) => { one.video.addEventListener('seeked', done, { once: true }); one.video.currentTime = CLIPS[id].still; setTimeout(done, 400); });
             settle(one);
         };
-        const wait = setTimeout(() => { if (!shown) flat().then((one) => { if (!shown) settle(one); else drop(one); }).catch(() => {}); }, first ? 0 : 2500);
+        const wait = setTimeout(() => { if (!shown) flat().then((one) => { if (!shown) settle(one); else drop(one); }).catch(() => {}); }, first ? 0 : patience);
         play(id).then(follow, () => { clearTimeout(wait); if (!shown) flat().then(settle).catch(() => {}); });
     }
     const swap = () => {

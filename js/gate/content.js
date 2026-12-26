@@ -173,25 +173,21 @@ const SHIP_WHAT = {
     paystub: 'A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.',
 };
 
-// Where a figure stands along its picture, 0 to 1, when the corner on the right has something to read in it.
-const FIGURE_SPOT = { onelesson: { at: .625, size: .80 } };
-
 export const PROJECTS = [
-    // The studio, then the music videos: what most people know him for comes second and not fifth. After that his other three on
-    // the front page in his order (James 2026-12-25), every client site, his games and what shipped last.
-    STIER,
-    FILMS,
+    // Nin Online, then Edson Legal, and from there the most valuable first (James 2026-12-26). The front page has its own order.
     // The role leads. The bot's live count stays, under it.
     { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
-    fcp,
     EDSON,
+    STIER,
+    fcp,
+    FILMS,
     SITES,
-    MANY_ROADS,
-    bib,
     ...SHIPS.map((ship) => ({
-        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id, ...FIGURE_SPOT[ship.id] },
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
+    MANY_ROADS,
+    bib,
     {
         id: 'gold', title: 'Gold plaque · Dope Boy', type: 'On the wall', art: `${wall}gold-face.webp`,
         detail: () => ['Certified Canadian Gold single · Casper TNG, Dope Boy.'],

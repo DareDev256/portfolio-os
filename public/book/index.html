@@ -26,8 +26,10 @@ html,body{margin:0;background:#000;color:#f5f2fa}
 body{min-height:100dvh;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
 .role{margin:0 0 14px;color:#c9c2d6;font-size:16px;font-weight:600}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:44px;align-items:start;max-width:1080px;margin:0 auto;padding:32px 24px 130px}
-.figure{margin:-60px 0 0}
+/* The room stands behind the form, and he stands beside it. */
+main{--card:min(600px,50vw - 40px);position:relative;isolation:isolate;max-width:1480px;margin:0 auto;padding:30px 32px 130px}
+main > div{width:var(--card)}
+.figure{position:absolute;z-index:-1;left:calc(32px + var(--card)*.68);right:0;top:18px;max-width:1060px;margin:0}
 .figure img{display:block;width:100%;height:auto}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* The booking block is shared with other sites; these lines give it this page's clothes. */
@@ -56,8 +58,11 @@ elevenlabs-convai{--el-base: #08070b; --el-base-hover: #221d2b; --el-base-active
   main .bk .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0}
   main .bk .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   main .bk :is(.days,.times) button{padding:0 2px;font-size:14px}
-  main{grid-template-columns:minmax(0,1fr);gap:0;padding:22px 16px 6px}
-  .figure{display:none}
+  main{padding:18px 16px 6px}
+  main > div{width:auto}
+  /* On a phone he and the dog stand on the edge of the form. */
+  .role{max-width:15em;min-height:62px;margin:0;display:flex;align-items:center}
+  .figure{left:auto;right:26px;top:-14px;width:61px}
   main .bk[data-theme=dark]{padding:20px 16px}
 }
 </style>
@@ -69,9 +74,9 @@ elevenlabs-convai{--el-base: #08070b; --el-base-hover: #221d2b; --el-base-active
     <h1 class="sr-only">Book a 15-minute call with James</h1>
     <p class="role">Software engineer and video director, Toronto</p>
     <div data-book-intro data-site="jamesdare" data-theme="dark" data-days="5"></div>
-    <p class="mail">Rather write? <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a></p>
+    <p class="mail">Need another time? Write to <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a></p>
   </div>
-  <figure class="figure" aria-hidden="true"><img src="/assets/gate/james-book.webp" width="620" height="915" alt=""></figure>
+  <figure class="figure" aria-hidden="true"><picture><source media="(max-width:860px)" srcset="/assets/gate/james-book-s.webp" width="180" height="277"><img src="/assets/gate/room-neon.webp" width="1600" height="1074" alt=""></picture></figure>
 </main>
 <script src="/booking/widget.js" defer></script>
 

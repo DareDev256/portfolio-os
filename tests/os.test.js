@@ -14,6 +14,15 @@ const css = readFileSync('css/os.css', 'utf8');
 const figures = JSON.parse(readFileSync('public/data/figures.json', 'utf8'));
 const onDisk = (path) => existsSync(`public${path}`);
 
+describe('the film behind the home screen', () => {
+    it('hangs under the header in a short window, and ends dark where the words stand', () => {
+        const rule = (selector) => css.match(new RegExp(`${selector.replace(/[.:]/g, '\\$&')} \\{([^}]*)\\}`))?.[1] ?? '';
+        expect(rule('.film')).toContain('top: var(--film-top)');
+        expect(css).toMatch(/@media[^{]*max-height[^{]*\{\s*:root \{ --film-top: 60px; \}/);
+        expect(rule('.film::after')).toMatch(/radial-gradient\([^)]*at 0 100%, #000/);
+    });
+});
+
 describe('the way round the home screen', () => {
     const counts = { actions: 2, covers: 11, apps: 8 }, start = { row: 'covers', at: { actions: 0, covers: 0, apps: 0 } };
     const go = (spot, ...ways) => ways.reduce((at, way) => move(at, way, counts), spot);

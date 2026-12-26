@@ -54,7 +54,7 @@ export function named(typed, list) {
 }
 
 /** Old addresses under /os still open what they used to. */
-const OLD = { work: 'stier', media: 'videos', connect: 'contact', services: 'stier' };
+const OLD = { work: 'g-wiki', media: 'videos', connect: 'contact', services: 'stier' };
 /** What an address asks for: /os/about, /os/edson, /os?open=contact. */
 export function wanted(path, search) {
     const word = new URLSearchParams(search).get('open') ?? /^\/os\/([\w-]+)\/?$/.exec(path)?.[1] ?? '';

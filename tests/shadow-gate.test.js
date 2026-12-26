@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { RADIUS, headSurface, rowEnd } from '../js/gate/rogue-head.js';
 import { makeFlight } from '../js/gate/flight.js';
 import { beat } from '../js/gate/shrine.js';
+import { nookFor } from '../js/gate/rooms.js';
 
 describe('Shadow Gate navigation', () => {
     it('shows five tabs and resolves the hidden destinations from old links', () => {
@@ -33,14 +34,15 @@ describe('Shadow Gate navigation', () => {
             .toEqual([1, -1, 0, 0]);
     });
 
-    it('leads with what he works on now, keeps every cleared gate and recent ship, and links each one', () => {
+    it('opens Work on Nin Online, then Edson Legal, keeps every cleared gate and recent ship, and links each one', () => {
+        // James, 26 December: "work should open on Nin then Edson legal my most valuable > least".
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'stier', 'films', 'g-wiki', 'g-fcp', 'edson', 'sites', 'manyroads', 'g-bib', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'gold',
         ]);
-        // James, 25 December: these four on the front page, the games and the music videos on Work only.
+        // James, 25 December: these four on the front page with the studio's film first, the games and the music videos on Work only.
         expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
-        // Work goes through them in the same order, with the videos second: nobody has to look for those.
-        expect(WORK_PROJECTS.map(({ id }) => id).filter((id) => ON_STAGE.includes(id))).toEqual(ON_STAGE);
+        // "See the work" is the Work tab. It does not open whatever the wall happens to show.
+        expect(readFileSync('js/gate/index.js', 'utf8')).not.toMatch(/target\.hash === '#work'/);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
@@ -48,6 +50,8 @@ describe('Shadow Gate navigation', () => {
     it('says the same work in plain text for readers that do not run the room', () => {
         const plain = readFileSync('gate/index.html', 'utf8').split('<noscript>')[1].split('</noscript>')[0];
         for (const { title } of WORK_PROJECTS) expect(plain, title).toContain(title);
+        const places = WORK_PROJECTS.map(({ title }) => plain.indexOf(title, plain.indexOf('<h2>Work</h2>')));
+        expect(places).toEqual(places.toSorted((a, b) => a - b));
     });
 
     it('words the Nin role as he picked it: no dates, no announcement, nothing unreleased', () => {
@@ -127,7 +131,7 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('says whose film is on the wall and his part in it, before the room is up and after', () => {
-        const page = readFileSync('gate/index.html', 'utf8'), first = WORK_PROJECTS[0].films[0];
+        const page = readFileSync('gate/index.html', 'utf8'), first = WORK_PROJECTS.find(({ id }) => id === ON_STAGE[0]).films[0];
         expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b><span>${first[2]}</span>`);
         for (const id of ON_STAGE) {
             const { films, title, short } = WORK_PROJECTS.find((project) => project.id === id);
@@ -140,13 +144,17 @@ describe('Shadow Gate navigation', () => {
         expect(WORK_PROJECTS.find(({ id }) => id === 'g-wiki').films.at(-1).slice(1)).toEqual(['Nin Online on Mac', 'a film I made']);
     });
 
-    it('stands a figure where nothing is written behind it', () => {
-        const lesson = WORK_PROJECTS.find(({ id }) => id === 'onelesson').beside;
-        expect(lesson.at).toBeGreaterThan(.5);
-        expect(lesson.at).toBeLessThan(.75);
-        expect(lesson.size).toBeLessThan(1);
-        expect(WORK_PROJECTS.find(({ id }) => id === 'paystub').beside).toEqual({ figure: 'paystub' });
-        expect(readFileSync('js/gate/rooms.js', 'utf8')).toMatch(/const \{ at = null, size = 1 \} = each === toys \? spot : rogue;/);
+    it('stands a small figure on the empty floor under the words, never on the film it belongs to', () => {
+        for (const id of ['onelesson', 'paystub', 'stagecheck']) expect(WORK_PROJECTS.find((one) => one.id === id).beside, id).toEqual({ figure: id });
+        const hole = { left: 400, top: 80, width: 1000, height: 560, ledge: { y: 660 }, nook: { left: 32, width: 336, top: 420 } };
+        const spot = nookFor(hole, 656);
+        expect(spot.x + spot.tall / 2).toBeLessThan(hole.left);
+        // Clear of the row of pictures, with air between them, also where the wall ends lower than the row begins.
+        for (const foot of [600, 656, 700]) expect(hole.ledge.y - nookFor(hole, foot).foot, foot).toBeGreaterThan(20);
+        expect(spot.foot - spot.tall * .82).toBeGreaterThan(hole.nook.top);
+        // The words come first: a long text leaves no floor. A phone has none at all.
+        expect(nookFor({ ...hole, nook: { ...hole.nook, top: 560 } }, 656)).toBeNull();
+        expect(nookFor({ ...hole, nook: null }, 656)).toBeNull();
     });
 
     it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
@@ -419,10 +427,23 @@ describe('The Nin corner', () => {
         expect(beat('arrive', 2)).toEqual({ star: 1, log: 0, stone: 1, plaque: 0 });
     });
 
+    it('is the ninja on his button: Rogue is the name of the purple guide', () => {
+        const button = readFileSync('gate/index.html', 'utf8').match(/<button id="rogue-swap"[^>]*>[^<]*/)[0];
+        expect(button).toContain('>Tap the ninja');
+        expect(button.replace('id="rogue-swap"', '')).not.toMatch(/rogue/i);
+    });
+
     it('leaves a log where he stood, then nothing', () => {
         expect(beat('leave', .02)).toMatchObject({ log: 0, plaque: 0 });
         expect(beat('leave', .4)).toMatchObject({ log: 1, plaque: 0 });
         expect(beat('leave', 1.2)).toMatchObject({ star: 0, log: 0, stone: 0, plaque: 1 });
+    });
+
+    it('gives a picked piece half a second for its film, then its still is up', () => {
+        const page = readFileSync('js/gate/index.js', 'utf8'), waits = [...page.matchAll(/reel\.show\((?:[^()]|\([^()]*\))*, (\d+)\)/g)].map(([, ms]) => Number(ms));
+        expect(waits).toEqual([500, 500]);
+        // Under a second its still is asked for together with the film.
+        expect(readFileSync('js/gate/wall.js', 'utf8')).toMatch(/if \(patience < 1000\) picture\(id\)/);
     });
 
     it('takes the stone away before the next picture is hung', () => {
