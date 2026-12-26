@@ -6,7 +6,8 @@ import { dissolve, makeHood, makeOpenHood } from './walk-in.js';
 import { fetchHood, sewHood } from './hood.js';
 import { solver } from './rig.js';
 
-export function makeModels(T) {
+/** `paint` turns a photographed texture into one that sits beside drawn figures. Without it the texture stays as it is. */
+export function makeModels(T, { paint = (map) => map } = {}) {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
     const ramp = new T.DataTexture(new Uint8Array([92, 136, 188, 255]), 4, 1, T.RedFormat);
@@ -22,14 +23,15 @@ export function makeModels(T) {
         for (const [ink, color] of outlines) ink.color.set(gray ? '#25232a' : color);
     }
 
-    function inkHull(mesh, width, scale, color) {
+    /** `fine`: two heights in the mesh. Under the first the line is a quarter as wide: small folds, like toes, have no room for it. */
+    function inkHull(mesh, width, scale, color, fine = null) {
         const ink = new T.MeshBasicMaterial({ color: gray ? '#25232a' : color, side: T.BackSide });
         outlines.set(ink, color);
         ink.onBeforeCompile = (shader) => {
             shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
-                `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)};`);
+                `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)}${fine ? ` * mix(.25, 1., smoothstep(${fine[0].toFixed(3)}, ${fine[1].toFixed(3)}, position.y))` : ''};`);
         };
-        ink.customProgramCacheKey = () => `gate-width-${width / scale}`;
+        ink.customProgramCacheKey = () => `gate-width-${width / scale}-${fine}`;
         let hull;
         if (mesh.isSkinnedMesh) {
             hull = new T.SkinnedMesh(mesh.geometry, ink);
@@ -78,7 +80,7 @@ export function makeModels(T) {
         material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}`;
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, fine } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
@@ -97,7 +99,7 @@ export function makeModels(T) {
         };
         mesh.material.customProgramCacheKey = () => `gate-rim-${rim}`;
         if (black) clothe(mesh.material, energy, { rim });
-        return inkHull(mesh, width, scale, line);
+        return inkHull(mesh, width, scale, line, fine);
     }
 
     function fit(object, size, byHeight = true) {
@@ -140,7 +142,10 @@ export function makeModels(T) {
         const meshes = [];
         root.updateMatrixWorld(true);
         root.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
-        for (const mesh of meshes) style(mesh, { scale: mesh.getWorldScale(v()).x, width: .002, emission: .35 });
+        for (const mesh of meshes) {
+            if (mesh.material.map) mesh.material.map = paint(mesh.material.map);
+            style(mesh, { scale: mesh.getWorldScale(v()).x, width: .0048, emission: .38, rim: .5, fine: [-.62, -.30] });
+        }
         const mixer = new T.AnimationMixer(root);
         const actions = new Map(gl.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
         const habits = [['lie', 6.5], ['sit', 3.8], ['happy', 0]];
@@ -174,8 +179,11 @@ export function makeModels(T) {
         }
         root.position.y -= bounds.min.y;
         bounds.translate(v(0, -bounds.min.y, 0)).expandByScalar(.018);
+        const bone = (name) => root.getObjectByName(name);
         return {
             group, bounds,
+            /** What stands on the floor and what it carries: the mirror in the floor follows them. */
+            paws: ['tripo0_Left_Limb_4', 'tripo0_Right_Limb_4', 'tripo1_Left_Limb_3', 'tripo1_Right_Limb_3'].map(bone), trunk: ['tripoSpine_0', 'tripoSpine_3'].map(bone),
             /** At his heels: how many times its own pace, or nought to stand. */
             trot(pace) {
                 const walking = active === actions.get('walk');

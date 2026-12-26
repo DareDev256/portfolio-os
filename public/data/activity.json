@@ -1,16 +1,25 @@
 {
-  "generatedAt": "2026-12-25T14:42:22.512Z",
+  "generatedAt": "2026-12-26T08:39:10.068Z",
   "windowHours": 36,
   "ranInWindow": 4,
-  "jobsWatched": 8,
+  "jobsWatched": 6,
+  "onTime": 6,
   "events": [
+    {
+      "id": "life-rhythm",
+      "label": "Life-rhythm check ran",
+      "source": "life-rhythm",
+      "at": "2026-12-26T04:12:18.212Z",
+      "time": "23:12",
+      "ageMinutes": 267
+    },
     {
       "id": "branch-shepherd",
       "label": "Branches swept for drift",
       "source": "branch-shepherd",
       "at": "2026-12-25T14:14:26.579Z",
       "time": "09:14",
-      "ageMinutes": 28
+      "ageMinutes": 1105
     },
     {
       "id": "check-daily-rollup",
@@ -18,7 +27,7 @@
       "source": "check-daily-rollup",
       "at": "2026-12-25T13:00:01.036Z",
       "time": "08:00",
-      "ageMinutes": 102
+      "ageMinutes": 1179
     },
     {
       "id": "daily-brief",
@@ -26,37 +35,22 @@
       "source": "daily-brief · Discord",
       "at": "2026-12-25T11:45:25.172Z",
       "time": "06:45",
-      "ageMinutes": 177
-    },
-    {
-      "id": "life-rhythm",
-      "label": "Life-rhythm check ran",
-      "source": "life-rhythm",
-      "at": "2026-12-25T04:11:52.011Z",
-      "time": "23:11",
-      "ageMinutes": 631
+      "ageMinutes": 1254
     }
   ],
   "skipped": [
     {
-      "id": "career-digest",
-      "why": "last ran 264h ago"
-    },
-    {
       "id": "portfolio-traffic-radar",
-      "why": "last ran 96h ago"
-    },
-    {
-      "id": "sandra-digest",
-      "why": "last ran 2538h ago"
+      "why": "last ran 114h ago"
     },
     {
       "id": "drift-check",
-      "why": "last ran 112h ago"
+      "why": "last ran 130h ago"
     }
   ],
   "definitions": {
     "ranInWindow": "launchd jobs that wrote to their own log in the last 36 hours",
+    "onTime": "watched jobs whose log is younger than one and a half times their period: 36 hours for a daily job, ten and a half days for a weekly one",
     "time": "the log file's modification time, in local time — the moment the job last wrote",
     "jobsWatched": "jobs listed in data/unattended-jobs.json; a job that has not run recently is omitted, not faked"
   }

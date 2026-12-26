@@ -1,0 +1,42 @@
+/* sitebar.css: one header for the whole site (4.115.0).
+ *
+ * His plate, the name of the page beside it, and the same four links in the same corner of every page. A page that fills
+ * the window lays it over the room with .is-over. The front room draws its own plate (css/gate.css) and shows the two
+ * links its own bar does not have. /fandom-flow is made by a script outside this repository and carries a copy of these rules.
+ * tests/site-header.test.js reads every page and keeps them the same. */
+.sitebar {
+    position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 0 8px; margin: 0;
+    padding: max(24px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
+    color: #f5f2fa; font: 600 15px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+}
+.sitebar.is-over { position: fixed; inset: 0 0 auto; pointer-events: none; }
+.sitebar.is-over > * { pointer-events: auto; }
+
+/* The plate leans, and the name of the page leans into it. */
+.sitebar-name { position: relative; z-index: 1; display: flex; margin: 0 auto 0 0; font: 900 italic 60px/1 Archivo, "Arial Narrow", sans-serif; font-stretch: 68%; letter-spacing: .02em; }
+.sitebar-name > * { padding: 0 27px 3px 11px; background: #592894; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); color: #fff; text-decoration: none; white-space: nowrap; }
+.sitebar-name > :nth-child(2) { margin-left: -15px; padding: 0 25px 3px 21px; background: #000; clip-path: polygon(21px 0, 100% 0, calc(100% - 21px) 100%, 0 100%); }
+/* Where the page says what it is in words of its own, its name is only for a screen reader. */
+.sitebar-name > .is-quiet { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.sitebar-name a:focus-visible { outline: 2px solid #22e5ff; outline-offset: -5px; }
+
+.sitebar-links, .sitebar-tools { display: flex; align-items: center; margin: -12px 0 0; }
+.sitebar-links { margin-right: -12px; }
+.sitebar-links a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #c9c2d6; font: 600 15px/1.3 "IBM Plex Sans", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.sitebar-links a:hover { color: #fff; }
+.sitebar-links a[aria-current] { color: #fff; text-decoration: underline 2px; text-underline-offset: 8px; }
+/* What only this page has: a switch, a clock, one line. */
+.sitebar-tools > * { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 10px; color: #c9c2d6; font: 600 13px/1.3 "IBM Plex Sans", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.sitebar-tools > :is(a, button):hover { color: #fff; }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .sitebar { flex-wrap: wrap; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+    .sitebar-name { font-size: 44px; }
+    .sitebar-name > * { padding: 0 20px 2px 9px; }
+    .sitebar-name > :nth-child(2) { margin-left: -11px; padding: 0 16px 2px 15px; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); }
+    .sitebar-tools { margin: 1px -8px 0 0; }
+    .sitebar-tools > * { padding: 0 8px; }
+    /* The links take the line under the plate. */
+    .sitebar-links { order: 1; flex: 1 0 100%; margin: -8px 0 0 -8px; }
+    .sitebar-links a { padding: 0 8px; }
+}

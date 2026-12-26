@@ -6,7 +6,8 @@ import { makeTurn, paint } from '../panels.js';
 
 const FILES = '/assets/gate/work/wall-';
 const AV1 = 'video/mp4; codecs="av01.0.05M.08"';
-export const stillOf = ({ file }) => `${FILES}${file}.webp`;
+/** A phone has a cut of its own, four by three. */
+export const stillOf = ({ file }, small) => `${FILES}${file}${small ? '-s' : ''}.webp`;
 export const thumbOf = ({ file }) => `${FILES}${file}-t.webp`;
 
 export function makeFilm({ box, floor, small = false, reduce = false, saves = false }) {
@@ -54,7 +55,7 @@ export function makeFilm({ box, floor, small = false, reduce = false, saves = fa
             if (up === piece) return;
             const before = up && copy();
             up = piece;
-            still.src = stillOf(piece);
+            still.src = stillOf(piece, small);
             still.hidden = false;
             video.loop = !piece.hold;
             video.src = `${FILES}${piece.file}${ending}`;

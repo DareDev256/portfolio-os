@@ -11,7 +11,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TG10CNCMJY"></script>
 
     <title>The Monitor | James, Software Engineer · Toronto</title>
-    <meta name="description" content="James, software engineer in Toronto, production AI systems. The AI work is 2025 onward; ten years shipping solo for people who pay for it: an autonomous agent that runs the schedule, an AI editor for Final Cut Pro, games, client sites in production, and music videos with millions of views." />
+    <meta name="description" content="James, software engineer in Toronto, production AI. An agent that runs the schedule, an AI editor for Final Cut Pro, games, client sites in production, and music videos since 2012." />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon-system.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="canonical" href="https://www.jamesdare.com/monitor" />
@@ -19,7 +19,7 @@
     <!-- Open Graph / Social Sharing -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="I direct agents. James, Software Engineer, Production AI" />
-    <meta property="og:description" content="I direct agents. Ten years directing music video, now agents that edit in Final Cut, ship client sites and run the schedule. Tap any source." />
+    <meta property="og:description" content="I direct agents. Music videos since 2012, now agents that edit in Final Cut, ship client sites and run the schedule. Pick a robot and its work plays." />
     <meta property="og:url" content="https://www.jamesdare.com/monitor" />
     <meta property="og:site_name" content="jamesdare.com" />
     <meta property="og:image" content="https://www.jamesdare.com/thumbnails/og-preview.jpg" />
@@ -60,6 +60,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
     <link rel="preload" as="image" href="/assets/gate/work/wall-fcp.webp" />
 
+    <link rel="stylesheet" href="/sitebar.css" />
     <link rel="stylesheet" href="/css/monitor.css" />
     <link rel="stylesheet" href="/css/registry.css" />
 
@@ -79,11 +80,12 @@
 <body class="room" data-view="monitor">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- The same plate, tabs and black room as the front page (gate/index.html). -->
-    <header class="top">
-        <a class="plate" href="/" title="Back to the front page"><b>James</b></a>
+    <!-- One header on every page of the site: public/sitebar.css. -->
+    <header class="sitebar is-over">
+        <p class="sitebar-name"><a href="/" aria-label="James, front page">James</a><span class="is-quiet">Monitor</span></p>
         <p class="who-line">Software engineer and video director<span>, Toronto</span></p>
-        <p class="open"><b>Open to roles</b><span class="wide"> · Software engineer, production AI</span></p>
+        <p class="sitebar-tools open"><b>Open to roles</b></p>
+        <nav class="sitebar-links" aria-label="Site"><a href="/">Home</a><a href="/monitor" aria-current="page">Monitor</a><a href="/os">James OS</a><a href="/#contact">Contact</a></nav>
     </header>
 
     <main id="main">
@@ -99,7 +101,7 @@
                 </div>
             </div>
             <canvas class="turn" id="turn" hidden aria-hidden="true"></canvas>
-            <svg class="seams" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V400M200 0V400M300 0V400M400 0V400M500 0V400M600 0V400M700 0V400M0 100Q400 108 800 100M0 200Q400 203 800 200M0 300Q400 299 800 300" /></svg>
+            <svg class="seams" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><path d="M200 0V400M400 0V400M600 0V400M0 200Q400 203 800 200" /></svg>
         </figure>
         <canvas class="floor" id="floor" width="48" height="27" aria-hidden="true"></canvas>
         <p class="on-wall-now" id="onWall"></p>
@@ -108,10 +110,10 @@
              Sixteen robots, one per project. Every figure is a [data-fig] filled from /data/figures.json by
              js/system-figures.js, so it shows a dash and never an old number when the file cannot be read. -->
         <section id="monitor" class="view" aria-labelledby="monitor-h">
-            <p class="lede"><span class="h1" role="heading" aria-level="1">I direct agents.</span> Each robot runs one project. Pick one and its work plays on the wall.</p>
+            <p class="lede"><span class="h1" role="heading" aria-level="1">I direct agents.</span> <span class="more">Each robot runs one project. Pick one and its work plays on the wall.</span></p>
             <div class="words">
                 <div class="bar">
-                    <h2 id="monitor-h">Monitor</h2>
+                    <h2 id="monitor-h">Projects</h2>
                     <div class="steps">
                         <button type="button" class="step" data-step="-1" aria-label="Previous project">&#8592;</button>
                         <output class="count"><span data-at>01</span> / 16</output>
@@ -132,10 +134,11 @@
                 <div class="take" id="take-films" role="tabpanel" aria-labelledby="src-films" hidden>
                     <p class="job">Camera</p>
                     <h3>Music videos</h3>
-                    <p class="what">Ten years of them: Casper TNG, King Louie, Street Bud, Shortiie Raw. For Masicka I was behind the camera.</p>
+                    <p class="what">I direct them: Casper TNG, Street Bud, Shortiie Raw. For King Louie and Masicka I was behind the camera.</p>
                     <p class="why">The first people I built websites for came from here.</p>
                     <div class="links"><a class="btn primary" href="#reel">Watch the reel →</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
                     <dl class="stats"><div><dt>Made</dt><dd><span data-fig="musicVideos">&#8212;</span></dd></div><div><dt>Still on YouTube</dt><dd><span data-fig="directedFilms">&#8212;</span></dd></div><div><dt>Views on those</dt><dd><span data-fig="directedViewsShort">&#8212;</span></dd></div></dl>
+                    <p class="made">Views counted <span data-fig="directedViewsAsOf">&#8212;</span>.</p>
                 </div>
                 <div class="take" id="take-fandom" role="tabpanel" aria-labelledby="src-fandom" hidden>
                     <p class="job">Creative</p>
@@ -165,7 +168,7 @@
                     <p class="job">First assistant director</p>
                     <h3>Passion Agent</h3>
                     <p class="what">Runs the schedule for <span data-fig="repos">&#8212;</span> repositories overnight. On the wall it checks this page’s numbers against the live sources.</p>
-                    <p class="why">It reports to me unasked. Work that only shows when asked never gets audited.</p>
+                    <p class="why">She reports to me unasked. Work that only shows when asked never gets audited.</p>
                     <div class="links"><a class="btn primary" href="/passion">See the board →</a><a class="btn" href="/os">James OS →</a></div>
                     <dl class="stats"><div><dt>Scheduled jobs</dt><dd><span data-fig="jobs">&#8212;</span></dd></div><div><dt>Modules</dt><dd><span data-fig="modules">&#8212;</span></dd></div><div><dt>Lines of code</dt><dd><span data-fig="loc">&#8212;</span></dd></div></dl>
                     <p class="made"><span data-filmed></span><span data-activity-line></span></p>
@@ -265,28 +268,28 @@
                     <p class="what"><span data-fig="clientSitesUp">&#8212;</span> live, built or rebuilt by me: design, build, domain, deploy, mail.</p>
                     <p class="roster"><a href="https://nirvanadeshaunbuilds.com" rel="noopener">NirvanaDeshaun</a><a href="https://www.edsonlegal.com" rel="noopener">Edson Legal</a><a href="https://officialstreetbud.com" rel="noopener">Street Bud</a><a href="https://officialkmoney.com" rel="noopener">KMoney</a><a href="https://100bandplan.com" rel="noopener">100BandPlan</a><a href="https://savv4x.com" rel="noopener">SAVV4X</a><a href="https://syreneffect.com" rel="noopener">Syren Effect</a><a href="https://musthavefrenchies.com" rel="noopener">MustHaveFrenchies</a><a href="https://shopbayhq.com" rel="noopener">ShopBayHQ</a><a href="https://shortiieraw.com" rel="noopener">Shortiie Raw</a><a href="https://shairbraiding.com" rel="noopener">ShairBraiding</a><a href="https://baliwhisper.com" rel="noopener">Bali Whisper</a><a href="https://lodiieharmonytour.com" rel="noopener">Lodiie Harmony</a><a href="https://betmetrics.ca" rel="noopener">BetMetrics</a><a href="https://spoiledkass.com" rel="noopener">Spoiled Kass</a><a href="https://dancehallprincess.ca" rel="noopener">Dancehall Princess</a></p>
                     <div class="links"><a class="btn primary" href="https://stiersolutions.ca" rel="noopener">S-Tier Solutions ↗</a></div>
-                    <p class="made"><span data-fig="clientSitesUp">&#8212;</span> of <span data-fig="clientSites">&#8212;</span> answered the last daily check.</p>
+                    <p class="made">Each one is asked for its front page every morning. The ones that answered are listed.</p>
                 </div>
                 </div>
             </div>
             <!-- data-kind: rec = recorded footage, play = a film, log = the agent's own log, graph = the live registry. -->
             <div class="robots" id="switcher" role="tablist" aria-label="Robots, one for each project">
-                <button type="button" class="src" role="tab" id="src-fcp" aria-controls="take-fcp" aria-selected="true" tabindex="0" data-src="fcp" data-scene="Final Cut Pro AI" data-tool="scissors" data-tint="#35dfe6" data-kind="rec" data-clips="/assets/gate/work/wall-fcp.mp4" data-poster="/assets/gate/work/wall-fcp.webp"><span class="name">Final Cut Pro AI</span></button>
-                <button type="button" class="src" role="tab" id="src-films" aria-controls="take-films" aria-selected="false" tabindex="-1" data-src="films" data-scene="Music videos" data-tool="camera" data-tint="#ff7a45" data-kind="play" data-clips="/assets/gate/work/wall-films.mp4" data-marks="0=Shortiie Raw, Fire|1.6=Casper TNG, King Louie, Masicka, Street Bud|4.85=Street Bud, Run My Check Up|5.8=Street Bud, No Cap|7=Shortiie Raw, Fire" data-poster="/assets/gate/work/wall-films.webp"><span class="name">Music videos</span></button>
-                <button type="button" class="src" role="tab" id="src-fandom" aria-controls="take-fandom" aria-selected="false" tabindex="-1" data-src="fandom" data-scene="Nin Online" data-tool="star" data-tint="#7ccdf6" data-kind="play" data-clips="/assets/gate/work/wall-nin.mp4" data-poster="/assets/gate/work/wall-nin.webp" data-hold="2.4"><span class="name">Nin Online</span></button>
-                <button type="button" class="src" role="tab" id="src-manyroads" aria-controls="take-manyroads" aria-selected="false" tabindex="-1" data-src="manyroads" data-scene="Many Roads" data-tool="sword" data-tint="#ffb27a" data-kind="rec" data-clips="/assets/gate/work/wall-roads.mp4" data-poster="/assets/gate/work/wall-roads.webp"><span class="name">Many Roads</span></button>
-                <button type="button" class="src" role="tab" id="src-bib" aria-controls="take-bib" aria-selected="false" tabindex="-1" data-src="bib" data-scene="Bodies In Boxes" data-tool="pad" data-tint="#ff4668" data-kind="rec" data-clips="/assets/gate/work/wall-bib.mp4" data-poster="/assets/gate/work/wall-bib.webp"><span class="name">Bodies In Boxes</span></button>
-                <button type="button" class="src" role="tab" id="src-agent" aria-controls="take-agent" aria-selected="false" tabindex="-1" data-src="agent" data-scene="Passion Agent" data-tool="megaphone" data-tint="#ff9d7a" data-kind="log" data-clips="/assets/system/monitor/feed-agent.mp4" data-poster="/assets/system/monitor/feed-agent.jpg"><span class="name">Passion Agent</span></button>
-                <button type="button" class="src" role="tab" id="src-onelesson" aria-controls="take-onelesson" aria-selected="false" tabindex="-1" data-src="onelesson" data-scene="One Lesson" data-tool="walkie" data-tint="#ff5a5a" data-kind="rec" data-clips="/assets/gate/work/wall-onelesson.mp4" data-poster="/assets/gate/work/wall-onelesson.webp"><span class="name">One Lesson</span></button>
-                <button type="button" class="src" role="tab" id="src-second" aria-controls="take-second" aria-selected="false" tabindex="-1" data-src="second" data-scene="Second Opinion" data-tool="cross" data-tint="#ff7ab6" data-kind="rec" data-clips="/assets/system/monitor/feed-second-opinion.mp4" data-poster="/assets/system/monitor/feed-second-opinion.jpg"><span class="name">Second Opinion</span></button>
-                <button type="button" class="src" role="tab" id="src-learning" aria-controls="take-learning" aria-selected="false" tabindex="-1" data-src="learning" data-scene="Passionate Learning" data-tool="book" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/system/monitor/feed-learning.mp4" data-poster="/assets/system/monitor/feed-learning.jpg"><span class="name">Passionate Learning</span></button>
-                <button type="button" class="src" role="tab" id="src-paystub" aria-controls="take-paystub" aria-selected="false" tabindex="-1" data-src="paystub" data-scene="Paystub Checker" data-tool="lens" data-tint="#ffe500" data-kind="rec" data-clips="/assets/gate/work/wall-paystub.mp4" data-poster="/assets/gate/work/wall-paystub.webp"><span class="name">Paystub Checker</span></button>
-                <button type="button" class="src" role="tab" id="src-stagecheck" aria-controls="take-stagecheck" aria-selected="false" tabindex="-1" data-src="stagecheck" data-scene="StageCheck" data-tool="clipboard" data-tint="#ffd21f" data-kind="rec" data-clips="/assets/gate/work/wall-stagecheck.mp4" data-poster="/assets/gate/work/wall-stagecheck.webp"><span class="name">StageCheck</span></button>
-                <button type="button" class="src" role="tab" id="src-prompts" aria-controls="take-prompts" aria-selected="false" tabindex="-1" data-src="prompts" data-scene="Prompt Generator" data-tool="pencil" data-tint="#7f95ff" data-kind="rec" data-clips="/assets/system/monitor/feed-prompts.mp4" data-poster="/assets/system/monitor/feed-prompts.jpg"><span class="name">Prompt Generator</span></button>
-                <button type="button" class="src" role="tab" id="src-coldopen" aria-controls="take-coldopen" aria-selected="false" tabindex="-1" data-src="coldopen" data-scene="Cold Open" data-tool="brush" data-tint="#f2d90f" data-kind="rec" data-clips="/assets/system/reel/site-coldopen.mp4" data-poster="/assets/system/reel/site-coldopen.jpg"><span class="name">Cold Open</span></button>
-                <button type="button" class="src" role="tab" id="src-os" aria-controls="take-os" aria-selected="false" tabindex="-1" data-src="os" data-scene="James OS" data-tool="monitor" data-tint="#6fd3ff" data-kind="rec" data-clips="/assets/system/monitor/feed-os.mp4" data-poster="/assets/gate/work/os.webp"><span class="name">James OS</span></button>
-                <button type="button" class="src" role="tab" id="src-registry" aria-controls="take-registry" aria-selected="false" tabindex="-1" data-src="registry" data-scene="Registry" data-tool="folder" data-tint="#5ff2ff" data-kind="graph"><span class="name">Registry</span></button>
-                <button type="button" class="src" role="tab" id="src-sites" aria-controls="take-sites" aria-selected="false" tabindex="-1" data-src="sites" data-scene="Client sites" data-tool="hammer" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/system/reel/site-nirvana.mp4 /assets/system/reel/site-edson.mp4 /assets/system/reel/site-kmoney.mp4 /assets/system/reel/site-bandplan.mp4 /assets/system/reel/site-frenchies.mp4 /assets/system/reel/site-savv4x.mp4 /assets/system/reel/site-streetbud.mp4 /assets/system/reel/site-tdots.mp4" data-tags="NirvanaDeshaun|Edson Legal|KMoney|100BandPlan|MustHaveFrenchies|SAVV4X|Street Bud|The film catalogue" data-poster="/assets/system/reel/site-nirvana.jpg"><span class="name">Client sites</span></button>
+                <button type="button" class="src" role="tab" id="src-fcp" aria-controls="take-fcp" aria-selected="true" tabindex="0" data-src="fcp" data-scene="Final Cut Pro AI" data-tool="scissors" data-tint="#35dfe6" data-kind="rec" data-clips="/assets/gate/work/wall-fcp.mp4" data-poster="/assets/gate/work/wall-fcp.webp"><span class="name">Final Cut Pro AI</span><span class="short" aria-hidden="true">Final Cut</span></button>
+                <button type="button" class="src" role="tab" id="src-films" aria-controls="take-films" aria-selected="false" tabindex="-1" data-src="films" data-scene="Music videos" data-tool="camera" data-tint="#ff7a45" data-kind="play" data-clips="/assets/gate/work/wall-films.mp4" data-marks="0=Shortiie Raw, Fire|1.6=Casper TNG, King Louie, Masicka, Street Bud|4.85=Street Bud, Run My Check Up|5.8=Street Bud, No Cap|7=Shortiie Raw, Fire" data-poster="/assets/gate/work/wall-films.webp"><span class="name">Music videos</span><span class="short" aria-hidden="true">Videos</span></button>
+                <button type="button" class="src" role="tab" id="src-fandom" aria-controls="take-fandom" aria-selected="false" tabindex="-1" data-src="fandom" data-scene="Nin Online" data-tool="star" data-tint="#7ccdf6" data-kind="play" data-clips="/assets/gate/work/wall-nin.mp4" data-poster="/assets/gate/work/wall-nin.webp" data-hold="2.4"><span class="name">Nin Online</span><span class="short" aria-hidden="true">Nin</span></button>
+                <button type="button" class="src" role="tab" id="src-manyroads" aria-controls="take-manyroads" aria-selected="false" tabindex="-1" data-src="manyroads" data-scene="Many Roads" data-tool="sword" data-tint="#ffb27a" data-kind="rec" data-clips="/assets/gate/work/wall-roads.mp4" data-poster="/assets/gate/work/wall-roads.webp"><span class="name">Many Roads</span><span class="short" aria-hidden="true">Roads</span></button>
+                <button type="button" class="src" role="tab" id="src-bib" aria-controls="take-bib" aria-selected="false" tabindex="-1" data-src="bib" data-scene="Bodies In Boxes" data-tool="pad" data-tint="#ff4668" data-kind="rec" data-clips="/assets/gate/work/wall-bib.mp4" data-poster="/assets/gate/work/wall-bib.webp"><span class="name">Bodies In Boxes</span><span class="short" aria-hidden="true">Boxes</span></button>
+                <button type="button" class="src" role="tab" id="src-agent" aria-controls="take-agent" aria-selected="false" tabindex="-1" data-src="agent" data-scene="Passion Agent" data-tool="megaphone" data-tint="#ff9d7a" data-kind="log" data-clips="/assets/system/monitor/feed-agent.mp4" data-poster="/assets/system/monitor/feed-agent.jpg"><span class="name">Passion Agent</span><span class="short" aria-hidden="true">Passion</span></button>
+                <button type="button" class="src" role="tab" id="src-onelesson" aria-controls="take-onelesson" aria-selected="false" tabindex="-1" data-src="onelesson" data-scene="One Lesson" data-tool="walkie" data-tint="#ff5a5a" data-kind="rec" data-clips="/assets/gate/work/wall-onelesson.mp4" data-poster="/assets/gate/work/wall-onelesson.webp"><span class="name">One Lesson</span><span class="short" aria-hidden="true">Lesson</span></button>
+                <button type="button" class="src" role="tab" id="src-second" aria-controls="take-second" aria-selected="false" tabindex="-1" data-src="second" data-scene="Second Opinion" data-tool="cross" data-tint="#ff7ab6" data-kind="rec" data-clips="/assets/system/monitor/feed-second-opinion.mp4" data-poster="/assets/system/monitor/feed-second-opinion.jpg"><span class="name">Second Opinion</span><span class="short" aria-hidden="true">Opinion</span></button>
+                <button type="button" class="src" role="tab" id="src-learning" aria-controls="take-learning" aria-selected="false" tabindex="-1" data-src="learning" data-scene="Passionate Learning" data-tool="book" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/system/monitor/feed-learning.mp4" data-poster="/assets/system/monitor/feed-learning.jpg"><span class="name">Passionate Learning</span><span class="short" aria-hidden="true">Learning</span></button>
+                <button type="button" class="src" role="tab" id="src-paystub" aria-controls="take-paystub" aria-selected="false" tabindex="-1" data-src="paystub" data-scene="Paystub Checker" data-tool="lens" data-tint="#ffe500" data-kind="rec" data-clips="/assets/gate/work/wall-paystub-full.mp4" data-poster="/assets/gate/work/wall-paystub-full.webp"><span class="name">Paystub Checker</span><span class="short" aria-hidden="true">Paystub</span></button>
+                <button type="button" class="src" role="tab" id="src-stagecheck" aria-controls="take-stagecheck" aria-selected="false" tabindex="-1" data-src="stagecheck" data-scene="StageCheck" data-tool="clipboard" data-tint="#ffd21f" data-kind="rec" data-clips="/assets/gate/work/wall-stagecheck-full.mp4" data-poster="/assets/gate/work/wall-stagecheck-full.webp"><span class="name">StageCheck</span><span class="short" aria-hidden="true">Stage</span></button>
+                <button type="button" class="src" role="tab" id="src-prompts" aria-controls="take-prompts" aria-selected="false" tabindex="-1" data-src="prompts" data-scene="Prompt Generator" data-tool="pencil" data-tint="#7f95ff" data-kind="rec" data-clips="/assets/system/monitor/feed-prompts.mp4" data-poster="/assets/system/monitor/feed-prompts.jpg"><span class="name">Prompt Generator</span><span class="short" aria-hidden="true">Prompts</span></button>
+                <button type="button" class="src" role="tab" id="src-coldopen" aria-controls="take-coldopen" aria-selected="false" tabindex="-1" data-src="coldopen" data-scene="Cold Open" data-tool="brush" data-tint="#f2d90f" data-kind="rec" data-clips="/assets/system/reel/site-coldopen.mp4" data-poster="/assets/system/reel/site-coldopen.jpg"><span class="name">Cold Open</span><span class="short" aria-hidden="true">Cold Open</span></button>
+                <button type="button" class="src" role="tab" id="src-os" aria-controls="take-os" aria-selected="false" tabindex="-1" data-src="os" data-scene="James OS" data-tool="monitor" data-tint="#6fd3ff" data-kind="rec" data-clips="/assets/system/monitor/feed-os.mp4" data-poster="/assets/gate/work/os.webp"><span class="name">James OS</span><span class="short" aria-hidden="true">OS</span></button>
+                <button type="button" class="src" role="tab" id="src-registry" aria-controls="take-registry" aria-selected="false" tabindex="-1" data-src="registry" data-scene="Registry" data-tool="folder" data-tint="#5ff2ff" data-kind="graph"><span class="name">Registry</span><span class="short" aria-hidden="true">Registry</span></button>
+                <button type="button" class="src" role="tab" id="src-sites" aria-controls="take-sites" aria-selected="false" tabindex="-1" data-src="sites" data-scene="Client sites" data-tool="hammer" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/gate/work/wall-sites.mp4" data-poster="/assets/gate/work/wall-sites.webp"><span class="name">Client sites</span><span class="short" aria-hidden="true">Clients</span></button>
                 <p class="coach" id="coach" hidden aria-hidden="true">Pick a robot</p>
             </div>
         </section>
@@ -306,7 +309,7 @@
                     <h3>Music videos</h3>
                     <p class="num"><span data-fig="directedViewsShort">&#8212;</span></p>
                     <p class="unit">views</p>
-                    <p class="text">On the <span data-fig="directedFilms">&#8212;</span> still on YouTube, of <span data-fig="musicVideos">&#8212;</span> made in ten years.</p>
+                    <p class="text">On the <span data-fig="directedFilms">&#8212;</span> still on YouTube, of <span data-fig="musicVideos">&#8212;</span> made. Counted <span data-fig="directedViewsAsOf">&#8212;</span>.</p>
                     <a class="go" href="#reel">The reel →</a>
                 </article>
                 <article data-fig-cell data-robot="fcp">
@@ -355,7 +358,7 @@
                     <h3>Client sites</h3>
                     <p class="num"><span data-fig="clientSitesUp">&#8212;</span></p>
                     <p class="unit">live</p>
-                    <p class="text">Of <span data-fig="clientSites">&#8212;</span>, at the last daily check.</p>
+                    <p class="text">Each one answered the last daily check.</p>
                     <a class="go" href="#sites">See them →</a>
                 </article>
             </div>
@@ -363,7 +366,7 @@
 
         <!-- ============ REEL ============ -->
         <section id="reel" class="view" aria-labelledby="reel-h" hidden>
-            <p class="lede"><b><span data-fig="directedViews">&#8212;</span> views</b> <span>on the <span data-fig="directedFilms">&#8212;</span> still on YouTube, out of <span data-fig="musicVideos">&#8212;</span> made.</span></p>
+            <p class="lede"><b><span data-fig="directedViews">&#8212;</span> views</b> <span>on the <span data-fig="directedFilms">&#8212;</span> still on YouTube, out of <span data-fig="musicVideos">&#8212;</span> made. Counted <span data-fig="directedViewsAsOf">&#8212;</span>.</span></p>
             <div class="words">
                 <div class="bar">
                     <h2 id="reel-h">Reel</h2>
@@ -472,9 +475,8 @@
 
     <p class="keys" id="keys" aria-hidden="true"><span><kbd>&#8592;</kbd><kbd>&#8594;</kbd> choose</span><span><kbd>Space</kbd> pause</span></p>
 
-    <nav class="tabs" aria-label="Rooms">
-        <a href="/">Home</a>
-        <a href="#monitor">Monitor</a>
+    <nav class="tabs" aria-label="In the Monitor">
+        <a href="#monitor">Projects</a>
         <a href="#crew">Numbers</a>
         <a href="#reel">Reel</a>
         <a href="#call">Call</a>
@@ -486,7 +488,7 @@
         <div class="chat" id="system-chat">
             <div class="chat-head">
                 <span class="label" id="ask-h">Ask the System</span>
-                <span class="stamp">James replies the same day</span>
+                <span class="stamp">An AI answers here</span>
                 <button type="button" class="close" data-close-chat aria-label="Close">&#10005;</button>
             </div>
             <div class="chat-thread" data-chat-thread role="log" aria-live="polite" aria-label="Conversation"></div>

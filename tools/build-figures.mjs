@@ -443,7 +443,7 @@ const out = {
         fcpOps: `operations stated by the same PyPI description; the generator refuses when its two mentions disagree`,
         wikiArticles: `article count on ${WIKI.host} per the MediaWiki API`,
         installs: `PyPI downloads of ${PYPI_PACKAGE} in the last 30 days, via pypistats`,
-        clientSites: 'client sites he built or rebuilt, counted from the list on this page',
+        clientSites: 'client sites he built or rebuilt, whether or not they answered this morning',
         clientSitesUp: 'how many of the client sites answered this morning. The list is on this page, and each one is a link',
         wikiReverted: `edits by ${WIKI.bot} that MediaWiki tagged mw-reverted, in the most recent ${revertSample} sampled`,
         wikiRevertSample: `how many recent edits were looked at. The wiki returns at most 500, so this is a sample and not an all-time rate`,

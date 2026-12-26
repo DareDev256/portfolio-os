@@ -62,6 +62,8 @@ fetch(SRC)
         // so a reader can tell machine-verified from hand-counted.
         for (const [k, m] of Object.entries(snap.manual ?? {})) {
             values[k] = m.value;
+            // The day it was counted, for a place that prints it: views go up, so an old count says how old.
+            values[`${k}AsOf`] = new Date(m.asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
             defs[k] = `${m.note[0].toUpperCase()}${m.note.slice(1)}. As of ${new Date(m.asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`;
             manualKeys.add(k);
         }

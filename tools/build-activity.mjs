@@ -39,8 +39,15 @@ const now = Date.now();
 
 const events = [];
 const skipped = [];
+/* On time is not the same as "in the last 36 hours": a weekly job is on time for a week. Counting the two
+ * together printed "4 of 8" beside a claim that the schedule runs by itself (4.115.0). */
+const PERIOD_HOURS = { day: 24, week: 168 };
+const LATE = 1.5;
+let onTime = 0;
 
 for (const job of cfg.jobs) {
+    const period = PERIOD_HOURS[job.every];
+    if (!period) throw new Error(`data/unattended-jobs.json: ${job.id} needs "every": "day" or "week"`);
     const path = expand(job.log);
     let st;
     try {
@@ -54,6 +61,7 @@ for (const job of cfg.jobs) {
         continue;
     }
     const age = now - st.mtimeMs;
+    if (age <= period * LATE * 3600 * 1000) onTime += 1;
     if (age > windowMs) {
         skipped.push({ id: job.id, why: `last ran ${Math.round(age / 3600000)}h ago` });
         continue;
@@ -80,10 +88,12 @@ const out = {
     // not "however many happened to fit in the panel".
     ranInWindow: events.length,
     jobsWatched: cfg.jobs.length,
+    onTime,
     events: events.slice(0, 5),
     skipped,
     definitions: {
         ranInWindow: `launchd jobs that wrote to their own log in the last ${cfg.windowHours ?? 36} hours`,
+        onTime: 'watched jobs whose log is younger than one and a half times their period: 36 hours for a daily job, ten and a half days for a weekly one',
         time: 'the log file\'s modification time, in local time — the moment the job last wrote',
         jobsWatched: 'jobs listed in data/unattended-jobs.json; a job that has not run recently is omitted, not faked',
     },
@@ -91,6 +101,6 @@ const out = {
 
 writeFileSync(OUT, JSON.stringify(out, null, 2) + '\n');
 console.log(`wrote ${OUT}`);
-console.log(`  ${out.ranInWindow} of ${out.jobsWatched} jobs ran in the last ${out.windowHours}h`);
+console.log(`  ${out.ranInWindow} of ${out.jobsWatched} jobs ran in the last ${out.windowHours}h, ${out.onTime} on time`);
 for (const e of out.events) console.log(`    ${e.time}  ${e.label}  (${e.ageMinutes}m ago)`);
 if (skipped.length) console.log(`  skipped: ${skipped.map((s) => `${s.id} (${s.why})`).join(', ')}`);

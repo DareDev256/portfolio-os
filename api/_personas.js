@@ -49,8 +49,8 @@ export const FACTS = `WHAT YOU KNOW ABOUT JAMES — use only these facts, never 
 - Second Opinion: an appointment brief for adenomyosis patients, built in a hackathon weekend. Five Claude calls (three specialist reads, a synthesizer and a verifier) work from a 52-source corpus and grade the brief green, yellow or red. The repository is private.
 - Passion Agent: ${agentLine}
 - ${clientLine}
-- 300+ music videos made over more than ten years (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.
-- On the Masicka video he was behind the camera and somebody else directed. Never say he directed it.
+- 300+ music videos made since 2012 (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.
+- On the Masicka and King Louie videos he was behind the camera. Never say he directed them. Somebody else directed the Masicka one.
 - Web and software work for businesses goes through his studio, S-Tier Solutions (stiersolutions.ca). Hiring conversations go through jamesdare.com.
 - Contact: dev@jamesdare.com. Booking: jamesdare.com/book.`;
 

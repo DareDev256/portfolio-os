@@ -2,7 +2,8 @@
 """The colour each wall clip throws into the room: ten readings a second, four bytes each (red, green, blue, how bright).
 
 Run it after changing a clip in public/assets/gate/work/wall-*.mp4:  python3 tools/wall-light.py
-It rewrites js/gate/wall-light.js. The keys are the piece ids of js/gate/wall.js, and it stops if a clip is missing.
+It rewrites js/gate/wall-light.js. The keys are the piece ids of js/gate/wall.js, with -s for the cut a tall phone shows, and
+it stops if a clip is missing.
 """
 import pathlib, re, subprocess, sys
 
@@ -15,7 +16,7 @@ LINEAR = [(v / 255 / 12.92) if v / 255 <= .04045 else ((v / 255 + .055) / 1.055)
 screen = lambda v: v * 12.92 if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055
 
 lines = []
-for piece, name in CLIPS.items():
+for piece, name in [pair for piece, name in CLIPS.items() for pair in ((piece, name), (piece + '-s', name + '-s'))]:
     clip = HERE / f'public/assets/gate/work/wall-{name}.mp4'
     if not clip.exists(): sys.exit(f'wall-light: {clip} is missing')
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(clip), '-vf', 'fps=10,scale=48:27:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout

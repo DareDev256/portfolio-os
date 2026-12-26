@@ -22,10 +22,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .room-up #gl { opacity: 1; }
 /* The same film as on the wall, in the same place, until the room is up. It keeps playing after that: the room uses it. */
 #first {
-    position: fixed; left: 26.4vw; width: 72.4vw; top: 5.9vh; height: 65.2vh;
-    clip-path: polygon(0 0, 12% 1.4%, 25% 2.5%, 50% 3.3%, 75% 2.5%, 88% 1.4%, 100% 0, 100% 97.4%, 88% 95.6%, 75% 94.4%, 50% 93.4%, 25% 94.4%, 12% 95.6%, 0 97.4%);
+    position: fixed; left: 26.4vw; width: 72.4vw; top: 6vh; height: 62.8vh;
+    clip-path: polygon(0 0, 12% 1.6%, 25% 2.9%, 50% 3.8%, 75% 2.9%, 88% 1.6%, 100% 0, 100% 100%, 88% 99.1%, 75% 98.4%, 50% 97.8%, 25% 98.4%, 12% 99.1%, 0 100%);
 }
-#first video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+/* Its first picture is the ground it stands on, so each shape of window has its own. */
+#first video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .9; background: #000 url(/assets/gate/work/wall-stier.webp) center / cover; }
+@media (max-aspect-ratio: 10/19) { #first video { background-image: url(/assets/gate/work/wall-stier-s.webp); } #first#first { height: min(76.6vw, calc(100% - 468px)); } }
 #first video::-webkit-media-controls-start-playback-button { display: none; }
 .room-up #first { opacity: 0; transition: opacity 0s 420ms; }
 .to-tab #first, body[data-tab]:not([data-tab=home]) #first { opacity: 0; transition: none; }
@@ -42,6 +44,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 /* On a narrow window the wall starts sooner, and the city gives way before the line touches it. */
 @media (min-width: 761px) and (max-width: 1360px) { .cf-role { font-size: 14px; } }
 @media (min-width: 761px) and (max-width: 1250px) { .cf-role span { display: none; } }
+@media (min-width: 761px) and (max-width: 1100px) { .cf-role { font-size: 13px; } }
 .cf-tools {
     pointer-events: auto; display: flex; gap: 6px;
     top: max(12px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right));
@@ -101,14 +104,15 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
     .cf-tabs { width: min(920px, calc(100vw - 40px)); }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    #first { left: 0; width: 100vw; top: 10.9vh; height: 36.2vh; clip-path: none; }
+    /* Where the wall will stand: as tall as the film is on this width, unless the people in front need the room (scene.js, fitStage). */
+    #first { left: 0; width: 100vw; top: calc(92px + env(safe-area-inset-top)); height: min(57.6vw, calc(100% - 442px)); clip-path: none; }
     .cf-tag { left: 16px; top: calc(14px + env(safe-area-inset-top)); }
     .cf-tag b { font-size: 44px; padding: 0 20px 2px 9px; }
     .cf-role { left: 17px; top: calc(67px + env(safe-area-inset-top)); font-size: 14px; }
-    #cf > .cf-tools { right: 6px; top: calc(12px + env(safe-area-inset-top)); }
+    #cf > .cf-tools { right: 5px; margin-right: 0; top: calc(12px + env(safe-area-inset-top)); }
     .cf-tabs { width: calc(100vw - 20px); max-width: none; bottom: calc(10px + env(safe-area-inset-bottom)); }
     .cf-tabs button { min-width: 0; min-height: 50px; padding: 0 4px; }
-    .gate-window { left: 50%; top: 148px; width: calc(100vw - 30px); height: 34dvh; transform: translateX(-50%); }
+    .gate-window { left: 50%; top: 100px; width: calc(100vw - 30px); height: 34dvh; transform: translateX(-50%); }
     .window-title p { margin-bottom: .42rem; padding-bottom: .4rem; }
     .window-title h2 { margin-bottom: .45rem; }
     body[data-tab=home] .home-bio { gap: 3px 8px; margin-bottom: 9px; font-size: 14px; }
@@ -130,7 +134,10 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) { .uc { top: calc(26px + env(safe-area-inset-top)); left: 168px; transform: none; padding: 0; border: 0; background: none; font-size: 12px; } }
 
 /* The switches are for later, so they stay quiet until somebody reaches for one. */
-.cf-tools { gap: 2px; margin-right: -7px; }
+.cf-tools { gap: 2px; }
+.cf-tools .sitebar-links { margin: 0 0 0 10px; }
+/* The tag in the middle needs its room: on a small window the switches wait in Settings, as on a phone. */
+@media (min-width: 761px) and (max-width: 1139px) { .cf-tools button.only-wide { display: none; } }
 .cf-tools button { min-height: 44px; padding: 0 10px; color: var(--dim); background: none; border: 1px solid transparent; font: 600 13px var(--body); }
 .cf-tools button:is(:hover, [aria-pressed=true]) { color: #fff; border-color: var(--line); background: #000; }
 .james-hint { position: fixed; z-index: 3; translate: -50% -50%; min-height: 44px; padding: 0 12px; color: var(--paper); border: 1px solid var(--line); background: #000c; font: 600 13px var(--body); white-space: nowrap; }
@@ -244,21 +251,16 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
     .cf-tabs button { font-size: clamp(12px, 3.25vw, 13px); }
 }
 
-.crew-group + .crew-group { margin-top: 15px; }
 #window-content > :last-child { margin-bottom: 0; }
 #window-content .crew-lead { margin: 0 0 10px; font: 500 15px/1.35 var(--body); color: var(--paper); }
-#window-content .crew-group h3 { color: var(--dim); font: 600 13px/1.4 var(--body); }
 .crew-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .crew-cards .action {
     display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 3px;
-    justify-content: stretch; min-height: 63px; padding: 8px; text-align: left;
+    justify-content: stretch; min-height: 72px; padding: 10px; text-align: left;
 }
-.crew-cards:not(.stage-cards) > :last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 44px; }
-.stage-cards { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); }
-.stage-cards .action { min-height: 44px; padding-inline: 5px; align-content: center; }
-.stage-cards strong { font-size: 12px; }
-.crew-cards strong { font-size: 13px; line-height: 1.1; }
-.crew-cards span { font: 500 12px/1.3 var(--body); color: var(--dim); }
+.crew-cards > :last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 44px; }
+.crew-cards strong { font-size: 15px; line-height: 1.15; }
+.crew-cards span { font: 500 13.5px/1.32 var(--body); color: var(--dim); }
 .crew-cards .action[aria-pressed=true] { border-color: var(--light); background: #221d2b; }
 #crew-names span {
     position: fixed; z-index: 1; translate: -50% 0; padding: 3px 5px; white-space: nowrap;
@@ -279,17 +281,22 @@ body[data-tab=work] #gate-window .window-minimize, #window-kicker { display: non
 body[data-tab=work] .window-inner {
     display: grid; padding: 0; overflow: hidden; -webkit-mask-image: none; mask-image: none;
     grid-template: auto minmax(0, 1fr) auto / clamp(264px, 23vw, 400px) minmax(0, 1fr); column-gap: clamp(22px, 2.6vw, 44px);
+    container-type: inline-size;
 }
+/* What the row of eleven pictures takes: a picture is an eleventh of the window wide, and its name stands under it. */
+:is(.project-screen, .project-words) { --strip: calc((100cqw - 80px) / 11 * .5625 + var(--names, 44px)); }
 body[data-tab=work] :is(#window-content, .project) { display: contents; }
 body[data-tab=work] #gate-window .window-title { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; margin-top: 46px; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
 body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
-.project-screen { grid-area: 1 / 2 / 4 / 3; align-self: start; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100% - 112px); }
-.project-words { grid-area: 2 / 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #4c4656 transparent; padding: 16px 4px 12px 0; }
+.project-screen { grid-area: 1 / 2 / 4 / 3; align-self: start; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100% - var(--strip)); }
+.project-words { grid-area: 2 / 1; min-height: 0; margin-bottom: var(--strip); overflow: auto; scrollbar-width: thin; scrollbar-color: #4c4656 transparent; padding: 16px 4px 12px 0; }
 #window-content .project-head > * { margin: 0 0 4px; }
 .project-head h3 { overflow-wrap: anywhere; font: 750 clamp(25px, 2.2vw, 36px)/1.08 var(--display) !important; letter-spacing: -.012em; }
 #window-content .project-head h3 { margin-bottom: 12px; }
 .project-what { font-size: 17px; line-height: 1.42; text-wrap: pretty; }
 .project-fact { color: var(--dim); font-size: 15px; }
+/* One line, always there: the button under it stays where it is while the films change. */
+#window-content .on-wall { min-height: 21px; margin-bottom: 12px; overflow: hidden; color: var(--dim); font-size: 14px; line-height: 21px; text-overflow: ellipsis; white-space: nowrap; }
 .project-copy { display: flex; flex-direction: column; }
 /* The date of a number goes under the button, never between the words and the way in. */
 .project-copy > .project-fact:not(.is-lead) { order: 1; }
@@ -307,17 +314,15 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 .pick:hover img { border-color: #fff; }
 .pick[aria-current] img { border-color: transparent; box-shadow: 0 0 0 2px var(--light); }
 .pick:is([aria-current], :hover) span { color: #fff; }
-.gate-window .is-strip { position: absolute; z-index: 1; left: calc(clamp(264px, 23vw, 400px) + clamp(22px, 2.6vw, 44px)); right: 0; bottom: 0; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
-/* Eleven names under eleven small pictures, each of them whole. */
-.is-strip .pick { font: 650 12.5px/1.2 var(--display); font-stretch: 78%; }
+.gate-window .is-strip { position: absolute; z-index: 1; inset: auto 0 0; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+/* Eleven names under eleven pictures, each of them whole. */
+.is-strip .pick { font: 650 14.5px/1.2 var(--display); font-stretch: 80%; }
 .grid-mark { width: 13px; height: 13px; margin-right: 7px; background: conic-gradient(from 90deg at 3px 3px, #0000 90deg, currentColor 0) 0 0 / 5px 5px; }
 .project-credits { min-width: 0; }
-#window-content h4.readout { margin: 4px 0 2px; }
 .credits { display: grid; gap: 0 18px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
 .credits li { display: flex; align-items: center; gap: 10px; padding: 3px 0; border-top: 1px solid var(--line); line-height: 1.35; }
 #window-content .credits p { flex: 1 1 0; min-width: 0; margin: 0; }
-.project-credits h4 span { float: right; }
-.credits a { color: inherit; }
+.credits a, .comm-fallback a { padding-block: 5px; color: inherit; }
 .project-credits .credit-art { flex: none; width: 32px; height: 32px; object-fit: cover; image-rendering: pixelated; border: 1px solid var(--line); }
 .project-credits summary .credit-art { width: 30px; height: 30px; }
 .project-credits summary { gap: 7px; width: max-content; max-width: 100%; list-style: none; cursor: pointer; }
@@ -329,15 +334,15 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 #window-content .roster:empty { display: none; }
 .roster a { padding: 7px 0; color: var(--paper); font: 600 15px/1.3 var(--body); text-decoration-color: #ffffff5c; text-underline-offset: 4px; }
 .roster a:hover { text-decoration-color: currentColor; }
-@media (min-width: 761px) and (max-height: 760px) { .pick span { display: none; } .project-screen { max-height: calc(100% - 84px); } }
-@media (min-width: 1700px) { .project-what { font-size: 19px; } .project-fact { font-size: 17px; } .pick { font-size: 15px; } .is-strip .pick { font-size: 15.5px; } .project-screen { max-height: calc(100% - 150px); } }
+@media (min-width: 761px) and (max-height: 760px), (min-width: 761px) and (max-width: 1120px) { .pick span { display: none; } :is(.project-screen, .project-words) { --names: 16px; } }
+@media (min-width: 1700px) { .project-what { font-size: 19px; } .project-fact { font-size: 17px; } .pick { font-size: 15px; } .is-strip .pick { font-size: 17px; } :is(.project-screen, .project-words) { --names: 54px; } }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     /* A phone: the picture across the top, the words under it, and only the words move. */
-    body[data-tab=work] .window-inner { display: flex; flex-direction: column; }
+    body[data-tab=work] .window-inner { display: flex; flex-direction: column; container-type: normal; }
     body[data-tab=work] #gate-window .window-title { order: 1; flex: none; min-height: 50px; margin: 0; padding: 4px 16px; border: 0; }
     body[data-tab=work] .window-title h2 { font-size: 26px; }
     .project-screen { order: 0; flex: none; max-height: 40%; }
-    .project-words { order: 2; flex: 1 1 0; padding: 4px 16px 12px; }
+    .project-words { order: 2; flex: 1 1 0; margin: 0; padding: 4px 16px 12px; }
     .project-copy .project-what { font-size: 15.5px; line-height: 1.36; }
     .project-copy .project-fact { font-size: 14px; }
     #window-content .project-copy > p { margin-bottom: 8px; }
@@ -371,6 +376,8 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
     .pick-more:nth-child(odd) { grid-column: 1 / -1; }
 }
 
+@media (max-aspect-ratio: 10/19) { .project-screen { aspect-ratio: 4 / 3; max-height: 44%; } }
+
 body[data-tab=computer] .gate-window {
     background: #060509;
 }
@@ -379,7 +386,7 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 .computer-entry span { min-height: 49px; align-items: center; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     .computer-entries { gap: 8px; }
-    .computer-entry img { aspect-ratio: .94; }
+    .computer-entry img { aspect-ratio: .94; object-position: 0 0; }
     .computer-entry span { min-height: 44px; }
 }
 #roam-hint {
@@ -408,7 +415,7 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 #rogue-actions .action.is-next { color: #000; background: var(--paper); border-color: var(--paper); }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #rogue-says { left: 15px; right: 15px; bottom: calc(84px + env(safe-area-inset-bottom)); width: auto; }
-    body:has(#rogue-says:not([hidden], .is-small, .is-high)) .james-hint { visibility: hidden; }
+    body:has(#rogue-says:not([hidden], .is-high)) .james-hint { visibility: hidden; }
     /* With the first screen away, Home leaves its empty top half for him, so nobody's feet get covered. */
     #rogue-says.is-high { top: calc(150px + env(safe-area-inset-top)); bottom: auto; }
 }
@@ -440,7 +447,7 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 }
 #pitch.is-away { opacity: 0; visibility: hidden; transition: opacity 160ms ease-in, visibility 0s 160ms; }
 .to-tab #pitch { visibility: hidden; }
-#pitch a { pointer-events: auto; color: inherit; text-decoration: none; }
+#pitch :is(a, button) { pointer-events: auto; color: inherit; text-decoration: none; }
 /* As large as the column lets the longer of the two words be. */
 .pitch-line { margin: 0 0 24px; font: 800 clamp(42px, 3.85vw, 67px)/.98 var(--display); letter-spacing: -.028em; }
 .pitch-list { margin: 0 0 22px; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
@@ -454,19 +461,21 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 .is-auto.is-counting .pitch-list [aria-current]::after { animation: turn-line var(--stay, 6s) linear both; }
 @keyframes turn-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .pitch-actions { display: flex; gap: 8px; margin: 0; }
-.pitch-actions a {
+#tour-ask { display: none; }
+.pitch-actions > * {
     flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 14px; white-space: nowrap;
     border: 1px solid var(--line); background: #000; font: 800 15px var(--display); transition: background-color 140ms ease-out, border-color 140ms ease-out;
 }
-.pitch-actions a:hover { border-color: #fff; }
+.pitch-actions > :hover { border-color: #fff; }
 #pitch .pitch-actions .is-main { color: #000; background: var(--paper); border-color: var(--paper); }
 #pitch .pitch-actions .is-main:hover { background: #fff; }
-/* Whose film is playing, and the keys. Both are for a screen with room for them. */
-#on-screen { position: fixed; z-index: 2; right: 34px; bottom: 100px; margin: 0; font: 600 15px/1.3 var(--body); color: #fff; pointer-events: none; }
-body:not([data-tab=home]) #on-screen, body:has(#pitch.is-away) #on-screen { display: none; }
+/* Whose film is playing and his part in it, on every screen. The keys are for one with room for them. */
+#on-screen { position: fixed; right: 34px; bottom: 96px; margin: 0; font: 500 clamp(16px, 1.25vw, 23px)/1.3 var(--body); color: var(--dim); }
+:is(#on-screen, .on-wall) b { color: #fff; font: 750 1.05em/1.3 var(--display); }
+:is(#on-screen, .on-wall)::before { content: ""; display: inline-block; width: .56em; height: .66em; margin-right: .5em; background: var(--light); clip-path: polygon(0 0, 100% 50%, 0 100%); }
 #keys { position: fixed; z-index: 2; left: 33px; bottom: 94px; display: none; gap: 16px; margin: 0; font: 500 13px/1.3 var(--body); color: #a9a3b4; pointer-events: none; }
 #keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 1px 5px; border: 1px solid var(--line); color: var(--paper); font: 600 12px/1.35 var(--body); text-align: center; }
-@media (hover: hover) and (pointer: fine) and (min-width: 1100px) and (min-height: 780px) { body[data-tab=home]:has(#pitch:not(.is-away)) #keys { display: flex; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1400px) and (min-height: 780px) { body[data-tab=home]:has(#pitch:not(.is-away)) #keys { display: flex; } }
 /* Rogue’s bubble comes down to the same line, so the keys step aside while he talks. */
 body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
 @media (min-width: 761px) and (max-height: 800px) {
@@ -475,40 +484,56 @@ body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
     .pitch-list { margin-bottom: 16px; }
     .pitch-list a { min-height: 40px; }
 }
-@media (min-width: 761px) and (max-width: 1180px) { .pitch-list a { gap: 6px; } .pitch-list b { font-size: 15px; } .pitch-list span { font-size: 13px; } .pitch-actions a { padding-inline: 8px; font-size: 14px; } }
+/* On a small laptop the wall's corners come up to the links and his line comes down to the Work row: the head of the page moves up. */
+@media (min-width: 761px) and (max-height: 720px) {
+    .cf-tag { top: 14px; }
+    .cf-role { top: 85px; }
+    .cf-tools { top: 0; }
+    .uc { top: 9px; }
+}
+/* The wall starts at 26.4 % of the window. On a small one the words keep left of it: his part goes under the name. */
+@media (min-width: 761px) and (max-width: 1180px) and (min-aspect-ratio: 4/5) {
+    #pitch { width: calc(26.4vw - 46px); }
+    .pitch-line { font-size: 3.6vw; }
+    .pitch-list a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 47px; }
+    .pitch-list b { font-size: 15px; }
+    .pitch-list span { font-size: 13px; text-align: left; }
+    .pitch-actions { flex-wrap: wrap; }
+    .pitch-actions a { padding-inline: 8px; font-size: 14px; }
+}
 @media (min-width: 1700px) { .pitch-list a { min-height: 56px; } .pitch-list b { font-size: 21px; } .pitch-list span { font-size: 17px; } .pitch-actions a { min-height: 56px; font-size: 17px; } }
 /* A phone held sideways: everything a size down, so the bar at the bottom covers nothing. */
 @media (min-width: 761px) and (max-height: 500px) {
     .cf-tag { top: 12px; }
     .cf-tag b { font-size: 34px; }
-    .cf-role { top: 52px; font-size: 13px; }
+    .cf-role { display: none; }
     .cf-tools { top: 4px; }
-    .uc { top: 14px; left: 42%; font-size: 12px; }
+    .cf-tools .sitebar-links { display: none; }
+    .cf-tools button { background: #000000c8; }
+    .uc { top: 14px; left: 42%; font-size: 12px; background: #000; }
     .cf-tabs { bottom: 8px; }
     .cf-tabs button { min-height: 44px; }
-    #pitch { top: 78px; width: 32vw; }
-    .pitch-line { font-size: 32px; }
+    #pitch { top: 64px; }
+    .pitch-line { font-size: 26px; margin-bottom: 12px; }
     .pitch-list { display: none; }
-    .pitch-actions a { min-height: 44px; }
-    #on-screen { bottom: 62px; }
+    .pitch-actions { flex-direction: column; }
+    .pitch-actions a { flex: none; width: 100%; min-height: 44px; }
+    #on-screen { bottom: 60px; font-size: 14px; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #pitch { left: 16px; right: 16px; top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); width: auto; }
-    .pitch-line { margin-bottom: 8px; font-size: 34px; }
+    .pitch-line { margin-bottom: 8px; font-size: min(34px, 8.8vw); }
     .pitch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: 10px; border: 0; }
     .pitch-list a { display: grid; align-content: center; justify-content: start; gap: 1px; min-height: 46px; }
     .pitch-list b { font-size: 15px; }
     .pitch-list span { font-size: 13px; text-align: left; }
-    .pitch-actions a { min-height: 46px; }
-    #on-screen { display: none; }
+    .pitch-actions > * { min-height: 46px; }
+    #tour-ask { display: inline-flex; flex: none; padding: 0 13px; }
+    #on-screen { position: static; margin: 0 0 5px; font-size: 14.5px; white-space: nowrap; }
     .running { gap: 5px; }
     .running .action { min-height: 44px; padding-block: 4px; }
-    /* One short line and his two buttons beside him. The words on the page stay where they are. */
-    #rogue-says.is-small { right: auto; bottom: auto; padding: 9px 10px; }
-    #rogue-says.is-small #rogue-name { display: none; }
-    #rogue-says.is-small .rogue-copy { margin: 0 0 7px; font-size: 15px; line-height: 1.2; }
-    #rogue-says.is-small #rogue-actions { flex-wrap: nowrap; }
 }
+@media (max-width: 374px) { #tour-ask { display: none; } }
 @media (prefers-reduced-motion: reduce) { #pitch, #pitch *, #pitch *::after, #gl { transition: none; animation: none !important; } }
 #home-detail { z-index: 3; width: clamp(212px, 16vw, 255px); height: auto; transform: none; }
 #home-detail .window-inner { height: auto; max-height: inherit; }
@@ -546,14 +571,15 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 #contact .comm-request:hover { background: #fff; color: #000; }
 .comm-request .comm-icon svg { width: 22px; height: 22px; }
 #contact :is(.comm-time, .comm-request, .comm-tile) { transition: background-color 140ms ease-out, border-color 140ms ease-out; }
-.comm-direct { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
-#contact .comm-direct .action { display: flex; gap: 8px; min-width: 0; padding: 7px 8px; font-size: 14px; white-space: nowrap; }
-.comm-direct .comm-icon { width: 20px; height: 20px; flex-basis: 20px; }
-.comm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.comm-channel > .comm-or { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 4px; color: var(--dim); font: 600 14px/1.4 var(--body); }
+#contact .comm-or a { padding-block: 6px; color: var(--paper); }
+.comm-open:empty { display: none; }
+#contact .comm-open .comm-time { font-variant-numeric: tabular-nums; }
+.comm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-block: 12px 10px; }
 #contact .comm-tile { gap: 7px; min-width: 0; padding: 5px 4px; font-size: 13px; white-space: nowrap; }
 .comm-icon { display: grid; place-items: center; width: 27px; height: 27px; flex: 0 0 27px; color: inherit; }
 .comm-icon svg { width: 17px; height: 17px; }
-.comm-channel > .comm-preview { padding: 10px 0; border-block: 1px solid var(--comm-edge); overflow-wrap: anywhere; font-size: 14px; }
+.comm-channel > .comm-preview { margin-bottom: 0; padding: 2px 0 10px; border-bottom: 1px solid var(--comm-edge); overflow-wrap: anywhere; font-size: 14px; }
 .comm-preview b { display: block; color: var(--dim); font: 600 13px/1.6 var(--body); }
 .comm-channel > .comm-fallback { margin: 0; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) {
@@ -588,6 +614,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 }
 [data-theme=gray] .cf-tabs button { color: var(--paper); }
 [data-theme=gray] .cf-tabs small { color: var(--gray-muted); }
+[data-theme=gray] .sitebar-links a { color: var(--paper); }
 [data-theme=gray] .cf-tabs button[aria-selected=true] { color: #fff; background: #17151c; }
 [data-theme=gray] .uc { background: var(--gray-panel); border-color: var(--gray-edge); color: var(--paper); }
 [data-theme=gray] :is(.cf-tools button, .james-hint, #roam-hint, #james-menu button, #rogue-says, #crew-names span) {
@@ -606,8 +633,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 [data-theme=gray] #settings-sheet h2,
 [data-theme=gray] .system-title[data-decode]::after { color: var(--paper); text-shadow: none; }
 [data-theme=gray] body[data-tab] .window-title p { border-color: var(--gray-accent); }
-[data-theme=gray] :is(.readout, .home-bio dt, .activity time, .project-nav output, .build-label),
-[data-theme=gray] #window-content .crew-group h3 { color: var(--gray-muted); }
+[data-theme=gray] :is(.readout, .home-bio dt, .activity time, .project-nav output, .build-label) { color: var(--gray-muted); }
 [data-theme=gray] :is(.activity, .activity li + li) { border-color: #cbc8d1; }
 [data-theme=gray] :is(.gate-window, #settings-sheet, #rogue-says) .action,
 [data-theme=gray] .computer-entry { color: var(--paper); background: var(--gray-card); border-color: #77737f; }
@@ -620,8 +646,8 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 [data-theme=gray] #rogue-actions .action.is-next { color: #fff; background: #17151c; border-color: #17151c; }
 [data-theme=gray] .computer-entry i { color: var(--gray-accent); }
 [data-theme=gray] .running span { color: inherit; }
-[data-theme=gray] .pitch-list a:is(:hover, [aria-current]), [data-theme=gray] :is(#on-screen, #keys) { color: var(--paper); }
-[data-theme=gray] #pitch .pitch-actions a { background: var(--gray-panel); border-color: var(--gray-edge); }
+[data-theme=gray] .pitch-list a:is(:hover, [aria-current]), [data-theme=gray] :is(#on-screen, #on-screen b, .on-wall b, #keys) { color: var(--paper); }
+[data-theme=gray] #pitch .pitch-actions > * { background: var(--gray-panel); border-color: var(--gray-edge); }
 [data-theme=gray] #pitch .pitch-actions .is-main, [data-theme=gray] .project-copy .actions .action:first-child { color: #fff; background: #17151c; border-color: #17151c; }
 [data-theme=gray] body[data-tab=work] #gate-window { background: none; border: 0; box-shadow: none; }
 [data-theme=gray] .pick:is([aria-current], :hover) span { color: var(--paper); }
@@ -706,18 +732,22 @@ body.computer-live { background: none; isolation: isolate; }
     /* The way out sits in the corner, and the title is as tall as it is: nothing in the window starts under it. */
     body:not([data-tab=work]) #gate-window .window-title h2 { min-height: 38px; margin-bottom: 8px; padding-right: 56px; }
     #gate-window .window-minimize { top: -4px; right: -4px; }
-    .only-wide, .comm-channel > .comm-preview, .crew-group:has(.stage-cards), .activity li:nth-child(n + 4) { display: none; }
+    .only-wide, .activity li:nth-child(n + 4) { display: none; }
     .comm-channel > p { margin-bottom: 8px; }
-    .comm-tiles { margin-bottom: 8px; }
+    .comm-tiles { margin-block: 8px; }
+    #contact .comm-tile { flex-direction: column; gap: 1px; min-height: 52px; }
+    #contact .comm-tile .comm-icon { width: 20px; height: 20px; flex-basis: 20px; }
+    .comm-channel > :is(p, .comm-preview) { font-size: 14px; }
+    .comm-channel > .comm-preview { padding-bottom: 6px; font-size: 13px; line-height: 1.35; }
+    .comm-channel > .comm-or { margin-top: 5px; }
     #contact .comm-request { min-height: 50px; font-size: 16px; }
-    .activity li span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 }
 
-/* The usual phone with its browser bars showing (390 by 664): every picture, and all of one piece, without a scroll. */
-@media (max-width: 760px) and (max-height: 719px) {
-    /* His name tag would stand on the words. Tapping him still works. */
-    #james-hint { opacity: 0; }
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    /* He is small here and the words start right under him: no tag. Tapping him still works. */
+    #james-hint:not(:focus-visible) { opacity: 0; }
 }
+/* The usual phone with its browser bars showing (390 by 664): every picture, and all of one piece, without a scroll. */
 @media (max-width: 760px) and (max-height: 760px) {
     .is-grid { gap: 7px 8px; margin-block: 8px 12px; }
     .is-grid .pick img { aspect-ratio: 16 / 7.6; }

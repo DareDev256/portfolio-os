@@ -13,6 +13,7 @@
 import { drawCrew } from './crew.js';
 import { MONTHS, dayText } from './day.js';
 import { makeTurn, paint, panelTurn } from './panels.js';
+import { sideways } from './sideways.js';
 
 export { dayText };
 
@@ -45,7 +46,10 @@ export function hudDate(iso) {
  * admit its age is the bug this page has shipped before (a panel froze on 1 Sep for two months). */
 export function activitySummary(data, now = Date.now()) {
     const ageH = (now - new Date(data.generatedAt).getTime()) / 3600000;
-    const ran = `${data.ranInWindow} of ${data.jobsWatched} watched jobs wrote a log in ${data.windowHours} h`;
+    // A file from before 4.115.0 has no count of the jobs that were on time.
+    const ran = Number.isFinite(data.onTime)
+        ? `${data.onTime} of ${data.jobsWatched} watched jobs ran on time`
+        : `${data.ranInWindow} watched jobs wrote a log in ${data.windowHours} h`;
     if (!Number.isFinite(ageH)) return { text: `${ran}, read at an unrecorded time`, stale: true };
     if (ageH < ACTIVITY_STALE_HOURS) return { text: ran, stale: false };
     const age = ageH < 48 ? `${Math.round(ageH)} hours` : `${Math.round(ageH / 24)} days`;
@@ -111,7 +115,13 @@ export function initMonitor(doc = document, win = window) {
     const pause = (v) => { try { v.pause(); } catch { /* not loaded */ } };
     const clipsOf = (b) => (b.dataset.clips || '').split(/\s+/).filter(Boolean);
     const isFilm = (b) => b?.dataset.kind === 'rec' || b?.dataset.kind === 'play';
-    const file = (url) => (small && /\/(wall|film)-[^/]+\.mp4$/.test(url) ? url.replace(/\.mp4$/, '-s.mp4') : url);
+    /* The front room's films are here in their wide cut: the small one is four by three, for the wall on a phone in there.
+     * A browser that decodes AV1 gets the same picture in fewer bytes. The six films of the reel have a small cut of this shape. */
+    const av1 = pgm.canPlayType?.('video/mp4; codecs="av01.0.05M.08"') === 'probably';
+    const file = (url) => {
+        if (/\/wall-[^/]+\.mp4$/.test(url)) return av1 ? url.replace(/\.mp4$/, '-av1.mp4') : url;
+        return small && /\/film-[^/]+\.mp4$/.test(url) ? url.replace(/\.mp4$/, '-s.mp4') : url;
+    };
 
     const pictures = new Map();
     function pictureOf(b) {
@@ -294,6 +304,8 @@ export function initMonitor(doc = document, win = window) {
                 if (changed && !reduce) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }
             }
             if (focus) b.focus({ preventScroll: true });
+            // On a small phone the row slides: whoever is up stands in the middle of it.
+            if (row.scrollWidth > row.clientWidth + 1) row.scrollTo?.({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: reduce || again ? 'auto' : 'smooth' });
             if (view !== name) return;
             // The change starts at the panel over the thing you picked.
             const w = wall.getBoundingClientRect();
@@ -309,6 +321,28 @@ export function initMonitor(doc = document, win = window) {
         section.querySelectorAll('[data-step]').forEach((s) => s.addEventListener('click', () => step(Number(s.dataset.step))));
         return { row, ids, pick, step, columns, get current() { return current && current.dataset[attr]; } };
     }
+    /* On a phone the words can be longer than their room. They end with a whole block then, never inside a sentence,
+     * and an arrow says that more follows. A block taller than a few lines may be cut: the edge fades over it. */
+    const FADE = 40, ARROW = 18, FEW_LINES = 68;
+    const folds = ['monitor', 'reel'].map((name) => $(name)?.querySelector('.copy')).filter(Boolean);
+    function fold() {
+        for (const copy of folds) {
+            const { bottom } = copy.getBoundingClientRect();
+            const blocks = bottom && !copy.scrollTop && matches('(max-width: 760px), (max-aspect-ratio: 4/5)')
+                ? [...copy.querySelectorAll('[role=tabpanel]:not([hidden]) > *')].map((n) => n.getBoundingClientRect()).filter((r) => r.height) : [];
+            const whole = blocks.filter((r) => r.bottom <= bottom - ARROW).map((r) => bottom - r.bottom);
+            const gap = whole.length < blocks.length ? Math.min(...whole) : Infinity;
+            copy.parentElement.classList.toggle('has-more', gap <= FEW_LINES);
+            copy.style.setProperty('--fold', `${gap <= FEW_LINES ? Math.round(gap) : FADE}px`);
+        }
+    }
+    // Told whenever the room or the words change size: another pick, a turned phone, a number that arrives late.
+    const sizes = win.ResizeObserver && new win.ResizeObserver(fold);
+    folds.forEach((copy) => {
+        copy.addEventListener('scroll', fold, { passive: true });
+        [copy, ...copy.children].forEach((node) => sizes?.observe(node));
+    });
+
     const decks = {
         monitor: deck('monitor', switcher, 'src', (id) => `take-${id}`),
         reel: deck('reel', $('films'), 'film', (id) => `film-${id}`),
@@ -370,7 +404,7 @@ export function initMonitor(doc = document, win = window) {
             a.href = `#${cell.dataset.robot}`;
             Object.assign(a.dataset, { tool, tint });
             name.className = 'name';
-            name.textContent = robot.textContent.trim();
+            name.textContent = robot.querySelector('.name').textContent.trim();
             a.append(name);
             stand.append(a);
             [a, cell].forEach((x) => x.style.setProperty('--light', tint));
@@ -479,4 +513,7 @@ export function initMonitor(doc = document, win = window) {
     return { route, pick: decks.monitor.pick, get current() { return decks.monitor.current; }, get held() { return held; } };
 }
 
-if (typeof document !== 'undefined' && document.getElementById('screen')) initMonitor();
+if (typeof document !== 'undefined' && document.getElementById('screen')) {
+    sideways();
+    initMonitor();
+}

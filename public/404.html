@@ -9,39 +9,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="/sitebar.css" />
 <style>
   /* The same site as the front page: black, the name plate, and the crew still there. */
   :root{color-scheme:dark}
   *{box-sizing:border-box}
   body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:#f5f2fa;font:500 17px/1.5 "IBM Plex Sans",system-ui,sans-serif}
   a:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
-  .top{width:100%;max-width:1080px;margin:0 auto;padding:28px 24px 0}
-  .plate{display:block;width:max-content;padding:0 .46em .05em .19em;background:#592894;color:#fff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
   main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:44px;align-items:center;width:100%;max-width:1080px;margin:0 auto;padding:24px}
-  h1{margin:0 0 14px;font:850 clamp(38px,5.4vw,64px)/1.02 Archivo,sans-serif;text-wrap:balance}
+  h1{margin:0 0 14px;font:900 italic clamp(44px,6vw,76px)/.98 Archivo,"Arial Narrow",sans-serif;font-stretch:72%;text-transform:uppercase;text-wrap:balance}
   p{margin:0 0 26px;max-width:42ch;color:#c9c2d6}
-  nav{display:flex;flex-wrap:wrap;gap:8px}
-  nav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid #ffffff2e;background:#000;color:#f5f2fa;font:800 16px/1 Archivo,sans-serif;text-decoration:none}
-  nav a:hover{border-color:#fff}
-  nav .is-main{background:#f5f2fa;border-color:#f5f2fa;color:#000}
-  nav .is-main:hover{background:#fff}
+  .ways{display:flex;flex-wrap:wrap;gap:8px}
+  .ways a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:1px solid #ffffff2e;background:#000;color:#f5f2fa;font:800 16px/1 Archivo,sans-serif;text-decoration:none}
+  .ways a:hover{border-color:#fff}
+  .ways .is-main{background:#f5f2fa;border-color:#f5f2fa;color:#000}
+  .ways .is-main:hover{background:#fff}
   figure{margin:0}
   figure img{display:block;width:100%;height:auto}
   @media (max-width:760px){
-    .top{padding:20px 16px 0}
-    .plate{font-size:44px}
     main{grid-template-columns:minmax(0,1fr);gap:12px;align-content:space-between;padding:32px 16px 8px}
     figure img{width:auto;max-width:100%;height:min(46dvh,400px);margin:0 auto}
   }
 </style>
 </head>
 <body>
-<header class="top"><a class="plate" href="/" aria-label="James, front page">James</a></header>
+<header class="sitebar"><p class="sitebar-name"><a href="/" aria-label="James, front page">James</a></p><nav class="sitebar-links" aria-label="Site"><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/os">James OS</a><a href="/#contact">Contact</a></nav></header>
 <main>
   <div>
     <h1>There is no page here</h1>
     <p>The address may be old or mistyped. The room is still open.</p>
-    <nav aria-label="Ways back">
+    <nav class="ways" aria-label="Ways back">
       <a class="is-main" href="/">Back to the room</a>
       <a href="/#work">See the work</a>
       <a href="/#contact">Contact</a>

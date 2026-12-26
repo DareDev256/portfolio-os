@@ -91,10 +91,10 @@ export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
     if (tab === 'work') return workPose(w, h, phone, safeTop);
     const large = tab === 'computer';
-    const x = (large && !phone ? .62 : phone ? .5 : tab === 'photo' || tab === 'build' ? .79 : tab === 'contact' ? .765 : ['style', 'moves'].includes(tab) ? .745 : tab === 'home' ? .71 : .695) * w;
     if (phone) {
+        const x = w / 2;
         const fraction = tab === 'contact' ? .43 : tab === 'crew' ? .40 : tab === 'home' ? .40 : tab === 'photo' ? .262 : large ? .43 : .33;
-        const highest = (tab === 'computer' ? h * .244 : 148) + safeTop;
+        const highest = (tab === 'computer' ? h * .244 : 100) + safeTop;
         const height = Math.max(40, Math.min(h - highest - 115, Math.max(tab === 'photo' ? 214 : 165, h * fraction)));
         // Where he is the picture, the window stands under him and never on his face.
         const top = UNDER_HIM.includes(tab) ? h - 74 - height : highest;
@@ -105,6 +105,8 @@ export function windowPose(tab, w, h, safeTop = 0) {
         : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
             : tab === 'contact' ? Math.min(470, w * .36)
                 : Math.min(390, w * (tab === 'build' ? .235 : .278));
+    // Every panel stands on the same line at the right, under the buttons in the corner.
+    const x = large ? .62 * w : tab === 'home' ? .71 * w : w - 34 - width / 2;
     const height = tab === 'home' ? homeHeight : large ? Math.max(homeHeight + 18, h * .49)
         : tab === 'photo' ? 280 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
     const y = h * (large ? .458 : tab === 'photo' ? .43 : .467);

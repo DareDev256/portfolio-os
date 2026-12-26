@@ -46,20 +46,23 @@ export async function makeWork(T) {
     disc.add(frame, plaque);
     root.add(disc);
     // The Nin corner is only fetched when someone opens Nin.
-    let shrine = null, toys = null, corner = null;
+    let shrine = null, toys = null, corner = null, spot = {};
     const stand = () => {
         if (!corner) return;
-        const { unit, x, foot, tall, spots } = corner;
+        const { unit, x, foot, tall, spots, left, wide } = corner;
         for (const each of [shrine, toys]) if (each) {
-            each.root.position.set(x, foot, -.12);
-            each.root.scale.setScalar(tall * unit);
-            each.root.userData.size = tall * unit;
+            // A figure can name its own place along the picture, where that picture has nothing to read.
+            const { at = null, size = 1 } = each === toys ? spot : {};
+            each.root.position.set(at === null ? x : left + wide * at, foot, -.12);
+            each.root.scale.setScalar(tall * size * unit);
+            each.root.userData.size = tall * size * unit;
         }
         shrine?.setSpots(...spots);
     };
-    // What stands there, what should, and how far the one that is there has come out (0 to 1).
-    let shown = null, wanted = {}, amount = 0, open = true;
-    const wear = (next) => { shown = next; toys?.show(next?.figure ?? null); };
+    // What stands there, what should, and how far the one that is there has come out (0 to 1). On a phone the picture has
+    // nothing in front of it but Rogue, whose piece it is.
+    let shown = null, wanted = {}, amount = 0, open = true, clear = false;
+    const wear = (next) => { shown = next; spot = next?.spot ?? {}; toys?.show(next?.figure ?? null); stand(); };
     return {
         root, plaque,
         get shrine() { return shrine; },
@@ -69,7 +72,9 @@ export async function makeWork(T) {
         /** Choose what belongs beside this piece. A file that does not load leaves the floor empty, never the wrong thing. */
         async choose(thing) {
             const mine = wanted = thing?.plaque ? { plaque: true } : {};
-            if (thing?.figure) mine.figure = await toys?.load(thing.figure);
+            if (!thing?.figure) return;
+            mine.spot = thing;
+            mine.figure = await toys?.load(thing.figure);
         },
         /** The floor is cleared at once, under the smoke, while Rogue is standing there. */
         hang(up) {
@@ -80,7 +85,7 @@ export async function makeWork(T) {
         },
         /** One thing swings away edge-on before the next swings in, so there are never two. */
         update(time, dt, still) {
-            const ready = open && (wanted.plaque || wanted.figure) ? wanted : null;
+            const ready = open && !clear && (wanted.plaque || wanted.figure) ? wanted : null;
             if (shown !== ready) {
                 amount = still || !shown ? 0 : Math.max(0, amount - dt / .13);
                 if (!amount) wear(ready);
@@ -93,7 +98,8 @@ export async function makeWork(T) {
         },
         /** `hole` is the picture's place on the page: these stand at its lower right, on the floor in front of it. */
         fit(place, phone, hole) {
-            const tall = hole.height * (phone ? .58 : .42), foot = hole.top + hole.height + (phone ? -5 : 16);
+            clear = phone;
+            const tall = hole.height * (phone ? .46 : .42), foot = hole.top + hole.height + (phone ? -5 : 16);
             const x = hole.left + hole.width - tall * (phone ? .52 : .60) - (phone ? 6 : 26);
             const { width: w, height: h } = map.image, high = tall * .66, across = high * w / h;
             place(disc, hole.left + hole.width - across * .5 - (phone ? 12 : 30), foot - high / 2 - 4, 1, 1, -.25);
@@ -105,7 +111,7 @@ export async function makeWork(T) {
             const at = new T.Object3D();
             place(at, x, foot, 1, 1, -.12);
             // His mark on the stone, and the far side of the picture, where he comes running from.
-            corner = { unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, spots: [[-.23, .10, .10], [(hole.left - x) / tall + .64, 0, .20]] };
+            corner = { unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, left: at.position.x + (hole.left - x) * at.scale.y, wide: hole.width * at.scale.y, spots: [[-.23, .10, .10], [(hole.left - x) / tall + .64, 0, .20]] };
             stand();
         },
     };

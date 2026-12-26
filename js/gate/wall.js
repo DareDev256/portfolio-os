@@ -10,15 +10,19 @@ export const CLIPS = {
     films: { file: 'films', still: 0, focus: [.5, .60] },
     stier: { file: 'stier', still: 0, focus: [.5, .50] },
     edson: { file: 'edson', still: 0, focus: [.5, .50] },
-    sites: { file: 'sites', still: 1.9, focus: [.5, .50] },
-    'g-fcp': { file: 'fcp', still: 2, focus: [.5, .62] },
-    'g-wiki': { file: 'nin', still: 4, focus: [.5, .60], tall: [.567, 0, 1.3], hold: 2.4 },
+    sites: { file: 'sites', still: 0, focus: [.5, .50] },
+    'g-fcp': { file: 'fcp', still: 7.5, focus: [.5, .54] },
+    'g-wiki': { file: 'nin', still: 2.6, focus: [.5, .60], hold: 2.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
     'g-bib': { file: 'bib', still: 1, focus: [.5, .50] },
     onelesson: { file: 'onelesson', still: 3, focus: [.5, .50] },
-    paystub: { file: 'paystub', still: .5, focus: [.5, .62] },
-    stagecheck: { file: 'stagecheck', still: .5, focus: [.5, .60] },
+    paystub: { file: 'paystub', still: 0, focus: [.5, .50] },
+    stagecheck: { file: 'stagecheck', still: 0, focus: [.5, .50] },
 };
+/** A phone held upright has a wall of four by three, and every film has a cut of that shape ("-s"). On a shorter window the
+ *  wall is wide again and shows the wide film. gate/index.html asks for its first film by the same line. */
+export const TALL = 10 / 19;
+export const tallPhone = (width, height) => width / height <= TALL;
 export const TURN = .92;
 const readings = Object.fromEntries(Object.entries(LIGHT).map(([id, line]) => [id, Uint8Array.from(line.match(/../g), (pair) => parseInt(pair, 16))]));
 
@@ -50,9 +54,10 @@ export const PICTURE = `
     uniform vec3 cropA, cropB;
     uniform vec2 size, from;
     uniform float turn, show, idle;
+    // Which part of a picture fills the wall: crop is what stays in view, and the picture's own shape.
     vec2 cover(vec2 at, vec3 crop) {
-        float wide = size.x / size.y / 1.77778;
-        return crop.xy + (at - crop.xy) * (wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.)) / crop.z;
+        float wide = size.x / size.y / crop.z;
+        return crop.xy + (at - crop.xy) * (wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.));
     }
     vec2 panels() { return vec2(max(4., floor(size.x / size.y * 4. / 2. + .5) * 2.), 4.); }
     // Every panel turns on its own axis, the nearest to the touch first.
@@ -69,7 +74,7 @@ export const PICTURE = `
         vec3 color = face > 0. ? texture2D(mapA, cover(spot, cropA)).rgb : texture2D(mapB, cover(spot, cropB)).rgb;
         return color * (.30 + .70 * abs(face));
     }
-    // Where the wall is not the subject it is on standby: a quiet violet wash that lifts black clothes off a black room.
+    // Where no film plays it is on standby: a quiet violet wash that lifts black clothes off a black room.
     vec3 face(vec2 at) {
         vec2 off = (at - vec2(.36, .10)) * vec2(1.5, 1.05);
         vec3 wash = vec3(.27, .13, .46) * exp(-dot(off, off) * 1.7) + vec3(.030, .022, .048);
@@ -84,23 +89,25 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     const dark = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     dark.needsUpdate = true;
     const shared = {
-        mapA: { value: dark }, mapB: { value: dark }, cropA: { value: new T.Vector3(.5, .5, 1) }, cropB: { value: new T.Vector3(.5, .5, 1) },
+        mapA: { value: dark }, mapB: { value: dark }, cropA: { value: new T.Vector3(.5, .5, 16 / 9) }, cropB: { value: new T.Vector3(.5, .5, 16 / 9) },
         turn: { value: 1 }, from: { value: new T.Vector2(.5, .5) }, show: { value: 1 }, idle: { value: 0 },
     };
     const loader = new T.TextureLoader(), stills = new Map(), films = new Map();
     const light = { r: .42, g: .16, b: .72, l: .22 };
-    let phone = false, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1, nudged = 0, ending = null;
+    let tall = false, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1, nudged = 0, ending = null;
 
     const raw = (map) => { map.colorSpace = T.NoColorSpace; map.minFilter = map.magFilter = T.LinearFilter; map.generateMipmaps = false; return map; };
+    const name = (id) => `${FILES}${CLIPS[id].file}${tall ? '-s' : ''}`;
     function picture(id) {
-        if (!stills.has(id)) stills.set(id, loader.loadAsync(`${FILES}${CLIPS[id].file}.webp`).then(raw).catch((error) => { stills.delete(id); throw error; }));
-        return stills.get(id);
+        const url = `${name(id)}.webp`;
+        if (!stills.has(url)) stills.set(url, loader.loadAsync(url).then(raw).catch((error) => { stills.delete(url); throw error; }));
+        return stills.get(url);
     }
     // Fetched whole and played from memory, so a host that will not answer a range request still plays on an iPhone.
     function film(id) {
         // AV1 is about a third smaller. A browser that is not sure of it gets the other file.
         ending ??= document.createElement('video').canPlayType(AV1) === 'probably' ? '-av1.mp4' : '.mp4';
-        const url = `${FILES}${CLIPS[id].file}${phone ? '-s' : ''}${ending}`;
+        const url = `${name(id)}${ending}`;
         if (!films.has(url)) films.set(url, fetch(url).then((res) => { if (!res.ok) throw new Error(`${res.status} for ${url}`); return res.blob(); })
             .then((blob) => URL.createObjectURL(blob)).catch((error) => { films.delete(url); throw error; }));
         return films.get(url);
@@ -136,7 +143,10 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         one.video.removeAttribute('src');
         one.video.load();
     }
-    const crop = (id, out) => { const { focus: [x, y], tall } = CLIPS[id]; return phone && tall ? out.set(...tall) : out.set(x, y, 1); };
+    const crop = ({ id, map, video }, out) => {
+        const { width, height } = video ? { width: video.videoWidth, height: video.videoHeight } : map.image;
+        return out.set(...CLIPS[id].focus, width / height || 16 / 9);
+    };
     function bring(next, mine) {
         if (mine !== ticket) { drop(next); return; }
         // A turn that has begun is finished first. The newest piece goes after it.
@@ -186,10 +196,14 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         show,
         /** Have a film in memory before somebody asks for it. */
         fetch(id) { return CLIPS[id] && moving() ? film(id).then(() => {}, () => {}) : Promise.resolve(); },
-        size(isPhone) {
-            if (phone === isPhone) return;
-            phone = isPhone;
-            if (up) crop(up.id, shared.cropB.value);
+        /** Which cut this window needs. Turned on its side, a phone gets the other one. */
+        size(isTall) {
+            if (tall === isTall) return;
+            tall = isTall;
+            if (!wanted) return;
+            const id = wanted;
+            page = wanted = null;
+            show(id);
         },
         /** Nobody is looking at a wall: the films stop where they are. A slow machine is no reason to stop them. */
         rest(on) {
@@ -201,7 +215,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
             if (coming && begun < 0) {
                 begun = time;
                 shared.mapB.value = coming.map;
-                crop(coming.id, shared.cropB.value);
+                crop(coming, shared.cropB.value);
                 shared.from.value.set(...(touch ?? [.08, .5]));
                 touch = null;
                 // Nothing was up yet, or it is the same piece, or nothing may move: it is simply there.
@@ -215,7 +229,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
             // A browser may stop a film on its own, say after a while in the background.
             if (now?.video?.paused && !resting && time - nudged > 1) { nudged = time; now.video.play().catch(() => {}); }
             if (now) {
-                const [r, g, b, l] = lightAt(now.id, now.video ? now.video.currentTime : CLIPS[now.id].still), k = reduce ? 1 : 1 - Math.exp(-dt * 8);
+                const [r, g, b, l] = lightAt(now.id + (tall ? '-s' : ''), now.video ? now.video.currentTime : CLIPS[now.id].still), k = reduce ? 1 : 1 - Math.exp(-dt * 8);
                 light.r += (r - light.r) * k; light.g += (g - light.g) * k; light.b += (b - light.b) * k; light.l += (l - light.l) * k;
             }
         },
@@ -240,7 +254,8 @@ export function makeWall(T, reel) {
                 if (spot.y < 0.) { gl_FragColor = vec4(.020, .016, .027, 1.); return; }
                 vec2 grid = spot * panels(), edge = min(fract(grid), 1. - fract(grid)) / fwidth(grid);
                 float seam = 1. - smoothstep(.2, 1.3, min(edge.x, edge.y));
-                gl_FragColor = vec4(face(spot) * (1. - .34 * seam), 1.);
+                // The panels show when the wall is resting. Over a film there is no line.
+                gl_FragColor = vec4(face(spot) * (1. - .34 * seam * min(1., idle)), 1.);
             }`,
     });
     const plane = new T.PlaneGeometry(1, 1, 48, 1);
@@ -260,7 +275,7 @@ export function makeWall(T, reel) {
     };
 }
 
-const PEOPLE = 12;
+const PEOPLE = 14;
 /** The stage floor. It follows each line of sight down, back up and onto the wall, so it mirrors the picture without
  *  drawing the room a second time. The people on it are told to it as upright shapes. */
 export function makeFloor(T, reel) {
@@ -312,8 +327,10 @@ export function makeFloor(T, reel) {
                     if (who.z <= 0. || here.z < who.y) continue;
                     float reach = (who.y - here.z) / min(way.z, -.001);
                     vec3 body = here + way * reach;
-                    float edge = .014 + .09 * reach, tall = body.y - ground, haze = .02 + .20 * reach;
-                    float in_ = (1. - smoothstep(who.z - edge, who.z + edge, abs(body.x - who.x))) * (1. - smoothstep(who.w - haze, who.w + haze, tall)) * smoothstep(from[i] - haze, from[i] + haze, tall + .001);
+                    float edge = .014 + .09 * reach, tall = body.y - ground, haze = .02 + .20 * reach, side = abs(body.x - who.x) / who.z;
+                    float in_ = (1. - smoothstep(who.z - edge, who.z + edge, abs(body.x - who.x))) * (1. - smoothstep(who.w - haze, who.w + haze, tall)) * smoothstep(from[i] - haze, from[i] + haze, tall + .001)
+                        // Where it stands it begins round and soft, never with a straight edge.
+                        * smoothstep(0., .8, (here.z - who.y) / who.z - .5 * side * side);
                     color = mix(color, tones[i].rgb, in_ * tones[i].a);
                 }
                 float fade = (1. - smoothstep(.30 * reach, reach, t)) * (1. - smoothstep(wide * .55, wide, abs(here.x - wall.x)));

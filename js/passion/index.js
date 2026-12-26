@@ -5,7 +5,7 @@
  * to a server that can do something. The one file it reads is the date of the film. */
 import { dayText } from '../day.js';
 import { systemChime } from '../gate/chime.js';
-import { LINES, NEXT, atMoment, openWords, spoken } from './logic.js';
+import { LINES, NEXT, atMoment, foundText, openWords, spoken } from './logic.js';
 
 const FILM = '/data/agent-feed.json';
 const LOOK = 1150;          // how long she looks before a row closes
@@ -169,7 +169,9 @@ export function startBoard(doc = document, win = window) {
     }
     if (win.IntersectionObserver) new win.IntersectionObserver(([{ intersectionRatio }]) => talk.classList.toggle('is-away', intersectionRatio < .3), { threshold: [.25, .3, .35] }).observe($('host'));
     win.fetch?.(FILM).then((answer) => answer.ok ? answer.json() : null).then((film) => {
-        if (film?.recordedAt) doc.querySelector('[data-filmed]').textContent = `Filmed ${dayText(film.recordedAt)}`;
+        if (!film?.recordedAt) return;
+        doc.querySelector('[data-filmed]').textContent = `Filmed ${dayText(film.recordedAt)}`;
+        doc.querySelector('[data-found]').textContent = foundText(film.drift);
     }).catch(() => {});
 
     /* ---------- she breathes, and leans to where the pointer is ---------- */

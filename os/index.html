@@ -53,28 +53,33 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="/sitebar.css">
     <link rel="stylesheet" href="/css/os.css">
     <link rel="stylesheet" href="/css/arcade.css">
-    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-stier-s.webp" media="(max-width: 760px), (max-aspect-ratio: 4/5)" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" media="(min-width: 761px) and (min-aspect-ratio: 4/5)" fetchpriority="high">
 </head>
 <body>
     <a href="#covers" class="skip-link">Skip to the work</a>
     <main id="desktop">
-        <h1 class="plate">James OS</h1>
-        <nav class="top" aria-label="This screen">
-            <a class="top-bar-exit" href="/">Back to the room</a>
-            <button id="hold" type="button">Pause</button>
-            <button id="sound" type="button" aria-pressed="true">Sound on</button>
-            <button id="full" type="button" hidden>Full screen</button>
-            <span id="clock"></span>
-        </nav>
+        <!-- One header on every page of the site: public/sitebar.css. This page also runs inside the computer in the front room, where
+             Home steps back into the room (js/gate/index.js) and the other links leave with the whole window. -->
+        <header class="sitebar is-over">
+            <h1 class="sitebar-name" aria-label="James OS"><a class="top-bar-exit" href="/" aria-label="James, front page">James</a><span>OS</span></h1>
+            <p class="sitebar-tools" role="group" aria-label="This screen">
+                <button id="hold" type="button">Pause</button>
+                <button id="sound" type="button" aria-pressed="true">Sound on</button>
+                <button id="full" type="button" hidden>Full screen</button>
+                <span id="clock"></span>
+            </p>
+            <nav class="sitebar-links" aria-label="Site"><a href="/" target="_top">Home</a><a href="/monitor" target="_top">Monitor</a><a href="/os" target="_top" aria-current="page">James OS</a><a href="/#contact" target="_top">Contact</a></nav>
+        </header>
 
         <!-- The film of the cover you are on. js/os/film.js swaps it, and the panels turn over like the wall in the front room. -->
         <div class="film" id="film" aria-hidden="true">
             <video muted playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" width="1280" height="720"></video>
             <img class="still" src="/assets/gate/work/wall-stier.webp" width="960" height="540" alt="">
             <canvas class="turn" hidden></canvas>
-            <svg class="seams" viewBox="0 0 800 400" preserveAspectRatio="none"><path d="M100 0V400M200 0V400M300 0V400M400 0V400M500 0V400M600 0V400M700 0V400M0 100H800M0 200H800M0 300H800" /></svg>
         </div>
         <canvas class="floor" id="floor" width="48" height="27" aria-hidden="true"></canvas>
 

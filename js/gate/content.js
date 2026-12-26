@@ -6,6 +6,11 @@ const wall = '/assets/studio/wall/';
 const cuts = '/assets/gate/work/';
 /** A hand-counted figure (figures.json "manual"), a dash when it is missing. */
 const counted = (data, key) => data?.manual?.[key]?.value ?? DASH;
+/** ", counted 11 Feb 2026". Nothing when the file has not said. */
+const countedOn = (data, key) => {
+    const day = data?.manual?.[key]?.asOf;
+    return day ? `, counted ${new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}` : '';
+};
 
 // Who he is, in the order a visitor asks. One tap shows all of it.
 export const HOME = [
@@ -17,7 +22,7 @@ export const HOME = [
 
 /** The number beside a row on the first screen. The row keeps its words until the file is read. */
 export const proof = (data) => data ? {
-    'g-fcp': `${fig(data.figures, 'stars')} GitHub stars`,
+    'g-fcp': `${fig(data.figures, 'installs')} installs a month`,
 } : {};
 /** What is running today, in words a visitor knows. [project on the Work tab, name, number] */
 export const running = (data) => data ? [
@@ -33,6 +38,9 @@ export const running = (data) => data ? [
  * public wiki already shows. */
 export const NIN = {
     title: 'Creative, Nin Online', type: 'Hitspark',
+    // One time round. The logo is the studio's own and the rest is his film of the game on a Mac, which is on its channel.
+    stay: 11.4,
+    films: [[0, 'Nin Online', 'creative direction and films'], [3.29, 'Nin Online on Mac', 'a film I made']],
     role: 'Creative direction and films for the ninja MMORPG.',
     // His list of 25 December, with the names their public wiki pages carry (ninonline.fandom.com). Only what James said may be listed.
     commissioned: [
@@ -55,15 +63,14 @@ export const NIN = {
 
 const FILMS = {
     id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
-    // Seconds on the front page before the next piece: one time round. The others have six.
-    stay: 7.2,
-    // Whose film is on the wall, and from which second.
-    films: [[0, 'Shortiie Raw, Fire'], [1.6, 'Casper TNG, King Louie, Masicka, Street Bud'], [4.85, 'Street Bud, Run My Check Up'], [5.8, 'Street Bud, No Cap'], [7, 'Shortiie Raw, Fire']],
+    stay: 7.25,
+    // Whose video is on the wall, and from which second.
+    films: [[0, 'Shortiie Raw', 'Fire'], [1.6, 'Casper TNG, King Louie, Masicka, Street Bud'], [4.85, 'Street Bud', 'Run My Check Up'], [5.8, 'Street Bud', 'No Cap'], [7, 'Shortiie Raw', 'Fire']],
     link: { href: '/monitor#reel', text: 'Watch the reel' },
-    // On the Masicka film he was behind the camera and somebody else directed, so it is never counted as his direction.
+    // On the King Louie and Masicka videos somebody else directed, so neither is ever counted as his direction.
     detail: (data) => [
-        'I made them, over ten years: Casper TNG, King Louie, Street Bud, Shortiie Raw. For Masicka I was behind the camera.',
-        `${counted(data, 'musicVideos')} made. ${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube.`,
+        'I direct them: Casper TNG, Street Bud, Shortiie Raw. For King Louie and Masicka I was behind the camera.',
+        `${counted(data, 'musicVideos')} made since 2012. ${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube${countedOn(data, 'directedViews')}.`,
     ],
 };
 const MANY_ROADS = {
@@ -75,9 +82,10 @@ const MANY_ROADS = {
 export const STUDIO = { name: 'S-Tier Solutions', href: 'https://stiersolutions.ca' };
 const STIER = {
     id: 'stier', title: STUDIO.name, type: 'My studio',
-    // One time round.
-    stay: 8.4,
-    films: [[0, 'S-Tier Solutions, the company film']],
+    // One time round, like every `stay`.
+    stay: 9.5,
+    // What the page says about the film that is on the wall, and from which second: whose it is, and his part in it.
+    films: [[0, STUDIO.name, 'my studio’s company film']],
     link: { href: STUDIO.href, text: 'Watch the full film' },
     detail: () => ['Websites, software and AI tools for businesses, built in Toronto.', 'A person checks every piece before it ships.'],
 };
@@ -85,6 +93,8 @@ const STIER = {
 // Every word is on the studio's public case study, and the film is the public front page.
 const EDSON = {
     id: 'edson', title: 'Edson Legal', type: 'Client', label: 'Client · Law firm',
+    stay: 7.4,
+    films: [[0, 'Edson Legal', 'the live site I work on']],
     link: { href: 'https://edsonlegal.com', text: 'See it live' },
     links: [{ href: 'https://edsonlegal.com', text: 'See it live' }, { href: `${STUDIO.href}/work/edson/`, text: 'Case study' }],
     detail: () => [
@@ -94,11 +104,11 @@ const EDSON = {
 };
 
 // Every client site he built or rebuilt, on one card (James 2026-12-25). The list is the file the daily check writes, so a
-// site that did not answer this morning is not offered, and no client is named here by hand except on the film.
+// site that did not answer this morning is not offered, and no client is named here by hand. On the film every site carries
+// its own address.
 const SITES = {
     id: 'sites', title: 'Client sites', type: STUDIO.name, label: `${STUDIO.name} · Websites`,
-    stay: 10.5,
-    films: [[0, 'NirvanaDeshaun'], [2.5, 'KMoney'], [4.17, 'ShopBayHQ'], [5.88, 'SAVV4X'], [7.38, '100BandPlan'], [9.08, 'MustHaveFrenchies']],
+    stay: 9,
     roster: '/data/client-sites.json',
     link: { href: `${STUDIO.href}/work/`, text: 'Case studies' },
     detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} live, built or rebuilt by me: design, build, domain, deploy and mail.`],
@@ -111,7 +121,10 @@ const GATE_WHAT = {
 };
 // What the words over the title say after "Cleared gate", what the button opens, and what hangs beside it.
 const GATE_CARD = {
-    'g-fcp': { title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', open: 'See the code' },
+    'g-fcp': {
+        title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', open: 'See the code',
+        stay: 9.2, films: [[0, 'Final Cut Pro AI', 'a demo of the tool I built']],
+    },
     'g-wiki': { short: 'Nin Online', label: 'Game studio · Hitspark' },
     'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it' },
 };
@@ -131,20 +144,23 @@ const SHIP_WHAT = {
     paystub: 'A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.',
 };
 
+// Where a figure stands along its picture, 0 to 1, when the corner on the right has something to read in it.
+const FIGURE_SPOT = { onelesson: { at: .625, size: .80 } };
+
 export const PROJECTS = [
     // His main work first, in his order: the studio, the game studio, the tool, the law firm (James 2026-12-25). The first
-    // four are the four on the front page. Then every client site, his games, the music videos and what shipped last.
+    // four are the four on the front page. Then the music videos, every client site, his games and what shipped last.
     STIER,
     // The role leads. The bot's live count stays, under it.
     { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
     fcp,
     EDSON,
+    FILMS,
     SITES,
     MANY_ROADS,
     bib,
-    FILMS,
     ...SHIPS.map((ship) => ({
-        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id },
+        ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id, ...FIGURE_SPOT[ship.id] },
         detail: () => [SHIP_WHAT[ship.id] ?? ship.what, ship.call],
     })),
     {
@@ -188,22 +204,15 @@ export const INSPIRATION = {
     line: 'One mind, many bodies.',
     detail: 'Vegapunk splits his genius across six satellites, each carrying part of the work. This set runs on the same idea: one director, a crew of agents.',
 };
-// The stage figures give each working role a visible counterpart on the Crew tab.
 export const EMAIL = 'dev@jamesdare.com';
-export const CREW_LEAD = 'Five of the AI agents James directs.';
+export const CREW_LEAD = 'Five of the AI agents James directs. Pick one.';
+/** One set of names: the card, the label under the figure and the tour all say the role. `actor` is the figure it is. */
 export const CREW_ROLES = [
     { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
     { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
     { name: 'Second opinion', job: 'Reviews decisions and surfaces alternatives', actor: 2 },
     { name: 'Local runner', job: 'Runs tasks on the local machine', actor: 0 },
     { name: 'Rogue', job: 'Imagines the wild option and tries to break the work', actor: 4 },
-];
-export const CREW_CAST = [
-    { name: 'pi.exe' },
-    { name: 'Shadowbot I' },
-    { name: 'Shadowbot II' },
-    { name: 'Shadowbot III' },
-    { name: 'Rogue' },
 ];
 
 export const COMPUTER = [
@@ -220,8 +229,6 @@ export const COMPUTER = [
 // Rogue's lines. He guides the tour and answers when somebody taps him.
 export const ROGUE_LINES = {
     hello: 'That’s James. I’m Rogue. Want the tour?',
-    // On a phone there is room for one short line above the two buttons.
-    ask: 'I’m Rogue. Want the tour?',
     pokes: [
         'Careful. Breaking things is my job.',
         'Tap James. He’s got more in his pockets.',
@@ -239,8 +246,8 @@ export const rogueTour = (projects) => [
         phone: { spot: [.2, .45], line: 'Five doors down here. Tap one, or swipe.' } },
     { tab: 'work', project: 0, line: `This is the work. First up, ${called(projects[0], 'his projects')}.`, spot: [.36, .62], side: 'right', point: '.project h3', phone: { spot: [.17, .24] } },
     { tab: 'work', project: 1, line: `Then ${called(projects[1], 'the next one')}. Keep flipping, there’s more.`, spot: [.36, .62], side: 'right', point: '.project-nav', phone: { spot: [.17, .24] } },
-    { tab: 'crew', line: 'The crew. pi.exe and me up front. The shadowbots keep to the back.', spot: [.408, .38], side: 'above', point: '.stage-cards button', phone: { spot: [.70, .61], point: '.crew-cards button' } },
-    { tab: 'build', line: 'pi.exe is getting a new body. Mind the sparks.', spot: [.40, .21], side: 'right', phone: { spot: [.80, .57] } },
+    { tab: 'crew', line: 'The crew. The local runner and me up front. The other three keep to the back.', spot: [.408, .38], side: 'above', point: '.crew-cards button', phone: { spot: [.70, .61] } },
+    { tab: 'build', line: 'The local runner is getting a new body. Mind the sparks.', spot: [.40, .21], side: 'right', phone: { spot: [.80, .57] } },
     { tab: 'on-set', line: 'The throne. Free look gets you here on your own.', spot: [.055, .745], side: 'right', point: '#gate-look', phone: { spot: [.16, .57] } },
     { tab: 'contact', line: 'That’s the loop. Want to talk to him? Pick a time right here.', spot: [.262, .25], side: 'left', point: '.comm-request', phone: { spot: [.16, .60] } },
 ];

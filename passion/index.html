@@ -33,15 +33,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="/sitebar.css">
     <link rel="stylesheet" href="/css/board.css">
     <link rel="preload" as="image" href="/assets/passion/passion.webp" fetchpriority="high">
 </head>
 <body>
     <a href="#board" class="skip-link">Skip to the board</a>
+    <!-- One header on every page of the site: public/sitebar.css. -->
+    <header class="sitebar is-over">
+        <h1 class="sitebar-name"><a href="/" aria-label="James, front page">James</a><span class="is-quiet">Passion</span></h1>
+        <p class="sitebar-tools"><button id="sound" type="button" aria-pressed="true" hidden>Sound on</button></p>
+        <nav class="sitebar-links" aria-label="Site"><a href="/">Home</a><a href="/monitor#agent" aria-current="true">Monitor</a><a href="/os">James OS</a><a href="/#contact">Contact</a></nav>
+    </header>
     <main>
         <!-- Her side of the room: a wall in her colour, Passion in front of it, and what she says. -->
         <section class="host" id="host" aria-label="Passion">
-            <h1 class="plate">Passion</h1>
             <div class="wall" id="wall" aria-hidden="true"></div>
             <img class="her" id="her" src="/assets/passion/passion.webp" width="768" height="808" alt="Passion: a drawn heroine in a dark and red helmet with pink fins" />
             <div class="talk" id="talk">
@@ -49,11 +55,6 @@
                 <p class="says" id="says" aria-live="polite">Three things need James. The rest ran without him.</p>
             </div>
         </section>
-
-        <nav class="top" aria-label="This page">
-            <a href="/monitor#agent"><span>Back to the&nbsp;</span>Monitor</a>
-            <button id="sound" type="button" aria-pressed="true" hidden>Sound on</button>
-        </nav>
 
         <div class="board" id="board">
             <header class="head">
@@ -92,7 +93,7 @@
             <section class="tile film" aria-labelledby="film-title">
                 <header><h3 id="film-title">A real run</h3><p data-filmed>Filmed every morning</p></header>
                 <a class="screen" href="/monitor#agent" aria-label="Watch the run big, on the Monitor"><video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" width="960" height="540" poster="/assets/system/monitor/feed-agent.jpg" data-src="/assets/system/monitor/feed-agent.mp4"></video></a>
-                <p>She checks the numbers on this site against the live sources. This one is not a sample. <a href="/monitor#agent">Watch it big</a></p>
+                <p>She checks three numbers on this site against the live sources. This one is not a sample. <span data-found></span> <a href="/monitor#agent">Watch it big</a></p>
             </section>
 
             <section class="tile run" aria-labelledby="run-title">

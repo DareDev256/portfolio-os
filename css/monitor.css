@@ -16,14 +16,18 @@
     --mono: "JetBrains Mono", monospace;
 
     --pad: 32px;
-    --words: clamp(264px, 23vw, 400px);
     --gap: clamp(22px, 2.6vw, 44px);
-    --left: calc(var(--pad) + var(--words) + var(--gap));
     --top: 89px;
     --row: 150px;
     --foot: 98px;
-    --wall-w: calc(100vw - var(--left) - var(--pad));
-    --wall-h: min(calc(var(--wall-w) * 9 / 16), calc(100dvh - var(--top) - var(--row) - var(--foot)));
+    /* The picture is shown whole. In a low window the wall is as wide as its height allows, and the words get the rest. */
+    --tall: calc(100dvh - var(--top) - var(--row) - var(--foot));
+    --room: calc(100vw - 2 * var(--pad) - var(--gap));
+    --column: clamp(264px, 23vw, 400px);
+    --wall-w: clamp(var(--room) - 42vw, var(--tall) * 16 / 9, var(--room) - var(--column));
+    --wall-h: min(var(--wall-w) * 9 / 16, var(--tall));
+    --words: calc(var(--room) - var(--wall-w));
+    --left: calc(var(--pad) + var(--words) + var(--gap));
     --bot: 76px;
 
     /* The booking block and the repository graph read their colours from these names. */
@@ -32,6 +36,16 @@
     --sys-cyan: var(--cyan);
     --sys-hair: var(--line);
     --sys-mono: var(--body);
+}
+
+/* The board and the booking block hold text, not a picture: they keep the whole width. */
+@media (min-width: 761px) and (min-aspect-ratio: 801/1000) {
+    body:is([data-view=crew], [data-view=call]) {
+        --wall-w: calc(var(--room) - var(--column));
+        --wall-h: min(var(--wall-w) * 9 / 16, var(--tall));
+        --words: var(--column);
+        --left: calc(var(--pad) + var(--column) + var(--gap));
+    }
 }
 
 * { box-sizing: border-box; }
@@ -46,21 +60,18 @@ h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 .skip-link { position: fixed; z-index: 20; left: 12px; top: -60px; padding: 10px 14px; color: #000; background: #fff; }
 .skip-link:focus { top: 12px; }
 
-/* ---------- the plate, the rooms ---------- */
-.plate { position: fixed; z-index: 4; left: max(var(--pad), env(safe-area-inset-left)); top: max(24px, env(safe-area-inset-top)); text-decoration: none; }
-.plate b { display: block; width: max-content; padding: 0 27px 3px 11px; color: #fff; background: #592894; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); font: 900 italic 60px/1 var(--display); font-stretch: 68%; letter-spacing: .02em; }
+/* ---------- the rooms ---------- */
 .who-line { position: fixed; z-index: 4; left: calc(var(--pad) + 2px); top: 98px; color: var(--dim); font: 600 15px/1.35 var(--body); white-space: nowrap; }
 @media (max-width: 1360px) { .who-line { font-size: 14px; } }
 @media (max-width: 1250px) { .who-line span { display: none; } }
-.open { position: fixed; z-index: 4; right: var(--pad); top: 29px; color: var(--dim); font: 500 15px/1.4 var(--body); }
-.open b { color: var(--paper); font-weight: 600; }
+.sitebar .open b { color: var(--paper); font: 600 15px/1.3 var(--body); }
 .tabs { position: fixed; z-index: 6; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; width: min(920px, 100vw - 40px); border: 1px solid var(--line); background: #050407e8; }
 .tabs a { flex: 1 1 0; display: grid; place-items: center; min-height: 56px; color: var(--paper); font: 900 italic 15px var(--display); text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background-color 140ms ease-out; }
 .tabs a:hover { background: #ffffff12; }
 .tabs a[aria-current] { background: #ffffff14; box-shadow: inset 0 3px var(--light); }
 .keys { position: fixed; z-index: 2; left: 33px; bottom: 39px; display: none; gap: 16px; color: #a9a3b4; font: 500 13px/1.3 var(--body); pointer-events: none; }
 .keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 1px 5px; border: 1px solid var(--line); color: var(--paper); font: 600 12px/1.35 var(--body); text-align: center; }
-@media (hover: hover) and (pointer: fine) and (min-width: 1360px) { body:is([data-view=monitor], [data-view=reel]) .keys { display: flex; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1400px) { body:is([data-view=monitor], [data-view=reel]) .keys { display: flex; } }
 
 /* ---------- the wall ---------- */
 .wall, .on-wall { position: fixed; left: var(--left); top: var(--top); width: var(--wall-w); height: var(--wall-h); }
@@ -69,12 +80,13 @@ h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 body:is([data-view=monitor], [data-view=reel]) .wall { cursor: pointer; }
 #pgm { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .turn { z-index: 2; }
-.seams { z-index: 3; pointer-events: none; }
-.seams path { fill: none; stroke: #000; stroke-opacity: .42; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* The edges of the eight numbers. Nothing is drawn over a film. */
+.seams { z-index: 3; display: none; pointer-events: none; }
+.seams path { fill: none; stroke: #000; stroke-opacity: .6; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 /* Nothing is playing: the wall rests in the plate's violet, so the board and the booking block stand on it. */
 body:is([data-view=crew], [data-view=call]) .screen { visibility: hidden; }
 body:is([data-view=crew], [data-view=call]) .wall { background: radial-gradient(110% 120% at 36% 6%, #452a70 0, #1d1233 48%, #0b0714 100%); }
-body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
+body[data-view=crew] .seams { display: block; }
 .floor { position: fixed; z-index: 0; left: calc(var(--left) - 4vw); top: calc(var(--top) + var(--wall-h) - 6px); width: calc(var(--wall-w) + 8vw); height: calc(100dvh - var(--top) - var(--wall-h) - 30px); opacity: .5; filter: blur(15px) saturate(1.15); -webkit-mask-image: linear-gradient(#000, #0000 82%), linear-gradient(90deg, #0000, #000 14% 86%, #0000); mask-image: linear-gradient(#000, #0000 82%), linear-gradient(90deg, #0000, #000 14% 86%, #0000); -webkit-mask-composite: source-in; mask-composite: intersect; pointer-events: none; }
 .on-wall-now { position: fixed; z-index: 3; right: var(--pad); top: calc(var(--top) + var(--wall-h) + 7px); padding: 2px 8px; background: #000000b8; font: 600 14px/1.4 var(--body); }
 .on-wall-now:empty, body:is([data-view=crew], [data-view=call]) .on-wall-now { display: none; }
@@ -88,13 +100,13 @@ body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
 .graphfeed { position: absolute; inset: 0; background: #05040a; }
 
 /* ---------- the words ---------- */
-.view { position: static; }
-.lede { position: fixed; z-index: 3; left: var(--left); top: 22px; right: calc(var(--pad) + 350px); display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; color: var(--dim); font: 500 16px/1.35 var(--body); }
+.view { position: static; outline: none; }
+.lede { position: fixed; z-index: 3; left: calc(var(--pad) + var(--column) + var(--gap)); top: 22px; right: calc(var(--pad) + 456px); display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; color: var(--dim); font: 500 16px/1.35 var(--body); }
 .lede .h1 { color: #fff; font: 900 italic 34px/1.1 var(--display); font-stretch: 72%; letter-spacing: .005em; }
 .lede b { color: #fff; font: 900 italic 34px/1.1 var(--display); font-stretch: 72%; }
-.words { position: fixed; z-index: 3; left: var(--pad); top: 130px; width: var(--words); height: calc(var(--top) + var(--wall-h) - 130px); display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.words { position: fixed; z-index: 3; left: var(--pad); top: 130px; width: var(--words); max-width: 640px; height: calc(var(--top) + var(--wall-h) - 130px); display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .bar { display: flex; align-items: center; justify-content: space-between; min-height: 55px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.bar h2 { font: 900 italic 30px/.98 var(--display); font-stretch: 72%; text-transform: uppercase; }
+.bar h2 { font: 900 italic 27px/.98 var(--display); font-stretch: 72%; text-transform: uppercase; }
 .steps { display: flex; align-items: center; gap: 6px; }
 .step { width: 44px; height: 44px; border: 1px solid var(--line); background: #000; font: 700 17px/1 var(--display); transition: background-color 140ms ease-out, border-color 140ms ease-out; }
 .step:hover { border-color: #fff; background: #221d2b; }
@@ -135,6 +147,7 @@ body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
 /* The light it stands in, and the arrow over it. */
 .src:is([aria-selected=true], .is-on)::before { content: ""; position: absolute; left: 50%; top: -14px; width: 15px; height: 9px; margin-left: -7px; background: var(--light); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .src:is([aria-selected=true], .is-on) .name { box-shadow: 0 -3px var(--light); padding-top: 4px; margin-top: 4px; }
+.src .short { display: none; }
 .src:focus-visible { outline-offset: 0; }
 .sprite .bod { animation: bob 1.2s steps(2, jump-none) var(--d, 0s) infinite; }
 .src:is([aria-selected=true], .is-on) .prop { transform-origin: 60% 80%; transform-box: fill-box; animation: work .56s steps(2, jump-none) infinite alternate; }
@@ -177,7 +190,7 @@ body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
 .desk h3 { font: 750 clamp(20px, 1.75vw, 28px)/1.12 var(--display); letter-spacing: -.01em; }
 .desk-ask p { margin: 10px 0 16px; color: var(--dim); text-wrap: pretty; }
 .mail { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 10px 0; border-block: 1px solid var(--line); }
-.mail .email { flex: 1; min-width: 0; font-size: 16px; }
+.mail .email { flex: 1; min-width: 0; padding-block: 10px; font-size: 16px; }
 .note { margin-top: 10px; color: var(--dim); font-size: 14px; }
 .elsewhere { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-top: 12px; }
 .elsewhere a { display: flex; align-items: center; min-height: 36px; }
@@ -190,13 +203,15 @@ body:is([data-view=crew], [data-view=call]) .seams path { stroke-opacity: .6; }
 #book .avail-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 #book .avail-row { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); align-items: center; gap: 10px; }
 #book .avail-day { font: 600 15px/1.3 var(--body); }
-#book .avail-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+#book .avail-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(44px, .6fr); gap: 7px; }
 #book button.avail-slot { min-height: 44px; border: 1px solid #ffffff4d; background: #0000004d; color: var(--paper); font: 600 15px/1 var(--body); white-space: nowrap; }
 #book button.avail-slot:hover { border-color: #fff; background: #00000080; }
+#book a.avail-slot { display: grid; place-items: center; color: var(--dim); font: 600 15px/1 var(--body); text-decoration: none; }
+#book a.avail-slot:hover { color: #fff; text-decoration: underline; }
 #book button.avail-slot[aria-pressed=true] { border-color: var(--paper); background: var(--paper); color: #000; }
 #book .avail-note { color: var(--dim); font-size: 15px; }
 #book .avail-note:empty { display: none; }
-#book .avail-note a { white-space: nowrap; }
+#book .avail-note a { padding-block: 5px; white-space: nowrap; }
 #book .bk-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
 #book .bk-form label { display: grid; gap: 4px; color: var(--dim); font: 600 14px/1.3 var(--body); }
 #book .bk-form label:nth-of-type(3), #book .bk-form :is(.btn, .avail-note) { grid-column: 1 / -1; }
@@ -273,8 +288,8 @@ dialog.ask::backdrop { background: #000000c7; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 700px) { #book .avail-row:nth-child(n + 5) { display: none; } }
 
 /* ---------- other desks ---------- */
+@media (min-width: 1700px) and (min-height: 1000px) { :root { --row: 184px; --bot: 95px; } }
 @media (min-width: 1700px) {
-    :root { --row: 184px; --bot: 95px; }
     .what, .def { font-size: 19px; }
     .why, .stats dt, .roster, .desk-ask p { font-size: 17px; }
     .stats dd { font-size: 23px; }
@@ -283,8 +298,12 @@ dialog.ask::backdrop { background: #000000c7; }
     .pick { font-size: 15px; }
     .lede { font-size: 18px; }
 }
-@media (min-width: 761px) and (max-width: 1400px) { :root { --bot: 57px; } .src { font-size: 12px; } .bar h2 { font-size: 26px; } .step { width: 38px; } .steps { gap: 5px; } .count { min-width: 44px; font-size: 13px; } }
-@media (min-width: 761px) and (max-width: 1240px) { .open .wide { display: none; } .lede { right: calc(var(--pad) + 130px); } .lede .h1, .lede b { font-size: 28px; } .lede { font-size: 15px; } }
+@media (min-width: 761px) and (max-width: 1400px) { :root { --bot: 57px; } .src { font-size: 12px; } .bar h2 { font-size: 24px; } .lede .more { display: none; } .step { width: 38px; } .steps { gap: 5px; } .count { min-width: 44px; font-size: 13px; } }
+@media (min-width: 761px) and (max-width: 1240px) { .lede .h1, .lede b { font-size: 28px; } .lede { font-size: 15px; } .bar h2 { font-size: 20px; } .step { width: 34px; } }
+@media (min-width: 761px) and (max-width: 1240px), (min-width: 761px) and (max-height: 700px) {
+    #switcher .name { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); box-shadow: none; }
+    #switcher .short { display: block; margin-top: 7px; font: 650 13px/1.2 var(--display); font-stretch: 74%; white-space: nowrap; }
+}
 /* A short window gives the wall the height, and the words get closer together. */
 @media (min-width: 761px) and (max-height: 820px) {
     :root { --row: 122px; --foot: 84px; --bot: 57px; --top: 80px; }
@@ -309,6 +328,45 @@ dialog.ask::backdrop { background: #000000c7; }
     .board article { padding: 10px 14px; }
     body[data-view=call] .made { display: none; }
 }
+/* No robots stand under the booking block, so the words beside it may go down to the tabs. */
+@media (min-width: 761px) and (min-aspect-ratio: 801/1000) { body[data-view=call] .words { height: calc(100dvh - 142px - var(--foot)); } }
+/* A small laptop: the head of the page moves up and the robots go by their short names, so the film stays whole. */
+@media (min-width: 761px) and (max-height: 700px) {
+    :root { --top: 66px; --row: 100px; --foot: 76px; }
+    .sitebar { padding-top: 14px; }
+    .lede { top: 11px; font-size: 14px; }
+    .who-line { top: 84px; }
+    .words { top: 106px; height: calc(var(--top) + var(--wall-h) - 106px); }
+    .tabs { bottom: 10px; }
+    .board article { padding: 8px 14px 6px; }
+    .board .num { font-size: 36px; }
+    .board .text { margin-top: 2px; font-size: 12.5px; line-height: 1.25; }
+}
+/* A phone held sideways: the wall, the words beside it and the robots, without their names. */
+@media (min-width: 761px) and (max-height: 500px) {
+    :root { --top: 60px; --row: 70px; --foot: 66px; }
+    .sitebar { padding-top: 12px; }
+    .sitebar-name { font-size: 36px; }
+    .who-line, .lede, .coach, .keys, #switcher .short, .stand, .why { display: none; }
+    .words { top: 60px; height: var(--wall-h); }
+    .bar { min-height: 40px; padding: 0; }
+    .copy h3 { font-size: 21px; }
+    .what { font-size: 14px; line-height: 1.3; }
+    .step { height: 38px; min-height: 38px; }
+    .tabs { bottom: 10px; }
+    .tabs a { min-height: 44px; }
+    /* The numbers and the booking block have no robots under them: they go down to the tabs and scroll. */
+    body:is([data-view=crew], [data-view=call]) { --wall-h: calc(100dvh - var(--top) - var(--foot)); }
+    .on-wall { overflow: auto; }
+    .board { grid-template-rows: none; grid-auto-rows: auto; align-content: start; }
+    .board .go { margin-top: 6px; }
+    .desk { display: block; }
+    .desk > div { overflow: visible; padding: 14px 18px; }
+    .desk-ask { border: 0; border-top: 1px solid var(--line); }
+    /* The strip keeps its pictures. The words beside the wall already carry the name of the film. */
+    .pick img { max-height: none; }
+    .pick span { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* With little height the numbers stand side by side, the figure over its name. */
 @media (max-width: 760px), (max-aspect-ratio: 4/5), (max-height: 820px) {
@@ -320,13 +378,10 @@ dialog.ask::backdrop { background: #000000c7; }
 
 /* ---------- a phone: the wall across the top, the words, the robots, the rooms ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    :root { --pad: 16px; --left: 0px; --words: calc(100vw - 32px); --top: calc(92px + env(safe-area-inset-top)); --wall-w: 100vw; --wall-h: calc(100vw * 9 / 16); --foot: calc(70px + env(safe-area-inset-bottom)); --row: 104px; --bot: min(40px, 10vw); }
-    .plate { top: max(14px, env(safe-area-inset-top)); }
-    .plate b { font-size: 44px; }
-    .who-line { left: 17px; top: calc(max(14px, env(safe-area-inset-top)) + 51px); font-size: 14px; }
-    .who-line span { display: inline; }
-    .open { top: calc(max(14px, env(safe-area-inset-top)) + 12px); right: 16px; font-size: 14px; }
-    .open .wide, .keys { display: none !important; }
+    :root { --pad: 16px; --left: 0px; --words: calc(100vw - 32px); --top: calc(92px + env(safe-area-inset-top)); --wall-w: 100vw; --wall-h: calc(100vw * 9 / 16); --foot: calc(70px + env(safe-area-inset-bottom)); --row: 124px; --bot: min(40px, 10vw); }
+    /* The site's links stand where this line is on a wide window. */
+    .who-line, .keys { display: none !important; }
+    .sitebar .open b { font-size: 14px; }
     .tabs { bottom: max(10px, env(safe-area-inset-bottom)); width: calc(100vw - 20px); }
     .tabs a { min-height: 50px; font-size: 12.5px; font-stretch: 82%; }
     .wall { clip-path: none; }
@@ -339,10 +394,19 @@ dialog.ask::backdrop { background: #000000c7; }
     .copy h3 { margin-bottom: 7px; font-size: 25px; }
     .what { font-size: 15.5px; line-height: 1.38; }
     .links { margin-top: 11px; }
+    /* The numbers come before the reason, and what goes on below fades out instead of being cut. */
+    .take:not([hidden]) { display: flex; flex-direction: column; }
+    .take > .why { order: 1; margin-top: 11px; }
+    .take > .made { order: 2; }
+    body:is([data-view=monitor], [data-view=reel]) .copy { --edge: linear-gradient(#000 calc(100% - var(--fold, 40px)), #0000 calc(100% - var(--fold, 40px) + var(--soft, 40px))); padding-bottom: 40px; -webkit-mask-image: var(--edge); mask-image: var(--edge); }
+    .has-more .copy { --soft: 6px; }
+    .has-more::after { content: ''; position: absolute; left: calc(50% - 5px); bottom: 9px; width: 8px; height: 8px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
     .lede { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .robots { left: 10px; right: 10px; bottom: calc(var(--foot) + 2px); grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px 0; }
-    .src { min-height: 46px; padding-top: 10px; }
+    .src { min-height: 56px; padding-top: 10px; }
     .src .name { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+    .src .short { display: block; margin-top: 5px; font: 650 12px/1.2 var(--display); font-stretch: 68%; white-space: nowrap; }
+    .src[aria-selected=true] .short { color: #fff; }
     .src[aria-selected=true]::before { top: 0; width: 11px; height: 7px; margin-left: -5px; }
     .src[aria-selected=true] .sprite { transform: scale(1.22); }
     /* Over the robots there are only the numbers here, and a hint may not stand on them. */
@@ -364,6 +428,13 @@ dialog.ask::backdrop { background: #000000c7; }
     .board .num { margin-top: 9px; font-size: 47px; }
     .board .text { font-size: 14px; }
     .board .go { display: flex; align-items: center; min-height: 40px; margin-top: auto; }
+    /* The open times come first, then the ways to write, then the box that answers by itself. */
+    body[data-view=call] .view#call:not([hidden]) { display: flex; flex-direction: column; }
+    body[data-view=call] .view#call :is(.words, .on-wall.desk) { display: contents; }
+    #call :is(.bar, .copy, .desk-book, .desk-ask) { flex: none; }
+    #call .copy { order: 2; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    #call .desk-book { order: 1; }
+    #call .desk-ask { order: 3; }
     .desk > div { padding: 18px 0 0; overflow: visible; }
     .desk-ask { margin-top: 20px; border-left: 0; border-top: 1px solid var(--line); }
     #book .avail-row { grid-template-columns: minmax(0, 1fr); gap: 5px; }
@@ -377,10 +448,18 @@ dialog.ask::backdrop { background: #000000c7; }
     .films { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; bottom: calc(var(--foot) + 2px); }
     .pick span { display: none; }
 }
-@media (max-width: 760px) and (max-height: 720px) {
-    :root { --wall-h: 45vw; }
-    .why { display: none; }
+@media (max-width: 760px) and (max-height: 760px) {
+    /* The whole picture, a size smaller, not a slice of it. */
+    :root { --left: 10vw; --wall-w: 80vw; --wall-h: 45vw; --row: 82px; }
+    .on-wall-now { right: calc(10vw + 6px); }
+    /* One row that slides under the thumb: the names fit, and the words above it get the room. */
+    .robots { left: 0; right: 0; bottom: var(--foot); padding: 0 12px; grid-template-columns: repeat(16, 60px); gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .robots::-webkit-scrollbar { display: none; }
+    .src { min-height: 74px; padding-top: 16px; scroll-snap-align: center; }
+    .src[aria-selected=true]::before { top: 3px; }
+    .take > :is(.job, .why) { display: none; }
     .what { font-size: 15px; }
+    .bar { min-height: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

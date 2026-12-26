@@ -4,8 +4,10 @@ import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, window
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_LEAD, CREW_ROLES, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
+import { sideways } from '../sideways.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_LEAD, CREW_ROLES, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
 
+sideways();
 const $ = (id) => document.getElementById(id);
 const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), rogueSwap = $('rogue-swap'), mute = $('gate-mute'), chime = systemChime();
 const canvas = $('gl'), panel = $('gate-window'), body = $('window-content'), scroll = panel.firstElementChild;
@@ -339,7 +341,11 @@ function openProject(id, event) {
 // The front room. The pieces take turns on the wall until somebody picks one; from then on the wall waits for them.
 const rows5 = [...pitch.querySelectorAll('[data-project]')], onScreen = $('on-screen'), root = document.documentElement;
 const holdFor = (id) => WORK_PROJECTS.find((piece) => piece.id === id).stay ?? 6, mouse = matchMedia('(hover: hover) and (pointer: fine)');
+/** Seconds before its turn that the next film is fetched. */
+const AHEAD = 4.5;
 let stageAt = 0, auto = !reduce, shownAt = null, accentOf = '';
+/** Behind these the wall keeps playing, and the four take their turns. */
+const STANDING = ['home', 'contact', 'style', 'moves', 'crew', 'build'];
 /** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. */
 function stagePiece(next, { from, picked = false } = {}) {
     // A piece whose row is hidden is skipped.
@@ -364,22 +370,31 @@ function drawStage() {
         accentOf = showing;
         root.style.setProperty('--light', ACCENT[showing]);
     }
-    // Whose film it is changes with the cut.
-    const films = tab === 'home' || tab === 'work' ? WORK_PROJECTS.find(({ id }) => id === showing)?.films : null;
-    const name = films ? (films.filter(([at]) => scene.reel.second >= at).at(-1) ?? films[0])[1] : '';
-    if (onScreen.textContent !== name) onScreen.textContent = name;
-    if (tab !== 'home' || showing !== ON_STAGE[stageAt]) return;
+    // Whose film it is, and his part in it. It changes with the cut.
+    const films = WORK_PROJECTS.find(({ id }) => id === showing)?.films ?? [];
+    const [, who = '', part = ''] = films.filter(([at]) => scene.reel.second >= at).at(-1) ?? films[0] ?? [];
+    for (const node of [onScreen, body.querySelector('.on-wall')]) {
+        if (!node || node.dataset.says === who + part) continue;
+        node.dataset.says = who + part;
+        node.replaceChildren(element('b', {}, who), ...(part ? [`, ${part}`] : []));
+    }
+    if (!STANDING.includes(tab) || showing !== ON_STAGE[stageAt]) return;
     if (shownAt === null) {
         shownAt = time;
         pitch.classList.remove('is-counting');
         void pitch.offsetWidth;
         pitch.classList.add('is-counting');
-        // The next one is in memory before its turn comes.
+        // The next one is in memory before its turn comes, and not sooner: whoever leaves in the first seconds never pays for it.
         const ahead = ON_STAGE[wrapIndex(stageAt + 1, ON_STAGE.length)];
-        setTimeout(() => { if (tab === 'home') scene?.reel.fetch(ahead); }, 1800);
+        setTimeout(() => { if (auto && STANDING.includes(tab)) scene?.reel.fetch(ahead); }, Math.max(1, holdFor(showing) - AHEAD) * 1000);
     }
     if (auto && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > holdFor(showing)) stagePiece(stageAt + 1);
 }
+// A mouse on a row is about to press it.
+pitch.addEventListener('pointerover', (event) => {
+    const { project } = event.target.closest('[data-project]')?.dataset ?? {};
+    if (project && event.pointerType === 'mouse') scene?.reel.fetch(project);
+});
 pitch.addEventListener('click', (event) => {
     const target = event.target.closest('a');
     if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -393,6 +408,8 @@ pitch.addEventListener('click', (event) => {
     } else if (target.hash === '#work') openProject(ON_STAGE[stageAt], event);
     else go(tabId(target.hash), { event, focus: true });
 });
+// On a phone Rogue does not come out unasked: his box would stand on the work. The tour is a button.
+$('tour-ask').addEventListener('click', () => tour(0));
 
 // One touch on the wall turns it to the next piece, from the panel that was touched.
 const KNOCK = [[0, 164.8, 'triangle', .040, .05], [.03, 329.6, 'sine', .022, .09], [.11, 493.9, 'sine', .016, .14]];
@@ -486,9 +503,10 @@ function tickNumbers() {
 }
 
 const castLabelBox = $('crew-names');
-const castLabels = CREW_CAST.map(({ name }) => element('span', {}, name));
+// In the order of the figures.
+const castLabels = CREW_ROLES.toSorted((a, b) => a.actor - b.actor).map(({ name }) => element('span', {}, name));
 castLabelBox.append(...castLabels);
-let figuresTask, crewIndex = -1, crewActor = -1, reelPlaying = false, reelTimer;
+let figuresTask, crewActor = -1, reelPlaying = false, reelTimer;
 function requestFigures() {
     if (!figuresTask) figuresTask = json('/data/figures.json').then((data) => {
         figures = data;
@@ -514,6 +532,8 @@ function projectCopy(project) {
     return element('div', { class: 'project-copy' },
         element('header', { class: 'project-head' }, element('p', { class: 'readout' }, project.label ?? project.type), element('h3', {}, project.title)),
         element('p', { class: 'project-what' }, what),
+        // A reel of several people's work says whose is up.
+        ...(project.films?.length > 2 ? [element('p', { class: 'on-wall', 'aria-hidden': 'true' })] : []),
         ...facts.map((line, i) => element('p', { class: i ? 'project-fact' : 'project-fact is-lead' }, line)), actions(...links, all));
 }
 let rosterTask;
@@ -527,18 +547,15 @@ function projectRoster({ roster }) {
     });
     return [list];
 }
+/** Whose art he commissioned, piece by piece. It opens from one row: the words about the role come first. */
 function projectCredits(project) {
     if (!project.commissioned) return [];
-    // On a phone or a short screen the list opens from one row, so its heading is never half a line at the edge of the window.
-    const folded = narrowView() || innerHeight < 880;
     const drawn = (art) => element('img', { class: 'credit-art', src: art, alt: '', width: 208, height: 208, decoding: 'async' });
     const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, { href, art } = {}]) =>
         element('li', art ? { class: 'has-art' } : {}, ...(art ? [drawn(art)] : []),
-            element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece), element('small', {}, folded ? `Art by ${artist}` : artist))));
-    if (folded) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
+            element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece), element('small', {}, `Art by ${artist}`))));
+    return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
         ...project.commissioned.flatMap(([, , { art } = {}]) => (art ? [drawn(art)] : [])), 'Art I commissioned for the game'), list)];
-    return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
-        element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game', element('span', {}, 'Art by')), list)];
 }
 const GLYPH = { play: 'M8 5.4v13.2L18.6 12z', pause: 'M7 5.4h3.7v13.2H7zm6.3 0H17v13.2h-3.7z' };
 function glyph(name) {
@@ -659,34 +676,24 @@ function selectProject(target, focus = false, preserveFocus = false) {
     }
 }
 function showCrew() {
-    const controls = [];
-    function group(title, entries) {
-        const tiles = entries.map(({ name, job, actor }, i) => {
-            const index = controls.length + i;
-            const tile = button('', () => {
-                crewIndex = index;
-                crewActor = actor;
-                controls.forEach((node, j) => node.setAttribute('aria-pressed', String(index === j)));
-                castLabels.forEach((node, j) => node.classList.toggle('is-selected', actor === j));
-                scene?.focusCrew(actor);
-            }, { class: 'action system-row', 'aria-pressed': String(index === crewIndex) });
-            tile.replaceChildren(element('strong', {}, name), ...(job ? [element('span', {}, job)] : []));
-            return tile;
-        });
-        controls.push(...tiles);
-        return element('section', { class: 'crew-group', 'aria-label': title },
-            entries === CREW_ROLES ? element('p', { class: 'crew-lead' }, CREW_LEAD) : element('h3', {}, title),
-            element('div', { class: entries === CREW_ROLES ? 'crew-cards' : 'crew-cards stage-cards' }, ...tiles));
-    }
-    const roster = element('div', { class: 'crew-roster' },
-        group('Working roles', CREW_ROLES), group('On stage', CREW_CAST.map((member, actor) => ({ ...member, actor }))));
+    const cards = CREW_ROLES.map(({ name, job, actor }) => {
+        const card = button('', () => {
+            crewActor = actor;
+            for (const node of cards) node.setAttribute('aria-pressed', String(node === card));
+            castLabels.forEach((node, j) => node.classList.toggle('is-selected', actor === j));
+            scene?.focusCrew(actor);
+        }, { class: 'action system-row', 'aria-pressed': String(actor === crewActor) });
+        card.replaceChildren(element('strong', {}, name), element('span', {}, job));
+        return card;
+    });
+    const roster = element('div', { class: 'crew-cards', role: 'group', 'aria-label': 'Working roles' }, ...cards);
     roster.addEventListener('keydown', (event) => {
-        const current = controls.indexOf(event.target);
+        const current = cards.indexOf(event.target);
         if (current < 0 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
-        controls[wrapIndex(current + (event.key === 'ArrowRight' ? 1 : -1), controls.length)].focus();
+        cards[wrapIndex(current + (event.key === 'ArrowRight' ? 1 : -1), cards.length)].focus();
     });
-    body.replaceChildren(roster);
+    body.replaceChildren(element('p', { class: 'crew-lead' }, CREW_LEAD), roster);
     if (crewActor >= 0) scene?.focusCrew(crewActor);
 }
 
@@ -799,7 +806,8 @@ function mountComputer() {
             import('./os-guide.js').then(({ makeOsGuide }) => {
                 if (osFrame !== iframe || iframe.contentWindow.document !== child.document) return;
                 dropGuide();
-                osGuide = makeOsGuide({ iframe, hush, button, reduce, quiet: innerHeight < 500,
+                osGuide = makeOsGuide({ iframe, hush, button, reduce, // On a phone the screen is all there is to read, so he speaks when he is tapped.
+                    quiet: narrowView() || innerHeight < 500,
                     // He always talks from his own side of the monitor, clear of the pop-ups in James OS.
                     say: (line, controls, hold) => {
                         if (!narrowView()) scene.rogue.hold([.935, .40]);
@@ -817,11 +825,11 @@ function mountComputer() {
             });
             child.addEventListener('pagehide', dropGuide);
             // Its own way out leads to this room, so step back into it instead of loading the site in the screen.
-            child.document.querySelector('.top-bar-exit')?.addEventListener('click', (event) => {
+            child.document.querySelectorAll('.sitebar a[href="/"]').forEach((home) => home.addEventListener('click', (event) => {
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 leaveComputer();
-            }, { capture: true });
+            }, { capture: true }));
             child.addEventListener('keydown', (event) => {
                 // Escape closes a running game or an open window before it leaves the computer.
                 if (event.key !== 'Escape' || osPlaying || child.document.querySelector('.os-window:not([hidden])')) return;
@@ -945,7 +953,7 @@ function render() {
     if (tab === 'build') {
         $('window-title').textContent = 'pi.exe · PROTO 01';
         body.replaceChildren(element('p', { class: 'build-label' }, 'IN THE WORKS'),
-            element('p', {}, 'A new body for pi.exe, being prototyped.'));
+            element('p', {}, 'A new body for pi.exe, the local runner.'));
         const feed = activity();
         if (feed) body.append(feed);
         if (!prepared) body.append(message('Opening the build bay…'));
@@ -959,7 +967,7 @@ const TOUR = rogueTour(WORK_PROJECTS);
 const says = $('rogue-says'), saysText = $('rogue-text'), saysActions = $('rogue-actions');
 let saysTimer = 0, sayTyping = 0, visitTimer = 0, pointing = [], pokes = 0;
 const narrowView = () => innerWidth <= 760 || innerWidth / innerHeight < .8;
-function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false, small = false } = {}) {
+function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false } = {}) {
     clearTimeout(saysTimer);
     clearInterval(sayTyping);
     $('rogue-name').textContent = label;
@@ -980,15 +988,10 @@ function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Ro
     says.hidden = says.inert = false;
     says.dataset.side = side;
     says.classList.toggle('is-high', high);
-    says.classList.toggle('is-small', small);
     // The longest state decides the size, so the bubble never grows while he is typing.
     $('rogue-ghost').textContent = line;
-    const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : small ? scene?.rogue.perch() : scene?.rogue.marker();
-    if (small && at) {
-        says.style.left = `${Math.round(Math.min(at.x + at.r + 12, innerWidth - says.offsetWidth - 12))}px`;
-        // The buttons stay level with him; the line goes above them, clear of the hood below and of the name above.
-        says.style.top = `${Math.round(Math.max(96 + headerRoom(), at.y + 22 - says.offsetHeight))}px`;
-    } else if (narrowView() || !at) says.style.left = says.style.top = '';
+    const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : scene?.rogue.marker();
+    if (narrowView() || !at) says.style.left = says.style.top = '';
     else {
         const { offsetWidth: w, offsetHeight: h } = says, gap = at.r + 22;
         if (!spot) side = at.x - gap - w > 16 ? 'left' : at.x + gap + w < innerWidth - 16 ? 'right' : 'below';
@@ -1015,15 +1018,15 @@ function corner() {
     const box = pitch.getBoundingClientRect(), foot = $('keys').offsetHeight ? $('keys').getBoundingClientRect().top : dockTop;
     return foot - box.bottom > 146 ? [(box.left + 28) / innerWidth, (box.bottom + foot + 6) / 2 / innerHeight] : PERCH;
 }
-function chat(line, controls, hold, small = false) {
+function chat(line, controls, hold) {
     const standing = ['home', 'contact', 'style', 'moves'].includes(tab);
     const narrow = narrowView();
     // While the first screen is up on a phone he speaks from the bottom edge: the sentence and the pictures stay in view.
-    const under = narrow && tab === 'home' && !small && !pitch.classList.contains('is-away');
-    const spot = standing && !small && !under && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : tab === 'home' && !pitch.classList.contains('is-away') ? corner() : PERCH) : null;
+    const under = narrow && tab === 'home' && !pitch.classList.contains('is-away');
+    const spot = standing && !under && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : tab === 'home' && !pitch.classList.contains('is-away') ? corner() : PERCH) : null;
     scene.rogue.call(true);
     if (spot) scene.rogue.hold(spot);
-    say(line, controls, { spot, side: 'right', hold, small, high: tab === 'home' && !small && !under });
+    say(line, controls, { spot, side: 'right', hold, high: tab === 'home' && !under });
 }
 // Where he hovers when something on the page has his attention: beside it, never on top of it.
 function visit(node, options) {
@@ -1049,11 +1052,10 @@ function visit(node, options) {
     scene?.rogue.visit(Math.min(innerWidth - away, Math.max(away, x)), y, options);
     schedule();
 }
-const greetable = () => !!scene && tab === 'home' && tourAt < 0 && !homeOpen && !free && !settings.open && says.hidden && !held.size;
+const greetable = () => !!scene && !narrowView() && tab === 'home' && tourAt < 0 && !homeOpen && !free && !settings.open && says.hidden && !held.size;
 function offerTour() {
     if (!greetable()) return;
-    // On a phone the words on the first screen matter more than his: one short line over the two buttons.
-    chat(narrowView() ? ROGUE_LINES.ask : ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000, narrowView());
+    chat(ROGUE_LINES.hello, [button('Show me around', () => tour(0)), button('I’m good', () => { remember(); hush(); })], 16000);
 }
 function welcomeBack() {
     if (!greetable()) return;
@@ -1418,9 +1420,9 @@ function resizeWindow(fitDetail = false) {
     windowTo = windowPose(tab, innerWidth, innerHeight, notch);
     // These are exactly as tall as what they hold: nothing is cut at the lower edge, and none stands half empty.
     const under = narrow && UNDER_HIM.includes(tab) && homeDetail.hidden, foot = dockTop - 12;
-    if (narrow && tab === 'home' && !under) windowTo[1] = 148 + notch + windowTo[3] / 2;
+    if (narrow && tab === 'home' && !under) windowTo[1] = 100 + notch + windowTo[3] / 2;
     if ((FITTED.includes(tab) || under) && !panel.hidden) {
-        const top = under ? 148 + notch : windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);
+        const top = under ? 100 + notch : windowTo[1] - windowTo[3] / 2, held = [...scroll.children].filter((node) => node.offsetHeight).at(-1);
         const tall = held ? held.offsetTop + held.offsetHeight + parseFloat(getComputedStyle(scroll).paddingBottom) + 4 : 0;
         if (tall) {
             windowTo[3] = Math.min(tall, dockTop - 14 - top);
@@ -1445,7 +1447,7 @@ function fitRoom() {
     if (!scene || !windowTo || !narrowView()) return;
     const open = UNDER_HIM.includes(tab) && homeDetail.hidden && !panel.hidden && !panelMin.minimized;
     const words = open ? windowTo[1] - windowTo[3] / 2 : tab === 'home' && !homeOpen ? pitch.offsetTop : innerHeight * .63;
-    scene.stand(94 + headerRoom(), words - (innerHeight < 720 ? 10 : 50));
+    scene.stand(94 + headerRoom(), words - (innerHeight < 720 ? 10 : open || homeOpen ? 50 : 20));
 }
 let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {
@@ -1548,7 +1550,7 @@ function frame(ms) {
             names[i].x = Math.min(innerWidth - half, Math.max(half, names[i].x));
             names[i].half = half;
         });
-        clearName(names, CREW_CAST.findIndex(({ name }) => name === 'Rogue'), castLabels[0].offsetHeight + 2);
+        clearName(names, CREW_ROLES.find(({ name }) => name === 'Rogue').actor, castLabels[0].offsetHeight + 2);
         castLabels.forEach((label, i) => place(label, names[i]));
         drawCount++;
     }

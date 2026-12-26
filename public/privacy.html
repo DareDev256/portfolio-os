@@ -11,23 +11,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/sitebar.css" />
 <style>
   :root{color-scheme:dark;--bg:#000;--fg:#f5f2fa;--dim:#c9c2d6;--accent:#f5f2fa;--line:#ffffff2e}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;padding:28px 20px 56px}
-  .plate{display:block;width:max-content;padding:0 .46em .05em .19em;background:#592894;color:#fff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-  main > .plate{margin:0 0 40px}
-  main{max-width:680px;margin:0 auto}
-  h1{font:850 44px/1.05 Archivo,sans-serif;margin:0 0 22px}
+  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;padding:0 0 56px}
+  main{max-width:720px;margin:0 auto;padding:56px 20px 0}
+  h1{font:900 italic 56px/.98 Archivo,"Arial Narrow",sans-serif;font-stretch:72%;text-transform:uppercase;margin:0 0 22px}
   h2{font:800 20px/1.25 Archivo,sans-serif;margin:34px 0 8px}
   p,li{color:var(--fg)} .dim{color:var(--dim);font-size:14px}
-  a:not(.plate){color:var(--accent);text-underline-offset:3px} ul{padding-left:20px}
+  main a{color:var(--accent);text-underline-offset:3px} ul{padding-left:20px}
   footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
 </style>
 </head>
 <body>
+<header class="sitebar"><p class="sitebar-name"><a href="/" aria-label="James, front page">James</a></p><nav class="sitebar-links" aria-label="Site"><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/os">James OS</a><a href="/#contact">Contact</a></nav></header>
 <main>
-  <a class="plate" href="/" aria-label="James, front page">James</a>
   <h1>Privacy</h1>
   <p>This site is operated by James Olusoga, a software engineer in Toronto, Ontario, Canada. It exists to show work and to let you get in touch. It collects as little as it can and sells nothing.</p>
 

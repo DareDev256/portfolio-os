@@ -27,7 +27,10 @@
 #     on every run and must not cost a Vercel deploy (Hobby: 100/day, account-wide);
 #   - commits ONLY the generated paths: this working tree routinely holds other
 #     sessions' uncommitted work.
-# DRY_RUN=1 does everything except commit and push. SKIP_FILM=1 refreshes the numbers without filming.
+#   - the numbers go live FIRST and the agent run is filmed after (4.115.0). Filmed first, it checked
+#     yesterday's page against this morning's GitHub, and the site showed a film that said its own star
+#     count was wrong.
+# DRY_RUN=1 does everything except commit, push and film. SKIP_FILM=1 refreshes the numbers without filming.
 set -uo pipefail
 
 REPO="/Users/t./Projects/products/jamesdare.com"
@@ -50,20 +53,7 @@ cd "$REPO" || fail "repo missing at $REPO"
 BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
 [ "$BRANCH" = "main" ] || fail "checkout is on '$BRANCH', not main: a push from here deploys nothing"
 
-# 1. Film this morning's agent run. A failed or stood-down recording keeps
-#    yesterday's clip (the recorder only moves files into place when every gate
-#    passes) and must not hold back the figures, so it warns instead of failing.
-FILMED=0
-if [ -n "${SKIP_FILM:-}" ]; then rrc=76; else bash tools/record-agent-feed.sh >>"$LOG" 2>&1; rrc=$?; fi
-case $rrc in
-    0) FILMED=1; log "agent feed filmed" ;;
-    76) log "agent feed stood down (usage reserve); keeping the last clip" ;;
-    *) log "WARN: agent feed recorder exited $rrc; keeping the last clip"
-       command -v notify_discord >/dev/null && notify_discord "🟠" "jamesdare.com agent footage not refreshed" \
-           "tools/record-agent-feed.sh exited $rrc (3 = the public-safety gate refused the capture). The page keeps the last clip and labels its age. Log: ~/Library/Logs/passion-cron/jamesdare-agent-feed.log" \
-           16763904 "jamesdare-data-publish · daily 09:40" >/dev/null 2>&1 ;;
-esac
-
+# 1. The numbers.
 out=$(node tools/build-figures.mjs 2>&1) || fail "build-figures refused: $(tail -3 <<< "$out")"
 out=$(node tools/build-activity.mjs 2>&1) || fail "build-activity refused: $(tail -3 <<< "$out")"
 # The studio's per-station takes (4.68.0). A refusal keeps yesterday's file (the generator never
@@ -89,7 +79,7 @@ sig() {
         public/data/figures.json) jq -Sc '{figures, manual, services: (.services // {} | del(.checkedAt))}' ;;
         public/data/passion-state.json) jq -Sc 'del(.generatedAt)' ;;
         public/data/client-sites.json) jq -Sc '.sites' ;;
-        public/data/activity.json) jq -Sc '{ranInWindow, jobsWatched, events: [.events[] | del(.ageMinutes)]}' ;;
+        public/data/activity.json) jq -Sc '{ranInWindow, jobsWatched, onTime, events: [.events[] | del(.ageMinutes)]}' ;;
         public/data/stations.json) jq -Sc '{stations, all}' ;;
         data/system-snapshot.json) jq -Sc 'del(.generatedAt)' ;;
     esac
@@ -115,34 +105,48 @@ if [ "$(git diff --numstat -- index.html | awk '{print $1" "$2}')" = "1 1" ] \
    && [ "$(git diff -U0 -- index.html | grep -E '^[+-][^+-]' | sed -E 's/[0-9]+-repository/N-repository/; s/[0-9]+ modules/N modules/; s/^[+-]//' | sort -u | wc -l | tr -d ' ')" = "1" ]; then
     COMMIT_PATHS+=(index.html); CHANGED+=(repo-count)
 fi
-if [ "$FILMED" = "1" ]; then COMMIT_PATHS+=("${FEED[@]}"); CHANGED+=(agent-feed); fi
-
-if [ ${#CHANGED[@]} -eq 0 ] && [ "$AGE_H" -lt 30 ]; then
-    # Committed is not live: if an earlier deploy failed, the site is behind HEAD. Check, and repair.
-    LIVE_AT=$(curl -fsS -m 20 "https://www.jamesdare.com/data/activity.json" 2>/dev/null | jq -r '.generatedAt // empty')
-    if [ -z "${DRY_RUN:-}" ] && [ "$LIVE_AT" != "$PUB_AT" ]; then
-        log "live activity.json is $LIVE_AT but HEAD is $PUB_AT: deploying HEAD"
-        bash tools/deploy-committed.sh >>"$LOG" 2>&1 || fail "the live site is behind main and the deploy failed (exit $?)"
-    fi
-    log "OK no value changed (activity published ${AGE_H}h ago) — not deploying a timestamp"
-    command -v job_ran >/dev/null && job_ran
-    exit 0
-fi
 
 STARS=$(jq -r '.figures.stars' public/data/figures.json)
-RAN=$(jq -r '"\(.ranInWindow)/\(.jobsWatched)"' public/data/activity.json)
-MSG="chore(data): publish live figures ($(date -u '+%Y-%m-%d %H:%M UTC'))"
+RAN=$(jq -r '"\(.onTime)/\(.jobsWatched)"' public/data/activity.json)
 if [ "${DRY_RUN:-}" = "1" ]; then
     log "DRY RUN would publish: changed=[${CHANGED[*]:-none}] activityAge=${AGE_H}h stars=$STARS jobs=$RAN"
     exit 0
 fi
 
-git commit -q -m "$MSG" -m "Changed: ${CHANGED[*]:-activity age ${AGE_H}h}. Written by tools/publish-live-data.sh." -- "${COMMIT_PATHS[@]}" >>"$LOG" 2>&1 \
-    || fail "commit failed"
-git push -q origin main >>"$LOG" 2>&1 \
-    || fail "PUSH REJECTED: the commit is local only and the live page stays stale. Never force it; pull and re-run."
-bash tools/deploy-committed.sh >>"$LOG" 2>&1 \
-    || fail "pushed but NOT LIVE: tools/deploy-committed.sh failed. The page keeps the previous figures."
-log "OK published and live: changed=[${CHANGED[*]:-none}] activityAge=${AGE_H}h stars=$STARS jobs=$RAN"
+# publish <subject> <body> <paths...>: commit those paths only, push, deploy, and fail unless the live bytes match.
+publish() {
+    local subject=$1 body=$2; shift 2
+    git commit -q -m "$subject" -m "$body Written by tools/publish-live-data.sh." -- "$@" >>"$LOG" 2>&1 || fail "commit failed"
+    git push -q origin main >>"$LOG" 2>&1 \
+        || fail "PUSH REJECTED: the commit is local only and the live page stays stale. Never force it; pull and re-run."
+    bash tools/deploy-committed.sh >>"$LOG" 2>&1 \
+        || fail "pushed but NOT LIVE: tools/deploy-committed.sh failed. The page keeps what it showed before."
+}
+
+if [ ${#CHANGED[@]} -eq 0 ] && [ "$AGE_H" -lt 30 ]; then
+    # Committed is not live: if an earlier deploy failed, the site is behind HEAD. Check, and repair.
+    LIVE_AT=$(curl -fsS -m 20 "https://www.jamesdare.com/data/activity.json" 2>/dev/null | jq -r '.generatedAt // empty')
+    if [ "$LIVE_AT" != "$PUB_AT" ]; then
+        log "live activity.json is $LIVE_AT but HEAD is $PUB_AT: deploying HEAD"
+        bash tools/deploy-committed.sh >>"$LOG" 2>&1 || fail "the live site is behind main and the deploy failed (exit $?)"
+    fi
+    log "OK no value changed (activity published ${AGE_H}h ago): not deploying a timestamp"
+else
+    publish "chore(data): publish live figures ($(date -u '+%Y-%m-%d %H:%M UTC'))" "Changed: ${CHANGED[*]:-activity age ${AGE_H}h}." "${COMMIT_PATHS[@]}"
+    log "OK published and live: changed=[${CHANGED[*]:-none}] activityAge=${AGE_H}h stars=$STARS jobs=$RAN"
+fi
+
+# 2. This morning's agent run, filmed against the numbers that are live now. A failed or stood-down recording
+#    keeps the last clip (the recorder only moves files into place when every gate passes), so it warns.
+if [ -n "${SKIP_FILM:-}" ]; then rrc=76; else bash tools/record-agent-feed.sh >>"$LOG" 2>&1; rrc=$?; fi
+case $rrc in
+    0) publish "chore(data): this morning's agent run, filmed ($(date -u '+%Y-%m-%d %H:%M UTC'))" "It checks the three public numbers on the front page." "${FEED[@]}"
+       log "agent feed filmed and live, behind: $(jq -c '.drift // []' public/data/agent-feed.json)" ;;
+    76) log "agent feed stood down (usage reserve) or skipped; keeping the last clip" ;;
+    *) log "WARN: agent feed recorder exited $rrc; keeping the last clip"
+       command -v notify_discord >/dev/null && notify_discord "🟠" "jamesdare.com agent footage not refreshed" \
+           "tools/record-agent-feed.sh exited $rrc (3 = the public-safety gate refused the capture). The page keeps the last clip and labels its age. Log: ~/Library/Logs/passion-cron/jamesdare-agent-feed.log" \
+           16763904 "jamesdare-data-publish · daily 09:40" >/dev/null 2>&1 ;;
+esac
 command -v job_ran >/dev/null && job_ran
 exit 0

@@ -21,7 +21,7 @@ export const OS_LINES = {
         sites: 'Everybody he builds for.',
         manyroads: 'He made that one. It runs right here.',
         'g-bib': 'Survive the whole song. I dare you.',
-        films: 'Ten years of those.',
+        films: 'He’s been at those since 2012.',
     },
 };
 export const RIDES = [['videos', 'Show me the reel'], ['arcade', 'Play something'], ['contact', 'Reach James']];

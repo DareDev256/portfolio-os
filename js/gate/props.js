@@ -1,5 +1,4 @@
 import { RoundedBoxGeometry } from '../studio/vendor/RoundedBoxGeometry.js';
-import { mergeGeometries } from '../studio/vendor/BufferGeometryUtils.js';
 
 export function makeProps(T) {
     const group = () => new T.Group();
@@ -13,7 +12,6 @@ export function makeProps(T) {
     };
     const box = (parent, material, w, h, d, x = 0, y = 0, z = 0, radius = 0) => add(parent,
         radius ? new RoundedBoxGeometry(w, h, d, 2, radius) : new T.BoxGeometry(w, h, d), material, x, y, z);
-    const ball = (parent, material, radius, x, y, z) => add(parent, new T.SphereGeometry(radius, 12, 8), material, x, y, z);
     const v = (x, y, z) => new T.Vector3(x, y, z);
     function rod(parent, material, a, b, r) {
         const start = v(...a), end = v(...b), axis = end.clone().sub(start);
@@ -132,38 +130,5 @@ export function makeProps(T) {
         return root;
     }
 
-    function throne() {
-        const root = group();
-        const frame = lit('#24202b', '#100b17');
-        const cushion = lit('#180c24', '#120719');
-        const edge = lit('#4d3468', '#200c38');
-        for (const [w, y, d] of [[1.48, .05, 1.05], [1.30, .145, .91], [1.12, .235, .78]]) {
-            box(root, frame, w, .09, d, 0, y, .1, .014);
-        }
-        box(root, edge, .91, .15, .75, 0, .58, -.06, .045);
-        box(root, cushion, .80, .13, .69, 0, .67, -.05, .035);
-        box(root, edge, .91, 1.47, .25, 0, 1.21, -.46, .10);
-        box(root, cushion, .75, 1.27, .17, 0, 1.20, -.32, .08);
-        for (const x of [-.47, .47]) {
-            box(root, frame, .14, 1.76, .24, x, 1.23, -.42, .03);
-            box(root, edge, .19, .13, .62, x, .93, -.05, .026);
-            box(root, frame, .14, .56, .16, x, .60, .17, .02);
-            ball(root, edge, .10, x, 2.14, -.42);
-        }
-        // All chair pieces are static and share one of three surfaces.
-        const throne = group();
-        root.updateMatrixWorld(true);
-        for (const material of [frame, cushion, edge]) {
-            const parts = root.children.filter((mesh) => mesh.material === material).map((mesh) => {
-                const source = mesh.geometry;
-                const part = source.index ? source.toNonIndexed() : source.clone();
-                source.dispose();
-                return part.applyMatrix4(mesh.matrixWorld);
-            });
-            throne.add(new T.Mesh(mergeGeometries(parts), material));
-            parts.forEach((part) => part.dispose());
-        }
-        return throne;
-    }
-    return { blob, keyboard, buildBay, throne, chair, setTheme };
+    return { blob, keyboard, buildBay, chair, setTheme };
 }

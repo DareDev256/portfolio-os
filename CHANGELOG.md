@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.114.0
+version: 4.115.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,21 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.115.0 — 2026-12-26 · The work at its own size
+
+- **The wall plays new films.** S-Tier Solutions shows what the studio makes: a restaurant on a phone, a house that turns into its website, the pay stub checker. Nin Online shows the game: its title screen, its fights and its age counter, on a Mac. Client sites shows fifteen live sites, each with its own address. Final Cut Pro AI, Paystub Checker and StageCheck are cut again so their text can be read.
+- **Every film keeps its shape.** The wall takes the shape of the picture, and tall phones get a cut of their own, so nothing is cropped. On a laptop with a low window the Monitor shows the whole film too.
+- **A line under the wall says what is playing** and what James did in it. It changes with the scene.
+- **Contact offers the next three open times.** Press one and the calendar opens on it.
+- **One header.** His name is in the same corner of every page, with the same four links beside it: Home, Monitor, James OS and Contact.
+- **The room.** The crew stand in front of the wall. The throne is built again, and Stormy is drawn with the same ink and shadow as everybody else. The panels stand at the edge of the picture, and no figure stands on words.
+- **Phones.** Words that go on below the edge end on a whole line, with a small arrow. The wall is taller. A phone held sideways has a layout of its own, on small phones as well.
+- **Credits.** Work, the Monitor and the page's assistant say that James filmed King Louie's "Made Drill" and Masicka's "Everything Mi Want". Somebody else directed them.
+- **Numbers.** View counts carry the day they were counted. All pages read the wiki's figures from one place, so they agree. The Monitor says how many of the morning's jobs ran on time.
+- **The morning job sends the numbers first** and records its film after that. A film that fails no longer holds the numbers back.
+- **Lighter.** The next film loads just before its turn, and Stormy leaves two unused textures behind.
+- The share cards and the pictures in the README show today's pages.
 
 ## 4.114.0 — 2026-12-26 · Twelve small faults
 

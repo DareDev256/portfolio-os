@@ -37,18 +37,22 @@ One Vite config builds six pages (`grep -c "resolve(import.meta.dirname" vite.co
 |---|---|---|
 | `/` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page since 4.97.0. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
 | `/os` | `os/index.html` + `css/os.css` + `js/os/` | **JAMES OS**, the home screen of a console since 4.112.0. Each cover plays its film behind the page, and the second press opens it. The apps run in windows: résumé, videos, code, a terminal, the games, a way to reach James. |
-| `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its rooms are Monitor, Numbers, Reel and Call, and none of them scrolls. Every figure and link is plain HTML. Older addresses (`/about`, `/work`, `/resume`...) land here. |
+| `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its views are Projects, Numbers, Reel and Call. Every figure and link is plain HTML. Older addresses (`/about`, `/work`, `/resume`...) land here. |
 | `/passion` | `passion/index.html` + `css/board.css` + `js/passion/` | **PASSION**, the board of my own AI agent since 4.113.0: what needs me, what ran, and how old every number is. The rows are samples; the film of the morning's run is real. |
 | `/coldopen` | `coldopen/index.html` | **COLD OPEN**, how the artist-site engine at [github.com/DareDev256/musician-website-builder](https://github.com/DareDev256/musician-website-builder) works. |
 | `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96. Its source stays; since 4.105.0 the address sends visitors to `/`. |
 
 **Served paths are not source paths.** The Monitor's source stays `index.html`, because the nightly data job edits it there, and it is served at `/monitor`. `tools/promote-studio.mjs` renames the pages in the bundle and gives `npm run dev` and `preview` the same paths.
 
+**One header.** `public/sitebar.css` draws his name plate and the four links on every page. The front room draws its own plate and takes only the links. `/fandom-flow` is written by a script outside this repository and carries a copy of the rules. `tests/site-header.test.js` keeps them the same.
+
+**A phone held sideways** gets the layout for a low, wide window (`js/sideways.js` and the blocks with that name in the stylesheets).
+
 ### The room
 
 ![The room: James in front of a curved wall of screens that plays his work, with Rogue and the dog](docs/pictures/room.jpg)
 
-- **The wall plays what he works on now** (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel all three pages share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (`-s.mp4` for phones, `-av1.mp4` where the browser plays it, `.webp` for the still, `-t.webp` for the cover).
+- **The wall plays what he works on now** (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel all three pages share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (`-s.mp4` is the 4:3 cut for tall phones, `-av1.mp4` plays where the browser can, `.webp` is the still, `-t.webp` the cover, and `-full` the whole picture for the Monitor where the room shows a closer one). The line under the wall comes from `films` beside each piece.
 - **Fast first.** Before the room loads, `/` paints the first film, two lines, the rows and two buttons (`#first` and `#pitch` in `gate/index.html`).
 - **Arrow keys, WASD or a controller walk James** and change the wall. His steps tear the room open (`js/gate/tear.js`).
 - **The Computer tab** brings the monitor up until James OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). `/#play` goes straight there.
@@ -134,17 +138,21 @@ missing, failed or day-old bib panel. The page prints an "as of" stamp beside th
 and adds the age once they are 3 days old. Re-run `bib-panel.py`, then `npm run figures`,
 then commit the data files and deploy.
 
+The wiki's own figures move three times a day with `/fandom-flow`, so a build reads them from that page
+(`tools/wiki-count.mjs`) and stops when it cannot. `tools/publish-live-data.sh` is the morning job: it sends the numbers
+out first, then records the agent's film and sends that.
+
 ## About the code
 
 No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none of them loads an npm package. three.js comes from a CDN (first line of `js/gate/scene.js`). Two of the server routes under `api/` use `@anthropic-ai/sdk`.
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2026-12-26, 4.114.0) | Measure it |
+| Figure (measured 2026-12-26, 4.115.0) | Measure it |
 |---|---|
-| 1045 tests in 68 files | `npm test` |
-| 166 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
-| 57 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
+| 1096 tests in 73 files | `npm test` |
+| 169 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
+| 58 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 
 ```bash
 npm run dev       # Vite dev server on localhost:5173

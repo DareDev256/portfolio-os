@@ -14,6 +14,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { initMonitor, routeFor, activitySummary, hudDate, dayText, agentFeedLabel, markAt, panelTurn } from '../js/monitor.js';
+import { WORK_PROJECTS } from '../js/gate/content.js';
 import { TOOLS, sprite, drawCrew } from '../js/crew.js';
 
 const root = resolve(import.meta.dirname, '..');
@@ -24,7 +25,8 @@ describe('monitor markup', () => {
     it('reads only figures that figures.json generates or hand-counts with a note', () => {
         const keys = [...new Set([...html.matchAll(/data-fig="(\w+)"/g)].map((m) => m[1]))];
         expect(keys.length).toBeGreaterThan(20);
-        const known = new Set([...Object.keys(figs.figures), ...Object.keys(figs.manual ?? {})]);
+        // A hand count brings the day it was counted: js/system-figures.js offers it as <key>AsOf.
+        const known = new Set([...Object.keys(figs.figures), ...Object.entries(figs.manual ?? {}).flatMap(([key, { asOf }]) => asOf ? [key, `${key}AsOf`] : [key])]);
         const missing = keys.filter((k) => !known.has(k));
         expect(missing).toEqual([]);
     });
@@ -45,17 +47,19 @@ describe('monitor markup', () => {
         expect(absent).toEqual([]);
     });
 
-    it('ships the phone copy of every clip the page asks for one of', () => {
-        const wide = [...html.matchAll(/data-clips="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)).filter((p) => /\/(wall|film)-[^/]+\.mp4$/.test(p));
-        expect(wide.length).toBeGreaterThan(10);
-        const absent = wide.map((p) => p.replace(/\.mp4$/, '-s.mp4')).filter((p) => !existsSync(resolve(root, 'public', p.slice(1))));
-        expect(absent).toEqual([]);
+    it('ships the lighter copy of every clip the page asks for one of', () => {
+        const clips = [...html.matchAll(/data-clips="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)), missing = (list) => list.filter((p) => !existsSync(resolve(root, 'public', p.slice(1))));
+        const walls = clips.filter((p) => /\/wall-[^/]+\.mp4$/.test(p)), films = clips.filter((p) => /\/film-[^/]+\.mp4$/.test(p));
+        expect(walls.length).toBeGreaterThan(8);
+        expect(films.length).toBe(6);
+        // The front room's films come in AV1 for a browser that decodes it, the six films of the reel in a small cut.
+        expect(missing(walls.map((p) => p.replace(/\.mp4$/, '-av1.mp4')))).toEqual([]);
+        expect(missing(films.map((p) => p.replace(/\.mp4$/, '-s.mp4')))).toEqual([]);
     });
 
-    it('labels every tag list one-to-one with its clips', () => {
-        const lists = [...html.matchAll(/data-clips="([^"]+)"[^>]*data-tags="([^"]+)"/g)];
-        expect(lists.length).toBeGreaterThan(0);
-        for (const m of lists) expect(m[2].split('|').length).toBe(m[1].split(/\s+/).length);
+    it('labels every tag list one-to-one with its clips, and a film with addresses in it needs no label', () => {
+        for (const m of html.matchAll(/data-clips="([^"]+)"[^>]*data-tags="([^"]+)"/g)) expect(m[2].split('|').length).toBe(m[1].split(/\s+/).length);
+        expect(html.match(/<button[^>]*id="src-sites"[^>]*>/)[0]).not.toMatch(/data-(tags|marks)/);
     });
 
     it('credits the films in the loop in time order, from its first second', () => {
@@ -65,6 +69,22 @@ describe('monitor markup', () => {
             expect(at[0]).toBe(0);
             expect(at).toEqual([...at].sort((a, b) => a - b));
         }
+    });
+
+    it('credits the loop of music videos with the same names, at the same seconds, as the front room', () => {
+        const marks = html.match(/id="src-films"[^>]*data-marks="([^"]+)"/)[1].split('|').map((one) => one.split('='));
+        const { films } = WORK_PROJECTS.find(({ id }) => id === 'films');
+        expect(marks).toEqual(films.map(([from, ...who]) => [String(from), who.join(', ')]));
+        const words = html.slice(html.indexOf('id="take-films"')).match(/<p class="what">([^<]+)/)[1];
+        expect(words).toMatch(/For King Louie and Masicka I was behind the camera/);
+        expect(html).not.toMatch(/ten years/i);
+    });
+
+    it('says when a count of views was made, wherever it prints one', () => {
+        const parts = html.split(/data-fig="directedViews(?:Short)?"/).slice(1);
+        expect(parts.length).toBe(3);
+        // The line under it, or the same sentence, carries the day.
+        for (const after of parts) expect(after.slice(0, 620)).toContain('data-fig="directedViewsAsOf"');
     });
 
     it('never says he directed the Masicka video, which he filmed', () => {
@@ -147,11 +167,15 @@ describe('routeFor', () => {
 });
 
 describe('agent feed age', () => {
-    const data = { generatedAt: '2026-10-31T09:00:00Z', ranInWindow: 4, jobsWatched: 8, windowHours: 36 };
+    const data = { generatedAt: '2026-10-31T09:00:00Z', ranInWindow: 4, onTime: 6, jobsWatched: 6, windowHours: 36 };
     it('states the measurement plainly while it is inside its window', () => {
         const s = activitySummary(data, Date.parse('2026-10-31T20:00:00Z'));
         expect(s.stale).toBe(false);
-        expect(s.text).toBe('4 of 8 watched jobs wrote a log in 36 h');
+        // A weekly job that ran on Sunday is on time on Friday, though it wrote nothing in 36 hours.
+        expect(s.text).toBe('6 of 6 watched jobs ran on time');
+    });
+    it('compares nothing when the file has no count of the jobs that were on time', () => {
+        expect(activitySummary({ ...data, onTime: undefined }, Date.parse('2026-10-31T20:00:00Z')).text).toBe('4 watched jobs wrote a log in 36 h');
     });
     it('says how old it is once the window has passed', () => {
         const s = activitySummary(data, Date.parse('2026-11-05T09:00:00Z'));
@@ -214,7 +238,7 @@ describe('the room', () => {
     const fill = () => { heard.forEach(([t, a]) => t.removeEventListener(...a)); heard = []; document.documentElement.innerHTML = html.replace(/^[\s\S]*?<html[^>]*>/, '').replace(/<\/html>\s*$/, ''); };
     const answers = (feed = null, activity = {}) => {
         const at = new Date().toISOString();
-        const log = { generatedAt: at, windowHours: 36, ranInWindow: 4, jobsWatched: 8, events: [{ time: '06:47', id: 'daily-brief', label: 'Morning brief compiled and sent' }], ...activity };
+        const log = { generatedAt: at, windowHours: 36, ranInWindow: 4, onTime: 6, jobsWatched: 6, events: [{ time: '06:47', id: 'daily-brief', label: 'Morning brief compiled and sent' }], ...activity };
         globalThis.fetch = vi.fn((url) => Promise.resolve(String(url).includes('agent-feed')
             ? { ok: !!feed, json: () => Promise.resolve(feed) }
             : { ok: true, json: () => Promise.resolve(log) }));
@@ -285,18 +309,71 @@ describe('the room', () => {
     it('says which film is on the wall, and says nothing for a robot with one clip', () => {
         robot('films').click();
         expect($('onWall').textContent).toBe('Shortiie Raw, Fire');
+        // On this one every site carries its own address.
         robot('sites').click();
-        expect($('onWall').textContent).toBe('NirvanaDeshaun');
+        expect($('onWall').textContent).toBe('');
         robot('fcp').click();
         expect($('onWall').textContent).toBe('');
     });
 
-    it('goes round the client sites one after the other', () => {
+    it('plays the fifteen client sites as one film, the one from the front room', () => {
         robot('sites').click();
-        const first = $('pgm').getAttribute('src');
-        $('pgm').dispatchEvent(new Event('ended'));
-        expect($('pgm').getAttribute('src')).not.toBe(first);
-        expect($('onWall').textContent).toBe('Edson Legal');
+        expect($('pgm').getAttribute('src')).toBe('/assets/gate/work/wall-sites.mp4');
+        expect($('pgm').loop).toBe(true);
+    });
+
+    it('takes the lighter copy of a wall film where the browser decodes it, and a small cut only for the reel', () => {
+        const small = { matches: true, addEventListener() {} }, plain = window.matchMedia, can = window.HTMLMediaElement.prototype.canPlayType;
+        window.matchMedia = (query) => query.includes('reduced-motion') ? { matches: false, addEventListener() {} } : small;
+        window.HTMLMediaElement.prototype.canPlayType = (type) => type.includes('av01') ? 'probably' : '';
+        fill();
+        api = initMonitor(document, window);
+        robot('films').click();
+        expect($('pgm').getAttribute('src')).toBe('/assets/gate/work/wall-films-av1.mp4');
+        go('#reel/check');
+        api.route();
+        expect($('pgm').getAttribute('src')).toMatch(/\/film-check-s\.mp4$/);
+        window.matchMedia = plain;
+        window.HTMLMediaElement.prototype.canPlayType = can;
+    });
+
+    it('slides the row on a small phone so whoever is up stands in the middle of it', () => {
+        const row = robot('sites').parentElement, slid = vi.fn();
+        Object.defineProperties(row, { scrollWidth: { value: 960, configurable: true }, clientWidth: { value: 330, configurable: true }, scrollTo: { value: slid, configurable: true } });
+        Object.defineProperties(robot('sites'), { offsetLeft: { value: 900 }, offsetWidth: { value: 60 } });
+        robot('sites').click();
+        expect(slid).toHaveBeenLastCalledWith(expect.objectContaining({ left: 900 - (330 - 60) / 2 }));
+        // With all sixteen in view nothing moves.
+        Object.defineProperty(row, 'scrollWidth', { value: 330, configurable: true });
+        slid.mockClear();
+        robot('fcp').click();
+        expect(slid).not.toHaveBeenCalled();
+    });
+
+    it('ends the words on a whole block on a phone, with an arrow for what follows, and only fades once they are scrolled', () => {
+        let told = () => {};
+        const { matchMedia } = window;
+        window.ResizeObserver = class { constructor(tell) { told = tell; } observe() {} };
+        window.matchMedia = (query) => ({ matches: query.includes('max-width: 760px'), addEventListener() {} });
+        initMonitor();
+        const copy = document.querySelector('#monitor .copy'), words = copy.parentElement, blocks = [...document.querySelectorAll('#take-fcp > *')];
+        const box = (node, top, bottom) => { node.getBoundingClientRect = () => ({ top, bottom, height: bottom - top }); };
+        const set = (...ends) => { blocks.forEach((node, i) => box(node, ends[i] - 30, ends[i])); told(); return [copy.style.getPropertyValue('--fold'), words.classList.contains('has-more')]; };
+        box(copy, 0, 300);
+        // The last two do not fit: the edge moves up to the end of the numbers.
+        expect(set(20, 60, 110, 311, 170, 258, 342)).toEqual(['42px', true]);
+        // One line of nine pixels under the numbers would sit under the arrow, so it waits with the rest.
+        expect(set(20, 60, 110, 290, 170, 258, 342)).toEqual(['42px', true]);
+        // Everything fits.
+        expect(set(20, 60, 110, 250, 170, 200, 270)).toEqual(['40px', false]);
+        // A tall list is cut by the fade, or it would leave a hole.
+        expect(set(20, 60, 110, 700, 170, 171, 720)).toEqual(['40px', false]);
+        set(20, 60, 110, 311, 170, 258, 342);
+        copy.scrollTop = 12;
+        copy.dispatchEvent(new Event('scroll'));
+        expect([copy.style.getPropertyValue('--fold'), words.classList.contains('has-more')]).toEqual(['40px', false]);
+        delete window.ResizeObserver;
+        window.matchMedia = matchMedia;
     });
 
     it('holds the Nin logo once it is drawn, and never draws it twice', () => {
@@ -312,7 +389,7 @@ describe('the room', () => {
         await settle();
         expect($('logfeed').hidden).toBe(false);
         expect($('logfeed').textContent).toContain('daily-brief');
-        expect($('logfeed').textContent).toContain('4 of 8 watched jobs wrote a log in 36 h');
+        expect($('logfeed').textContent).toContain('6 of 6 watched jobs ran on time');
     });
 
     it('says so when the log cannot be read, instead of showing a quiet day', async () => {
@@ -333,7 +410,7 @@ describe('the room', () => {
         expect($('pgm').getAttribute('src')).toContain('feed-agent.mp4');
         expect($('logfeed').hidden).toBe(true);
         expect(document.querySelector('[data-filmed]').textContent).toBe(`Filmed ${dayText(at)}.`);
-        expect(document.querySelector('[data-activity-line]').textContent).toBe('4 of 8 watched jobs wrote a log in 36 h.');
+        expect(document.querySelector('[data-activity-line]').textContent).toBe('6 of 6 watched jobs ran on time.');
     });
 
     it('turns the log into the film when the link opened on the agent before the feed file landed', async () => {
@@ -455,8 +532,36 @@ describe('the room', () => {
         for (const a of stand) {
             const id = a.getAttribute('href').slice(1);
             expect(a.dataset.tool).toBe(robot(id).dataset.tool);
-            expect(a.textContent.trim()).toBe(robot(id).textContent.trim());
+            expect(a.textContent.trim()).toBe(robot(id).querySelector('.name').textContent.trim());
             expect(a.querySelector('.sprite')).not.toBeNull();
         }
+    });
+});
+
+/* The wall's size comes from the stylesheet. Work it out for windows people really have and hold it against 16:9. */
+describe('the wall and the shape of a film', () => {
+    const css = readFileSync(resolve(root, 'css/monitor.css'), 'utf8');
+    const said = (block) => Object.fromEntries([...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+    const plain = said(css.match(/^:root \{([^}]+)\}/m)[1]);
+    const low = said(css.match(/\(max-height: 820px\) \{\s*:root \{([^}]+)\}/)[1]);
+    const small = said(css.match(/\(max-height: 700px\) \{\s*:root \{([^}]+)\}/)[1]);
+    const big = said(css.match(/\(min-width: 1700px\) and \(min-height: 1000px\) \{ :root \{([^}]+)\}/)[1]);
+    const wall = (width, height) => {
+        const values = { ...plain, ...(height <= 820 ? low : {}), ...(height <= 700 ? small : {}), ...(width >= 1700 && height >= 1000 ? big : {}) };
+        const sum = (text) => {
+            let out = text;
+            while (out.includes('var(')) out = out.replace(/var\((--[\w-]+)\)/g, (_, name) => `(${values[name]})`);
+            out = out.replace(/([\d.]+)vw/g, `($1 * ${width / 100})`).replace(/([\d.]+)dvh/g, `($1 * ${height / 100})`).replaceAll('px', '').replaceAll('calc', '').replaceAll('min(', 'Math.min(');
+            return Function('clamp', `return ${out}`)((least, want, most) => Math.max(least, Math.min(want, most)));
+        };
+        return { wide: sum(values['--wall-w']), high: sum(values['--wall-h']), words: sum(values['--words']), column: sum(values['--column']) };
+    };
+
+    it.each([[1280, 633], [1280, 720], [1366, 657], [1440, 756], [1440, 789], [1440, 900], [1512, 860], [1536, 730], [1920, 945], [1920, 1080], [2560, 1300]])('shows the whole film at %i by %i', (width, height) => {
+        const { wide, high, words, column } = wall(width, height);
+        // Four hundredths is less than a line of its picture: nobody sees that much gone.
+        expect(wide * 9 / 16 / high).toBeLessThan(1.04);
+        expect(high).toBeGreaterThan(height * .4);
+        expect(words).toBeGreaterThan(column - 1);
     });
 });

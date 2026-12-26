@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/sitebar.css">
 <style>
 /* The same site as the front page: black, the name plate, thin lines, and white for the one thing to press. */
 :root{color-scheme:dark}
@@ -24,11 +25,7 @@
 html,body{margin:0;background:#000;color:#f5f2fa}
 body{min-height:100dvh;font:500 16px/1.45 "IBM Plex Sans",system-ui,sans-serif}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #22e5ff;outline-offset:2px}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;max-width:1080px;margin:0 auto;padding:28px 24px 0}
-.plate{display:block;width:max-content;padding:0 .46em .05em .19em;background:#592894;color:#fff;font:900 italic 48px/1 Archivo,"Arial Narrow",sans-serif;font-stretch:68%;letter-spacing:.02em;text-decoration:none;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-.role{margin:8px 0 0 2px;font-size:15px;font-weight:600}
-.back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff2e;color:#f5f2fa;font-size:15px;font-weight:600;text-decoration:none}
-.back:hover{border-color:#fff}
+.role{margin:0 0 14px;color:#c9c2d6;font-size:16px;font-weight:600}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:44px;align-items:start;max-width:1080px;margin:0 auto;padding:32px 24px 130px}
 .figure{margin:-60px 0 0}
 .figure img{display:block;width:100%;height:auto}
@@ -55,9 +52,6 @@ elevenlabs-convai{--el-base: #08070b; --el-base-hover: #221d2b; --el-base-active
   .voice{position:relative;height:116px;margin:0 16px 20px;transform:translateZ(0)}
   .voice p{display:flex;align-items:center;width:calc(100% - 228px);height:100%;margin:0;font-size:15px}
   .voice elevenlabs-convai{display:block;position:absolute;inset:0}
-  .top{padding:20px 16px 0}
-  .plate{font-size:44px}
-  .back{flex:none;white-space:nowrap}
   /* Even columns: five days and "More dates" in two short rows, so the form is one thumb away. */
   main .bk .days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0}
   main .bk .times{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -69,13 +63,11 @@ elevenlabs-convai{--el-base: #08070b; --el-base-hover: #221d2b; --el-base-active
 </style>
 </head>
 <body>
-<header class="top">
-  <div><a class="plate" href="/" aria-label="James, front page">James</a><p class="role">Software engineer and video director, Toronto</p></div>
-  <a class="back" href="/">Back to the room</a>
-</header>
+<header class="sitebar"><p class="sitebar-name"><a href="/" aria-label="James, front page">James</a></p><nav class="sitebar-links" aria-label="Site"><a href="/">Home</a><a href="/monitor">Monitor</a><a href="/os">James OS</a><a href="/#contact" aria-current="true">Contact</a></nav></header>
 <main>
   <div>
     <h1 class="sr-only">Book a 15-minute call with James</h1>
+    <p class="role">Software engineer and video director, Toronto</p>
     <div data-book-intro data-site="jamesdare" data-theme="dark" data-days="5"></div>
     <p class="mail">Rather write? <a href="mailto:dev@jamesdare.com">dev@jamesdare.com</a></p>
   </div>

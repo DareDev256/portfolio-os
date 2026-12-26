@@ -51,6 +51,6 @@ describe('what the old desktop left behind', () => {
     });
 
     it('gives James OS its own look and nothing else', () => {
-        expect(loads('os/index.html').filter((f) => f.endsWith('.css'))).toEqual(['css/arcade.css', 'css/os.css']);
+        expect(loads('os/index.html').filter((f) => f.endsWith('.css'))).toEqual(['css/arcade.css', 'css/os.css', 'public/sitebar.css']);
     });
 });

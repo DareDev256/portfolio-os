@@ -25,8 +25,8 @@
 :root{
   color-scheme:dark;
   --green:#4fd69c; --red:#ff7189; --amber:#ffb454;
-  --ink:#f6f1ff; --ink-2:#d9cfee; --ink-3:#ab9dca;
-  --panel:#0b0713; --raise:#150d22; --line:#51397c; --line-soft:#2c2043;
+  --ink:#f5f2fa; --ink-2:#d6d0e2; --ink-3:#a9a3b4;
+  --panel:#0b0b0e; --raise:#15141a; --line:#ffffff33; --line-soft:#ffffff1f;
   --f-disp:Archivo,"Arial Narrow",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,monospace;
@@ -41,16 +41,8 @@ a{color:inherit}
 :is(a,button):focus-visible{outline:2px solid #22e5ff; outline-offset:2px}
 
 /* masthead --------------------------------------------------------------- */
-.top{display:flex; justify-content:space-between; align-items:flex-start; gap:16px}
-.plate{display:block; width:max-content; padding:0 22px 2px 9px; border-top:2px solid #d8b4ff; background:#592894;
-  color:#fff0ff; font:900 italic 48px/1 var(--f-disp); font-stretch:68%; letter-spacing:.02em; text-decoration:none;
-  text-transform:uppercase; clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-.role{margin:8px 0 0 2px; font-size:15px; font-weight:600}
-.back{display:inline-flex; flex:none; align-items:center; min-height:44px; padding:0 14px; border:1px solid #6d4a9c;
-  font-size:14px; text-decoration:none; white-space:nowrap}
-.back:hover{background:#1c1230}
-.head{display:flex; justify-content:space-between; align-items:flex-end; gap:12px 28px; flex-wrap:wrap; margin-top:40px}
-h1{margin:0; font:850 clamp(28px,3.6vw,42px)/1.06 var(--f-disp); letter-spacing:-.01em; text-wrap:balance}
+.head{display:flex; justify-content:space-between; align-items:flex-end; gap:12px 28px; flex-wrap:wrap; margin-top:16px}
+h1{margin:0; font:900 italic clamp(34px,4.4vw,58px)/1 var(--f-disp); font-stretch:72%; letter-spacing:-.01em; text-transform:uppercase; text-wrap:balance}
 .stamp{font-size:14px; line-height:1.6; color:var(--ink-3)}
 .stamp b{color:var(--ink-2); font-weight:500}
 .stale{color:var(--red)}
@@ -65,7 +57,7 @@ h1{margin:0; font:850 clamp(28px,3.6vw,42px)/1.06 var(--f-disp); letter-spacing:
 .rail-btn .ico{width:22px; height:22px}
 .view{display:none}
 .view.on{display:block}
-.sys{min-height:clamp(430px,60vh,660px); background:var(--panel); border:1px solid #8457b4}
+.sys{min-height:clamp(430px,60vh,660px); background:var(--panel); border:1px solid var(--line)}
 .view.enter .sys, .pane.enter{animation:arrive .22s var(--in) both}
 @keyframes arrive{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
 .subnav{display:flex; gap:4px; flex-wrap:wrap; padding:0 16px; background:var(--raise); border-bottom:1px solid var(--line)}
@@ -83,9 +75,9 @@ h1{margin:0; font:850 clamp(28px,3.6vw,42px)/1.06 var(--f-disp); letter-spacing:
 .wrole{margin-top:10px; font-size:17px; font-weight:600; line-height:1.4}
 .wblurb{max-width:56ch; margin:14px 0 0; color:var(--ink-2)}
 .links{display:flex; gap:8px; flex-wrap:wrap; margin-top:20px}
-.lk{display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1px solid var(--line); background:#191129;
+.lk{display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1px solid var(--line); background:#000;
   font-size:15px; font-weight:600; text-decoration:none; transition:background .15s var(--in), border-color .15s var(--in)}
-.lk:hover{border-color:#a078d2; background:#2a1a46}
+.lk:hover{border-color:#fff}
 .clip{border:1px solid var(--line); line-height:0}
 .clip img{display:block; width:100%; height:auto}
 .clip-t{display:block; padding:9px 13px; background:var(--raise); color:var(--ink-2); font-size:14px; line-height:1.35}
@@ -120,7 +112,7 @@ table{width:100%; border-collapse:collapse; font-size:15px}
 th{position:sticky; top:0; z-index:2; padding:11px 14px; background:var(--raise); border-bottom:1px solid var(--line);
   color:var(--ink-2); font-size:14px; font-weight:600; text-align:left}
 td{padding:11px 14px; border-bottom:1px solid var(--line-soft); vertical-align:top}
-tr:hover td{background:#120b1d}
+tr:hover td{background:#121116}
 .pg{font-weight:600}
 .dl{text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:3px}
 .dl:hover{text-decoration-color:var(--a)}
@@ -128,7 +120,7 @@ tr:hover td{background:#120b1d}
 .dt{text-align:right; white-space:nowrap; font:500 14px/1.6 var(--f-mono)}
 th.dt{font:600 14px/1.5 var(--f-body)}
 .pos{color:var(--green)} .neg{color:var(--red)}
-.daybreak td, tr.daybreak:hover td{position:sticky; top:43px; padding:8px 14px; background:#1b1230; color:var(--ink); font-weight:600}
+.daybreak td, tr.daybreak:hover td{position:sticky; top:43px; padding:8px 14px; background:#15141a; color:var(--ink); font-weight:600}
 .daybreak td span{float:right; color:var(--ink-3); font-weight:500}
 
 /* agent ------------------------------------------------------------------ */
@@ -149,9 +141,7 @@ th.dt{font:600 14px/1.5 var(--f-body)}
 
 @media (max-width:760px){
   .wrap{padding:20px 16px 56px}
-  .plate{font-size:40px}
-  .role{max-width:20ch}
-  .head{margin-top:28px}
+  .head{margin-top:8px}
   .rail{gap:6px}
   .rail-btn{padding:0 12px}
   .sys{min-height:0}
@@ -176,16 +166,47 @@ th.dt{font:600 14px/1.5 var(--f-body)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important; transition:none!important}
 }
+.sitebar {
+    position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 0 8px; margin: 0;
+    padding: max(24px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
+    color: #f5f2fa; font: 600 15px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+}
+.sitebar.is-over { position: fixed; inset: 0 0 auto; pointer-events: none; }
+.sitebar.is-over > * { pointer-events: auto; }
+
+.sitebar-name { position: relative; z-index: 1; display: flex; margin: 0 auto 0 0; font: 900 italic 60px/1 Archivo, "Arial Narrow", sans-serif; font-stretch: 68%; letter-spacing: .02em; }
+.sitebar-name > * { padding: 0 27px 3px 11px; background: #592894; clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%); color: #fff; text-decoration: none; white-space: nowrap; }
+.sitebar-name > :nth-child(2) { margin-left: -15px; padding: 0 25px 3px 21px; background: #000; clip-path: polygon(21px 0, 100% 0, calc(100% - 21px) 100%, 0 100%); }
+.sitebar-name > .is-quiet { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.sitebar-name a:focus-visible { outline: 2px solid #22e5ff; outline-offset: -5px; }
+
+.sitebar-links, .sitebar-tools { display: flex; align-items: center; margin: -12px 0 0; }
+.sitebar-links { margin-right: -12px; }
+.sitebar-links a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: #c9c2d6; font: 600 15px/1.3 "IBM Plex Sans", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.sitebar-links a:hover { color: #fff; }
+.sitebar-links a[aria-current] { color: #fff; text-decoration: underline 2px; text-underline-offset: 8px; }
+.sitebar-tools > * { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 0 10px; color: #c9c2d6; font: 600 13px/1.3 "IBM Plex Sans", system-ui, sans-serif; text-decoration: none; white-space: nowrap; }
+.sitebar-tools > :is(a, button):hover { color: #fff; }
+
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .sitebar { flex-wrap: wrap; padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+    .sitebar-name { font-size: 44px; }
+    .sitebar-name > * { padding: 0 20px 2px 9px; }
+    .sitebar-name > :nth-child(2) { margin-left: -11px; padding: 0 16px 2px 15px; clip-path: polygon(15px 0, 100% 0, calc(100% - 15px) 100%, 0 100%); }
+    .sitebar-tools { margin: 1px -8px 0 0; }
+    .sitebar-tools > * { padding: 0 8px; }
+    .sitebar-links { order: 1; flex: 1 0 100%; margin: -8px 0 0 -8px; }
+    .sitebar-links a { padding: 0 8px; }
+}
 </style>
 </head>
 <body>
 
+<header class="sitebar">
+  <p class="sitebar-name"><a href="https://jamesdare.com/" aria-label="James, front page">James</a></p>
+  <nav class="sitebar-links" aria-label="Site"><a href="https://jamesdare.com/">Home</a><a href="https://jamesdare.com/monitor#fandom" aria-current="true">Monitor</a><a href="https://jamesdare.com/os">James OS</a><a href="https://jamesdare.com/#contact">Contact</a></nav>
+</header>
 <div class="wrap">
-  <header class="top">
-    <div><a class="plate" href="https://jamesdare.com/" aria-label="James, front page">James</a>
-    <p class="role">Software engineer, video director. Toronto</p></div>
-    <a class="back" href="https://jamesdare.com/">Back to the room</a>
-  </header>
   <div class="head">
     <h1>Two wikis, one operator, one cron job.</h1>
     <div class="stamp mono">
@@ -249,7 +270,7 @@ th.dt{font:600 14px/1.5 var(--f-body)}
       <div class="scroll"><table class="rows"><thead><tr>
         <th style="width:24%">Page</th><th>Edit summary</th>
         <th class="dt">Edits</th><th class="dt">Bytes</th><th class="dt">Ago</th>
-      </tr></thead><tbody><tr class="daybreak"><td colspan="5">25 December 2026<span></span></td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37243" target="_blank" rel="noopener">Template:Blessing/Data</a><span style="color:var(--ink-3)"> +80 more</span></td><td class="cm">World Blessing feed (#toad-news)</td><td class="dt">81</td><td class="dt neg">-2</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T21:32:37Z">2h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37240" target="_blank" rel="noopener">Template:Events/Data</a><span style="color:var(--ink-3)"> +20 more</span></td><td class="cm">Event schedule + server status (#toad-news)</td><td class="dt">21</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T20:00:52Z">4h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37235" target="_blank" rel="noopener">MediaWiki:Wiki-description-site-meta</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">Phone main page opens with what the wiki can answer</td><td class="dt">2</td><td class="dt pos">+28</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:32:10Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37233" target="_blank" rel="noopener">Module:Lead</a></td><td class="cm">Box tops say where to get the thing: drop, shop, craft or scroll, read from the page itself</td><td class="dt">1</td><td class="dt pos">+4,220</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:21:57Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37232" target="_blank" rel="noopener">Shinkai Crab</a></td><td class="cm">Info box says where it is now; the move from Coral Walk stays under Changes</td><td class="dt">1</td><td class="dt neg">-62</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:21:04Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37231" target="_blank" rel="noopener">Hebimaru</a></td><td class="cm">Entry limits in the info box, from the page text</td><td class="dt">1</td><td class="dt pos">+44</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:55Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37230" target="_blank" rel="noopener">Updates 2026</a></td><td class="cm">Katahada Kimono layer options (Luu, 24 December); calendar days 22 to 24</td><td class="dt">1</td><td class="dt pos">+1,108</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:38Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37229" target="_blank" rel="noopener">Blue Katahada Kimono</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">Can be worn above a shirt (Luu, Discord #patch-notes, 24 December 2026)</td><td class="dt">2</td><td class="dt pos">+218</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:29Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37227" target="_blank" rel="noopener">Katahada Kimono</a></td><td class="cm">Layer options: can be worn above a shirt (Luu, Discord #patch-notes, 24 December 2026)</td><td class="dt">1</td><td class="dt pos">+515</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:12Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37226" target="_blank" rel="noopener">Module:Lead/sandbox</a></td><td class="cm">Test copy of Module:Lead</td><td class="dt">1</td><td class="dt pos">+8,219</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:19:11Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37225" target="_blank" rel="noopener">File:Katahada Kimono Layer Options.png</a></td><td class="cm">The two layer options of the Katahada Kimono, from Luu&#x27;s post in the Nin Online Discord #patch-notes, 24 December 2026. Game art: Nin Online.</td><td class="dt">1</td><td class="dt pos">+155</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:19:08Z">6h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37209" target="_blank" rel="noopener">Template:MainPage/Asking</a></td><td class="cm">Asked on Discord: the pages players asked NinWikiBot about most (last 30 days)</td><td class="dt">1</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T10:15:01Z">13h</td></tr></tbody></table></div></div><div class="pane" id="p-ninonline-3" role="tabpanel">
+      </tr></thead><tbody><tr class="daybreak"><td colspan="5">25 December 2026<span></span></td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37243" target="_blank" rel="noopener">Template:Blessing/Data</a><span style="color:var(--ink-3)"> +80 more</span></td><td class="cm">World Blessing feed (#toad-news)</td><td class="dt">81</td><td class="dt neg">-2</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T21:32:37Z">11h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37240" target="_blank" rel="noopener">Template:Events/Data</a><span style="color:var(--ink-3)"> +20 more</span></td><td class="cm">Event schedule + server status (#toad-news)</td><td class="dt">21</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T20:00:52Z">13h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37235" target="_blank" rel="noopener">MediaWiki:Wiki-description-site-meta</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">Phone main page opens with what the wiki can answer</td><td class="dt">2</td><td class="dt pos">+28</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:32:10Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37233" target="_blank" rel="noopener">Module:Lead</a></td><td class="cm">Box tops say where to get the thing: drop, shop, craft or scroll, read from the page itself</td><td class="dt">1</td><td class="dt pos">+4,220</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:21:57Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37232" target="_blank" rel="noopener">Shinkai Crab</a></td><td class="cm">Info box says where it is now; the move from Coral Walk stays under Changes</td><td class="dt">1</td><td class="dt neg">-62</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:21:04Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37231" target="_blank" rel="noopener">Hebimaru</a></td><td class="cm">Entry limits in the info box, from the page text</td><td class="dt">1</td><td class="dt pos">+44</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:55Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37230" target="_blank" rel="noopener">Updates 2026</a></td><td class="cm">Katahada Kimono layer options (Luu, 24 December); calendar days 22 to 24</td><td class="dt">1</td><td class="dt pos">+1,108</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:38Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37229" target="_blank" rel="noopener">Blue Katahada Kimono</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">Can be worn above a shirt (Luu, Discord #patch-notes, 24 December 2026)</td><td class="dt">2</td><td class="dt pos">+218</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:29Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37227" target="_blank" rel="noopener">Katahada Kimono</a></td><td class="cm">Layer options: can be worn above a shirt (Luu, Discord #patch-notes, 24 December 2026)</td><td class="dt">1</td><td class="dt pos">+515</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:20:12Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37226" target="_blank" rel="noopener">Module:Lead/sandbox</a></td><td class="cm">Test copy of Module:Lead</td><td class="dt">1</td><td class="dt pos">+8,219</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:19:11Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37225" target="_blank" rel="noopener">File:Katahada Kimono Layer Options.png</a></td><td class="cm">The two layer options of the Katahada Kimono, from Luu&#x27;s post in the Nin Online Discord #patch-notes, 24 December 2026. Game art: Nin Online.</td><td class="dt">1</td><td class="dt pos">+155</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T17:19:08Z">15h</td></tr><tr><td class="pg"><a class="dl" href="https://ninonline.fandom.com/?diff=prev&amp;oldid=37209" target="_blank" rel="noopener">Template:MainPage/Asking</a></td><td class="cm">Asked on Discord: the pages players asked NinWikiBot about most (last 30 days)</td><td class="dt">1</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-12-25T10:15:01Z">22h</td></tr></tbody></table></div></div><div class="pane" id="p-ninonline-3" role="tabpanel">
       <p class="lead">Nin Online renamed a location in <strong>Update v5.9.1, 27 Aug 2025</strong>.
       The wiki never caught up: <strong>31 occurrences of the retired name</strong> across 14 live
       pages, a year later. Half that patch's renames were applied and the rest abandoned. This is
@@ -295,7 +316,7 @@ th.dt{font:600 14px/1.5 var(--f-body)}
       <div class="scroll"><table class="rows"><thead><tr>
         <th style="width:24%">Page</th><th>Edit summary</th>
         <th class="dt">Edits</th><th class="dt">Bytes</th><th class="dt">Ago</th>
-      </tr></thead><tbody><tr class="daybreak"><td colspan="5">3 October 2026<span>84 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=1124" target="_blank" rel="noopener">Weapons</a><span style="color:var(--ink-3)"> +375 more</span></td><td class="cm">Generated from the Ninjora corpus (ninjora-wiki)</td><td class="dt">376</td><td class="dt pos">+43,414</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-10-03T22:25:30Z">83d</td></tr><tr class="daybreak"><td colspan="5">23 August 2026<span>125 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=876" target="_blank" rel="noopener">Community Contests</a></td><td class="cm">Record the weapon design contest result: Mizuchi by Violence (Katana, 8 votes, won on the staff tiebreak) and Landscape Blade by Roei (Heavy Blade, 8 votes). First player-attributed items on this wiki. Announced by Fentomaru 2026-08-22.</td><td class="dt">1</td><td class="dt pos">+1,096</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-23T00:51:55Z">124d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=875" target="_blank" rel="noopener">MediaWiki:Wiki-navigation</a></td><td class="cm">Point two nav entries at pages that exist. World and Character were redlinks and Fandom silently drops nav items whose target is missing, so both had been invisible. The real titles are The World and Character and Interface.</td><td class="dt">1</td><td class="dt pos">+22</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-23T00:39:48Z">124d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=874" target="_blank" rel="noopener">MediaWiki:Wiki-navigation</a></td><td class="cm">Rebuild the navigation to fit Fandom&#x27;s rendering limits. Four of the eight top-level sections never rendered, so Patch history and Community were unreachable from the menu. Fandom shows 4 top-level items with 7 sub-items each; this fits everything inside that and adds Recent updates.</td><td class="dt">1</td><td class="dt neg">-78</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-23T00:38:55Z">124d</td></tr><tr class="daybreak"><td colspan="5">18 August 2026<span>130 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=872" target="_blank" rel="noopener">Patch History</a><span style="color:var(--ink-3)"> +114 more</span></td><td class="cm">v0.9.0: player-recording ingest (event rules, chakra costs, shop prices, respawn timer) + internal wikilinks</td><td class="dt">115</td><td class="dt pos">+29,192</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-18T13:32:33Z">129d</td></tr><tr class="daybreak"><td colspan="5">16 August 2026<span>132 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=731" target="_blank" rel="noopener">File:Ninjora Fishing Rod icon.png</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">RawBOT uploaded a new version of [[File:Ninjora Fishing Rod icon.png]]</td><td class="dt">2</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-16T00:06:00Z">131d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=730" target="_blank" rel="noopener">File:Ninjora Sexy Transformation icon.png</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">RawBOT uploaded a new version of [[File:Ninjora Sexy Transformation icon.png]]</td><td class="dt">2</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-16T00:05:51Z">131d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=729" target="_blank" rel="noopener">File:Ninjora Lightning Surge icon.png</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">RawBOT uploaded a new version of [[File:Ninjora Lightning Surge icon.png]]</td><td class="dt">2</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-16T00:05:48Z">131d</td></tr></tbody></table></div></div></div></section><section class="view" id="v-agent" style="--a:#c49bff"><div class="sys"><div class="subnav" role="tablist"><button class="sub" role="tab" data-pane="agent-0" aria-selected="true" aria-controls="p-agent-0">Control</button><button class="sub" role="tab" data-pane="agent-1" aria-selected="false" aria-controls="p-agent-1">Pipeline</button><button class="sub" role="tab" data-pane="agent-2" aria-selected="false" aria-controls="p-agent-2">Constraints</button><button class="sub" role="tab" data-pane="agent-3" aria-selected="false" aria-controls="p-agent-3">Backlog</button><button class="sub" role="tab" data-pane="agent-4" aria-selected="false" aria-controls="p-agent-4">Provenance</button></div><div class="pane on" id="p-agent-0" role="tabpanel">
+      </tr></thead><tbody><tr class="daybreak"><td colspan="5">3 October 2026<span>84 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=1124" target="_blank" rel="noopener">Weapons</a><span style="color:var(--ink-3)"> +375 more</span></td><td class="cm">Generated from the Ninjora corpus (ninjora-wiki)</td><td class="dt">376</td><td class="dt pos">+43,414</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-10-03T22:25:30Z">83d</td></tr><tr class="daybreak"><td colspan="5">23 August 2026<span>125 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=876" target="_blank" rel="noopener">Community Contests</a></td><td class="cm">Record the weapon design contest result: Mizuchi by Violence (Katana, 8 votes, won on the staff tiebreak) and Landscape Blade by Roei (Heavy Blade, 8 votes). First player-attributed items on this wiki. Announced by Fentomaru 2026-08-22.</td><td class="dt">1</td><td class="dt pos">+1,096</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-23T00:51:55Z">125d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=875" target="_blank" rel="noopener">MediaWiki:Wiki-navigation</a></td><td class="cm">Point two nav entries at pages that exist. World and Character were redlinks and Fandom silently drops nav items whose target is missing, so both had been invisible. The real titles are The World and Character and Interface.</td><td class="dt">1</td><td class="dt pos">+22</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-23T00:39:48Z">125d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=874" target="_blank" rel="noopener">MediaWiki:Wiki-navigation</a></td><td class="cm">Rebuild the navigation to fit Fandom&#x27;s rendering limits. Four of the eight top-level sections never rendered, so Patch history and Community were unreachable from the menu. Fandom shows 4 top-level items with 7 sub-items each; this fits everything inside that and adds Recent updates.</td><td class="dt">1</td><td class="dt neg">-78</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-23T00:38:55Z">125d</td></tr><tr class="daybreak"><td colspan="5">18 August 2026<span>130 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=872" target="_blank" rel="noopener">Patch History</a><span style="color:var(--ink-3)"> +114 more</span></td><td class="cm">v0.9.0: player-recording ingest (event rules, chakra costs, shop prices, respawn timer) + internal wikilinks</td><td class="dt">115</td><td class="dt pos">+29,192</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-18T13:32:33Z">129d</td></tr><tr class="daybreak"><td colspan="5">16 August 2026<span>132 days ago</span></td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=731" target="_blank" rel="noopener">File:Ninjora Fishing Rod icon.png</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">RawBOT uploaded a new version of [[File:Ninjora Fishing Rod icon.png]]</td><td class="dt">2</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-16T00:06:00Z">132d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=730" target="_blank" rel="noopener">File:Ninjora Sexy Transformation icon.png</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">RawBOT uploaded a new version of [[File:Ninjora Sexy Transformation icon.png]]</td><td class="dt">2</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-16T00:05:51Z">132d</td></tr><tr><td class="pg"><a class="dl" href="https://ninjora.fandom.com/?diff=prev&amp;oldid=729" target="_blank" rel="noopener">File:Ninjora Lightning Surge icon.png</a><span style="color:var(--ink-3)"> +1 more</span></td><td class="cm">RawBOT uploaded a new version of [[File:Ninjora Lightning Surge icon.png]]</td><td class="dt">2</td><td class="dt pos">+0</td><td class="dt rel" style="color:var(--ink-3)" data-ts="2026-08-16T00:05:48Z">132d</td></tr></tbody></table></div></div></div></section><section class="view" id="v-agent" style="--a:#c49bff"><div class="sys"><div class="subnav" role="tablist"><button class="sub" role="tab" data-pane="agent-0" aria-selected="true" aria-controls="p-agent-0">Control</button><button class="sub" role="tab" data-pane="agent-1" aria-selected="false" aria-controls="p-agent-1">Pipeline</button><button class="sub" role="tab" data-pane="agent-2" aria-selected="false" aria-controls="p-agent-2">Constraints</button><button class="sub" role="tab" data-pane="agent-3" aria-selected="false" aria-controls="p-agent-3">Backlog</button><button class="sub" role="tab" data-pane="agent-4" aria-selected="false" aria-controls="p-agent-4">Provenance</button></div><div class="pane on" id="p-agent-0" role="tabpanel">
       <p class="lead">The agent reads
       <a class="dl" href="https://ninonline.fandom.com/wiki/User:RawBOT/shutoff"
       target="_blank" rel="noopener">User:RawBOT/shutoff</a> before it reads anything else.

@@ -1,5 +1,7 @@
 /* contact-card.js: ask for a time over WhatsApp, with the calendar and email one tap away.
- * James picked this order. The front room's Contact tab and the Contact window in James OS show the same card. */
+ * James picked this order. The front room's Contact tab and the Contact window in James OS show the same card.
+ * Under the message stand the next open times, one per day, read from his calendar at that moment. Each opens /book with
+ * that time chosen. While the calendar has not answered, or when nothing is open, the link to it stands there alone. */
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
 import { EMAIL } from './content.js';
 
@@ -11,7 +13,6 @@ const element = (name, attributes = {}, ...children) => {
 };
 const channelArt = {
     email: 'M3.5 5.5h17v13h-17zM4 6l8 7 8-7',
-    book: 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-2v4m10-4v4M3 10h18m-12 5 2 2 4-4',
     whatsapp: 'M5 17 3.5 21l4.3-1.1A9 9 0 1 0 5 17Zm4-8c1.3 3 2.4 4.1 5.4 5.5l1.4-1.3 1.3.9c.6.5-1.1 2.1-2.2 1.9-3.6-.5-6.7-3.6-7.3-7.1-.2-1.1 1.3-2.7 1.8-2l.9 1.3L9 9Z',
     resume: 'M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6',
     github: 'M8 20H5a2 2 0 0 1-2-2v-1m13 4v-3.5c0-1.2-.5-1.9-1-2.4 3-.4 5-1.7 5-5a4.5 4.5 0 0 0-1.1-3c.2-.9.1-2.1-.2-3.1-1.5 0-2.6.7-3.3 1.1a12 12 0 0 0-6.8 0C7.9 4.7 6.8 4 5.3 4 5 5 4.9 6.2 5.1 7.1A4.5 4.5 0 0 0 4 10.1c0 3.3 2 4.6 5 5-.6.5-1 1.3-1 2.4V21',
@@ -30,6 +31,22 @@ function channelIcon(icon) {
     return element('span', { class: 'comm-icon', 'aria-hidden': 'true' }, svg);
 }
 const channel = (text, href, icon) => element('a', { class: 'action comm-tile system-row', href }, channelIcon(icon), text);
+
+const TORONTO = { timeZone: 'America/Toronto' };
+const dayOf = (iso) => new Date(iso).toLocaleDateString('en-GB', { ...TORONTO, weekday: 'short', day: 'numeric', month: 'short' });
+const timeOf = (iso) => new Date(iso).toLocaleTimeString('en-US', { ...TORONTO, hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP])M/, (_, half) => `\u00a0${half.toLowerCase()}m`);
+/** The first open time of each day. [iso, day, time] */
+export function firstTimes(slots, count = 3) {
+    const days = new Map();
+    for (const iso of slots) if (!days.has(dayOf(iso))) days.set(dayOf(iso), iso);
+    return [...days].slice(0, count).map(([day, iso]) => [iso, day, timeOf(iso)]);
+}
+async function openTimes() {
+    try {
+        const { slots = [] } = await fetch('/api/slots', { cache: 'no-store' }).then((answer) => answer.json());
+        return firstTimes(slots);
+    } catch { return []; }
+}
 
 /** `still()` is true while nothing may move. */
 export function contactCard({ still = () => false } = {}) {
@@ -54,19 +71,22 @@ export function contactCard({ still = () => false } = {}) {
     });
     // Some in-app browsers drop the WhatsApp hand-off without an error, so the name is always on screen too.
     const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME}, or write to `, element('a', { href: `mailto:${EMAIL}` }, EMAIL), '.');
+    const nextTimes = element('div', { class: 'comm-times comm-open', role: 'group', 'aria-label': 'Next open times, Toronto time' });
+    openTimes().then((open) => nextTimes.replaceChildren(...open.map(([iso, day, time]) =>
+        element('a', { class: 'action comm-time', href: `/book?at=${encodeURIComponent(iso)}` }, element('b', {}, time), element('small', {}, day)))));
     const card = element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
         element('h3', { id: 'comm-title', class: 'sr-only' }, 'Talk to James'),
         element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build. Toronto time.'),
         element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
-        request,
-        element('div', { class: 'comm-direct' },
-            element('a', { class: 'action', href: '/book' }, channelIcon('book'), 'Open calendar'),
-            element('a', { class: 'action', href: `mailto:${EMAIL}` }, channelIcon('email'), 'Email')),
+        request, preview,
+        element('p', { class: 'comm-or' }, 'Or book an open time', element('a', { href: '/book' }, 'Whole calendar')),
+        nextTimes,
         element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
+            channel('Email', `mailto:${EMAIL}`, 'email'),
             channel('Résumé', '/cv', 'resume'),
             channel('GitHub', 'https://github.com/DareDev256', 'github'),
             channel('S-Tier', 'https://stiersolutions.ca', 'studio')),
-        preview, fallback);
+        fallback);
     draft();
     return card;
 }

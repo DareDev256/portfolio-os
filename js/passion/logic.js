@@ -28,3 +28,11 @@ export function atMoment(agents, seconds) {
 
 /** How many rows are still open, in words. */
 export const openWords = (n) => (n ? `${n} open` : 'All closed');
+
+/** What the filmed run found: every number right, or which one the site had to correct. An older file says neither. */
+const CHECKED = { stars: 'the star count', forks: 'the fork count', pypiVersion: 'the version' };
+export function foundText(drift) {
+    if (!Array.isArray(drift)) return '';
+    const names = drift.map((name) => CHECKED[name]).filter(Boolean);
+    return names.length ? `Here she found ${names.join(' and ')} behind, and the site was corrected.` : 'All three matched.';
+}

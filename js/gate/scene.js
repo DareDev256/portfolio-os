@@ -1,9 +1,10 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeModels } from './models.js';
 import { makeProps } from './props.js';
+import { painted } from './painted.js';
 import { frameBudget, spring, screenPose, windowPose } from './logic.js';
 import { dissolve, makeRise } from './walk-in.js';
-import { makeFloor, makeReel, makeWall } from './wall.js';
+import { makeFloor, makeReel, makeWall, tallPhone } from './wall.js';
 import { footfalls, makeTear } from './tear.js';
 import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
@@ -16,8 +17,9 @@ const DISTANCE = 5;
 const BOT = 1.53;
 // The first walk is one stride out of the dark, and a second and a half long.
 const ENTRY = 1.12, ENTRY_TIME = 1.5;
-/** The wall shows his work on these. Behind the other tabs it is on standby. */
-const PLAYS = new Set(['home', 'work']);
+/** How bright the wall plays his work behind each tab. It steps back where a panel or the crew has the floor, and where it
+ *  is not named it is on standby. */
+const PLAYS = { home: 1, work: 1, style: .85, moves: .85, contact: .7, crew: .6, build: .5 };
 const PURPLE = [.69, .17, 1];
 // Azimuth, camera rise and distance from the pair.
 const SHOT_VIEW = {
@@ -43,7 +45,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     rim.position.set(-2, 3, -4);
     const fill = new T.HemisphereLight('#dbc9ef', '#35134f', 1.1);
     world.add(white, rim, fill);
-    const models = makeModels(T);
+    const models = makeModels(T, { paint: (map) => painted(T, renderer, map) });
     const props = makeProps(T);
     const reel = makeReel(T, { reduce, changed, page }), wall = makeWall(T, reel), workWall = makeWall(T, reel), stageFloor = makeFloor(T, reel);
     const tear = makeTear(T, reel);
@@ -289,11 +291,6 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             return !!at && Math.hypot(x - at.x, y - at.y) < Math.max(26, at.r * 1.25);
         },
         poke() { spirit.twirl(); },
-        // Where he stops on a phone. His bubble opens while he is still on his way, so it is put here and not where he is.
-        perch() {
-            screen.copy(spots.perch).project(camera);
-            return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5), r: width * .075 };
-        },
         marker() {
             if (!spiritShown) return null;
             screen.copy(spirit.position);
@@ -341,12 +338,21 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         return { size: fits, lift: most < fits ? .5 - head * fits - band.top / height : .5 + feet * fits - band.bottom / height };
     }
     function fitStage() {
-        const z = phone ? -1.349 : -2.35, across = spanAt(z) * camera.aspect;
         if (phone) {
-            const k = size.value;
+            // Edge to edge, as tall as the film's own shape asks for, and so far back that its upper edge stays under his name.
+            const k = size.value, r = 5.08, foot = .079 * k, shape = tallPhone(width, height) ? 3 / 4 : 9 / 16;
+            const tan = Math.tan(T.MathUtils.degToRad(FOV / 2)), top = .5 - rise.value - band.top / height, low = .968 * k - foot;
+            let z = -1.349, w = 1;
+            for (let i = 0; i < 8; i++) {
+                let bend = .2;
+                for (let j = 0; j < 4; j++) bend = Math.asin(Math.min(.6, 1.01 * (DISTANCE - z - r * (1 - Math.cos(bend))) * tan * camera.aspect / r));
+                w = 2 * bend * r;
+                z = T.MathUtils.clamp(DISTANCE - low / (w * shape / spanAt(z) - top) / (2 * tan), -6.4, -1.2);
+            }
             Object.assign(room, { floor: -.968 * k, lift: rise.value, size: k });
-            Object.assign(room.wall, { x: 0, y: room.floor, z, w: Math.max(2.62 * k, 1.04 * across), h: 1.40 * k, r: 5.08, foot: .079 * k });
+            Object.assign(room.wall, { x: 0, y: room.floor, z, w, h: top * spanAt(z) + low, r, foot });
         } else {
+            const z = -2.35;
             // From just right of the words to just short of the edge of the screen, and never wider than its picture can
             // fill. Its two edges stand nearer than its middle, so where they land is worked out from the curve.
             const r = 7.5, left = .264, right = .988, tan = Math.tan(T.MathUtils.degToRad(FOV / 2)) * camera.aspect;
@@ -360,12 +366,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
         wall.set(room.wall);
         tear.setWall(room.wall);
-        reel.size(phone);
+        reel.size(phone && tallPhone(width, height));
         const front = spanAt(frames.home[0][2]) * camera.aspect;
-        room.mark = ((phone ? .288 : .375) - .5) * front;
-        hero.trail = (phone ? .52 : .235) * front;
-        hero.low = (phone ? -.10 : -.055) * front;
-        hero.high = (phone ? .50 : .565) * front;
+        room.mark = ((phone ? .178 : .375) - .5) * front;
+        hero.trail = (phone ? .54 : .235) * front;
+        hero.low = (phone ? -.05 : -.055) * front;
+        hero.high = (phone ? .58 : .565) * front;
         hero.x = T.MathUtils.clamp(hero.x, hero.low, hero.high);
     }
     const at = (slot, x, y, z = 0, scale = 1) => {
@@ -377,7 +383,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         // [across, null = on the floor of the front room, nearer or further, size]
         home: [[.375, null, .10, 1.02], [.83, null, -.55, .94], [.50, null, .30, .88]],
         talk: [[.413, null, 0], [.548, null, -.30], [.318, null, .16]],
-        build: [[.451, .854, 0, .94], [.58, .744, -.1, .98], [.368, .854, 0, .86]],
+        build: [[.528, .854, 0, .94], [.58, .744, -.1, .98], [.368, .854, 0, .86]],
     };
     const slots = [jamesSlot, knightSlot, dogSlot];
     const stage = { photo: null, throne: null, build: null, work: null, computer: null };
@@ -471,7 +477,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         for (let i = 0; i < slots.length; i++) {
             let [x, y, z, scale = 1] = frame[i];
             if (phone) {
-                if (home) [x, z, scale] = [[.288, .238, .557], [.843, -.08, .452], [.586, .413, .422]][i];
+                // Three small figures at the foot of the wall: the picture behind them is what a visitor came for.
+                if (home) [x, z, scale] = [[.178, .238, .47], [.872, -.08, .38], [.47, .413, .36]][i];
                 else {
                     x = [.42, .74, .198][i];
                     y = LIFTED.has(tab) ? null : [.853, .812, .869][i];
@@ -505,7 +512,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         contact.position.copy(jamesSlot.position);
         contact.position.z += .13;
         contact.position.y -= .008;
-        const share = LIFTED.has(tab) ? room.size : 1;
+        const share = LIFTED.has(tab) ? room.size * (home ? .84 : 1) : 1;
         contact.scale.set(phone ? .79 * share : 1.16, phone ? .82 * share : 1.22, 1);
         dogContact.position.copy(dogSlot.position);
         dogContact.position.x -= phone ? .016 : .055;
@@ -513,7 +520,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         dogContact.position.y -= .009;
         dogContact.scale.set(phone ? .43 * share : .67, phone ? .64 * share : .95, 1);
 
-        if (stage.build) at(stage.build.root, phone ? .31 : .235, phone ? .817 : .789, -.22, phone ? .41 : .87);
+        if (stage.build) at(stage.build.root, phone ? .31 : .30, phone ? .817 : .789, -.22, phone ? .41 : .87);
         if (stage.throne) at(stage.throne, phone ? .5 : .415, phone ? .872 : .827, 0, phone ? .48 : .97);
         if (stage.throne) stage.throne.position.x -= TRAVEL;
         if (stage.photo) {
@@ -620,7 +627,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (id === 'on-set') {
             return once(id, async () => {
                 seatedJames = await models.james('james-j4', 1.62, false, true);
-                const throne = props.throne();
+                const { makeThrone } = await import('./throne.js');
+                const throne = makeThrone(T, models);
                 throneRise = makeRise(T, world, 1.37, seatedJames.reveal, seatedJames.energy);
                 fadeCompany(throne, seatedJames.reveal, seatedJames.energy);
                 seatedJames.man.position.set(0, -.025, .18);
@@ -870,7 +878,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     // Crew: pi.exe and Rogue hold the front. The shadowbots stand back in the dark, eyes lit.
     function placeCrew(time, dt) {
         part.visible = false;
-        const x = phone ? [.27, .085, .52, .915] : [.205, .085, .328, .500];
+        const x = phone ? [.27, .085, .52, .915] : [.325, .175, .455, .625];
         const y = phone ? [.815, .752, .742, .752] : [.80, .700, .684, .700];
         const z = [.05, -1.35, -1.6, -1.35];
         const scales = phone ? [.60, .33, .33, .33] : [1.40, .70, .70, .70];
@@ -883,7 +891,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 const shade = shades[i - 1];
                 shade.from = null;
                 moveBot(shade, i - 1, dt, {
-                    yaw: (.42 - x[i]) * .7, look: selected ? 0 : gazeAt(x[i]) ?? scanning(i - 1),
+                    yaw: (.50 - x[i]) * .7, look: selected ? 0 : gazeAt(x[i]) ?? scanning(i - 1),
                     pose: 'salute', weight: salute(selected ? time : null), light: selected ? .85 : 0, reveal: crewRise[i].reveal.value,
                 });
             } else slot.rotation.set(0, 0, 0);
@@ -906,8 +914,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const lit = [0, 0, 0];
     // The colour on everybody comes from the picture behind them. Away from the wall the room has its own purple.
     function lightRoom(step, viewX) {
-        const near = Math.abs(viewX) < TRAVEL * .8, atWork = tab === 'work', plays = PLAYS.has(tab);
-        const power = Math.max(0, step(burn, Number(plays && reel.lit), tab === 'home' && walkPending ? 3.4 : 6));
+        const near = Math.abs(viewX) < TRAVEL * .8, plays = PLAYS[tab] ?? 0;
+        const power = Math.max(0, step(burn, reel.lit ? plays : 0, tab === 'home' && walkPending ? 3.4 : 6));
         const idle = Math.max(0, step(standby, Number(!plays), 6)), burning = power + idle > .004;
         reel.shared.show.value = power;
         reel.shared.idle.value = idle;
@@ -917,13 +925,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         stageFloor.mesh.visible = seen.mesh.visible && !budget.low;
         if (stageFloor.mesh.visible) {
             // On a phone the words stand on the floor, so it is dark again before they start.
-            stageFloor.under(seen.at, phone ? .794 * room.size : 1, phone ? .56 : 1);
+            stageFloor.under(seen.at, phone ? .794 * room.size : 1, phone ? .74 : 1);
             stageFloor.uniforms.power.value = near ? .62 * Math.min(1, power ** 2.2 + idle) : .40 * power ** 2.2;
-            stageFloor.people(near && LIFTED.has(tab) ? [...standing(), ...tear.glints] : []);
         }
         // Until the room is open the film plays in the page, where everybody can see it.
         if (opened) reel.rest(power < .01 || !(wall.mesh.visible || workWall.mesh.visible) || !!diving);
-        const amount = step(glow, Number(tab === 'home' || atWork), 6) * (gray ? .55 : 1);
+        const amount = step(glow, plays && Math.sqrt(plays), 6) * (gray ? .55 : 1);
         homeLight = LIFTED.has(tab) ? T.MathUtils.smoothstep(power + idle, .1, .9) : Math.min(homeLight, power);
         const { r, g, b, l } = reel.light, mix = T.MathUtils.lerp;
         [r, g, b].forEach((value, i) => { lit[i] = mix(PURPLE[i], value * (.45 + l * 1.15), amount); });
@@ -940,17 +947,27 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         rim.intensity += tear.light * 1.3;
         rim.color.set('#a447ff').lerp(mixed.setRGB(r, g, b), amount);
     }
-    // Who the floor mirrors: his two legs and his body, the dog, and pi.exe with its keyboard.
+    // Who the floor mirrors: his two legs and his body, the dog, and pi.exe with its keyboard. Every leg is where its foot is.
+    const footing = new T.Vector3(), trunk = [new T.Vector3(), new T.Vector3()];
+    function leg(bone, wide, tall, tone) {
+        const { x, z } = bone.getWorldPosition(footing);
+        return [x, z, wide, tall, ...tone];
+    }
     function standing() {
-        const { x, z } = jamesSlot.position, k = jamesSlot.scale.x, legs = Math.cos(hero.yaw.value) * .118 * k, there = jamesSlot.visible ? walkPending ? current?.reveal.value ?? 0 : fade.value : 0;
-        const list = there ? [[x - legs, z, .066 * k, .92 * k, .035, .03, .045, .93 * there], [x + legs, z, .066 * k, .92 * k, .035, .03, .045, .93 * there], [x, z - .01, .20 * k, 1.66 * k, .03, .027, .04, .62 * there]] : [];
+        const { x, z } = jamesSlot.position, k = jamesSlot.scale.x, there = jamesSlot.visible ? walkPending ? current?.reveal.value ?? 0 : fade.value : 0;
+        const list = there && current ? [
+            ...['LeftFoot', 'RightFoot'].map((foot) => leg(current.B[foot], .066 * k, .92 * k, [.035, .03, .045, .93 * there])),
+            [x, z - .01, .20 * k, 1.66 * k, .03, .027, .04, .62 * there, .62 * k],
+        ] : [];
         if (dogSlot.visible && dog) {
-            const { x: at, z: near } = dogSlot.position, d = dogSlot.scale.x;
-            list.push([at - .15 * d, near, .035 * d, .22 * d, .26, .24, .25, .5], [at + .13 * d, near, .04 * d, .22 * d, .26, .24, .25, .5], [at, near, .20 * d, .42 * d, .30, .28, .29, .42, .18 * d]);
+            const d = dogSlot.scale.x, floor = stageFloor.uniforms.ground.value, [hips, chest] = dog.trunk.map((bone, i) => bone.getWorldPosition(trunk[i]));
+            const low = Math.min(hips.y, chest.y) - floor, high = Math.max(hips.y, chest.y) - floor;
+            list.push(...dog.paws.map((paw) => leg(paw, .026 * d, Math.max(.05 * d, low), [.26, .24, .25, .5])),
+                [(hips.x + chest.x) / 2, (hips.z + chest.z) / 2, Math.abs(hips.x - chest.x) / 2 + .055 * d, high + .06 * d, .30, .28, .29, .42, low - .07 * d]);
         }
         if (knightSlot.visible && knight) {
             const { x: at, z: near } = knightSlot.position, k = knightSlot.scale.x;
-            list.push([at - .055 * k, near, .035 * k, .34 * k, .03, .025, .05, .8], [at + .055 * k, near, .035 * k, .34 * k, .03, .025, .05, .8], [at, near, .12 * k, .96 * k, .06, .045, .10, .6, .30 * k]);
+            list.push(...['LeftFoot', 'RightFoot'].map((foot) => leg(knight.B[foot], .035 * k, .34 * k, [.03, .025, .05, .8])), [at, near, .12 * k, .96 * k, .06, .045, .10, .6, .30 * k]);
         }
         return list;
     }
@@ -973,7 +990,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const progress = u * (1.18 - .18 * u ** 5);
         const walked = ENTRY * progress;
         const strideWeight = T.MathUtils.smoothstep(u, 0, .13) * (1 - T.MathUtils.smoothstep(u, .81, 1));
-        const arrived = walkPending ? 0 : arrivedAt === null ? 1 : T.MathUtils.smoothstep(time - arrivedAt, 0, .64);
+        const arrived = walkPending ? 0 : arrivedAt === null ? 1 : T.MathUtils.smoothstep(time - arrivedAt, 0, .30);
         const moveTo = DESTINATION[tab] ?? 0;
         const step = (state, target, rate) => reduce || !viewPlaced ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
         if (phone) {
@@ -1096,7 +1113,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 current.man.position.y = 0;
                 current.pose(fromPose, pose, mix);
                 current.man.rotation.y = 0;
-                current.reveal.value = walkPending ? T.MathUtils.smoothstep(u, .10, .34) : 1;
+                // The tear is wide open after a tenth of a second, and he stands in it whole. Half drawn he read as a fault.
+                current.reveal.value = walkPending ? T.MathUtils.smoothstep(u, .045, .07) : 1;
                 current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
                 const isStriding = walkPending && walkingAt !== null, strolling = moving > .02 && !walkPending;
                 if (move && time - move.t >= move.end) move = null;
@@ -1203,7 +1221,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             spots.bot.copy(shades[1].root.position).y += 1.62 * shades[1].root.scale.x;
             spots.bot.z += .3;
             if (inCrew) {
-                at(crewAnchor, phone ? .70 : .408, phone ? .70 : .40, .1, 1);
+                at(crewAnchor, phone ? .70 : .540, phone ? .70 : .40, .1, 1);
                 spots.perch.copy(crewAnchor.position);
                 spiritSize = phone ? .30 : .62;
                 show = crewAt !== null;
@@ -1241,6 +1259,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
         camera.lookAt(target);
         viewPlaced = true;
+        // Last, when everybody stands where this frame shows them. Somebody who asked for less motion gets one frame, not sixty.
+        if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(tab) ? [...standing(), ...tear.glints] : []);
         stageFloor.mirror(renderer);
         renderer.render(world, camera);
         if (save) return renderer.domElement;

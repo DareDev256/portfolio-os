@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { clientRoster } from './tools/client-roster.mjs';
 import { promoteStudio } from './tools/promote-studio.mjs';
+import { wikiCount } from './tools/wiki-count.mjs';
 
 // Explicit entries keep each surface in Vite's multi-page build.
 //
@@ -9,7 +10,7 @@ import { promoteStudio } from './tools/promote-studio.mjs';
 // /monitor. The why, and the swap itself, live in tools/promote-studio.mjs.
 export default defineConfig({
     appType: 'mpa',
-    plugins: [clientRoster(import.meta.dirname), promoteStudio()],
+    plugins: [clientRoster(import.meta.dirname), promoteStudio(), wikiCount(import.meta.dirname)],
     build: {
         rollupOptions: {
             input: {

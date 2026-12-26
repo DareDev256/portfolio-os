@@ -11,6 +11,7 @@ import { aim, el, icon, link } from './el.js';
 import { makeFilm, stillOf, thumbOf } from './film.js';
 import { move, swiped, wanted, wrap } from './logic.js';
 import { makeWindows } from './windows.js';
+import { sideways } from '../sideways.js';
 
 const FIGURES = '/data/figures.json';
 const WAYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Home: 'first', End: 'last' };
@@ -18,6 +19,7 @@ const TICK = [[0, 987.8, 'sine', .014, .045]];
 const PHONE = '(max-width: 760px), (max-aspect-ratio: 4/5)';
 
 export function startOs() {
+    sideways();
     const $ = (id) => document.getElementById(id);
     const matches = (query) => !!window.matchMedia?.(query).matches;
     const reduce = matches('(prefers-reduced-motion: reduce)');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
-import { ACCENT, CREW_CAST, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
-import { CLIPS, lightAt, wallHit } from '../js/gate/wall.js';
+import { ACCENT, CREW_LEAD, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
+import { CLIPS, TALL, lightAt, tallPhone, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -35,7 +35,7 @@ describe('Shadow Gate navigation', () => {
 
     it('leads with what he works on now, keeps every cleared gate and recent ship, and links each one', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'stier', 'g-wiki', 'g-fcp', 'edson', 'sites', 'manyroads', 'g-bib', 'films', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'stier', 'g-wiki', 'g-fcp', 'edson', 'films', 'sites', 'manyroads', 'g-bib', 'onelesson', 'paystub', 'stagecheck', 'gold',
         ]);
         // James, 25 December: these four on the front page, the games and the music videos on Work only.
         expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
@@ -69,7 +69,7 @@ describe('Shadow Gate navigation', () => {
     it('has a film, a still, a thumbnail and its light for every piece on the wall', () => {
         expect(Object.keys(CLIPS).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
         for (const { id, thumb, beside } of WORK_PROJECTS) {
-            for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
+            for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-s.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
             expect(existsSync(`public${thumb}`), thumb).toBe(true);
             expect(ACCENT[id], id).toMatch(/^#[0-9a-f]{6}$/);
             // The room is lit by the clip itself, so a clip nobody measured would leave him in the dark.
@@ -91,13 +91,50 @@ describe('Shadow Gate navigation', () => {
     it('plays the first film in the page while the room loads, and shows its first picture until then', () => {
         const page = readFileSync('gate/index.html', 'utf8'), clip = CLIPS[ON_STAGE[0]], file = `/assets/gate/work/wall-${clip.file}`;
         const video = page.match(/<div id="first"[\s\S]*?<\/div>/)[0];
-        for (const word of ['autoplay', 'muted', 'loop', 'playsinline', `poster="${file}.webp"`]) expect(video).toContain(word);
-        expect(page).toContain(`<link rel="preload" as="image" href="${file}.webp"`);
+        for (const word of ['autoplay', 'muted', 'loop', 'playsinline']) expect(video).toContain(word);
+        // Its first picture is behind it, a wide one or one for a phone held upright, and only the one that fits is asked for early.
+        const style = readFileSync('css/gate.css', 'utf8'), tall = '(max-aspect-ratio: 10/19)';
+        expect(TALL).toBe(10 / 19);
+        expect(style).toMatch(new RegExp(`#first video \\{[^}]*url\\(${file}\\.webp\\)`));
+        expect(style).toMatch(new RegExp(`@media \\(max-aspect-ratio: 10/19\\) \\{ #first video \\{ background-image: url\\(${file}-s\\.webp\\)`));
+        expect(page).toContain(`<link rel="preload" as="image" href="${file}-s.webp" media="${tall}"`);
+        expect(page).toContain(`<link rel="preload" as="image" href="${file}.webp" media="not all and ${tall}"`);
         // The still stands in for the film's first frame, so the hand-over cannot be seen.
         expect(clip.still).toBe(0);
         const sources = [...video.matchAll(/<source media="([^"]+)" src="([^"]+)"/g)].map(([, media, src]) => [media, src]);
         expect(sources.map(([, src]) => src)).toEqual(['-s-av1.mp4', '-s.mp4', '-av1.mp4', '.mp4'].map((end) => file + end));
-        for (const [media] of sources) expect(media).toContain('prefers-reduced-motion: no-preference');
+        for (const [media, src] of sources) {
+            expect(media).toContain('prefers-reduced-motion: no-preference');
+            expect(media.includes(tall), src).toBe(/-s(-av1)?\.mp4$/.test(src));
+        }
+    });
+
+    it('gives a phone held upright the tall cut of a film, and every other window the wide one', () => {
+        for (const [w, h] of [[390, 844], [430, 932], [360, 800], [412, 915]]) expect(tallPhone(w, h), `${w}x${h}`).toBe(true);
+        for (const [w, h] of [[390, 664], [375, 667], [360, 640], [768, 1024], [1440, 900]]) expect(tallPhone(w, h), `${w}x${h}`).toBe(false);
+    });
+
+    it('says whose film is on the wall and his part in it, before the room is up and after', () => {
+        const page = readFileSync('gate/index.html', 'utf8'), first = WORK_PROJECTS[0].films[0];
+        expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b>, ${first[2]}`);
+        for (const id of ON_STAGE) {
+            const { films, title, short } = WORK_PROJECTS.find((project) => project.id === id);
+            expect(films[0][0], id).toBe(0);
+            // The words beside it name the same thing as the row that is open.
+            expect(films[0][1], id).toBe(short ?? title);
+            for (const [, who, what] of films) expect(who && what, id).toBeTruthy();
+        }
+        // His film of the game is his. The game studio did not make it.
+        expect(WORK_PROJECTS.find(({ id }) => id === 'g-wiki').films.at(-1).slice(1)).toEqual(['Nin Online on Mac', 'a film I made']);
+    });
+
+    it('stands a figure where nothing is written behind it', () => {
+        const lesson = WORK_PROJECTS.find(({ id }) => id === 'onelesson').beside;
+        expect(lesson.at).toBeGreaterThan(.5);
+        expect(lesson.at).toBeLessThan(.75);
+        expect(lesson.size).toBeLessThan(1);
+        expect(WORK_PROJECTS.find(({ id }) => id === 'paystub').beside).toEqual({ figure: 'paystub' });
+        expect(readFileSync('js/gate/rooms.js', 'utf8')).toMatch(/const \{ at = null, size = 1 \} = each === toys \? spot : \{\}/);
     });
 
     it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
@@ -106,7 +143,8 @@ describe('Shadow Gate navigation', () => {
         expect(films.map(([from]) => from)).toEqual(films.map(([from]) => from).sort((a, b) => a - b));
         const words = detail(null)[0];
         for (const [, credit] of films) expect(words, credit).toContain(credit.split(',')[0]);
-        expect(words).toMatch(/For Masicka I was behind the camera/);
+        expect(words).toMatch(/For King Louie and Masicka I was behind the camera/);
+        expect(words.slice(0, words.indexOf('For King Louie'))).not.toMatch(/King Louie|Masicka/);
     });
 
     it('offers a client site only while it answers, and never by a name nobody checked', () => {
@@ -115,9 +153,9 @@ describe('Shadow Gate navigation', () => {
         const plain = readFileSync('gate/index.html', 'utf8').split('<noscript>')[1].split('</noscript>')[0];
         expect(plain).toContain(STUDIO.href);
         const sites = WORK_PROJECTS.find(({ id }) => id === 'sites'), listed = JSON.parse(readFileSync(`public${sites.roster}`, 'utf8')).sites;
-        // The names on the film are sites from the same list. Clients who are not on it stay off this page.
-        const near = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-        for (const [, name] of sites.films) expect(listed.some((site) => near(site.name).startsWith(near(name))), name).toBe(true);
+        // The list comes from the daily check, and on the film every site carries its own address. No name is typed here.
+        expect(sites.films).toBeUndefined();
+        for (const { name } of listed) if (name !== 'Edson Legal') expect(JSON.stringify(sites), name).not.toContain(name);
         for (const { url } of listed) expect(url).toMatch(/^https:\/\//);
         for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/dimes|kenora/i);
         const edson = WORK_PROJECTS.find(({ id }) => id === 'edson');
@@ -142,7 +180,8 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('lists the Crew by role and matches each card to a stage character', () => {
-        expect(CREW_CAST).toEqual(['pi.exe', 'Shadowbot I', 'Shadowbot II', 'Shadowbot III', 'Rogue'].map((name) => ({ name })));
+        // One set of names: the card, the label under the figure and the tour say the role.
+        expect(CREW_LEAD).toBe('Five of the AI agents James directs. Pick one.');
         expect(CREW_ROLES).toEqual([
             { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
             { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },
@@ -186,11 +225,22 @@ describe('Shadow Gate window', () => {
             expect(x).toBe(195);
             expect(turn).toBe(0);
             expect(x - w / 2).toBeGreaterThanOrEqual(10);
-            expect(y - h / 2).toBeGreaterThan(112);
+            expect(y - h / 2).toBeGreaterThanOrEqual(100);
             // The tab bar starts at 782.
             expect(y + h / 2).toBeLessThanOrEqual(772);
             // Where James is the picture his face stays clear: he stands in the upper half, the window under him.
             if (UNDER_HIM.includes(tab)) expect(y - h / 2, tab).toBeGreaterThan(380);
+        }
+    });
+
+    it('docks every panel on one line at the right, under the buttons, with its foot over the tab bar', () => {
+        for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+            for (const tab of ['crew', 'contact', 'build', 'style', 'moves', 'photo', 'on-set']) {
+                const [x, y, wide, tall] = windowPose(tab, w, h);
+                expect(x + wide / 2, `${tab} ${w}`).toBeCloseTo(w - 34, 6);
+                expect(y - tall / 2, `${tab} ${w}`).toBeGreaterThan(60);
+                expect(y + tall / 2, `${tab} ${w}`).toBeLessThan(h - 80);
+            }
         }
     });
 

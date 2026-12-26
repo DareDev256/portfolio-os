@@ -5,6 +5,7 @@
  * data-site: "jamesdare" (default) | "tdots"  · data-theme: "light" (default) | "dark"
  * data-days="5": show that many days first, the rest behind "More dates". Without it every day shows.
  * With data-skin="system" the rest is on /book, and without data-days there are four.
+ * /book?at=<ISO start> opens on that day with that time chosen, when it is still open.
  *
  * Times come live from /api/slots (James's real calendar, busy-only). If the calendar cannot be read
  * the block says so and offers WhatsApp instead; it never shows a time it has not just confirmed.
@@ -76,6 +77,8 @@
             const chips = el('span', { class: 'avail-slots' }, ...slots.slice(0, 4).map((s) => el('button', { type: 'button', class: 'avail-slot', 'aria-pressed': 'false', on: { click: ({ currentTarget: button }) => {
                 choose(button.getAttribute('aria-pressed') === 'true' ? null : button, s);
             } } }, fmtTime(s))));
+            // Four of them fit. The fifth place says how many more that day has, and opens the calendar on that day.
+            if (slots.length > 4) chips.append(el('a', { class: 'avail-slot is-more', href: `/book?at=${encodeURIComponent(slots[4])}`, 'aria-label': `${slots.length - 4} more times on ${d}` }, `+${slots.length - 4}`));
             list.append(el('li', { class: 'avail-row' }, el('span', { class: 'avail-day' }, d), chips));
         });
         const name = el('input', { class: 'chat-input', name: 'name', autocomplete: 'name', required: '' });
@@ -114,7 +117,8 @@
         }
         const byDay = new Map();
         for (const s of data.slots) { const d = fmtDay(s); byDay.set(d, [...(byDay.get(d) || []), s]); }
-        let picked = null;
+        const asked = new URLSearchParams(location.search).get('at');
+        let picked = data.slots.includes(asked) ? asked : null;
         const days = el('div', { class: 'days', role: 'tablist' });
         const times = el('div', { class: 'times' });
         const showDay = (d, btn) => {
@@ -124,8 +128,8 @@
                 go.textContent = `Book ${fmtDay(s)}, ${fmtTime(s)}`; go.disabled = false;
             } } }, fmtTime(s))));
         };
-        const dayButtons = [...byDay.keys()].map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false', on: { click: () => showDay(d, b) } }, d); days.append(b); if (!i) setTimeout(() => showDay(d, b)); return b; });
-        const first = Number(host.dataset.days) || 0;
+        const dayButtons = [...byDay.keys()].map((d, i) => { const b = el('button', { type: 'button', 'aria-pressed': 'false', on: { click: () => showDay(d, b) } }, d); days.append(b); if (picked ? fmtDay(picked) === d : !i) setTimeout(() => showDay(d, b)); return b; });
+        const first = host.dataset.days ? Math.max(Number(host.dataset.days), picked ? [...byDay.keys()].indexOf(fmtDay(picked)) + 1 : 0) : 0;
         if (first && dayButtons.length > first + 1) {
             const later = dayButtons.slice(first);
             later.forEach((b) => { b.hidden = true; });
@@ -136,7 +140,7 @@
         const email = el('input', { name: 'email', type: 'email', placeholder: 'you@example.com', autocomplete: 'email', required: '' });
         const note = el('textarea', { name: 'note', rows: '2', maxlength: '500' });
         const hp = el('input', { name: 'website', class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-        const go = el('button', { class: 'go', type: 'submit', disabled: '' }, 'Choose a time above');
+        const go = el('button', { class: 'go', type: 'submit', ...(picked ? {} : { disabled: '' }) }, picked ? `Book ${fmtDay(picked)}, ${fmtTime(picked)}` : 'Choose a time above');
         const msg = el('div', { class: 'msg', role: 'status', 'aria-live': 'polite' });
         const form = el('form', { on: { submit: async (e) => {
             e.preventDefault(); if (!picked) return;

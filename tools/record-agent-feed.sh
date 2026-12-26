@@ -7,7 +7,7 @@
 # then publishes
 #   public/assets/system/monitor/feed-agent.mp4   960x540 h264 yuv420p faststart, no audio
 #   public/assets/system/monitor/feed-agent.jpg   poster
-#   public/data/agent-feed.json                   { recordedAt, task, model, durationSec, playbackSec, exitCode }
+#   public/data/agent-feed.json                   { recordedAt, task, model, durationSec, playbackSec, exitCode, drift }
 #
 # The task (public data only, on camera): fact-check the three numbers the homepage prints
 # (stars, forks, PyPI version) against the live GitHub API and PyPI.
@@ -262,6 +262,8 @@ grep -qiE 'API Error|rate limit|credit balance|please run /login|Invalid API key
 grep -qE '[^ ]+ for [0-9]+(s|m)' "$RUN/session.clean.txt" || die 4 "session never reached its completion line"
 [ "${TOOLCALLS:-0}" -ge 3 ] || die 4 "only $TOOLCALLS distinct tool calls on camera (need 3)"
 grep -qE 'MATCH|DRIFT' "$RUN/session.clean.txt" || die 4 "no MATCH/DRIFT verdict in the session"
+# Which of the three numbers the run found behind, as a JSON list: the page says so under the film.
+DRIFTED="$(grep -oE '(stars|forks|pypiVersion):DRIFT' "$NOSP" | cut -d: -f1 | sort -u | jq -Rcn '[inputs]')"
 MODEL_NAME="$(grep -oE '(Haiku|Sonnet|Opus|Fable) ?[0-9][0-9.]*' "$RUN/session.clean.txt" | head -1 | sed -E 's/([A-Za-z]) ?([0-9])/\1 \2/')"
 [ -n "$MODEL_NAME" ] || MODEL_NAME="$MODEL"
 
@@ -304,8 +306,8 @@ ffmpeg -v error -y -sseof -2 -i "$RUN/feed-agent.mp4" -frames:v 1 -vf scale=960:
 DUR_REAL="$(awk -v d="$RAW_DUR" 'BEGIN{printf "%.1f", d}')"
 PLAY_R="$(awk -v p="$PLAYBACK" 'BEGIN{printf "%.1f", p}')"
 jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg task "$TASK" --arg model "$MODEL_NAME" \
-      --argjson dur "$DUR_REAL" --argjson play "$PLAY_R" --argjson rc "${CLAUDE_RC:-0}" \
-  '{recordedAt:$at, task:$task, model:$model, durationSec:$dur, playbackSec:$play, exitCode:$rc}' > "$RUN/agent-feed.json" \
+      --argjson dur "$DUR_REAL" --argjson play "$PLAY_R" --argjson rc "${CLAUDE_RC:-0}" --argjson drift "${DRIFTED:-[]}" \
+  '{recordedAt:$at, task:$task, model:$model, durationSec:$dur, playbackSec:$play, exitCode:$rc, drift:$drift}' > "$RUN/agent-feed.json" \
   || die 4 "metadata write failed"
 
 # ---------- 9. publish (all gates passed): temp-then-rename in the destination dirs ----------

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import worker from '../cf/worker.mjs';
 import { startBoard } from '../js/passion/index.js';
-import { LINES, atMoment, openWords, spoken } from '../js/passion/logic.js';
+import { LINES, atMoment, foundText, openWords, spoken } from '../js/passion/logic.js';
 
 const page = readFileSync('passion/index.html', 'utf8');
 const css = readFileSync('css/board.css', 'utf8');
@@ -13,7 +13,7 @@ const rows = () => [...document.querySelectorAll('#rows > li')];
 const states = () => rows().map((row) => row.querySelector('.state').textContent);
 const openRow = () => rows().findIndex((row) => row.querySelector('details').open);
 
-function start({ reduce = false, film = { recordedAt: '2026-12-25T14:42:11Z' } } = {}) {
+function start({ reduce = false, film = { recordedAt: '2026-12-25T14:42:11Z', drift: ['stars'] } } = {}) {
     document.body.innerHTML = body;
     window.matchMedia = (query) => ({ matches: reduce && query.includes('reduced-motion') });
     window.fetch = vi.fn(async () => ({ ok: !!film, json: async () => film }));
@@ -108,9 +108,19 @@ describe('the board', () => {
         await vi.advanceTimersByTimeAsync(5000);
         expect(window.fetch.mock.calls.map(([url]) => url)).toEqual(['/data/agent-feed.json']);
         expect($('[data-filmed]').textContent).toMatch(/^Filmed 25 Dec 2026/);
+        expect($('[data-found]').textContent).toBe('Here she found the star count behind, and the site was corrected.');
         start({ film: null });
         await vi.advanceTimersByTimeAsync(10);
         expect($('[data-filmed]').textContent).toBe('Filmed every morning');
+        expect($('[data-found]').textContent).toBe('');
+    });
+
+    it('says what the filmed run found, and nothing when the file does not know', () => {
+        expect(foundText([])).toBe('All three matched.');
+        expect(foundText(['stars', 'pypiVersion'])).toBe('Here she found the star count and the version behind, and the site was corrected.');
+        // A film from before 4.115.0 has no list, and a name nobody knows is not printed.
+        expect(foundText(undefined)).toBe('');
+        expect(foundText(['somethingElse'])).toBe('All three matched.');
     });
 });
 

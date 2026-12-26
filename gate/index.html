@@ -57,16 +57,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="/sitebar.css">
     <link rel="stylesheet" href="/css/gate.css">
-    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" fetchpriority="high">
+    <!-- A phone held upright has a wall of four by three and a cut of every film to fit it. js/gate/wall.js draws the same line. -->
+    <link rel="preload" as="image" href="/assets/gate/work/wall-stier-s.webp" media="(max-aspect-ratio: 10/19)" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" media="not all and (max-aspect-ratio: 10/19)" fetchpriority="high">
     <script src="/warp-arrive.js"></script>
 </head>
 <body data-tab="home">
     <!-- The wall before the room is up: the film plays here from the first moment, and the room takes over this same element.
          js/gate/wall.js, makeReel. -->
-    <div id="first" aria-hidden="true"><video poster="/assets/gate/work/wall-stier.webp" width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1">
-        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-stier-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
-        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-stier-s.mp4" type="video/mp4">
+    <div id="first" aria-hidden="true"><video width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1">
+        <source media="(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 10/19)" src="/assets/gate/work/wall-stier-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
+        <source media="(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 10/19)" src="/assets/gate/work/wall-stier-s.mp4" type="video/mp4">
         <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-stier-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
         <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-stier.mp4" type="video/mp4">
     </video></div>
@@ -81,12 +84,16 @@
             <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet">Settings</button>
             <button id="gate-look" class="only-wide" type="button" aria-pressed="false" aria-keyshortcuts="F">Free look</button>
             <button id="gate-mute" class="only-wide" type="button" aria-pressed="false" aria-label="Mute system chime">Sound on</button>
+            <!-- The other two rooms, where every page has them. Home and Contact are in the bar below, and on a phone these two are in Build. -->
+            <nav class="sitebar-links only-wide" aria-label="Site"><a href="/monitor">Monitor</a><a href="/os">James OS</a></nav>
         </div>
     </header>
     <main aria-label="Shadow Gate">
         <!-- What he makes and the way in, painted before the room loads. It gives way to the Home window.
              The rows change the wall. The figures come from /data/figures.json: nothing is typed here. -->
         <section id="pitch" aria-label="What James makes">
+            <!-- Whose film is on the wall, and his part in it. js/gate/index.js changes it with the picture. -->
+            <p id="on-screen" aria-hidden="true"><b>S-Tier Solutions</b>, my studio’s company film</p>
             <p class="pitch-line">Creative technologist</p>
             <ul class="pitch-list">
                 <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span>My studio</span></a></li>
@@ -94,9 +101,8 @@
                 <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">Open source</span></a></li>
                 <li><a href="#work" data-project="edson"><b>Edson Legal</b><span>Law firm, contract</span></a></li>
             </ul>
-            <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a></p>
+            <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a><button id="tour-ask" type="button">Tour</button></p>
         </section>
-        <p id="on-screen" aria-hidden="true">S-Tier Solutions, the company film</p>
         <p id="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> walk</span><span><kbd>↑</kbd><kbd>↓</kbd> change the wall</span><span><kbd>Enter</kbd> open</span><span><kbd>Space</kbd> move</span></p>
         <section class="gate-window system-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">
@@ -158,17 +164,17 @@
     <noscript>
         <style>#pitch { display: none; }</style>
         <div class="noscript">
-            <p>James is a creative technologist in Toronto: a software engineer and a video director. He builds production AI, and he has directed music videos for over ten years. This page is a 3D room, so it needs JavaScript. The work is here in plain text.</p>
+            <p>James is a creative technologist in Toronto: a software engineer and a video director. He builds production AI, and he has directed music videos since 2012. This page is a 3D room, so it needs JavaScript. The work is here in plain text.</p>
             <h2>Work</h2>
             <ul>
                 <li><a href="https://stiersolutions.ca">S-Tier Solutions</a>: his studio. Websites, software and AI tools for businesses, built in Toronto.</li>
                 <li><a href="/fandom-flow">Creative, Nin Online</a>: creative direction and films for the ninja MMORPG, with Hitspark. He also runs its wiki.</li>
                 <li><a href="https://github.com/DareDev256/fcp-mcp-server">AI editing for Final Cut Pro</a>: fcp-mcp-server, the open source tool that lets an AI edit in Final Cut Pro.</li>
                 <li><a href="https://edsonlegal.com">Edson Legal</a>: a North York law firm’s site, with its security, search and lead forms fixed. <a href="https://stiersolutions.ca/work/edson/">Case study</a>.</li>
+                <li><a href="/monitor#reel">Music videos</a>: directed for Casper TNG, Street Bud and Shortiie Raw, and filmed for King Louie and Masicka.</li>
                 <li><a href="https://stiersolutions.ca/work/">Client sites</a>: the sites he built or rebuilt for clients of S-Tier Solutions.</li>
                 <li><a href="https://playmanyroads.com">Many Roads</a>: a Battle Network style roguelite in real Toronto, in free alpha.</li>
                 <li><a href="https://savv4x.com/play?ref=portfolio">Bodies In Boxes</a>: a game for a Savv4x song. The video plays on top and the song is the level.</li>
-                <li><a href="/monitor#reel">Music videos</a>: made for Casper TNG, King Louie, Street Bud and Shortiie Raw, and filmed for Masicka.</li>
                 <li><a href="https://onelesson.jamesdare.com">One Lesson</a>: teach one home robot a skill and the whole fleet gets it. The robots are simulated.</li>
                 <li><a href="https://ontariopaystubchecker.ca">Ontario Paystub Checker</a>: a free check of a paystub against Ontario’s Employment Standards Act.</li>
                 <li><a href="https://stagecheck.app">StageCheck</a>: GO or NO-GO before you walk on stage, with free guides for demo day.</li>
