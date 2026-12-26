@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.104.0
+version: 4.105.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,18 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.105.0 — 2026-12-25 · The Monitor is one wall and sixteen robots
+
+- **One room.** The Monitor looked like a different site. It now has the front page's wall of screens, its light on the floor, its type and its buttons, and no room scrolls.
+- **Pick a robot.** Sixteen pixel robots stand under the wall, one for each project, each holding its tool. Pick one and its work plays. The panels turn over from the robot you picked. The arrow keys choose, Space pauses, and a swipe on the wall does the same on a phone.
+- **Films and games first.** Client sites are one robot at the end, with a link to S-Tier Solutions.
+- **Numbers.** Eight figures hang on the wall, and the robot each one belongs to stands under it.
+- **Reel.** Six films play on the wall, each with James's part in it. The Masicka video says camera, because somebody else directed it. Two older pages still listed it as directed, and no longer do.
+- **Repositories.** The list was last read on 11 October. It is read again, and the links in it work.
+- **Ask the System.** The chat said no assistant was in front of it. A model answers what you type, and it says so. It also knows the games now.
+- **The front page before this one**, at `/old`, sends visitors to the current one.
+- **One studio name** in James OS: S-Tier Solutions.
 
 ## 4.104.0 — 2026-12-25 · The wall plays from the first second
 

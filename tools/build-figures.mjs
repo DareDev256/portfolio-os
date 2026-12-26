@@ -335,6 +335,24 @@ function probeServices() {
     };
 }
 
+function filmFigures({ readOn, count, artists, total, films }) {
+    const short = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1e3)}K`);
+    const views = `public YouTube views of the ${count} music videos still online. On the Masicka video he was the camera and somebody else directed`;
+    return {
+        directedViews: { value: total.toLocaleString('en-US'), asOf: readOn, note: views },
+        directedViewsShort: { value: short(total), asOf: readOn, note: views },
+        /* His own career total (his statement, 2026-12-03): about 150 went up on his channel and about 50 of those
+         * were taken down, so the public count understates it. Views belong to the public films only: never put
+         * directedViews beside this figure without saying so. */
+        musicVideos: { value: '300+', asOf: '2026-12-03', note: `music videos made in total, his own count. ${count} of them are still on YouTube` },
+        directedFilms: { value: count, asOf: readOn, note: 'music videos he made that are still public on YouTube' },
+        directedArtists: { value: artists, asOf: readOn, note: 'different artists in the music videos still on YouTube' },
+        ...Object.fromEntries(Object.entries(films).map(([id, film]) => [
+            `views${id[0].toUpperCase()}${id.slice(1)}`, { value: short(film.views), asOf: readOn, note: `YouTube views of ${film.title}` },
+        ])),
+    };
+}
+
 const out = {
     generatedAt: new Date().toISOString(),
     figures: {
@@ -393,6 +411,8 @@ const out = {
          * was typed by hand at a different time. Same failure as the module
          * counts, same fix: the page reads the date, it does not carry one. */
         snapshotDate: snap.generatedAt.slice(0, 10).replace(/-/g, '\u2022').slice(2),
+        // The same day in words, for a sentence.
+        snapshotDay: new Date(snap.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Toronto' }),
         /* The same instant, unformatted. The page needs to know HOW OLD the
          * snapshot is, not just what date it carries, and parsing `26*08*23`
          * back into a Date couples the staleness check to a display string.
@@ -416,31 +436,31 @@ const out = {
          * last generator run, and `generatedAt` says when that was. Claiming
          * build-time freshness is the provenance failure this file exists to
          * prevent: it invites exactly the check it cannot survive. */
-        stars: `GitHub stargazers on ${OSS_REPO}, read live when these figures were last generated`,
-        forks: `GitHub forks of ${OSS_REPO}, read live when these figures were last generated`,
+        stars: `GitHub stars on ${OSS_REPO}, read from GitHub every morning`,
+        forks: `GitHub forks of ${OSS_REPO}, read from GitHub every morning`,
         pypiVersion: `latest ${PYPI_PACKAGE} release on PyPI when these figures were generated`,
         fcpTools: `grouped tools stated by the ${PYPI_PACKAGE} description on PyPI for the latest release, read when these figures were generated`,
         fcpOps: `operations stated by the same PyPI description; the generator refuses when its two mentions disagree`,
         wikiArticles: `article count on ${WIKI.host} per the MediaWiki API`,
         installs: `PyPI downloads of ${PYPI_PACKAGE} in the last 30 days, via pypistats`,
-        clientSites: 'client sites he built, counted from the roster',
-        clientSitesUp: 'how many of those answered a request when these figures were generated: the list at /data/client-sites.json, each one linked on the page',
+        clientSites: 'client sites he built or rebuilt, counted from the list on this page',
+        clientSitesUp: 'how many of the client sites answered this morning. The list is on this page, and each one is a link',
         wikiReverted: `edits by ${WIKI.bot} that MediaWiki tagged mw-reverted, in the most recent ${revertSample} sampled`,
-        wikiRevertSample: `how many recent edits were examined — the API returns at most 500, so this is a sample and not an all-time rate`,
+        wikiRevertSample: `how many recent edits were looked at. The wiki returns at most 500, so this is a sample and not an all-time rate`,
         wikiStood: `recent edits by ${WIKI.bot} that no editor reverted`,
         wikiRevertRate: `share of the sampled edits that were reverted, per MediaWiki's own mw-reverted tag`,
-        wikiShare: `${WIKI.bot}'s share of every edit ever made on ${WIKI.host}, read live from the MediaWiki API`,
+        wikiShare: `the share of every edit ever made on ${WIKI.host} that came from ${WIKI.bot}, the agent's account, read from the wiki itself`,
         wikiEdits: `edits made by ${WIKI.bot} on ${WIKI.host}, per the MediaWiki API`,
         wikiTotal: `every edit by every editor on ${WIKI.host} since ${WIKI.since}, per the MediaWiki API`,
         repos: snap.definitions?.repos ?? 'all repositories on the account',
         modules: snap.definitions?.modules ?? 'top-level modules in passion-agent',
         loc: snap.definitions?.linesOfCode ?? 'first-party lines of code',
         jobs: snap.definitions?.scheduledJobs ?? 'scheduled jobs across both machines',
-        bibRuns: 'runs started on savv4x.com/play, counted by the game itself, as of the stamp beside it',
-        bibPlayers: 'distinct players who started a run, per the game counters, as of the stamp beside it',
+        bibRuns: 'runs started on savv4x.com/play, counted by the game itself',
+        bibPlayers: 'different players who started a run, counted by the game itself',
         bibSurvived: 'runs that lasted the whole song, per the game counters, as of the stamp beside it',
         bibShares: 'times a player shared their result, per the game counters, as of the stamp beside it',
-        bibCompletion: 'share of runs that lasted the whole song (survived divided by runs), per the game counters, as of the stamp beside it',
+        bibCompletion: 'the share of runs that lasted the whole song, counted by the game itself',
         bibTopScore: 'highest score on the public leaderboard, as of the stamp beside it',
         bibBuildHours: 'hours from the first commit to the v1.9.0 commit (live, two songs), read from the game repo git history',
         bibCommits: 'commits in the game repo when these figures were generated',
@@ -448,7 +468,8 @@ const out = {
         reposPublic: 'public, non-archived repositories',
         reposArchived: 'archived repositories, excluded from active counts',
         services: 'live SSH probe of the Mac Mini loopback ports at build time; unreachable means the host did not answer',
-        snapshotDate: 'when data/system-snapshot.json was last generated — the date every stamp on this page reads from',
+        snapshotDate: 'the day the weekly count of the agent and its jobs was last taken',
+        snapshotDay: 'the day the weekly count of the agent and its jobs was last taken',
     },
     /* Figures no API can produce. Kept separate and dated on purpose: a reader
      * who checks the generated ones should be able to see at a glance which
@@ -456,28 +477,11 @@ const out = {
     /* Measured, not asserted. `unreachable` means the Mini did not answer SSH —
      * the page says so rather than showing three green rows. */
     services: probeServices(),
-    /* Hand-counted, dated, and kept in ONE place. The film figures previously
-     * lived at three separate call sites — the status panel read directedViews
-     * from here while Gate 06's prose and its stat block each carried their own
-     * copy of the same numbers. That is the identical defect as the client-site
-     * count: a figure with more than one home eventually disagrees with itself.
-     * The short form is DERIVED rather than typed, so 25.3M cannot drift from
-     * 25,332,774. */
-    manual: {
-        directedViews: { value: '25,332,774', asOf: '2026-08-24', note: 'sum of public view counts on directed films' },
-        directedViewsShort: {
-            value: `${(25332774 / 1e6).toFixed(1)}M`,
-            asOf: '2026-08-24',
-            note: 'the same view total, rounded for the stat block — derived from directedViews, never typed twice',
-        },
-        /* James's own career total (his statement, 2026-12-03): about 150 went up on
-         * his channel and about 50 of those were taken down, so the public count
-         * below understates it. Views belong to the public films only: never put
-         * directedViews beside this figure. */
-        musicVideos: { value: '300+', asOf: '2026-12-03', note: "music videos made in total, James's own count; 101 of them are still public on YouTube" },
-        directedFilms: { value: 101, asOf: '2026-08-24', note: 'music videos still public on YouTube, counted by hand; the views figure is theirs' },
-        directedArtists: { value: 54, asOf: '2026-08-24', note: 'distinct artists directed for, counted by hand' },
-    },
+    /* Not measured by this run: counted by hand or read from YouTube on a day, and dated. Each has one home.
+     * The film numbers come from data/film-views.json, so the total, its short form and the films cannot
+     * disagree. The keys say "directed" for history's sake; the words on the pages say "made", because on
+     * the Masicka video somebody else directed. */
+    manual: filmFigures(JSON.parse(readFileSync(resolve(ROOT, 'data/film-views.json'), 'utf8'))),
 };
 
 mkdirSync(dirname(OUT), { recursive: true });

@@ -28,11 +28,14 @@ const home = parse(read('index.html'));
 const studio = parse(read('studio/index.html'));
 const gate = parse(read('gate/index.html')); // the home page since 4.88.0
 const figs = JSON.parse(read('public/data/figures.json'));
-const crew = parseCrew(home);
+/* The hidden studio read its crew from the Monitor of 4.62 to 4.105. That page is kept as a fixture: the studio's own
+ * source stays in the repository, and nobody is sent to it any more (/old goes to the home page since 4.105.0). */
+const crewPage = parse(read('tests/fixtures/studio-crew.html'));
+const crew = parseCrew(crewPage);
 
 describe('crew read from the Monitor', () => {
     it('finds all 16 sources in switcher order', () => {
-        const ids = [...home.querySelectorAll('.src[data-src]')].map((b) => b.dataset.src);
+        const ids = [...crewPage.querySelectorAll('.src[data-src]')].map((b) => b.dataset.src);
         expect(crew).toHaveLength(16);
         expect(crew.map((c) => c.id)).toEqual(ids);
         expect(crew.map((c) => c.n)).toEqual(ids.map((_, i) => i + 1));
@@ -49,7 +52,7 @@ describe('crew read from the Monitor', () => {
 
     it('can put a 3D tool in every hand the Monitor draws', () => {
         for (const c of crew) expect(TOOL_IDS, `${c.id} holds ${c.tool}`).toContain(c.tool);
-        expect([...TOOL_IDS].sort()).toEqual(Object.keys(TOOLS).sort());
+        for (const id of TOOL_IDS) expect(TOOLS[id], id).toBeDefined();
         for (const id of TOOL_IDS) expect(MOTION[id], id).toBeDefined();
     });
 
@@ -181,7 +184,22 @@ describe('terminal', () => {
 });
 
 describe('the way in and out', () => {
-    it('builds the gate and serves it at /, the Monitor at /monitor, the studio hidden at /old (4.88.0)', () => {
+    it('sends everybody who opens the old front page to the current one (4.105.0)', async () => {
+        const { default: worker } = await import('../cf/worker.mjs');
+        const nothing = { ASSETS: { fetch: () => { throw new Error('the old page must not be read'); } } };
+        for (const p of ['/old', '/old/', '/old/index.html', '/old?from=x']) {
+            const r = await worker.fetch(new Request(`https://www.jamesdare.com${p}`), nothing);
+            expect(r.status, p).toBe(307);
+            expect(r.headers.get('location'), p).toBe('https://www.jamesdare.com/');
+        }
+        // The Worker only sees the paths this list names, so a redirect that is not in it never runs.
+        expect(read('cf/wrangler.jsonc')).toContain('"/old", "/old/*"');
+        const v = JSON.parse(read('vercel.json'));
+        expect(v.redirects).toContainEqual({ source: '/old', destination: '/', permanent: false });
+        expect(v.redirects).toContainEqual({ source: '/old/:path*', destination: '/', permanent: false });
+    });
+
+    it('builds the gate and serves it at /, the Monitor at /monitor, the studio under /old (4.88.0)', () => {
         expect(read('vite.config.js')).toContain("studio: resolve(import.meta.dirname, 'studio/index.html')");
         expect(read('vite.config.js')).toContain("gate: resolve(import.meta.dirname, 'gate/index.html')");
         expect(SERVED).toEqual({ 'gate/index.html': 'index.html', 'index.html': 'monitor/index.html', 'studio/index.html': 'old/index.html' });

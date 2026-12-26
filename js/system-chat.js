@@ -1,14 +1,10 @@
-/* ASK THE SYSTEM — the contact block, as a guided conversation.
+/* Ask the System: the contact block as a guided conversation.
  *
- * The brief was explicit: this has to welcome an HR manager who has never opened
- * a terminal. So the register is the status window, but the BEHAVIOUR is a form.
- * No blinking cursor waiting for a command, no syntax to learn, nothing that
- * fails if you type a sentence. Every path is reachable by tapping.
- *
- * It also does not pretend to be an AI. The replies are written answers to four
- * real questions; free text composes an email to James. A fake chatbot on a
- * hiring page is a worse lie than a plain form, and the whole page's argument
- * rests on nothing here being decorative.
+ * It has to welcome an HR manager who has never opened a terminal: no syntax,
+ * nothing that fails when you type a sentence, and every path can be tapped.
+ * The four questions have answers James wrote. Anything typed goes to a real
+ * model at /api/chat, and the page says so; when that is down, the panel writes
+ * an email to James instead.
  */
 
 (function () {
@@ -29,7 +25,7 @@
      * file every [data-fig] on the page reads. This block carried "90 stars,
      * 1,900 installs, twelve sites" as literals until 2026-09-16, when the
      * counter above it said 107 and James asked why the stars were wrong. A
-     * placeholder with no value renders as an em dash, never a stale number. */
+     * placeholder with no value renders as a dash, never a stale number. */
     let FIG = {};
     const figuresReady = fetch('/data/figures.json')
         .then((r) => (r.ok ? r.json() : {}))
@@ -45,29 +41,29 @@
             q: 'Are you open to work?',
             a: [
                 'Yes. Software engineer, production AI systems. A seat on a delivery team, in house or consulting. Toronto or remote.',
-                'Ten years shipping solo for people who pay for it. The AI work is 2025 onward, and I date it that way. I read every message myself — there is no assistant in front of this.',
+                'Ten years of building for people who pay for it. The AI work is from 2025 on. A model answers what you type here. WhatsApp and email come to me, and I read those myself.',
             ],
-            cta: { label: 'BOOK 30 MINUTES', href: '/book' },
+            cta: { label: 'Book a call', href: '/book' },
         },
         {
             q: 'What have you actually shipped?',
             a: [
-                'An open-source MCP server for Final Cut Pro — {stars} stars, on PyPI, about {installs} installs a month. A sports-betting platform on play credits with real accounts on it. {clientSitesUp} client sites live right now.',
-                'And {musicVideos} music videos made; the {directedFilms} still on YouTube, for {directedArtists} artists, have {directedViews} views. Everything on this page links to the running thing, not a case study about it.',
+                'An open source tool that lets an AI edit in Final Cut Pro: {stars} stars on GitHub, about {installs} installs a month. Two browser games. An agent that writes most of a game wiki. {clientSitesUp} client sites live at the last check.',
+                'And {musicVideos} music videos made; the {directedFilms} still on YouTube, for {directedArtists} artists, have {directedViews} views. Everything here links to the running thing.',
             ],
-            cta: { label: 'SEE THE WORK', href: '#monitor' },
+            cta: { label: 'See the work', href: '#monitor' },
         },
         {
             q: 'Can you build something for us?',
             a: [
-                'Probably. Web builds and film go through TdotsSolutionsz, which is the studio side of this.',
-                'Tell me roughly what you need — a sentence is enough — and it comes straight to me.',
+                'Probably. Websites and software for businesses go through my studio, S-Tier Solutions.',
+                'Tell me roughly what you need. A sentence is enough, and it comes straight to me.',
             ],
             ask: true,
         },
         {
             q: 'How fast do you reply?',
-            a: ['Same day, usually within a few hours. Weekends included, which is either a virtue or a warning.'],
+            a: ['The same day, usually within a few hours. Weekends too.'],
         },
     ];
 
@@ -76,8 +72,8 @@
 
     /* Free text goes to a real model at /api/chat, capped at ten per visitor.
      * If that endpoint is missing, rate-limited or broken, the panel falls back
-     * to composing an email — the visitor must never hit a dead end because a
-     * paid API had a bad night. */
+     * to composing an email: a visitor never hits a dead end because a paid API
+     * had a bad night. */
     const history = [];
     let liveDown = false;
 
@@ -109,7 +105,7 @@
         if (kind === 'sys') {
             const tag = document.createElement('span');
             tag.className = 'who';
-            tag.textContent = 'SYSTEM';
+            tag.textContent = 'System';
             el.appendChild(tag);
         }
         const body = document.createElement('p');
@@ -170,7 +166,7 @@
     function defaultDraft(text) {
         return {
             subject: 'Enquiry from jamesdare.com',
-            body: `${text}\n\n— sent from jamesdare.com`,
+            body: `${text}\n\nSent from jamesdare.com`,
         };
     }
 
@@ -197,25 +193,25 @@
         gmail.className = 'btn gold';
         gmail.target = '_blank';
         gmail.rel = 'noopener';
-        gmail.textContent = 'SEND VIA GMAIL';
+        gmail.textContent = 'Send with Gmail';
         row.appendChild(gmail);
 
         const outlook = document.createElement('a');
         outlook.className = 'btn ghost';
         outlook.target = '_blank';
         outlook.rel = 'noopener';
-        outlook.textContent = 'VIA OUTLOOK';
+        outlook.textContent = 'Send with Outlook';
         row.appendChild(outlook);
 
         const copy = document.createElement('button');
         copy.type = 'button';
         copy.className = 'btn ghost';
-        copy.textContent = 'COPY THE EMAIL';
+        copy.textContent = 'Copy the email';
         row.appendChild(copy);
 
         const mail = document.createElement('a');
         mail.className = 'btn ghost';
-        mail.textContent = 'MAIL APP';
+        mail.textContent = 'Mail app';
         row.appendChild(mail);
 
         wrap.appendChild(row);
@@ -236,11 +232,11 @@
             const full = `To: ${MAIL}\nSubject: ${draft.subject}\n\n${draft.body}`;
             try {
                 await navigator.clipboard.writeText(full);
-                copy.textContent = 'COPIED';
+                copy.textContent = 'Copied';
             } catch {
                 // Clipboard is blocked in plenty of managed browsers. The email
                 // is already on screen, so say so rather than failing silently.
-                copy.textContent = 'SELECT IT ABOVE';
+                copy.textContent = 'Select it above';
             }
         });
 
@@ -330,7 +326,7 @@
 
         say(
             [
-                'Got it. That goes to me directly — no form queue, no CRM.',
+                'Got it. That goes to me directly.',
                 'Hit send below and your mail app opens with the message already written. If it does not, the address is right there to copy.',
             ],
             null,
@@ -339,5 +335,5 @@
     });
 
     // Opening line, written once on load so the panel is never an empty box.
-    bubble('sys', 'Ask me anything about the work, or tell me what you need built. Tap one to start, or just type — a real model answers, ten questions per visitor.');
+    bubble('sys', 'Ask me anything about the work, or tell me what you need built. Tap one to start, or just type. A real model answers, ten questions per visitor.');
 })();

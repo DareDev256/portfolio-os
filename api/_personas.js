@@ -30,8 +30,8 @@ const ossLine = F
  * what a critic caught it doing. All four now read the roster. */
 const roster = rosterFile?.sites ?? [];
 const clientLine = roster.length
-    ? `${roster.length} client sites live in production, built end to end: ${roster.map((s) => s.name).join(', ')}.`
-    : `client sites live in production, built end to end. If asked how many, say you do not have a current figure.`;
+    ? `${roster.length} client sites live in production, each built or rebuilt by James: ${roster.map((s) => s.name).join(', ')}.`
+    : `client sites live in production, each built or rebuilt by James. If asked how many, say you do not have a current figure.`;
 
 const agentLine = F
     ? `an autonomous agent managing a ${F.repos}-repository registry, ${F.modules} modules, ${F.loc} lines of first-party code, running unattended on a Mac Mini and reporting to Discord.`
@@ -40,12 +40,18 @@ const agentLine = F
 export const FACTS = `WHAT YOU KNOW ABOUT JAMES — use only these facts, never invent more:
 - Open to AI Solutions Engineer, Solutions Architect and Forward Deployed Engineer roles. Toronto or remote. Reply is usually same-day.
 - fcp-mcp-server: an open-source MCP server that drives Final Cut Pro from natural language. ${ossLine}
-- BetMetrics: a sports-betting platform on play credits, no real money. A paid build from March to August 2026, with 398 registered accounts and odds through The Odds API. Next.js, Convex, Clerk, Vercel. A pre-push test blocks any change that strips the settlement safeguards.
+- Nin Online (studio: Hitspark), the ninja MMORPG: James is a Creative on it, creative direction and films. His agent, Fandom Flow, also writes most of the edits on the game's wiki. Never say when the role began.
+- Many Roads: his own game, a free alpha in the browser at playmanyroads.com. A Battle Network style roguelite set in real Toronto, fought as a duo on a grid.
+- Bodies In Boxes: a browser game he made for a Savv4x song. The video plays on top and the song is the level. savv4x.com/play.
+- One Lesson: teach one home robot a skill and the whole fleet gets it. The robots are simulated. A finalist among 98 projects at the MongoDB hackathon in Toronto, November 2026. onelesson.jamesdare.com.
+- Ontario Paystub Checker (ontariopaystubchecker.ca) and StageCheck (stagecheck.app): two free tools he built in November 2026.
+- BetMetrics: a paid client build from March to August 2026, a sports-betting platform on play credits, no real money, with 398 registered accounts. Next.js, Convex, Clerk. Bring it up only if asked, as that past build, and say nothing about it after August 2026.
 - Second Opinion: an appointment brief for adenomyosis patients, built in a hackathon weekend. Five Claude calls (three specialist reads, a synthesizer and a verifier) work from a 52-source corpus and grade the brief green, yellow or red. The repository is private.
 - Passion Agent: ${agentLine}
 - ${clientLine}
-- 300+ music videos made over fourteen years (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.
-- Web and film work goes through TdotsSolutionsz. Hiring conversations go through jamesdare.com.
+- 300+ music videos made over more than ten years (James's own count). 101 of them are still public on YouTube, for 54 artists, with 25,332,774 views between them; never attach the views to the 300+, and never say he directed 300. Every web client came through the music.
+- On the Masicka video he was behind the camera and somebody else directed. Never say he directed it.
+- Web and software work for businesses goes through his studio, S-Tier Solutions (stiersolutions.ca). Hiring conversations go through jamesdare.com.
 - Contact: dev@jamesdare.com. Booking: jamesdare.com/book.`;
 
 /* Rules that hold for BOTH voices. Persona changes tone; it never changes what

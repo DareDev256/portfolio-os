@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#04080f" />
+    <meta name="theme-color" content="#000000" />
 
     <!-- Google tag (gtag.js) -->
     <script src="/ga4.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-TG10CNCMJY"></script>
 
     <title>The Monitor | James, Software Engineer · Toronto</title>
-    <meta name="description" content="James, software engineer in Toronto, production AI systems. The AI work is 2025 onward; ten years shipping solo for people who pay for it: an autonomous agent that runs the schedule, a sports-betting platform, client sites in production, and music videos with millions of views." />
+    <meta name="description" content="James, software engineer in Toronto, production AI systems. The AI work is 2025 onward; ten years shipping solo for people who pay for it: an autonomous agent that runs the schedule, an AI editor for Final Cut Pro, games, client sites in production, and music videos with millions of views." />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon-system.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="canonical" href="https://www.jamesdare.com/monitor" />
@@ -54,457 +54,434 @@
     }
     </script>
 
-    <!-- Two faces, two jobs. Saira (variable wdth) carries display AND prose;
-         JetBrains Mono carries labels, figures and the HUD. Inter left with the
-         4.62 redesign: a third face read as a template. -->
+    <!-- The front page's faces, from the same file: Archivo for titles, IBM Plex Sans for words. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Saira:wdth,wght@50..125,300..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/assets/gate/work/wall-fcp.webp" />
 
     <link rel="stylesheet" href="/css/monitor.css" />
     <link rel="stylesheet" href="/css/registry.css" />
 
-    <!-- Without JavaScript there is no switcher, so every take and every view
-         renders in order and the page scrolls like a document. -->
+    <!-- Without JavaScript nothing can change the wall, so every project is written out and the page scrolls. -->
     <noscript>
         <style>
-            .view[hidden], .take[hidden] { display: block !important; }
-            .switcher, .tabs, .monitor { display: none !important; }
-            main { padding-bottom: 24px !important; }
+            html, body { overflow: auto !important; height: auto !important; }
+            .view, .words, .copy, .on-wall { position: static !important; height: auto !important; overflow: visible !important; }
+            .view[hidden], .take[hidden], .reel-take[hidden] { display: block !important; }
+            .wall, .floor, .robots, .films, .steps, .keys, .tabs { display: none !important; }
+            .view { padding: 130px 24px 0; }
+            .take, .reel-take { max-width: 60ch; padding-bottom: 24px; }
         </style>
     </noscript>
 </head>
 
-<body class="village-page">
+<body class="room" data-view="monitor">
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <!-- COLD OPEN. Three seconds that teach the set before you land on it: quiet on
-         set, the slate, ROLLING. First visit only; any tap skips it; reduced motion
-         and no-script visitors never see it (it ships hidden). -->
-    <div class="coldopen" id="coldopen" hidden aria-hidden="true">
-        <span class="co-quiet">QUIET ON SET</span>
-        <div class="co-slate"><div class="clapper"></div><dl>
-            <div class="full"><dt>PRODUCTION</dt><dd>James</dd></div>
-            <div><dt>SCENE</dt><dd>I direct agents</dd></div>
-            <div><dt>CREW</dt><dd>16 agents</dd></div>
-        </dl></div>
-        <span class="co-roll"><i></i>ROLLING</span>
-        <span class="co-skip">TAP TO SKIP</span>
-    </div>
-
+    <!-- The same plate, tabs and black room as the front page (gate/index.html). -->
     <header class="top">
-        <div class="top-in">
-            <a class="who" href="/" title="Back to the front page"><img src="/assets/gate/plate.webp" width="526" height="160" alt="James, front page" /></a>
-            <span class="status">OPEN TO ROLES<span class="wide"> · SOFTWARE ENGINEER, PRODUCTION AI · TORONTO</span></span>
-        </div>
+        <a class="plate" href="/" title="Back to the front page"><b>James</b></a>
+        <p class="who-line">Software engineer and video director<span>, Toronto</span></p>
+        <p class="open"><b>Open to roles</b><span class="wide"> · Software engineer, production AI</span></p>
     </header>
 
-    <!-- One tap reaches everything; no view scrolls. Phones get the bar at the
-         bottom, desktops get it in the header row. -->
-    <nav class="tabs" aria-label="Sections">
-        <a href="#monitor"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="12" rx="1" /><path d="M8 20h8M12 16.5V20" /></svg>MONITOR</a>
-        <a href="#crew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>CREW</a>
-        <a href="#reel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="6.5" r="1.6" /><circle cx="17.5" cy="12" r="1.6" /><circle cx="12" cy="17.5" r="1.6" /><circle cx="6.5" cy="12" r="1.6" /></svg>REEL</a>
-        <a href="#call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z" /></svg>CALL</a>
-    </nav>
-
     <main id="main">
+        <!-- One wall for the whole room. js/monitor.js puts a picture on it and turns its panels when the picture changes. -->
+        <figure class="wall" id="wall" aria-label="The wall">
+            <div class="screen" id="screen">
+                <video id="pgm" muted playsinline loop preload="auto" aria-label="What is on the wall"></video>
+                <img class="still" id="still" alt="" hidden />
+                <div class="logfeed" id="logfeed" hidden aria-label="The agent's own log"></div>
+                <div class="graphfeed" id="graphfeed" hidden>
+                    <div class="graph-wrap" data-graph-layout="wide">
+                        <svg id="registry-graph" viewBox="0 0 850 640" aria-hidden="true"></svg>
+                    </div>
+                </div>
+            </div>
+            <canvas class="turn" id="turn" hidden aria-hidden="true"></canvas>
+            <svg class="seams" viewBox="0 0 800 400" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0V400M200 0V400M300 0V400M400 0V400M500 0V400M600 0V400M700 0V400M0 100Q400 108 800 100M0 200Q400 203 800 200M0 300Q400 299 800 300" /></svg>
+        </figure>
+        <canvas class="floor" id="floor" width="48" height="27" aria-hidden="true"></canvas>
+        <p class="on-wall-now" id="onWall"></p>
 
         <!-- ============ MONITOR ============
-             A video village: the program monitor, a production switcher with one
-             button per source, and a clapper slate that carries the receipt for
-             whichever source is cut to air. Every figure is a [data-fig] filled
-             from /data/figures.json by js/system-figures.js, so it renders as an
-             em dash rather than a stale number when the file cannot be read. -->
-        <section id="monitor" class="view" aria-labelledby="hero-h">
-            <div class="village">
-                <div class="intro">
-                    <h1 id="hero-h">I direct agents.</h1>
-                </div>
-
-                <figure class="monitor">
-                    <div class="screen" id="screen">
-                        <video id="pgm" muted playsinline loop preload="auto" aria-label="Program monitor"></video>
-                        <img class="still" id="still" alt="" hidden />
-                        <div class="logfeed" id="logfeed" hidden aria-label="The agent's own log"></div>
-                        <div class="graphfeed" id="graphfeed" hidden>
-                            <div class="graph-wrap" data-graph-layout="wide">
-                                <svg id="registry-graph" viewBox="0 0 850 640" aria-hidden="true"></svg>
-                            </div>
-                            <div class="rg-readout" id="rg-readout" aria-live="polite">
-                                <div class="rg-r-head">
-                                    <span class="rg-r-name" data-rg="name">passion-agent</span>
-                                    <span class="rg-r-tier" data-rg="tier">CORE</span>
-                                </div>
-                                <p class="rg-r-what" data-rg="what">&#8212;</p>
-                                <p class="rg-r-proves" data-rg="proves" hidden></p>
-                                <div class="rg-r-meta">
-                                    <span data-rg="stack"></span>
-                                    <span data-rg="pushed">&#8212;</span>
-                                </div>
-                                <div class="rg-r-act">
-                                    <a class="rg-btn rg-btn-live" data-rg="live" hidden></a>
-                                    <a class="rg-btn rg-btn-code" data-rg="code" hidden>CODE &#8599;</a>
-                                </div>
-                                <p class="rg-r-hint" data-rg="hint">CLICK A NODE TO PIN IT</p>
-                                <button type="button" class="rg-r-close" data-rg="close" hidden aria-label="Unpin this repository">&#10005;</button>
-                            </div>
-                        </div>
-                        <div class="nosignal" id="nosignal" hidden><span>Still in training</span></div>
-                        <div class="blank" aria-hidden="true"></div>
-                        <div class="coach" id="coach" hidden><span class="k">YOU’RE CALLING THE SHOTS</span><span class="t">Every button <span class="dn">below</span><span class="rt">on the right</span> is an agent on my crew. Tap one to cut to it.</span><i class="arrow" aria-hidden="true"></i></div>
-                        <button type="button" class="hold" id="hold" aria-pressed="false" aria-label="Pause the program feed"></button>
-                        <div class="hud" aria-hidden="true">
-                            <span class="tl" id="hudCam">2 · FCP-MCP-SERVER</span>
-                            <span class="tr"><i class="tally" id="hudTally"></i><span id="hudRec">REC 08 SEP 26</span></span>
-                            <span class="bl">TC <span id="tc">00:00:00:00</span></span>
-                            <span class="br" id="hudFmt">16:9 · 24P</span>
-                            <i class="guide g1"></i><i class="guide g2"></i><i class="guide g3"></i><i class="guide g4"></i>
-                        </div>
-                    </div>
-                    <figcaption class="bezel"><span>VILLAGE 01</span><span id="bezelSrc">SRC 02</span><span class="pgm" id="bezelPgm">● PGM</span></figcaption>
-                </figure>
-
-                <!-- data-kind: rec = recorded footage, play = playback of a film,
-                     log = the agent's own log, still = a frame, graph = the live
-                     registry, none = nothing to show yet. The date is when the
-                     footage was recorded, so the HUD never claims a live feed. -->
-                <div class="switcher" id="switcher" role="tablist" aria-label="Sources">
-                    <span class="sw-label">THE CREW · TAP AN AGENT TO CUT TO IT</span>
-                    <div class="sw-grid">
-                        <button type="button" class="src" role="tab" id="src-betmetrics" aria-controls="take-betmetrics" aria-selected="false" tabindex="-1" data-src="betmetrics" data-role="PRODUCER" data-tool="bag" data-tint="#ffd76a" data-kind="rec" data-scene="BetMetrics" data-date="21 AUG 26" data-clips="/assets/system/reel/site-betmetrics.mp4" data-poster="/assets/system/reel/site-betmetrics.jpg"><span class="n">1</span><span class="role">PRODUCER</span><span class="vh"> · BetMetrics</span></button>
-                        <button type="button" class="src" role="tab" id="src-fcp" aria-controls="take-fcp" aria-selected="true" tabindex="0" data-src="fcp" data-role="EDITOR" data-tool="scissors" data-tint="#6fd3ff" data-kind="rec" data-scene="fcp-mcp-server" data-date="08 SEP 26" data-clips="/assets/system/monitor/feed-finalcut.mp4" data-poster="/assets/system/monitor/feed-finalcut.jpg"><span class="n">2</span><span class="role">EDITOR</span><span class="vh"> · fcp-mcp-server</span></button>
-                        <button type="button" class="src" role="tab" id="src-second" aria-controls="take-second" aria-selected="false" tabindex="-1" data-src="second" data-role="SET MEDIC" data-tool="cross" data-tint="#ff7ab6" data-kind="rec" data-scene="Second Opinion" data-date="30 OCT 26" data-clips="/assets/system/monitor/feed-second-opinion.mp4" data-poster="/assets/system/monitor/feed-second-opinion.jpg"><span class="n">3</span><span class="role">SET MEDIC</span><span class="vh"> · Second Opinion</span></button>
-                        <button type="button" class="src" role="tab" id="src-agent" aria-controls="take-agent" aria-selected="false" tabindex="-1" data-src="agent" data-role="1ST AD" data-tool="megaphone" data-tint="#ffb36a" data-kind="log" data-scene="Passion Agent" data-clips="/assets/system/monitor/feed-agent.mp4" data-poster="/assets/system/monitor/feed-agent.jpg"><span class="n">4</span><span class="role">1ST AD</span><span class="vh"> · Passion Agent</span></button>
-                        <button type="button" class="src" role="tab" id="src-sites" aria-controls="take-sites" aria-selected="false" tabindex="-1" data-src="sites" data-role="SET BUILDER" data-tool="hammer" data-tint="#5be3a0" data-kind="rec" data-scene="Client sites" data-date="20 AUG 26" data-clips="/assets/system/reel/site-nirvana.mp4 /assets/system/reel/site-edson.mp4 /assets/system/reel/site-kmoney.mp4 /assets/system/reel/site-bandplan.mp4 /assets/system/reel/site-frenchies.mp4 /assets/system/reel/site-savv4x.mp4 /assets/system/reel/site-streetbud.mp4 /assets/system/reel/site-tdots.mp4" data-tags="NIRVANADESHAUN|EDSON LEGAL|KMONEY|100BANDPLAN|MUSTHAVEFRENCHIES|SAVV4X|STREET BUD|TDOTSSOLUTIONSZ" data-poster="/assets/system/reel/site-nirvana.jpg"><span class="n">5</span><span class="role">SET BUILDER</span><span class="vh"> · Client sites</span></button>
-                        <button type="button" class="src" role="tab" id="src-films" aria-controls="take-films" aria-selected="false" tabindex="-1" data-src="films" data-role="CAMERA" data-tool="camera" data-tint="#a98bff" data-kind="play" data-scene="300+ Films" data-date="PLAYBACK" data-clips="/assets/system/reel/u3O5PKN9vCQ.mp4 /assets/system/reel/E7ZStZMn-ac.mp4 /assets/system/reel/AKuI1b-o69M.mp4" data-tags="MASICKA|CASPER TNG FT FRESH|STREET BUD" data-poster="/assets/system/reel/u3O5PKN9vCQ.jpg"><span class="n">6</span><span class="role">CAMERA</span><span class="vh"> · 300+ Films</span></button>
-                        <button type="button" class="src" role="tab" id="src-coldopen" aria-controls="take-coldopen" aria-selected="false" tabindex="-1" data-src="coldopen" data-role="ART DEPT" data-tool="brush" data-tint="#ff7ab6" data-kind="rec" data-scene="COLD OPEN" data-date="22 AUG 26" data-clips="/assets/system/reel/site-coldopen.mp4" data-poster="/assets/system/reel/site-coldopen.jpg"><span class="n">7</span><span class="role">ART DEPT</span><span class="vh"> · COLD OPEN</span></button>
-                        <button type="button" class="src" role="tab" id="src-bib" aria-controls="take-bib" aria-selected="false" tabindex="-1" data-src="bib" data-role="STUNTS" data-tool="pad" data-tint="#ffb36a" data-kind="still" data-scene="Bodies In Boxes" data-date="19 OCT 26" data-still="/assets/system/gates/bodies-in-boxes.jpg"><span class="n">8</span><span class="role">STUNTS</span><span class="vh"> · Bodies In Boxes</span></button>
-                        <button type="button" class="src" role="tab" id="src-manyroads" aria-controls="take-manyroads" aria-selected="false" tabindex="-1" data-src="manyroads" data-role="FIGHT CHOREO" data-tool="sword" data-tint="#ff5a4f" data-kind="rec" data-scene="MANY ROADS" data-date="03 OCT 26" data-clips="/assets/system/reel/site-manyroads.mp4" data-poster="/assets/system/reel/site-manyroads.jpg"><span class="n">9</span><span class="role">FIGHT CHOREO</span><span class="vh"> · MANY ROADS</span></button>
-                        <button type="button" class="src" role="tab" id="src-learning" aria-controls="take-learning" aria-selected="false" tabindex="-1" data-src="learning" data-role="SET TUTOR" data-tool="book" data-tint="#5be3a0" data-kind="rec" data-scene="Passionate Learning" data-date="30 OCT 26" data-clips="/assets/system/monitor/feed-learning.mp4" data-poster="/assets/system/monitor/feed-learning.jpg"><span class="n">10</span><span class="role">SET TUTOR</span><span class="vh"> · Passionate Learning</span></button>
-                        <button type="button" class="src" role="tab" id="src-fandom" aria-controls="take-fandom" aria-selected="false" tabindex="-1" data-src="fandom" data-role="CREATIVE" data-tool="brush" data-tint="#6fd3ff" data-kind="play" data-scene="Nin Online" data-date="HITSPARK" data-date-label="STUDIO" data-clips="/assets/studio/wall/nin-logo.mp4 /assets/system/reel/site-ninonline-v2.mp4" data-tags="|ITS WIKI" data-poster="/assets/studio/wall/nin-logo.webp"><span class="n">11</span><span class="role">CREATIVE</span><span class="vh"> · Nin Online</span></button>
-                        <button type="button" class="src" role="tab" id="src-shopbay" aria-controls="take-shopbay" aria-selected="false" tabindex="-1" data-src="shopbay" data-role="TRANSPO" data-tool="car" data-tint="#ffd76a" data-kind="rec" data-scene="ShopBayHQ" data-date="20 AUG 26" data-clips="/assets/system/reel/site-shopbayhq.mp4" data-poster="/assets/system/reel/site-shopbayhq.jpg"><span class="n">12</span><span class="role">TRANSPO</span><span class="vh"> · ShopBayHQ</span></button>
-                        <button type="button" class="src" role="tab" id="src-prompts" aria-controls="take-prompts" aria-selected="false" tabindex="-1" data-src="prompts" data-role="STORYBOARD" data-tool="pencil" data-tint="#a98bff" data-kind="rec" data-scene="Prompt Generator" data-date="30 OCT 26" data-clips="/assets/system/monitor/feed-prompts.mp4" data-poster="/assets/system/monitor/feed-prompts.jpg"><span class="n">13</span><span class="role">STORY&shy;BOARD</span><span class="vh"> · Prompt Generator</span></button>
-                        <button type="button" class="src offcall" role="tab" id="src-sixjutsu" aria-controls="take-sixjutsu" aria-selected="false" tabindex="-1" data-src="sixjutsu" data-role="IN TRAINING" data-tool="dumbbell" data-tint="#8a99aa" data-kind="none" data-scene="sixjutsu" data-date="IN PROGRESS" data-date-label="STATUS"><span class="n">14</span><span class="role">IN TRAINING</span><span class="vh"> · sixjutsu</span></button>
-                        <button type="button" class="src" role="tab" id="src-os" aria-controls="take-os" aria-selected="false" tabindex="-1" data-src="os" data-role="DIT" data-tool="monitor" data-tint="#6fd3ff" data-kind="still" data-scene="James OS" data-date="20 AUG 26" data-still="/assets/system/gates/passion-agent.jpg"><span class="n">15</span><span class="role">DIT</span><span class="vh"> · James OS</span></button>
-                        <button type="button" class="src" role="tab" id="src-registry" aria-controls="take-registry" aria-selected="false" tabindex="-1" data-src="registry" data-role="PROD OFFICE" data-tool="folder" data-tint="#ffb36a" data-kind="graph" data-scene="Registry" data-date="GH REPO LIST"><span class="n">16</span><span class="role">PROD OFFICE</span><span class="vh"> · Registry</span></button>
+             Sixteen robots, one per project. Every figure is a [data-fig] filled from /data/figures.json by
+             js/system-figures.js, so it shows a dash and never an old number when the file cannot be read. -->
+        <section id="monitor" class="view" aria-labelledby="monitor-h">
+            <p class="lede"><span class="h1" role="heading" aria-level="1">I direct agents.</span> Each robot runs one project. Pick one and its work plays on the wall.</p>
+            <div class="words">
+                <div class="bar">
+                    <h2 id="monitor-h">Monitor</h2>
+                    <div class="steps">
+                        <button type="button" class="step" data-step="-1" aria-label="Previous project">&#8592;</button>
+                        <output class="count"><span data-at>01</span> / 16</output>
+                        <button type="button" class="step" data-step="1" aria-label="Next project">&#8594;</button>
+                        <button type="button" class="step hold" id="hold" aria-pressed="false" aria-label="Pause the wall"></button>
                     </div>
                 </div>
-
-                <div class="slate" id="slate">
-                    <div class="clapper" aria-hidden="true"></div>
-                    <div class="slate-body">
-                        <dl class="fields">
-                            <div><dt>SCENE</dt><dd id="sScene">fcp-mcp-server</dd></div>
-                            <div><dt>TAKE</dt><dd id="sTake">01</dd></div>
-                            <div><dt id="sDateLabel">DATE</dt><dd id="sDate">08 SEP 26</dd></div>
-                        </dl>
-
-                        <div class="take" id="take-betmetrics" role="tabpanel" aria-labelledby="src-betmetrics" hidden>
-                            <h2 class="vh">BetMetrics</h2>
-                            <p class="what">A sports-betting platform on play credits, no real money. Paid build, March to August 2026. One mis-scoped query pays out the wrong wager.</p>
-                            <p class="call-line"><b>THE CALL</b>A push that strips the settlement safeguards is blocked by a test.</p>
-                            <dl class="stats">
-                                <div><dd>398</dd><dt>accounts, 15 Oct 26</dt></div>
-                                <div><dd>665</dd><dt>bets, 31 Aug 26</dt></div>
-                                <div><dd>130</dd><dt>parlays, 31 Aug 26</dt></div>
-                            </dl>
-                            <div class="links"><span class="stack">NEXT.JS · CONVEX · CLERK · VERCEL</span></div>
+                <div class="copy">
+                <div class="take" id="take-fcp" role="tabpanel" aria-labelledby="src-fcp">
+                    <p class="job">Editor</p>
+                    <h3>Final Cut Pro AI</h3>
+                    <p class="what">Claude cuts ten clips into a Final Cut timeline, then marks every cut. fcp-mcp-server is the tool that lets it.</p>
+                    <p class="why">Strangers adopted it, the one proof I can’t write myself.</p>
+                    <div class="links"><a class="btn primary" href="https://github.com/DareDev256/fcp-mcp-server" rel="noopener">Read the source ↗</a><a class="btn" href="https://pypi.org/project/fcp-mcp-server/" rel="noopener">PyPI <span data-fig="pypiVersion">&#8212;</span> ↗</a></div>
+                    <dl class="stats"><div><dt>GitHub stars</dt><dd><span data-fig="stars">&#8212;</span></dd></div><div><dt>Installs a month</dt><dd><span data-fig="installs">&#8212;</span></dd></div><div><dt>Operations</dt><dd><span data-fig="fcpOps">&#8212;</span></dd></div></dl>
+                    <p class="made">Python and FCPXML, MIT licence. Recorded 8 Sep 2026.</p>
+                </div>
+                <div class="take" id="take-films" role="tabpanel" aria-labelledby="src-films" hidden>
+                    <p class="job">Camera</p>
+                    <h3>Music videos</h3>
+                    <p class="what">Ten years of them: Casper TNG, King Louie, Street Bud, Shortiie Raw. For Masicka I was behind the camera.</p>
+                    <p class="why">The first people I built websites for came from here.</p>
+                    <div class="links"><a class="btn primary" href="#reel">Watch the reel →</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Made</dt><dd><span data-fig="musicVideos">&#8212;</span></dd></div><div><dt>Still on YouTube</dt><dd><span data-fig="directedFilms">&#8212;</span></dd></div><div><dt>Views on those</dt><dd><span data-fig="directedViewsShort">&#8212;</span></dd></div></dl>
+                </div>
+                <div class="take" id="take-fandom" role="tabpanel" aria-labelledby="src-fandom" hidden>
+                    <p class="job">Creative</p>
+                    <h3>Creative, Nin Online</h3>
+                    <p class="what">Creative direction and films for the ninja MMORPG, with its studio, Hitspark.</p>
+                    <p class="why">I also run its wiki. Fandom Flow, my agent, wrote <span data-fig="wikiShare">&#8212;</span> of every edit, and any editor can switch it off.</p>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=H1BgFunLqYw" rel="noopener">Watch a film ↗</a><a class="btn" href="/fandom-flow">The wiki agent →</a></div>
+                    <dl class="stats"><div><dt>Wiki articles</dt><dd><span data-fig="wikiArticles">&#8212;</span></dd></div><div><dt>Reverted, last <span data-fig="wikiRevertSample">&#8212;</span> edits</dt><dd><span data-fig="wikiReverted">&#8212;</span></dd></div></dl>
+                </div>
+                <div class="take" id="take-manyroads" role="tabpanel" aria-labelledby="src-manyroads" hidden>
+                    <p class="job">Fight choreographer</p>
+                    <h3>Many Roads</h3>
+                    <p class="what">My game, free alpha: a Battle Network style roguelite in ten real Toronto places. Fight as a duo. Every attack is announced before it lands.</p>
+                    <div class="links"><a class="btn primary" href="https://playmanyroads.com" rel="noopener">Play free ↗</a><a class="btn" href="https://youtu.be/Ntf4V5m5iAw" rel="noopener">Trailer ↗</a><a class="btn" href="https://daredev256.itch.io/many-roads" rel="noopener">itch.io ↗</a></div>
+                    <dl class="stats"><div><dt>Fighters</dt><dd>17</dd></div><div><dt>Versions in 10 days</dt><dd>160</dd></div><div><dt>Automated tests</dt><dd>1,100+</dd></div></dl>
+                </div>
+                <div class="take" id="take-bib" role="tabpanel" aria-labelledby="src-bib" hidden>
+                    <p class="job">Stunts</p>
+                    <h3>Bodies In Boxes</h3>
+                    <p class="what">A game for a new Savv4x song. His video plays on top, you run underneath, and the song is the level.</p>
+                    <p class="why">Claude Code wrote it, first commit to live in <span data-fig="bibBuildHours">&#8212;</span> hours.</p>
+                    <div class="links"><a class="btn primary" href="https://savv4x.com/play?ref=portfolio" rel="noopener">Play it ↗</a><a class="btn" href="https://youtube.com/shorts/IJ8d9oYstgs" rel="noopener">How it was built ↗</a></div>
+                    <dl class="stats"><div><dt>Runs</dt><dd><span data-fig="bibRuns">&#8212;</span></dd></div><div><dt>Players</dt><dd><span data-fig="bibPlayers">&#8212;</span></dd></div><div><dt>Finished the song</dt><dd><span data-fig="bibCompletion">&#8212;</span></dd></div></dl>
+                    <p class="made">Counted <span data-fig="bibAsOf">&#8212;</span>. Version <span data-fig="bibVersion">&#8212;</span>.</p>
+                </div>
+                <div class="take" id="take-agent" role="tabpanel" aria-labelledby="src-agent" hidden>
+                    <p class="job">First assistant director</p>
+                    <h3>Passion Agent</h3>
+                    <p class="what">Runs the schedule for <span data-fig="repos">&#8212;</span> repositories overnight. On the wall it checks this page’s numbers against the live sources.</p>
+                    <p class="why">It reports to me unasked. Work that only shows when asked never gets audited.</p>
+                    <div class="links"><a class="btn primary" href="/passion">Dashboard demo →</a><a class="btn" href="/os">Desktop →</a></div>
+                    <dl class="stats"><div><dt>Scheduled jobs</dt><dd><span data-fig="jobs">&#8212;</span></dd></div><div><dt>Modules</dt><dd><span data-fig="modules">&#8212;</span></dd></div><div><dt>Lines of code</dt><dd><span data-fig="loc">&#8212;</span></dd></div></dl>
+                    <p class="made"><span data-filmed></span><span data-activity-line></span></p>
+                </div>
+                <div class="take" id="take-onelesson" role="tabpanel" aria-labelledby="src-onelesson" hidden>
+                    <p class="job">Robot wrangler</p>
+                    <h3>One Lesson</h3>
+                    <p class="what">Teach one home robot a skill and the whole fleet gets it. Undo it in one click. The robots are simulated.</p>
+                    <p class="why">A finalist among 98 projects at the MongoDB hackathon in Toronto.</p>
+                    <div class="links"><a class="btn primary" href="https://onelesson.jamesdare.com" rel="noopener">Open One Lesson ↗</a></div>
+                    <p class="made">Built in November 2026.</p>
+                </div>
+                <div class="take" id="take-second" role="tabpanel" aria-labelledby="src-second" hidden>
+                    <p class="job">Set medic</p>
+                    <h3>Second Opinion</h3>
+                    <p class="what">An appointment brief for adenomyosis patients, built from published sources in a hackathon weekend.</p>
+                    <p class="why">A separate verifier checks every claim against those sources and grades the brief green, yellow or red.</p>
+                    <div class="links"><a class="btn primary" href="https://second-opinion.mini-outage-watch.workers.dev" rel="noopener">Open the demo ↗</a></div>
+                    <dl class="stats"><div><dt>Claude calls per brief</dt><dd>5</dd></div><div><dt>Source files it reads</dt><dd>52</dd></div></dl>
+                    <p class="made">Next.js and Claude. The demo is open, the code is private. Recorded 30 Oct 2026.</p>
+                </div>
+                <div class="take" id="take-learning" role="tabpanel" aria-labelledby="src-learning" hidden>
+                    <p class="job">Set tutor</p>
+                    <h3>Passionate Learning</h3>
+                    <p class="what">A learning game about AI and tech in 60-second rounds. Stickman memes explain each idea, a System levels you up, and there is no streak to lose.</p>
+                    <div class="links"><a class="btn primary" href="https://passionate-learning.pages.dev" rel="noopener">Play free ↗</a><a class="btn" href="https://github.com/DareDev256/passionate-learning" rel="noopener">Build a world ↗</a></div>
+                    <dl class="stats"><div><dt>Worlds</dt><dd>9</dd></div><div><dt>Cards</dt><dd>163</dd></div><div><dt>Ranks</dt><dd>E to S</dd></div></dl>
+                    <p class="made">Open source, MIT licence. Recorded 30 Oct 2026.</p>
+                </div>
+                <div class="take" id="take-paystub" role="tabpanel" aria-labelledby="src-paystub" hidden>
+                    <p class="job">Accountant</p>
+                    <h3>Ontario Paystub Checker</h3>
+                    <p class="what">A free check of a paystub against Ontario’s Employment Standards Act. The photo is read on your phone and never uploaded.</p>
+                    <p class="why">It refuses rather than guesses. Information about the law, not legal advice.</p>
+                    <div class="links"><a class="btn primary" href="https://ontariopaystubchecker.ca" rel="noopener">Check a paystub ↗</a></div>
+                    <p class="made">Built in November 2026.</p>
+                </div>
+                <div class="take" id="take-stagecheck" role="tabpanel" aria-labelledby="src-stagecheck" hidden>
+                    <p class="job">Stage manager</p>
+                    <h3>StageCheck</h3>
+                    <p class="what">GO or NO-GO before you walk on stage: free guides for demo day. The Mac menu-bar app is not public yet.</p>
+                    <p class="why">It started with a MacBook that lost me a hackathon final.</p>
+                    <div class="links"><a class="btn primary" href="https://stagecheck.app" rel="noopener">Read the guides ↗</a></div>
+                    <p class="made">Built in November 2026.</p>
+                </div>
+                <div class="take" id="take-prompts" role="tabpanel" aria-labelledby="src-prompts" hidden>
+                    <p class="job">Storyboard artist</p>
+                    <h3>Prompt Generator</h3>
+                    <p class="what">A prompt builder for nine image and video engines. It turns a blank box into a shot list.</p>
+                    <div class="links"><a class="btn primary" href="https://prompts.tdotssolutionsz.com" rel="noopener">Use it now ↗</a></div>
+                    <dl class="stats"><div><dt>Engines</dt><dd>9</dd></div><div><dt>Licence</dt><dd>MIT</dd></div></dl>
+                    <p class="made">Recorded 30 Oct 2026.</p>
+                </div>
+                <div class="take" id="take-coldopen" role="tabpanel" aria-labelledby="src-coldopen" hidden>
+                    <p class="job">Art department</p>
+                    <h3>Cold Open</h3>
+                    <p class="what">An engine that builds artist sites as named worlds, not templates. It generated the first shortiieraw.com.</p>
+                    <p class="why">A fact needs a source and the date it was read, or it renders as a redaction bar.</p>
+                    <div class="links"><a class="btn primary" href="/coldopen">Read the method →</a></div>
+                    <dl class="stats"><div><dt>Sites shipped with it</dt><dd>2</dd></div><div><dt>Unsourced figures</dt><dd>0</dd></div></dl>
+                    <p class="made">TypeScript, zero dependencies. Recorded 22 Aug 2026.</p>
+                </div>
+                <div class="take" id="take-os" role="tabpanel" aria-labelledby="src-os" hidden>
+                    <p class="job">On-set computers</p>
+                    <h3>James OS</h3>
+                    <p class="what">A desktop in the browser with no UI framework: windows, a dock, a command palette, and the agent’s operator surface.</p>
+                    <div class="links"><a class="btn primary" href="/os">Open the desktop →</a><a class="btn" href="/passion">Dashboard demo →</a></div>
+                    <p class="made">Its system panel was last read <span data-fig="snapshotDay">&#8212;</span>.</p>
+                </div>
+                <div class="take" id="take-registry" role="tabpanel" aria-labelledby="src-registry" hidden>
+                    <p class="job">Production office</p>
+                    <h3>Registry</h3>
+                    <p class="what"><span data-rg-total>&#8212;</span> active repositories on my GitHub, one dot each. Brighter means pushed recently. <span class="wide">Pick a dot, or a name.</span></p>
+                    <div class="rg-readout" id="rg-readout" aria-live="polite">
+                        <div class="rg-r-head">
+                            <span class="rg-r-name" data-rg="name">passion-agent</span>
+                            <span class="rg-r-tier" data-rg="tier">Core</span>
                         </div>
-
-                        <div class="take" id="take-fcp" role="tabpanel" aria-labelledby="src-fcp">
-                            <h2 class="vh">fcp-mcp-server</h2>
-                            <p class="what">Claude Code cuts ten clips into a Final Cut timeline, then marks every cut. An MCP server for Final Cut Pro, MIT.</p>
-                            <p class="call-line"><b>THE CALL</b>Strangers adopted it, the one proof I can’t write myself. Counts from the GitHub and PyPI APIs.</p>
-                            <dl class="stats">
-                                <div><dd data-fig="stars">&#8212;</dd><dt>stars</dt></div>
-                                <div><dd data-fig="forks">&#8212;</dd><dt>forks</dt></div>
-                                <div><dd data-fig="installs">&#8212;</dd><dt>installs / month</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://github.com/DareDev256/fcp-mcp-server" rel="noopener">Read the source ↗</a><a href="https://pypi.org/project/fcp-mcp-server/" rel="noopener">PyPI v<span data-fig="pypiVersion">&#8212;</span> ↗</a><span class="stack"><span data-fig="fcpOps">&#8212;</span> OPERATIONS · PYTHON · FCPXML</span></div>
+                        <p class="rg-r-what" data-rg="what">&#8212;</p>
+                        <p class="rg-r-proves" data-rg="proves" hidden></p>
+                        <div class="rg-r-meta"><span data-rg="stack"></span><span data-rg="pushed">&#8212;</span></div>
+                        <div class="rg-r-act">
+                            <a class="btn primary" data-rg="live" hidden></a>
+                            <a class="btn" data-rg="code" hidden>Code &#8599;</a>
                         </div>
-
-                        <div class="take" id="take-second" role="tabpanel" aria-labelledby="src-second" hidden>
-                            <h2 class="vh">Second Opinion</h2>
-                            <p class="what">An evidence-grounded appointment brief for adenomyosis patients, built in a hackathon weekend.</p>
-                            <p class="call-line"><b>THE CALL</b>A separate verifier checks the claims against the corpus and grades the brief green, yellow or red.</p>
-                            <dl class="stats">
-                                <div><dd>5</dd><dt>Claude calls per brief</dt></div>
-                                <div><dd>52</dd><dt>source files in the corpus</dt></div>
-                                <div><dd>3</dd><dt>verdicts: green, yellow, red</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://second-opinion.mini-outage-watch.workers.dev" rel="noopener">Open the demo ↗</a><span class="stack">NEXT.JS · CLAUDE · REPO PRIVATE, DEMO OPEN</span></div>
-                        </div>
-
-                        <div class="take" id="take-agent" role="tabpanel" aria-labelledby="src-agent" hidden>
-                            <h2 class="vh">Passion Agent</h2>
-                            <p class="what">Runs a <span data-fig="repos">&#8212;</span>-repo registry overnight. On air: today’s run, checking this page’s numbers live.</p>
-                            <p class="call-line"><b>THE CALL</b>It reports to Discord unasked. Work that only shows when asked never gets audited.</p>
-                            <dl class="stats">
-                                <div><dd data-fig="modules">&#8212;</dd><dt>modules</dt></div>
-                                <div><dd data-fig="loc">&#8212;</dd><dt>lines</dt></div>
-                                <div><dd data-fig="jobs">&#8212;</dd><dt>scheduled jobs</dt></div>
-                            </dl>
-                            <div class="links"><a href="/passion">The dashboard, demo data →</a><a href="/os">The desktop →</a><span class="asof" data-activity-line></span></div>
-                        </div>
-
-                        <div class="take" id="take-sites" role="tabpanel" aria-labelledby="src-sites" hidden>
-                            <h2 class="vh">Client sites</h2>
-                            <p class="what"><span data-fig="clientSitesUp">&#8212;</span> sites live, built end to end: design, build, domain, deploy, mail.</p>
-                            <p class="roster"><a href="https://nirvanadeshaunbuilds.com" rel="noopener">NirvanaDeshaun</a><a href="https://www.edsonlegal.com" rel="noopener">Edson Legal</a><a href="https://officialstreetbud.com" rel="noopener">Street Bud</a><a href="https://officialkmoney.com" rel="noopener">KMoney</a><a href="https://100bandplan.com" rel="noopener">100BandPlan</a><a href="https://savv4x.com" rel="noopener">SAVV4X</a><a href="https://syreneffect.com" rel="noopener">Syren Effect</a><a href="https://musthavefrenchies.com" rel="noopener">MustHaveFrenchies</a><a href="https://shopbayhq.com" rel="noopener">ShopBayHQ</a><a href="https://shortiieraw.com" rel="noopener">Shortiie Raw</a><a href="https://shairbraiding.com" rel="noopener">ShairBraiding</a><a href="https://baliwhisper.com" rel="noopener">Bali Whisper</a><a href="https://lodiieharmonytour.com" rel="noopener">Lodiie Harmony</a><a href="https://betmetrics.ca" rel="noopener">BetMetrics</a><a href="https://spoiledkass.com" rel="noopener">Spoiled Kass</a><a href="https://dancehallprincess.ca" rel="noopener">Dancehall Princess</a></p>
-                            <dl class="stats">
-                                <div><dd><span data-fig="clientSitesUp">&#8212;</span>/<span data-fig="clientSites">&#8212;</span></dd><dt>answering</dt></div>
-                                <div><dd>100%</dd><dt>shipped solo</dt></div>
-                                <div><dd>0</dd><dt>templates</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://tdotssolutionsz.com" rel="noopener">Every site on one map ↗</a></div>
-                        </div>
-
-                        <div class="take" id="take-films" role="tabpanel" aria-labelledby="src-films" hidden>
-                            <h2 class="vh">300+ Films</h2>
-                            <p class="what">A decade directing music video: Masicka, Casper TNG, King Louie, Street Bud. Every web client came from here.</p>
-                            <p class="call-line"><b>THE CALL</b>Direct first, pitch never. The film is the outreach; there has never been a cold email.</p>
-                            <dl class="stats">
-                                <div><dd data-fig="musicVideos">&#8212;</dd><dt>made</dt></div>
-                                <div><dd data-fig="directedFilms">&#8212;</dd><dt>on YouTube</dt></div>
-                                <div><dd data-fig="directedViewsShort">&#8212;</dd><dt>views</dt></div>
-                            </dl>
-                            <div class="links"><a href="#reel">The reel →</a><a href="https://tdotssolutionsz.com" rel="noopener">The catalogue ↗</a></div>
-                        </div>
-
-                        <div class="take" id="take-coldopen" role="tabpanel" aria-labelledby="src-coldopen" hidden>
-                            <h2 class="vh">COLD OPEN</h2>
-                            <p class="what">An engine that builds artist sites as named worlds, not templates. It generated the first shortiieraw.com.</p>
-                            <p class="call-line"><b>THE CALL</b>A fact needs a source URL and the date it was read, or it renders as a redaction bar.</p>
-                            <dl class="stats">
-                                <div><dd>2</dd><dt>sites shipped with it</dt></div>
-                                <div><dd>0</dd><dt>unsourced figures</dt></div>
-                                <div><dd>1 of 5</dd><dt>most hand-made (blind judge)</dt></div>
-                            </dl>
-                            <div class="links"><a href="/coldopen">Read the method →</a><span class="stack">TYPESCRIPT · ZERO DEPENDENCIES</span></div>
-                        </div>
-
-                        <!-- Every count here is read from the game's own counters by
-                             tools/build-figures.mjs; the as-of stamp is the time of
-                             that read. Nothing in this panel is typed. -->
-                        <div class="take" id="take-bib" role="tabpanel" aria-labelledby="src-bib" hidden>
-                            <h2 class="vh">Bodies In Boxes</h2>
-                            <p class="what">A game for a new Savv4x song: his video plays on top, the run below. The song is the level.</p>
-                            <p class="call-line"><b>THE CALL</b>Treat the song as the spec. Claude Code wrote it, first commit to live in <span data-fig="bibBuildHours">&#8212;</span> hours.</p>
-                            <dl class="stats">
-                                <div><dd data-fig="bibRuns">&#8212;</dd><dt>runs</dt></div>
-                                <div><dd data-fig="bibPlayers">&#8212;</dd><dt>players</dt></div>
-                                <div><dd data-fig="bibCompletion">&#8212;</dd><dt>finished the song</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://savv4x.com/play?ref=portfolio" rel="noopener">Play it ↗</a><a href="https://youtube.com/shorts/IJ8d9oYstgs" rel="noopener">How it was built ↗</a><span class="stack">NANO-BANANA · VEO 3.1 LITE · ELEVENLABS</span><span class="asof">COUNTS AS OF <span data-fig="bibAsOf">&#8212;</span> · v<span data-fig="bibVersion">&#8212;</span></span></div>
-                        </div>
-
-                        <div class="take" id="take-manyroads" role="tabpanel" aria-labelledby="src-manyroads" hidden>
-                            <h2 class="vh">MANY ROADS</h2>
-                            <p class="what">My game, free alpha: a Battle Network style roguelite in real Toronto. Fight as a duo on an 8×5 grid where every attack is announced before it lands.</p>
-                            <dl class="stats">
-                                <div><dd>17</dd><dt>fighters</dt></div>
-                                <div><dd>10</dd><dt>Toronto places</dt></div>
-                                <div><dd>160</dd><dt>versions in 10 days</dt></div>
-                                <div><dd>1,100+</dd><dt>automated tests</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://playmanyroads.com" rel="noopener">Play free ↗</a><a href="https://youtu.be/Ntf4V5m5iAw" rel="noopener">Trailer ↗</a><a href="https://daredev256.itch.io/many-roads" rel="noopener">itch.io ↗</a></div>
-                        </div>
-
-                        <div class="take" id="take-learning" role="tabpanel" aria-labelledby="src-learning" hidden>
-                            <h2 class="vh">Passionate Learning</h2>
-                            <p class="what">A learning game about AI and tech in 60-second rounds. Stickman memes explain each idea, a System levels you up, no streak to lose.</p>
-                            <dl class="stats">
-                                <div><dd>9</dd><dt>worlds live</dt></div>
-                                <div><dd>163</dd><dt>cards</dt></div>
-                                <div><dd>E→S</dd><dt>ranks</dt></div>
-                                <div><dd>MIT</dd><dt>open source</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://passionate-learning.pages.dev" rel="noopener">Play free ↗</a><a href="https://github.com/DareDev256/passionate-learning" rel="noopener">Build a world ↗</a></div>
-                        </div>
-
-                        <div class="take" id="take-fandom" role="tabpanel" aria-labelledby="src-fandom" hidden>
-                            <h2 class="vh">Creative, Nin Online</h2>
-                            <p class="what">Creative direction and films for the ninja MMORPG, with its studio, Hitspark. James also runs its wiki, up since <span data-fig="wikiSince">&#8212;</span>: his agent, Fandom Flow, wrote <span data-fig="wikiShare">&#8212;</span> of every edit.</p>
-                            <p class="call-line"><b>THE CALL</b>Any editor can pull its kill switch. <span data-fig="wikiReverted">&#8212;</span> reverted of its last <span data-fig="wikiRevertSample">&#8212;</span> edits.</p>
-                            <dl class="stats">
-                                <div><dd data-fig="wikiShare">&#8212;</dd><dt>of all edits</dt></div>
-                                <div><dd data-fig="wikiArticles">&#8212;</dd><dt>articles</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://www.youtube.com/watch?v=H1BgFunLqYw" rel="noopener">Watch a film ↗</a><a href="/fandom-flow">The wiki agent →</a></div>
-                        </div>
-
-                        <div class="take" id="take-shopbay" role="tabpanel" aria-labelledby="src-shopbay" hidden>
-                            <h2 class="vh">ShopBayHQ</h2>
-                            <p class="what">Shop-floor software for auto detailing: a real-time board, a 3D lot map and offline-capable intake. The app is parked for now; the site books demos.</p>
-                            <div class="links"><a href="https://shopbayhq.com" rel="noopener">Open ShopBayHQ ↗</a></div>
-                        </div>
-
-                        <div class="take" id="take-prompts" role="tabpanel" aria-labelledby="src-prompts" hidden>
-                            <h2 class="vh">Prompt Generator</h2>
-                            <p class="what">A prompt builder for nine image and video engines that turns a blank box into a shot list. Open source and hosted: use it now.</p>
-                            <dl class="stats">
-                                <div><dd>9</dd><dt>engines</dt></div>
-                                <div><dd>MIT</dd><dt>open source</dt></div>
-                            </dl>
-                            <div class="links"><a href="https://prompts.tdotssolutionsz.com" rel="noopener">Use it now ↗</a></div>
-                        </div>
-
-                        <div class="take" id="take-sixjutsu" role="tabpanel" aria-labelledby="src-sixjutsu" hidden>
-                            <h2 class="vh">sixjutsu</h2>
-                            <p class="what">A real-time multiplayer ninja game: Phaser client, Colyseus server, six jutsu slots and no respec.</p>
-                            <p class="call-line"><b>THE CALL</b>Built to find out where a game engine stops behaving like a web app.</p>
-                        </div>
-
-                        <div class="take" id="take-os" role="tabpanel" aria-labelledby="src-os" hidden>
-                            <h2 class="vh">James OS</h2>
-                            <p class="what">A desktop in the browser with no UI framework: windows, a dock, a command palette, and the agent’s operator surface.</p>
-                            <div class="links"><a href="/os">Open the desktop →</a><a href="/passion">The dashboard, demo data →</a><span class="stack">DESKTOP SNAPSHOT <span data-fig="snapshotDate">&#8212;</span> · STATIC</span></div>
-                        </div>
-
-                        <!-- The graph on the monitor is aria-hidden canvas work; this
-                             rail is the same JSON as real links, so a screen reader and
-                             a crawler reach every curated repository. -->
-                        <div class="take take-registry" id="take-registry" role="tabpanel" aria-labelledby="src-registry" hidden>
-                            <h2 class="vh">Registry</h2>
-                            <p class="what">The <span data-fig="repos">&#8212;</span>-repo registry the agent manages. Brighter means pushed recently; swipe the hand-picked few.</p>
-                            <div class="rg-rail" id="rg-rail">
-                                <div class="rg-rail-head">
-                                    <h3 class="rg-rail-title">THE TWELVE <span class="rg-rail-sub">SWIPE &#8594;</span></h3>
-                                    <div class="rg-rail-nav">
-                                        <button type="button" class="rg-arrow" data-rail="prev" aria-label="Previous repository" aria-controls="rg-rail-track">&#8592;</button>
-                                        <button type="button" class="rg-arrow" data-rail="next" aria-label="Next repository" aria-controls="rg-rail-track">&#8594;</button>
-                                    </div>
-                                </div>
-                                <ul class="rg-rail-track" id="rg-rail-track" tabindex="0" role="list" aria-label="Curated repositories. Use the left and right arrow keys to move between cards."></ul>
-                                <div class="rg-rail-foot">
-                                    <div class="rg-rail-bar" aria-hidden="true"><span class="rg-rail-fill"></span></div>
-                                    <div class="rg-rail-count" aria-hidden="true"><span data-rail="at">1</span>&#8202;/&#8202;<span data-rail="of">&#8212;</span></div>
-                                </div>
-                            </div>
-                        </div>
+                        <button type="button" class="rg-r-close" data-rg="close" hidden aria-label="Let go of this repository">&#10005;</button>
+                    </div>
+                    <!-- The graph on the wall is aria-hidden. This is the same list as real links, from the same file. -->
+                    <div class="rg-rail">
+                        <h4 class="rg-rail-title">Picked by hand</h4>
+                        <ul class="rg-rail-track" id="rg-rail-track"></ul>
                     </div>
                 </div>
+                <div class="take" id="take-sites" role="tabpanel" aria-labelledby="src-sites" hidden>
+                    <p class="job">Set builder</p>
+                    <h3>Client sites</h3>
+                    <p class="what"><span data-fig="clientSitesUp">&#8212;</span> live, built or rebuilt by me: design, build, domain, deploy, mail.</p>
+                    <p class="roster"><a href="https://nirvanadeshaunbuilds.com" rel="noopener">NirvanaDeshaun</a><a href="https://www.edsonlegal.com" rel="noopener">Edson Legal</a><a href="https://officialstreetbud.com" rel="noopener">Street Bud</a><a href="https://officialkmoney.com" rel="noopener">KMoney</a><a href="https://100bandplan.com" rel="noopener">100BandPlan</a><a href="https://savv4x.com" rel="noopener">SAVV4X</a><a href="https://syreneffect.com" rel="noopener">Syren Effect</a><a href="https://musthavefrenchies.com" rel="noopener">MustHaveFrenchies</a><a href="https://shopbayhq.com" rel="noopener">ShopBayHQ</a><a href="https://shortiieraw.com" rel="noopener">Shortiie Raw</a><a href="https://shairbraiding.com" rel="noopener">ShairBraiding</a><a href="https://baliwhisper.com" rel="noopener">Bali Whisper</a><a href="https://lodiieharmonytour.com" rel="noopener">Lodiie Harmony</a><a href="https://betmetrics.ca" rel="noopener">BetMetrics</a><a href="https://spoiledkass.com" rel="noopener">Spoiled Kass</a><a href="https://dancehallprincess.ca" rel="noopener">Dancehall Princess</a></p>
+                    <div class="links"><a class="btn primary" href="https://stiersolutions.ca" rel="noopener">S-Tier Solutions ↗</a></div>
+                    <p class="made"><span data-fig="clientSitesUp">&#8212;</span> of <span data-fig="clientSites">&#8212;</span> answered the last daily check.</p>
+                </div>
+                </div>
+            </div>
+            <!-- data-kind: rec = recorded footage, play = a film, log = the agent's own log, still = a picture, graph = the live registry. -->
+            <div class="robots" id="switcher" role="tablist" aria-label="Robots, one for each project">
+                <button type="button" class="src" role="tab" id="src-fcp" aria-controls="take-fcp" aria-selected="true" tabindex="0" data-src="fcp" data-scene="Final Cut Pro AI" data-tool="scissors" data-tint="#35dfe6" data-kind="rec" data-clips="/assets/gate/work/wall-fcp.mp4" data-poster="/assets/gate/work/wall-fcp.webp"><span class="name">Final Cut Pro AI</span></button>
+                <button type="button" class="src" role="tab" id="src-films" aria-controls="take-films" aria-selected="false" tabindex="-1" data-src="films" data-scene="Music videos" data-tool="camera" data-tint="#ff7a45" data-kind="play" data-clips="/assets/gate/work/wall-films.mp4" data-marks="0=Shortiie Raw, Fire|1.6=Casper TNG, King Louie, Masicka, Street Bud|4.85=Street Bud, Run My Check Up|5.8=Street Bud, No Cap|7=Shortiie Raw, Fire" data-poster="/assets/gate/work/wall-films.webp"><span class="name">Music videos</span></button>
+                <button type="button" class="src" role="tab" id="src-fandom" aria-controls="take-fandom" aria-selected="false" tabindex="-1" data-src="fandom" data-scene="Nin Online" data-tool="star" data-tint="#7ccdf6" data-kind="play" data-clips="/assets/gate/work/wall-nin.mp4" data-poster="/assets/gate/work/wall-nin.webp" data-hold="2.4"><span class="name">Nin Online</span></button>
+                <button type="button" class="src" role="tab" id="src-manyroads" aria-controls="take-manyroads" aria-selected="false" tabindex="-1" data-src="manyroads" data-scene="Many Roads" data-tool="sword" data-tint="#ffb27a" data-kind="rec" data-clips="/assets/gate/work/wall-roads.mp4" data-poster="/assets/gate/work/wall-roads.webp"><span class="name">Many Roads</span></button>
+                <button type="button" class="src" role="tab" id="src-bib" aria-controls="take-bib" aria-selected="false" tabindex="-1" data-src="bib" data-scene="Bodies In Boxes" data-tool="pad" data-tint="#ff4668" data-kind="rec" data-clips="/assets/gate/work/wall-bib.mp4" data-poster="/assets/gate/work/wall-bib.webp"><span class="name">Bodies In Boxes</span></button>
+                <button type="button" class="src" role="tab" id="src-agent" aria-controls="take-agent" aria-selected="false" tabindex="-1" data-src="agent" data-scene="Passion Agent" data-tool="megaphone" data-tint="#ff9d7a" data-kind="log" data-clips="/assets/system/monitor/feed-agent.mp4" data-poster="/assets/system/monitor/feed-agent.jpg"><span class="name">Passion Agent</span></button>
+                <button type="button" class="src" role="tab" id="src-onelesson" aria-controls="take-onelesson" aria-selected="false" tabindex="-1" data-src="onelesson" data-scene="One Lesson" data-tool="walkie" data-tint="#ff5a5a" data-kind="rec" data-clips="/assets/gate/work/wall-onelesson.mp4" data-poster="/assets/gate/work/wall-onelesson.webp"><span class="name">One Lesson</span></button>
+                <button type="button" class="src" role="tab" id="src-second" aria-controls="take-second" aria-selected="false" tabindex="-1" data-src="second" data-scene="Second Opinion" data-tool="cross" data-tint="#ff7ab6" data-kind="rec" data-clips="/assets/system/monitor/feed-second-opinion.mp4" data-poster="/assets/system/monitor/feed-second-opinion.jpg"><span class="name">Second Opinion</span></button>
+                <button type="button" class="src" role="tab" id="src-learning" aria-controls="take-learning" aria-selected="false" tabindex="-1" data-src="learning" data-scene="Passionate Learning" data-tool="book" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/system/monitor/feed-learning.mp4" data-poster="/assets/system/monitor/feed-learning.jpg"><span class="name">Passionate Learning</span></button>
+                <button type="button" class="src" role="tab" id="src-paystub" aria-controls="take-paystub" aria-selected="false" tabindex="-1" data-src="paystub" data-scene="Paystub Checker" data-tool="lens" data-tint="#ffe500" data-kind="rec" data-clips="/assets/gate/work/wall-paystub.mp4" data-poster="/assets/gate/work/wall-paystub.webp"><span class="name">Paystub Checker</span></button>
+                <button type="button" class="src" role="tab" id="src-stagecheck" aria-controls="take-stagecheck" aria-selected="false" tabindex="-1" data-src="stagecheck" data-scene="StageCheck" data-tool="clipboard" data-tint="#ffd21f" data-kind="rec" data-clips="/assets/gate/work/wall-stagecheck.mp4" data-poster="/assets/gate/work/wall-stagecheck.webp"><span class="name">StageCheck</span></button>
+                <button type="button" class="src" role="tab" id="src-prompts" aria-controls="take-prompts" aria-selected="false" tabindex="-1" data-src="prompts" data-scene="Prompt Generator" data-tool="pencil" data-tint="#7f95ff" data-kind="rec" data-clips="/assets/system/monitor/feed-prompts.mp4" data-poster="/assets/system/monitor/feed-prompts.jpg"><span class="name">Prompt Generator</span></button>
+                <button type="button" class="src" role="tab" id="src-coldopen" aria-controls="take-coldopen" aria-selected="false" tabindex="-1" data-src="coldopen" data-scene="Cold Open" data-tool="brush" data-tint="#f2d90f" data-kind="rec" data-clips="/assets/system/reel/site-coldopen.mp4" data-poster="/assets/system/reel/site-coldopen.jpg"><span class="name">Cold Open</span></button>
+                <button type="button" class="src" role="tab" id="src-os" aria-controls="take-os" aria-selected="false" tabindex="-1" data-src="os" data-scene="James OS" data-tool="monitor" data-tint="#6fd3ff" data-kind="still" data-still="/assets/gate/work/os.webp"><span class="name">James OS</span></button>
+                <button type="button" class="src" role="tab" id="src-registry" aria-controls="take-registry" aria-selected="false" tabindex="-1" data-src="registry" data-scene="Registry" data-tool="folder" data-tint="#5ff2ff" data-kind="graph"><span class="name">Registry</span></button>
+                <button type="button" class="src" role="tab" id="src-sites" aria-controls="take-sites" aria-selected="false" tabindex="-1" data-src="sites" data-scene="Client sites" data-tool="hammer" data-tint="#5be3a0" data-kind="rec" data-clips="/assets/system/reel/site-nirvana.mp4 /assets/system/reel/site-edson.mp4 /assets/system/reel/site-kmoney.mp4 /assets/system/reel/site-bandplan.mp4 /assets/system/reel/site-frenchies.mp4 /assets/system/reel/site-savv4x.mp4 /assets/system/reel/site-streetbud.mp4 /assets/system/reel/site-tdots.mp4" data-tags="NirvanaDeshaun|Edson Legal|KMoney|100BandPlan|MustHaveFrenchies|SAVV4X|Street Bud|The film catalogue" data-poster="/assets/system/reel/site-nirvana.jpg"><span class="name">Client sites</span></button>
+                <p class="coach" id="coach" hidden aria-hidden="true">Pick a robot</p>
             </div>
         </section>
 
-        <!-- ============ CREW ============
-             The old STATUS panel, recast as a crew list. Same figures, same
-             definitions: tap one and the readout says how it is counted. -->
+        <!-- ============ NUMBERS ============ -->
         <section id="crew" class="view" aria-labelledby="crew-h" hidden>
-            <div class="view-head">
-                <h2 id="crew-h">Crew list</h2>
-                <p class="def" data-fig-readout aria-live="polite"><span class="def-hint">Who does what on set, with the figure that proves it. Tap a figure to see how it is counted.</span></p>
+            <p class="lede">Point at a number to see how it is counted. Its robot stands under it.</p>
+            <div class="words">
+                <div class="bar"><h2 id="crew-h">Numbers</h2></div>
+                <div class="copy">
+                    <p class="def" data-fig-readout aria-live="polite"><span class="def-hint">A job on my own machine counts these again every morning. The film numbers are my own count, with their date.</span></p>
+                    <p class="made" data-read-at></p>
+                </div>
             </div>
-            <div class="crew">
-                <article>
-                    <span class="role">DIRECTOR · DIRECTED</span>
-                    <span class="name">James</span>
-                    <span class="fig"><span data-fig="directedViews">&#8212;</span> views</span>
-                    <span class="what">A decade of music video. Now directing this crew.</span>
+            <div class="on-wall board">
+                <article data-fig-cell data-robot="films">
+                    <h3>Music videos</h3>
+                    <p class="num"><span data-fig="directedViewsShort">&#8212;</span></p>
+                    <p class="unit">views</p>
+                    <p class="text">On the <span data-fig="directedFilms">&#8212;</span> still on YouTube, of <span data-fig="musicVideos">&#8212;</span> made in ten years.</p>
                     <a class="go" href="#reel">The reel →</a>
                 </article>
-                <article>
-                    <span class="role">EDITOR · ADOPTED</span>
-                    <span class="name">fcp-mcp-server</span>
-                    <span class="fig"><span data-fig="stars">&#8212;</span>★ · <span data-fig="installs">&#8212;</span>/mo</span>
-                    <span class="what">Claude edits in Final Cut Pro through it. Stars on GitHub, installs a month on PyPI.</span>
-                    <a class="go" href="https://github.com/DareDev256/fcp-mcp-server" rel="noopener">Source ↗</a>
+                <article data-fig-cell data-robot="fcp">
+                    <h3>Final Cut Pro AI</h3>
+                    <p class="num"><span data-fig="stars">&#8212;</span></p>
+                    <p class="unit">GitHub stars</p>
+                    <p class="text"><span data-fig="installs">&#8212;</span> installs a month on PyPI. Claude edits in Final Cut Pro through it.</p>
+                    <a class="go" href="https://github.com/DareDev256/fcp-mcp-server" rel="noopener">The source ↗</a>
                 </article>
-                <article>
-                    <span class="role">1ST AD · SCALE</span>
-                    <span class="name">Passion Agent</span>
-                    <span class="fig"><span data-fig="modules">&#8212;</span> modules · <span data-fig="loc">&#8212;</span> LOC</span>
-                    <span class="what">Runs the schedule: <span data-fig="jobs">&#8212;</span> jobs across two machines, <span data-fig="repos">&#8212;</span> repos.</span>
-                    <span class="asof">SNAPSHOT <span data-fig="snapshotDate">&#8212;</span></span>
-                </article>
-                <article>
-                    <span class="role">SCRIPT SUPERVISOR · UNSUPERVISED</span>
-                    <span class="name">Fandom Flow</span>
-                    <span class="fig"><span data-fig="wikiShare">&#8212;</span> of every edit</span>
-                    <span class="what">Edits the Nin Online wiki unattended. <span data-fig="wikiReverted">&#8212;</span> reverted of its last <span data-fig="wikiRevertSample">&#8212;</span> edits.</span>
+                <article data-fig-cell data-robot="fandom">
+                    <h3>Nin Online wiki</h3>
+                    <p class="num"><span data-fig="wikiShare">&#8212;</span></p>
+                    <p class="unit">of every edit</p>
+                    <p class="text">Written by my agent. <span data-fig="wikiReverted">&#8212;</span> of its last <span data-fig="wikiRevertSample">&#8212;</span> edits reverted.</p>
                     <a class="go" href="https://ninonline.fandom.com/wiki/Special:Contributions/RawBOT" rel="noopener">Its edits ↗</a>
                 </article>
-                <article>
-                    <span class="role">PRODUCER · DEPLOYED</span>
-                    <span class="name">Client sites</span>
-                    <span class="fig"><span data-fig="clientSitesUp">&#8212;</span> live</span>
-                    <span class="what">Built end to end: design, build, domain, deploy, mail. A daily check counts the ones that answer.</span>
-                    <a class="go" href="#sites">See them →</a>
+                <article data-fig-cell data-robot="bib">
+                    <h3>Bodies In Boxes</h3>
+                    <p class="num"><span data-fig="bibRuns">&#8212;</span></p>
+                    <p class="unit">runs</p>
+                    <p class="text">By <span data-fig="bibPlayers">&#8212;</span> players. <span data-fig="bibCompletion">&#8212;</span> of the runs finished the song.</p>
+                    <a class="go" href="https://savv4x.com/play?ref=portfolio" rel="noopener">Play it ↗</a>
                 </article>
-                <article>
-                    <span class="role">SECOND UNIT · PLAYABLE</span>
-                    <span class="name">MANY ROADS</span>
-                    <span class="fig">free alpha</span>
-                    <span class="what">My game, built with agents. Plus Bodies In Boxes and Passionate Learning.</span>
+                <article data-fig-cell data-robot="manyroads">
+                    <h3>Many Roads</h3>
+                    <p class="num"><span data-def="Versions in the game's own changelog from 24 September to 3 October 2026.">160</span></p>
+                    <p class="unit">versions</p>
+                    <p class="text">Shipped in 10 days, with more than 1,100 automated tests.</p>
                     <a class="go" href="https://playmanyroads.com" rel="noopener">Play free ↗</a>
+                </article>
+                <article data-fig-cell data-robot="onelesson">
+                    <h3>One Lesson</h3>
+                    <p class="num"><span data-def="Projects entered at MongoDB Agents in Context, Toronto, on 14 November 2026. One Lesson was one of six finalists.">98</span></p>
+                    <p class="unit">projects</p>
+                    <p class="text">At the MongoDB hackathon in Toronto. This one was a finalist.</p>
+                    <a class="go" href="https://onelesson.jamesdare.com" rel="noopener">Open it ↗</a>
+                </article>
+                <article data-fig-cell data-robot="agent">
+                    <h3>Passion Agent</h3>
+                    <p class="num"><span data-fig="jobs">&#8212;</span></p>
+                    <p class="unit">scheduled jobs</p>
+                    <p class="text">On two machines, across <span data-fig="repos">&#8212;</span> repositories. Counted <span data-fig="snapshotDay">&#8212;</span>.</p>
+                    <a class="go" href="/passion">The dashboard →</a>
+                </article>
+                <article data-fig-cell data-robot="sites">
+                    <h3>Client sites</h3>
+                    <p class="num"><span data-fig="clientSitesUp">&#8212;</span></p>
+                    <p class="unit">live</p>
+                    <p class="text">Of <span data-fig="clientSites">&#8212;</span>, at the last daily check.</p>
+                    <a class="go" href="#sites">See them →</a>
                 </article>
             </div>
         </section>
 
         <!-- ============ REEL ============ -->
         <section id="reel" class="view" aria-labelledby="reel-h" hidden>
-            <div class="view-head">
-                <h2 id="reel-h" class="reel-total"><span data-fig="directedViews">&#8212;</span> views</h2>
-                <p><span data-fig="directedFilms">&#8212;</span> films still on YouTube, for <span data-fig="directedArtists">&#8212;</span> artists, out of <span data-fig="musicVideos">&#8212;</span> music videos made: Masicka, Casper TNG, King Louie, Street Bud. Tap one to watch.</p>
+            <p class="lede"><b><span data-fig="directedViews">&#8212;</span> views</b> <span>on the <span data-fig="directedFilms">&#8212;</span> still on YouTube, out of <span data-fig="musicVideos">&#8212;</span> made.</span></p>
+            <div class="words">
+                <div class="bar">
+                    <h2 id="reel-h">Reel</h2>
+                    <div class="steps">
+                        <button type="button" class="step" data-step="-1" aria-label="Previous film">&#8592;</button>
+                        <output class="count"><span data-at>01</span> / 6</output>
+                        <button type="button" class="step" data-step="1" aria-label="Next film">&#8594;</button>
+                        <button type="button" class="step hold" aria-pressed="false" aria-label="Pause the wall"></button>
+                    </div>
+                </div>
+                <div class="copy">
+                <div class="reel-take" id="film-fire" role="tabpanel" aria-labelledby="pick-fire">
+                    <p class="job">Shortiie Raw</p>
+                    <h3>Fire</h3>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=82_xVuYR45c" rel="noopener">Watch on YouTube ↗</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Year</dt><dd>2024</dd></div><div><dt>My part</dt><dd>Director</dd></div></dl>
+                </div>
+                <div class="reel-take" id="film-check" role="tabpanel" aria-labelledby="pick-check" hidden>
+                    <p class="job">Street Bud</p>
+                    <h3>Run My Check Up</h3>
+                    <p class="what">A music video made like a video game, with a character select screen and a health bar.</p>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=cUnESoCRPsw" rel="noopener">Watch on YouTube ↗</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Year</dt><dd>2018</dd></div><div><dt>My part</dt><dd>Director</dd></div><div><dt>Views</dt><dd><span data-fig="viewsCheck">&#8212;</span></dd></div></dl>
+                </div>
+                <div class="reel-take" id="film-dope" role="tabpanel" aria-labelledby="pick-dope" hidden>
+                    <p class="job">Casper TNG, with Fresh</p>
+                    <h3>Dope Boy</h3>
+                    <p class="what">The single is certified Gold in Canada.</p>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=E7ZStZMn-ac" rel="noopener">Watch on YouTube ↗</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Year</dt><dd>2015</dd></div><div><dt>My part</dt><dd>Director</dd></div><div><dt>Views</dt><dd><span data-fig="viewsDope">&#8212;</span></dd></div></dl>
+                </div>
+                <div class="reel-take" id="film-nocap" role="tabpanel" aria-labelledby="pick-nocap" hidden>
+                    <p class="job">Street Bud</p>
+                    <h3>No Cap</h3>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=AKuI1b-o69M" rel="noopener">Watch on YouTube ↗</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Year</dt><dd>2017</dd></div><div><dt>My part</dt><dd>Director</dd></div><div><dt>Views</dt><dd><span data-fig="viewsNocap">&#8212;</span></dd></div></dl>
+                </div>
+                <div class="reel-take" id="film-drill" role="tabpanel" aria-labelledby="pick-drill" hidden>
+                    <p class="job">King Louie</p>
+                    <h3>Made Drill</h3>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=8p4i1b5IW2k" rel="noopener">Watch on YouTube ↗</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Year</dt><dd>2014</dd></div><div><dt>My part</dt><dd>Camera</dd></div><div><dt>Views</dt><dd><span data-fig="viewsDrill">&#8212;</span></dd></div></dl>
+                </div>
+                <div class="reel-take" id="film-masicka" role="tabpanel" aria-labelledby="pick-masicka" hidden>
+                    <p class="job">Masicka</p>
+                    <h3>Everything Mi Want</h3>
+                    <p class="what">Directed by Donskilachi.</p>
+                    <div class="links"><a class="btn primary" href="https://www.youtube.com/watch?v=u3O5PKN9vCQ" rel="noopener">Watch on YouTube ↗</a><a class="btn" href="https://tdotssolutionsz.com" rel="noopener">All films ↗</a></div>
+                    <dl class="stats"><div><dt>Year</dt><dd>2016</dd></div><div><dt>My part</dt><dd>Camera</dd></div><div><dt>Views</dt><dd><span data-fig="viewsMasicka">&#8212;</span></dd></div></dl>
+                </div>
+                </div>
             </div>
-            <div class="reel">
-                <a class="clip" href="https://www.youtube.com/watch?v=u3O5PKN9vCQ" rel="noopener"><span class="frame"><video data-lazy="/assets/system/reel/u3O5PKN9vCQ.mp4" poster="/assets/system/reel/u3O5PKN9vCQ.jpg" muted playsinline loop preload="none"></video></span><span class="t">Masicka · Everything Mi Want</span><span class="m">YOUTUBE ↗</span></a>
-                <a class="clip" href="https://www.youtube.com/watch?v=E7ZStZMn-ac" rel="noopener"><span class="frame"><video data-lazy="/assets/system/reel/E7ZStZMn-ac.mp4" poster="/assets/system/reel/E7ZStZMn-ac.jpg" muted playsinline loop preload="none"></video></span><span class="t">Casper TNG ft Fresh · Dope Boy</span><span class="m">CERTIFIED GOLD ↗</span></a>
-                <a class="clip" href="https://www.youtube.com/watch?v=AKuI1b-o69M" rel="noopener"><span class="frame"><video data-lazy="/assets/system/reel/AKuI1b-o69M.mp4" poster="/assets/system/reel/AKuI1b-o69M.jpg" muted playsinline loop preload="none"></video></span><span class="t">Street Bud · No Cap</span><span class="m">YOUTUBE ↗</span></a>
-                <div class="more"><span class="big-n"><span data-fig="musicVideos">&#8212;</span> films</span><a href="https://www.youtube.com/watch?v=8p4i1b5IW2k" rel="noopener">King Louie · Made Drill ↗</a><a href="https://www.youtube.com/watch?v=l0kNVJaF5as" rel="noopener">Jose Guapo · Where is the Love ↗</a><a href="https://tdotssolutionsz.com" rel="noopener">The full catalogue ↗</a></div>
+            <div class="films" id="films" role="tablist" aria-label="Films">
+                <button type="button" class="pick" role="tab" id="pick-fire" aria-controls="film-fire" aria-selected="true" tabindex="0" data-film="fire" data-tint="#ff7a45" data-kind="play" data-clips="/assets/system/reel/film-fire.mp4" data-poster="/assets/system/reel/film-fire.webp"><img src="/assets/system/reel/film-fire-t.webp" width="240" height="135" alt="" /><span>Shortiie Raw<b>Fire</b></span></button>
+                <button type="button" class="pick" role="tab" id="pick-check" aria-controls="film-check" aria-selected="false" tabindex="-1" data-film="check" data-tint="#ff4b3a" data-kind="play" data-clips="/assets/system/reel/film-check.mp4" data-poster="/assets/system/reel/film-check.webp"><img src="/assets/system/reel/film-check-t.webp" width="240" height="135" alt="" /><span>Street Bud<b>Run My Check Up</b></span></button>
+                <button type="button" class="pick" role="tab" id="pick-dope" aria-controls="film-dope" aria-selected="false" tabindex="-1" data-film="dope" data-tint="#ffb648" data-kind="play" data-clips="/assets/system/reel/film-dope.mp4" data-poster="/assets/system/reel/film-dope.webp"><img src="/assets/system/reel/film-dope-t.webp" width="240" height="135" alt="" /><span>Casper TNG<b>Dope Boy</b></span></button>
+                <button type="button" class="pick" role="tab" id="pick-nocap" aria-controls="film-nocap" aria-selected="false" tabindex="-1" data-film="nocap" data-tint="#6f7dff" data-kind="play" data-clips="/assets/system/reel/film-nocap.mp4" data-poster="/assets/system/reel/film-nocap.webp"><img src="/assets/system/reel/film-nocap-t.webp" width="240" height="135" alt="" /><span>Street Bud<b>No Cap</b></span></button>
+                <button type="button" class="pick" role="tab" id="pick-drill" aria-controls="film-drill" aria-selected="false" tabindex="-1" data-film="drill" data-tint="#ffa24d" data-kind="play" data-clips="/assets/system/reel/film-drill.mp4" data-poster="/assets/system/reel/film-drill.webp"><img src="/assets/system/reel/film-drill-t.webp" width="240" height="135" alt="" /><span>King Louie<b>Made Drill</b></span></button>
+                <button type="button" class="pick" role="tab" id="pick-masicka" aria-controls="film-masicka" aria-selected="false" tabindex="-1" data-film="masicka" data-tint="#f06bd0" data-kind="play" data-clips="/assets/system/reel/film-masicka.mp4" data-poster="/assets/system/reel/film-masicka.webp"><img src="/assets/system/reel/film-masicka-t.webp" width="240" height="135" alt="" /><span>Masicka<b>Everything Mi Want</b></span></button>
             </div>
         </section>
 
-        <!-- ============ CALL ============
-             Everything that used to float over the page lives here: the live
-             booking slots, the chat, the voice agent, and every way to reach James. -->
+        <!-- ============ CALL ============ -->
         <section id="call" class="view" aria-labelledby="call-h" hidden>
-            <div class="view-head">
-                <h2 id="call-h">Call time</h2>
-                <p>WhatsApp and email reach me directly.</p>
+            <p class="lede">WhatsApp and email reach me directly. A call is one tap away.</p>
+            <div class="words">
+                <div class="bar"><h2 id="call-h">Call</h2></div>
+                <div class="copy">
+                    <p class="what">Software engineer, production AI. A seat on a delivery team, in house or consulting. Toronto or remote.</p>
+                    <div class="links"><a class="btn primary" data-wa="contact" href="https://wa.me/@JamesOD6" rel="noopener">WhatsApp</a><a class="btn" href="/resume/JamesOlusoga-AI-Engineer.pdf">Résumé PDF</a></div>
+                    <p class="note" data-wa-note hidden></p>
+                    <div class="mail"><a class="email" id="email" href="mailto:dev@jamesdare.com">dev@jamesdare.com</a><button class="btn" id="copy" type="button">Copy</button></div>
+                    <nav class="elsewhere" aria-label="Elsewhere">
+                        <a href="https://github.com/DareDev256" rel="noopener">GitHub</a>
+                        <a href="https://linkedin.com/in/james-olusoga" rel="noopener">LinkedIn</a>
+                        <a href="https://stiersolutions.ca" rel="noopener">S-Tier Solutions</a>
+                        <a href="https://tdotssolutionsz.com" rel="noopener">Film catalogue</a>
+                        <a href="/os">James OS</a>
+                        <a href="/privacy.html">Privacy</a>
+                    </nav>
+                    <p class="made">James, Toronto, <span data-year>2026</span></p>
+                </div>
             </div>
-            <div class="callgrid">
-                <div class="card span book-card">
+            <div class="on-wall desk">
+                <div class="desk-book">
                     <div id="book" data-book-intro data-site="jamesdare" data-skin="system"></div>
                 </div>
-                <div class="card ask-card">
-                    <div class="row between">
-                        <h3>Ask the System</h3>
-                        <button type="button" class="btn primary" data-open-chat>Type a question</button>
-                    </div>
+                <div class="desk-ask">
+                    <h3>Ask the System</h3>
                     <p>A real model answers from the work, ten questions per visitor. Or talk to it out loud.</p>
+                    <button type="button" class="btn primary" data-open-chat>Type a question</button>
                     <div class="voice" id="voice">
                         <!-- Voice assistant (ElevenLabs web agent, persona: jamesdare). Books the same live 15-min slots as the booking block. -->
                         <elevenlabs-convai agent-id="agent_8001m4e12p1dfz5rx4w7tr06a1xw" variant="compact" placement="bottom-left" action-text="Talk to my assistant" start-call-text="Start talking" end-call-text="End"></elevenlabs-convai>
                     </div>
                 </div>
-                <div class="card reach-card">
-                    <p class="role-line">Software engineer, production AI. A seat on a delivery team, in house or consulting. Toronto or remote.</p>
-                    <div class="row between"><a class="email" id="email" href="mailto:dev@jamesdare.com">dev@jamesdare.com</a><button class="btn primary" id="copy" type="button">Copy</button></div>
-                    <div class="row"><a class="btn" href="/resume/JamesOlusoga-AI-Engineer.pdf">Résumé PDF</a><a class="btn" data-wa="contact" href="https://wa.me/@JamesOD6" rel="noopener">WhatsApp</a><a class="btn" href="/book">More times</a></div>
-                    <p class="note" data-wa-note hidden></p>
-                    <nav class="elsewhere" aria-label="Elsewhere">
-                        <a href="https://github.com/DareDev256" rel="noopener">GitHub</a>
-                        <a href="https://linkedin.com/in/james-olusoga" rel="noopener">LinkedIn</a>
-                        <a href="https://tdotssolutionsz.com" rel="noopener">TdotsSolutionsz</a>
-                        <a href="https://stiersolutions.ca" rel="noopener">S-Tier Solutions</a>
-                        <a href="/os">James OS</a>
-                        <a href="/privacy.html">Privacy</a>
-                    </nav>
-                    <span class="note sign">JAMES · TORONTO · <span data-year>2026</span></span>
-                </div>
             </div>
         </section>
     </main>
+
+    <p class="keys" id="keys" aria-hidden="true"><span><kbd>&#8592;</kbd><kbd>&#8594;</kbd> choose</span><span><kbd>Space</kbd> pause</span></p>
+
+    <nav class="tabs" aria-label="Rooms">
+        <a href="/">Home</a>
+        <a href="#monitor">Monitor</a>
+        <a href="#crew">Numbers</a>
+        <a href="#reel">Reel</a>
+        <a href="#call">Call</a>
+    </nav>
 
     <!-- ASK THE SYSTEM. A sheet over the Call view, so the thread can grow while
          the page itself never scrolls. js/system-chat.js drives everything inside. -->
     <dialog class="ask" id="ask" aria-labelledby="ask-h">
         <div class="chat" id="system-chat">
             <div class="chat-head">
-                <span class="label" id="ask-h">ASK THE SYSTEM</span>
-                <span class="stamp">REPLIES SAME DAY</span>
+                <span class="label" id="ask-h">Ask the System</span>
+                <span class="stamp">James replies the same day</span>
                 <button type="button" class="close" data-close-chat aria-label="Close">&#10005;</button>
             </div>
             <div class="chat-thread" data-chat-thread role="log" aria-live="polite" aria-label="Conversation"></div>

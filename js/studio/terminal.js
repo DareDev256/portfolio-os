@@ -30,7 +30,7 @@ export function createTerminal(ctx) {
     const history = [];
     const now = ctx.now || (() => new Date());
     const files = {
-        'about.txt': () => 'James. AI Solutions Engineer and Creative Technologist, Toronto.\nA decade directing music video: Masicka, Casper TNG, King Louie, Street Bud.\nEvery web client came from the films. Now the crew is agents.',
+        'about.txt': () => 'James. AI Solutions Engineer and Creative Technologist, Toronto.\nA decade of music videos: Casper TNG, King Louie, Street Bud, and Masicka from behind the camera.\nEvery web client came from the films. Now the crew is agents.',
         'links.txt': () => LINKS.map(([n, u]) => `${n.padEnd(17)} ${link(u, u === '/' ? 'jamesdare.com' : u.startsWith('/') ? `jamesdare.com${u}` : undefined)}`).join('\n'),
         'call-sheet.txt': () => `CALL SHEET\nBooking, the form, chat and email live on the Monitor, under Call:\n${link('/#call', 'jamesdare.com › Call')}`,
     };

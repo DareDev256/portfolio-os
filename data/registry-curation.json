@@ -38,7 +38,7 @@
   "core": {
     "repo": "passion-agent",
     "disclosed": "named in prose in the section lede on this page",
-    "what": "The autonomous agent that manages the rest of the registry \u2014 it reads the repos, opens the work, and reports to Discord without being asked.",
+    "what": "The autonomous agent that manages the rest: it reads the repositories, opens the work, and reports to Discord without being asked.",
     "proves": "First-party code, running unattended on a Mac Mini.",
     "stack": [
       "Node",
@@ -50,34 +50,36 @@
     {
       "repo": "fcp-mcp-server",
       "tier": "flagship",
-      "what": "The first MCP server for Final Cut Pro XML \u2014 drive a professional video timeline with natural language.",
-      "proves": "{stars} stars and {forks} forks from developers who found it on their own. 11 releases published to PyPI.",
+      "what": "The first MCP server for Final Cut Pro XML: drive a professional video timeline in plain language.",
+      "proves": "{stars} stars and {forks} forks from developers who found it on their own.",
       "stack": [
         "Python",
         "MCP",
         "FCPXML"
       ],
       "live": {
-        "label": "VIEW ON PYPI",
+        "label": "See it on PyPI \u2197",
         "url": "https://pypi.org/project/fcp-mcp-server/"
       }
     },
     {
-      "repo": "betmetrics",
+      "repo": "one-lesson",
       "tier": "flagship",
-      "disclosed": "named in the CLEARED GATES section on this page",
-      "what": "Sports-betting platform on play credits, built for a paying client.",
-      "proves": "A paid build, March to August 2026, with real accounts and settled bets on play credits.",
+      "what": "Memory for a fleet of home robots that a person can govern: teach one a skill, every home learns it, undo it in one click. The robots are simulated.",
+      "proves": "A finalist among 98 projects at the MongoDB hackathon in Toronto.",
       "stack": [
-        "Next.js",
-        "Convex",
-        "TypeScript"
-      ]
+        "TypeScript",
+        "MongoDB"
+      ],
+      "live": {
+        "label": "Open One Lesson \u2197",
+        "url": "https://onelesson.jamesdare.com"
+      }
     },
     {
-      "repo": "coldopen",
+      "repo": "musician-website-builder",
       "tier": "flagship",
-      "what": "Generates an artist website as a named world rather than a template \u2014 it derives type, colour and motion from the artist's own premise.",
+      "what": "Generates an artist website as a named world, not a template: type, colour and motion come from the artist's own premise.",
       "proves": "In its one documented blind A/B, the judge asked to spot the generated site picked a hand-built one and ranked the generated site the most hand-made of five. It refuses to print a number it cannot source.",
       "stack": [
         "TypeScript",
@@ -87,88 +89,73 @@
     {
       "repo": "portfolio-os",
       "tier": "flagship",
-      "what": "This site, plus a full draggable desktop OS at /os \u2014 20 apps and 46 vanilla modules with no framework and no runtime dependencies.",
-      "proves": "No UI framework and no component library \u2014 46 vanilla modules. Every number on this page traces to a generator that exits non-zero rather than invent one.",
+      "what": "This site, plus a full desktop in the browser at /os, with its apps written by hand in plain JavaScript.",
+      "proves": "No UI framework and no component library. The numbers come from a generator that stops with an error before it would invent one.",
       "stack": [
         "Vanilla JS",
         "Three.js",
         "Vite"
       ],
       "live": {
-        "label": "OPEN THE DESKTOP",
+        "label": "Open the desktop \u2192",
         "url": "/os"
       }
     },
     {
       "repo": "passion-dashboard",
       "tier": "shipped",
-      "disclosed": "linked as OPEN THE LIVE DASHBOARD on this page",
-      "what": "Mission control for the agent \u2014 the surface that shows what it ran, what it changed, and what it is blocked on.",
+      "disclosed": "linked as The dashboard on this page",
+      "what": "Mission control for the agent: what it ran, what it changed, and what it is blocked on.",
       "proves": "Serving live agent telemetry daily. The public view runs on demo data so client names never leave the machine.",
       "stack": [
         "Next.js 16",
         "React 19"
       ],
       "live": {
-        "label": "OPEN THE DASHBOARD",
+        "label": "Open the dashboard \u2192",
         "url": "/passion"
       }
     },
     {
       "repo": "tdotssolutionsz-portfolio",
       "tier": "shipped",
-      "what": "The music-video directing catalogue \u2014 the other half of the career, kept deliberately separate from the engineering surface.",
-      "proves": "Live, and the source of record for the directing credits claimed on this page.",
+      "what": "The music video catalogue: the other half of the career, kept on its own site.",
+      "proves": "Live, and the source of record for the film credits on this page.",
       "stack": [
         "JavaScript"
       ],
       "live": {
-        "label": "OPEN THE REEL",
+        "label": "Open the catalogue \u2197",
         "url": "https://tdotssolutionsz.com"
       }
     },
     {
-      "repo": "syreneffect-site",
-      "disclosed": "the live site syreneffect.com is named in the CLIENT SITES paragraph on this page",
+      "repo": "ontario-paystub-checker",
       "tier": "shipped",
-      "what": "Content-creator and Twitch-streamer site built for a client, shipped end to end.",
-      "proves": "Deployed and handed over, with contact delivery verified by receipt rather than by the page's success banner.",
+      "what": "Checks an Ontario paystub against the Employment Standards Act, on your phone.",
+      "proves": "The photo is never uploaded, and it refuses rather than guesses.",
       "stack": [
-        "Next.js 16",
-        "Tailwind"
-      ]
-    },
-    {
-      "repo": "perfectpixel-studio",
-      "tier": "shipped",
-      "what": "Desktop app that generates character sprite sheets \u2014 8 directions and 100+ actions from one text prompt.",
-      "proves": "A native desktop binary, not a web demo. Written in Go with a React front end.",
-      "stack": [
-        "Go",
-        "Wails",
-        "React"
-      ]
-    },
-    {
-      "repo": "clickfix-defense-kit",
-      "tier": "tool",
-      "what": "macOS anti-infostealer toolkit that blocks curl-pipe-shell paste attacks and audits how far a leaked secret would reach.",
-      "proves": "Written after a real ClickFix attack, not from a threat report. Defensive use only.",
-      "stack": [
-        "Shell",
-        "macOS"
-      ]
+        "TypeScript"
+      ],
+      "live": {
+        "label": "Check a paystub \u2197",
+        "url": "https://ontariopaystubchecker.ca"
+      }
     },
     {
       "repo": "passionate-learning",
       "tier": "tool",
-      "what": "A free, open-source learning game: 60-second rounds that teach generative-AI concepts by playing them \u2014 prompt craft, hallucination hunting, red teaming.",
+      "what": "A free, open-source learning game: 60-second rounds that teach generative AI by playing it: prompt craft, hallucination hunting, red teaming.",
       "proves": "Spaced repetition on the FSRS algorithm, so retention is scheduled rather than hoped for.",
       "stack": [
         "Next.js",
         "FSRS",
         "PWA"
-      ]
+      ],
+      "live": {
+        "label": "Play free \u2197",
+        "url": "https://passionate-learning.pages.dev"
+      }
     },
     {
       "repo": "Ultimate-Image-Video-Prompt-Generator",
@@ -179,7 +166,7 @@
         "TypeScript"
       ],
       "live": {
-        "label": "OPEN THE TOOL",
+        "label": "Open the tool \u2197",
         "url": "https://prompts.tdotssolutionsz.com"
       }
     },
@@ -191,6 +178,25 @@
       "stack": [
         "Python",
         "Embeddings"
+      ]
+    },
+    {
+      "repo": "llm-evaluation-harness",
+      "tier": "tool",
+      "what": "Regression tests for LLM and RAG systems: rule checks, semantic similarity and a model as the judge.",
+      "proves": "It compares two runs and names what got worse when a prompt, a model or the retrieval changed.",
+      "stack": [
+        "Python"
+      ]
+    },
+    {
+      "repo": "clickfix-protection-macos",
+      "tier": "tool",
+      "what": "Seven defensive tools for macOS that stop paste-this-command attacks and show how far a leaked secret would reach.",
+      "proves": "Written after a real ClickFix attack, not from a threat report. Defensive use only.",
+      "stack": [
+        "Shell",
+        "macOS"
       ]
     }
   ]

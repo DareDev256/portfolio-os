@@ -37,10 +37,10 @@ Built by [**James**](https://github.com/DareDev256), software engineer and video
 
 Every number below is reproducible from a clean clone. No figure in this README is typed by hand.
 
-| Figure (measured 2026-12-25, 4.99.0) | Reproduce it |
+| Figure (measured 2026-12-25, 4.105.0) | Reproduce it |
 |---|---|
-| 921 tests across 57 files | `npm test` |
-| 146 JavaScript modules | `git ls-files 'js/*.js' \| wc -l` |
+| 958 tests across 60 files | `npm test` |
+| 149 JavaScript modules | `git ls-files 'js/*.js' \| wc -l` |
 | 55 stylesheets | `git ls-files '*.css' \| wc -l` |
 | 2 runtime dependencies | `node -p "Object.keys(require('./package.json').dependencies).length"` |
 
@@ -52,7 +52,7 @@ yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 
 **Lit by the work (4.103.0).** A curved wall of screens stands behind James in the front room and plays five pieces of work (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel both rooms share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (and `-s.mp4` for phones, `.webp` for the still, `-t.webp` for the row). Before the room loads, `/` paints the first still, one sentence, the five rows and two buttons (`#first` and `#pitch` in `gate/index.html`). Arrow keys, WASD or a controller walk James and change the wall. Client work is not listed here: it is on stiersolutions.ca.
 
-**The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below moved to `/old`. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). His games run in there too (4.98.0): `js/arcade.js` lists them, and a game only opens inside when its own site allows jamesdare.com in `frame-ancestors` and `vercel.json` names it in `frame-src`. `/#play` goes straight there. What Rogue remembers about a visitor is `js/gate/memory.js`, in their browser only.
+**The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below was at `/old` until 4.105.0. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). His games run in there too (4.98.0): `js/arcade.js` lists them, and a game only opens inside when its own site allows jamesdare.com in `frame-ancestors` and `vercel.json` names it in `frame-src`. `/#play` goes straight there. What Rogue remembers about a visitor is `js/gate/memory.js`, in their browser only.
 
 **Just shipped (4.81.0).** The newest projects stand on a low display in front of the director's desk (`js/studio/ships.js`; figures in `public/assets/studio/ships/`). Add one there: its card text, date, live link and a `.gltf` with its `.bin` and `.webp`.
 
@@ -66,19 +66,23 @@ yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 
 **The studio dog (4.82.0).** Stormy lies on her bed beside the director's chair (`js/studio/stormy.js`; model in `public/assets/studio/stormy/`, made in Tripo Studio). It loads when the browser is idle; a tap plays her look and wag clips and opens her card.
 
-**Served paths are not source paths.** From 4.69.0 to 4.96 the studio (`studio/index.html`) was served at `/`; the Monitor's source stays `index.html` (the nightly snapshot job and the studio tools edit it there) and it is served at `/monitor`. Since 4.97.0 `/` is the room (`gate/index.html`) and the studio is at `/old`. `tools/promote-studio.mjs` renames the two pages in the bundle and gives `npm run dev` / `preview` the same paths.
+**Served paths are not source paths.** From 4.69.0 to 4.96 the studio (`studio/index.html`) was served at `/`; the Monitor's source stays `index.html` (the nightly snapshot job and the studio tools edit it there) and it is served at `/monitor`. Since 4.97.0 `/` is the room (`gate/index.html`), and since 4.105.0 `/old` sends visitors there. `tools/promote-studio.mjs` renames the two pages in the bundle and gives `npm run dev` / `preview` the same paths.
 
 | Route | Entry | What it is |
 |---|---|---|
 | `/` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page since 4.97.0. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
-| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96. The Monitor's 16 crew agents on a white soundstage in three.js, under a hiring masthead (open to roles, book a call, résumé, the Monitor). The room is modelled and light-baked in Blender (`tools/studio/build_set.py`), each station plays that source's real footage, an A camera covers one source at a time, the director's monitor opens Passion OS and the Digivice opens Passion. Reads the crew from `/monitor` and every number from `figures.json`. A first visit opens on a short pass across the lab, the Vegapunk board and the throne (4.67.0). Each station screen shows its real takes (commits) from git, a 14-day strip and the newest take's age, and a tally lamp burns red on stations that shipped in the last 24 hours (4.68.0). The Monarch on the throne is built to James's build in Blender with MPFB and seated forward on the throne the way he sits (`tools/studio/build_monarch.py`, 4.70.0); the hand-built figure stays as the fallback. `--hair=afro|braids` builds design options and `tools/studio/monarch-bench.html` (dev only) renders any build in the site's own shader (4.72.1). In the anime look the throne seats the **anime Monarch** (4.73.0): James's design (braids, a black long coat with violet trim, Jordan 4 Black Cats, 4.74.0) from a front/side/back sheet through Tripo P2 and Tripo's auto-rig, seated and given a bone per braid in Blender (`tools/studio/build_monarch_anime.py`, `blackcat_texture.py`), loaded by `js/studio/monarch-anime.js` (the GLTF loader is a lazy chunk), cel-shaded with glowing violet trim (`INK.monarch`), head following the camera, braids on springs (`js/studio/springs.js`). Since 4.76.0 the hooded Monarch (all-black trench, hood up) sits the throne, with the braids one as its fallback. If it cannot load, the MPFB Monarch takes the throne. `tools/studio/monarch-live.html` is its dev viewer. **The Shoot** (4.77.0, `js/studio/shoot.js`, only on `?shoot=1` until the co-star's yes): a photoshoot corner on open floor stage right: his co-star poses on a white paper sweep between two softboxes and James stands in front of her with a camera, seen over his shoulder (Blender stand-ins from `tools/studio/build_shoot.py`, MPFB; her four poses, his two: camera up, checking the screen, 4.78.0). A `The Shoot` pill flies there; each tap fires his flash, moves her to her next pose and prints the shot from his camera as a polaroid with a Save link. Every live figure is drawn cel-shaded with ink lines, and the throne as shadows in violet (`js/studio/anime.js`, 4.71.0; the default since 4.72.0). The `Clean look` pill in the masthead switches back, the pick is stored per visitor, and `?look=clean` or `?look=anime` forces one. Every crew robot wears the TdotsSolutionsz atom on its chest and back, and Robot 01 in the lab carries it too (`crewBadge()` in `js/studio/rig.js`, 4.79.0). A device with no WebGL is sent to `/monitor`. Added at `/studio` in 4.65.0, baked set in 4.66.0. |
-| `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR** — the hiring surface from 4.62.0 to 4.68.1, `/` until the studio took it. A director's video village: program monitor, a switcher with one button per project, a slate with each project's receipt, and Crew / Reel / Call tabs. Every figure and link as plain HTML. The old Passion OS routes (`/about`, `/work`, `/resume`...) land here. |
+| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96: the crew on a white soundstage in three.js, modelled and light-baked in Blender (`tools/studio/build_set.py`). Its source stays here; since 4.105.0 the address sends visitors to `/`. |
+| `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its rooms are Monitor, Numbers, Reel and Call, and none of them scrolls. Every figure and link is plain HTML. The old James OS addresses (`/about`, `/work`, `/resume`...) land here. |
 | `/os` | `os/index.html` + `js/main.js` | **Passion OS** — the desktop environment this README documents. Everything below describes this surface. |
 | `/coldopen` | `coldopen/index.html` | **COLD OPEN** — the writeup of the artist-site engine at [github.com/DareDev256/musician-website-builder](https://github.com/DareDev256/musician-website-builder). Added in 4.21.0. |
 
 ### Rebuilding the studio set
 
-The studio's room (at `/old`) is baked, not hand-placed. When the Monitor gains or loses a
+The studio is not served since 4.105.0. It read its crew from the Monitor of that time, which is kept in
+`tests/fixtures/studio-crew.html`. To bring it back: serve that file, point `MONITOR_URL` in `js/studio.js` at it, and take
+the `/old` redirect out of `cf/worker.mjs`, `cf/wrangler.jsonc` and `vercel.json`.
+
+Its room is baked, not hand-placed. When that crew gains or loses a
 source, the set must be rebaked (the page refuses a set baked for another crew size,
 and `tests/studio.test.js` goes red):
 
@@ -278,11 +282,11 @@ Open `http://localhost:5173` for the hiring surface, or `http://localhost:5173/o
 
 | Metric | Value |
 |--------|-------|
-| **Test Coverage** | 607 tests across 33 files (vitest + jsdom) |
+| **Test Coverage** | 958 tests across 60 files (vitest + jsdom) |
 | **Security** | DOMPurify on all innerHTML, 10 HTTP headers, CSP, SRI |
 | **Accessibility** | WCAG focus trapping, aria-live, skip-link, reduced-motion |
 | **Performance** | Lazy-loaded modules, RAF pausing, 30fps-throttled FX |
-| **Lint** | 0 ESLint warnings, Prettier-formatted |
+| **Lint** | 0 ESLint errors |
 | **Bundle** | 132 kB main chunk, code-split lazy modules |
 
 ## Deep Dive: 3D Icon Tilt (`icon-tilt.js`)
@@ -344,14 +348,14 @@ The module checks `prefers-reduced-motion: reduce` at init and listens for live 
 
 Not ideology. Proof of depth.
 
-Routing, state management, component lifecycle, lazy loading, accessibility — everything you'd expect from a React/Next.js build — implemented against the raw DOM API. 76 hand-written modules that prove understanding of what frameworks abstract away.
+Routing, state management, component lifecycle, lazy loading, accessibility — everything you'd expect from a React/Next.js build — implemented against the raw DOM API. 149 hand-written modules that prove understanding of what frameworks abstract away.
 
 **The constraint is the point.** Anyone can `npx create-next-app`. Building a desktop OS with draggable windows, GPU-composited glass, and WebGL backgrounds from scratch is a different conversation.
 
 ## Architecture
 
 ```
-js/                                 # 76 ES modules, zero framework imports
+js/                                 # 149 ES modules, zero framework imports
 ├── main.js                         # Entry — orchestrates boot, lazy-loads FX
 ├── boot.js                         # Cinematic boot sequence
 ├── login.js                        # Lock screen + 3D wheel init
@@ -425,7 +429,7 @@ js/                                 # 76 ES modules, zero framework imports
 │   ├── easter-eggs.js              # Konami, 418, glitch pulse
 │   └── micro-interactions.js       # Hover/click micro-animations
 │
-css/                                # 50 modular stylesheets
+css/                                # 55 stylesheets
 ├── variables.css                   # Design tokens (colors, spacing, fonts, motion easing, transition shorthands)
 ├── reset.css                       # Normalize + base resets
 ├── styles.css                      # Core layout, dock, desktop, icons
@@ -468,33 +472,33 @@ css/                                # 50 modular stylesheets
 ├── ambient-drift.css               # Floating orbs canvas container
 ├── cosmic-dust.css                 # Star-field canvas container
 │
-tests/                              # 607 vitest tests across 33 files
-├── sanitize.test.js                # XSS sanitization (54 tests)
-├── state.test.js                   # State persistence + events (17 tests)
-├── state-toggles.test.js           # Auto-generated boolean toggles (14 tests)
-├── data-loader.test.js             # JSON fetch + cache (9 tests)
-├── router.test.js                  # Path validation + routing (12 tests)
-├── focus-trap.test.js              # Tab cycling + cleanup (7 tests)
-├── lightbox.test.js                # Video ID validation + sandbox (20 tests)
-├── dom-helpers.test.js             # openExternal, animateCounter, loadJSON, saveJSON, downloadJSON (21 tests)
-├── dom-helpers-edge.test.js        # el(), visibility, viewport, protocol edges (27 tests)
-├── modal.test.js                   # Dialog init, dismiss, prompt, alert (18 tests)
-├── command-palette.test.js         # Fuzzy search, keyboard nav, ARIA, execute (22 tests)
-├── mobile.test.js                  # Device detection, viewport meta, mobile styles (11 tests)
-├── github.test.js                  # API response validation (7 tests)
-├── github-stats.test.js            # GitHub stats display + error handling (12 tests)
-├── windows.test.js                 # Window manager, titlebar, cascade, content (65 tests)
-├── desktop-utils.test.js           # Desktop utilities + DOMPurify fallback (23 tests)
-├── scroll-reveal.test.js           # IntersectionObserver, MutationObserver, WeakSet dedup (9 tests)
-├── notifications.test.js           # Toast queue, auto-dismiss, hover pause/resume, a11y (17 tests)
-├── calculator.test.js              # Glass calculator input + expression chaining (12 tests)
-├── terminal.test.js                # Terminal command parsing + sass responses (15 tests)
-├── dock-magnify.test.js            # Dock magnification Gaussian falloff (8 tests)
-├── icon-tilt.test.js               # 3D tilt coordinate math + reduced-motion (10 tests)
-├── glitch-text.test.js             # Chromatic aberration wiring + MutationObserver (9 tests)
-├── phantom-reticle.test.js         # Reticle spring physics + element snapping (11 tests)
-├── desktop-effects.test.js         # v3.59–v3.63 surface FX logic cores (31 tests)
-└── smoke.test.js                   # Critical path integration: DOM, routing, contact form, responsive (27 tests)
+tests/                              # 958 vitest tests across 60 files; the main ones:
+├── sanitize.test.js                # XSS sanitization
+├── state.test.js                   # State persistence + events
+├── state-toggles.test.js           # Auto-generated boolean toggles
+├── data-loader.test.js             # JSON fetch + cache
+├── router.test.js                  # Path validation + routing
+├── focus-trap.test.js              # Tab cycling + cleanup
+├── lightbox.test.js                # Video ID validation + sandbox
+├── dom-helpers.test.js             # openExternal, animateCounter, loadJSON, saveJSON, downloadJSON
+├── dom-helpers-edge.test.js        # el(), visibility, viewport, protocol edges
+├── modal.test.js                   # Dialog init, dismiss, prompt, alert
+├── command-palette.test.js         # Fuzzy search, keyboard nav, ARIA, execute
+├── mobile.test.js                  # Device detection, viewport meta, mobile styles
+├── github.test.js                  # API response validation
+├── github-stats.test.js            # GitHub stats display + error handling
+├── windows.test.js                 # Window manager, titlebar, cascade, content
+├── desktop-utils.test.js           # Desktop utilities + DOMPurify fallback
+├── scroll-reveal.test.js           # IntersectionObserver, MutationObserver, WeakSet dedup
+├── notifications.test.js           # Toast queue, auto-dismiss, hover pause/resume, a11y
+├── calculator.test.js              # Glass calculator input + expression chaining
+├── terminal.test.js                # Terminal command parsing + sass responses
+├── dock-magnify.test.js            # Dock magnification Gaussian falloff
+├── icon-tilt.test.js               # 3D tilt coordinate math + reduced-motion
+├── glitch-text.test.js             # Chromatic aberration wiring + MutationObserver
+├── phantom-reticle.test.js         # Reticle spring physics + element snapping
+├── desktop-effects.test.js         # v3.59–v3.63 surface FX logic cores
+└── smoke.test.js                   # Critical path integration: DOM, routing, contact form, responsive
 ```
 
 ## Tech Stack

@@ -36,38 +36,39 @@
     "reposPublic": 31,
     "reposArchived": 19,
     "snapshotDate": "26•12•20",
+    "snapshotDay": "20 Dec 2026",
     "snapshotAt": "2026-12-20T14:30:09Z",
-    "siteVersion": "4.104.0",
+    "siteVersion": "4.105.0",
     "passionVersion": "4.94.0"
   },
   "definitions": {
     "siteVersion": "jamesdare.com package.json version when these figures were generated",
     "passionVersion": "passion-agent package.json version on the machine that generated these figures",
-    "stars": "GitHub stargazers on DareDev256/fcp-mcp-server, read live when these figures were last generated",
-    "forks": "GitHub forks of DareDev256/fcp-mcp-server, read live when these figures were last generated",
+    "stars": "GitHub stars on DareDev256/fcp-mcp-server, read from GitHub every morning",
+    "forks": "GitHub forks of DareDev256/fcp-mcp-server, read from GitHub every morning",
     "pypiVersion": "latest fcp-mcp-server release on PyPI when these figures were generated",
     "fcpTools": "grouped tools stated by the fcp-mcp-server description on PyPI for the latest release, read when these figures were generated",
     "fcpOps": "operations stated by the same PyPI description; the generator refuses when its two mentions disagree",
     "wikiArticles": "article count on ninonline.fandom.com per the MediaWiki API",
     "installs": "PyPI downloads of fcp-mcp-server in the last 30 days, via pypistats",
-    "clientSites": "client sites he built, counted from the roster",
-    "clientSitesUp": "how many of those answered a request when these figures were generated: the list at /data/client-sites.json, each one linked on the page",
+    "clientSites": "client sites he built or rebuilt, counted from the list on this page",
+    "clientSitesUp": "how many of the client sites answered this morning. The list is on this page, and each one is a link",
     "wikiReverted": "edits by RawBOT that MediaWiki tagged mw-reverted, in the most recent 500 sampled",
-    "wikiRevertSample": "how many recent edits were examined — the API returns at most 500, so this is a sample and not an all-time rate",
+    "wikiRevertSample": "how many recent edits were looked at. The wiki returns at most 500, so this is a sample and not an all-time rate",
     "wikiStood": "recent edits by RawBOT that no editor reverted",
     "wikiRevertRate": "share of the sampled edits that were reverted, per MediaWiki's own mw-reverted tag",
-    "wikiShare": "RawBOT's share of every edit ever made on ninonline.fandom.com, read live from the MediaWiki API",
+    "wikiShare": "the share of every edit ever made on ninonline.fandom.com that came from RawBOT, the agent's account, read from the wiki itself",
     "wikiEdits": "edits made by RawBOT on ninonline.fandom.com, per the MediaWiki API",
     "wikiTotal": "every edit by every editor on ninonline.fandom.com since 2013, per the MediaWiki API",
     "repos": "gh repo list DareDev256, all visibilities",
     "modules": "top-level *.mjs in passion-agent",
     "loc": "all first-party .mjs, excluding node_modules and test dirs",
     "jobs": "com.daredev.* loaded on the MacBook + enabled on the Mac Mini",
-    "bibRuns": "runs started on savv4x.com/play, counted by the game itself, as of the stamp beside it",
-    "bibPlayers": "distinct players who started a run, per the game counters, as of the stamp beside it",
+    "bibRuns": "runs started on savv4x.com/play, counted by the game itself",
+    "bibPlayers": "different players who started a run, counted by the game itself",
     "bibSurvived": "runs that lasted the whole song, per the game counters, as of the stamp beside it",
     "bibShares": "times a player shared their result, per the game counters, as of the stamp beside it",
-    "bibCompletion": "share of runs that lasted the whole song (survived divided by runs), per the game counters, as of the stamp beside it",
+    "bibCompletion": "the share of runs that lasted the whole song, counted by the game itself",
     "bibTopScore": "highest score on the public leaderboard, as of the stamp beside it",
     "bibBuildHours": "hours from the first commit to the v1.9.0 commit (live, two songs), read from the game repo git history",
     "bibCommits": "commits in the game repo when these figures were generated",
@@ -75,7 +76,8 @@
     "reposPublic": "public, non-archived repositories",
     "reposArchived": "archived repositories, excluded from active counts",
     "services": "live SSH probe of the Mac Mini loopback ports at build time; unreachable means the host did not answer",
-    "snapshotDate": "when data/system-snapshot.json was last generated — the date every stamp on this page reads from"
+    "snapshotDate": "the day the weekly count of the agent and its jobs was last taken",
+    "snapshotDay": "the day the weekly count of the agent and its jobs was last taken"
   },
   "services": {
     "checkedAt": "2026-12-25T23:19:34.198Z",
@@ -104,28 +106,58 @@
   "manual": {
     "directedViews": {
       "value": "25,332,774",
-      "asOf": "2026-08-24",
-      "note": "sum of public view counts on directed films"
+      "asOf": "2026-02-11",
+      "note": "public YouTube views of the 101 music videos still online. On the Masicka video he was the camera and somebody else directed"
     },
     "directedViewsShort": {
       "value": "25.3M",
-      "asOf": "2026-08-24",
-      "note": "the same view total, rounded for the stat block — derived from directedViews, never typed twice"
+      "asOf": "2026-02-11",
+      "note": "public YouTube views of the 101 music videos still online. On the Masicka video he was the camera and somebody else directed"
     },
     "musicVideos": {
       "value": "300+",
       "asOf": "2026-12-03",
-      "note": "music videos made in total, James's own count; 101 of them are still public on YouTube"
+      "note": "music videos made in total, his own count. 101 of them are still on YouTube"
     },
     "directedFilms": {
       "value": 101,
-      "asOf": "2026-08-24",
-      "note": "music videos still public on YouTube, counted by hand; the views figure is theirs"
+      "asOf": "2026-02-11",
+      "note": "music videos he made that are still public on YouTube"
     },
     "directedArtists": {
       "value": 54,
-      "asOf": "2026-08-24",
-      "note": "distinct artists directed for, counted by hand"
+      "asOf": "2026-02-11",
+      "note": "different artists in the music videos still on YouTube"
+    },
+    "viewsFire": {
+      "value": "8K",
+      "asOf": "2026-02-11",
+      "note": "YouTube views of Shortiie Raw, Fire"
+    },
+    "viewsCheck": {
+      "value": "426K",
+      "asOf": "2026-02-11",
+      "note": "YouTube views of Street Bud, Run My Check Up"
+    },
+    "viewsDope": {
+      "value": "5.2M",
+      "asOf": "2026-02-11",
+      "note": "YouTube views of Casper TNG ft. Fresh, Dope Boy"
+    },
+    "viewsNocap": {
+      "value": "1.1M",
+      "asOf": "2026-02-11",
+      "note": "YouTube views of Street Bud, No Cap"
+    },
+    "viewsDrill": {
+      "value": "2.7M",
+      "asOf": "2026-02-11",
+      "note": "YouTube views of King Louie, Made Drill"
+    },
+    "viewsMasicka": {
+      "value": "5.7M",
+      "asOf": "2026-02-11",
+      "note": "YouTube views of Masicka, Everything Mi Want"
     }
   }
 }

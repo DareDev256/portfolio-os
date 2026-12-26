@@ -1,13 +1,11 @@
-/* crew.js: the agents on the switcher (4.64.0).
+/* crew.js: the robots on the Monitor (4.64.0, one for each project since 4.105.0).
  *
- * Every source on the monitor is a crew member with a real job on a film set:
- * the Editor drives Final Cut, the 1st AD runs the schedule, the Script
- * Supervisor keeps the wiki. Each button carries data-tool and data-tint; this
- * file draws a small pixel agent holding that tool. The art is hand-placed
- * pixels on purpose: no generated imagery, and it scales crisp at any size.
+ * Every robot has a job on a film set: the editor drives Final Cut, the first assistant director runs the
+ * schedule. Its button carries data-tool and data-tint; this file draws a small pixel robot holding that
+ * tool. The art is hand-placed pixels on purpose: no generated imagery, and it scales crisp at any size.
  *
- * The agent body is 12x13; the tool is 7x7, held at its right hand. Pixels are
- * 1x1 rects in an SVG with crispEdges, so the sprite stays sharp when scaled.
+ * The body is 12x13; the tool is 7x7, held at its right hand. Pixels are 1x1 rects in an SVG with
+ * crispEdges, so the sprite stays sharp when scaled.
  */
 
 const BODY = [
@@ -43,6 +41,9 @@ export const TOOLS = {
     dumbbell: ['.......', 'q.....q', 'qq...qq', 'qpppppq', 'qq...qq', 'q.....q', '.......'],
     monitor: ['ppppppp', 'pqqqqqp', 'pqqqqqp', 'pqqqqqp', 'ppppppp', '...p...', '..ppp..'],
     folder: ['.......', 'qqq....', 'ppppppp', 'p.....p', 'p.....p', 'ppppppp', '.......'],
+    star: ['...p...', '..pp...', '.pppppp', '..pqp..', 'pppppp.', '...pp..', '...p...'],
+    lens: ['.ppp...', 'p.q.p..', 'pq..p..', 'p...p..', '.pppp..', '.....p.', '......p'],
+    walkie: ['.....q.', '.....q.', '..pppp.', '..pqqp.', '..pppp.', '..pq.p.', '..pppp.'],
 };
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -85,16 +86,14 @@ export function sprite(doc, tool, tint, phase = 0) {
     return svg;
 }
 
-/* Draw every crew member on the switcher. Idempotent: a button that already
- * has its agent is left alone. */
+/* Draw every robot on the floor. Idempotent: a button that already has one is left alone. */
 export function drawCrew(doc = document) {
     let n = 0;
-    doc.querySelectorAll('.src[data-tool]').forEach((b, i) => {
+    doc.querySelectorAll('[data-tool]').forEach((b, i) => {
         if (b.querySelector('.sprite')) return;
         const s = sprite(doc, b.dataset.tool, b.dataset.tint, i);
         if (!s) return;
-        const role = b.querySelector('.role');
-        b.insertBefore(s, role || null);
+        b.insertBefore(s, b.querySelector('.name'));
         n += 1;
     });
     return n;

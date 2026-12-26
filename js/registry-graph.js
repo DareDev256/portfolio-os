@@ -28,21 +28,9 @@ const SRC = '/data/registry-graph.json';
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
 const NS = 'http://www.w3.org/2000/svg';
 
-/* Two layouts, one solver. A phone gets a portrait canvas, six labelled nodes
- * and a tighter halo; anything wider gets the full ring. Chosen once at load
- * rather than on resize — re-solving mid-session would make the graph jump for
- * a visitor who merely rotated their phone, and the labels would land somewhere
- * different from where they last read them. */
-/* The homepage monitor (4.62.0) plays the graph inside a 16:9 screen, so it asks
- * for the wide canvas on every device with data-graph-layout="wide". A portrait
- * canvas letterboxed into a landscape screen would be half its height. */
-const NARROW =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(max-width: 640px)').matches &&
-    !document.querySelector('[data-graph-layout="wide"]');
-
-const W = NARROW ? 460 : 850;
-const H = NARROW ? 620 : 640;
+/* The graph plays on a 16:9 wall on every device, so there is one canvas. */
+const W = 850;
+const H = 640;
 const CX = W / 2;
 const CY = H / 2;
 
@@ -50,18 +38,9 @@ const CY = H / 2;
  * Velocity Verlet with per-tick damping and a decaying alpha. Tuned so the
  * layout resolves in roughly two seconds — long enough to read as the registry
  * assembling itself, short enough that nobody watches it finish. */
-const RING = NARROW ? 132 : 186; // target orbit for a named repo
-const HALO_MIN = NARROW ? 182 : 252; // inner edge of the unlabelled field
-const HALO_MAX = NARROW ? 218 : 300;
-
-/* Labelled nodes shown. Six fits a 460-unit canvas with its labels legible;
- * fourteen does not, which is what made the old fixed-count graph unreadable on
- * a phone and got the whole section hidden below 640px. */
-const NAMED_CAP = NARROW ? 6 : Infinity;
-/* The halo is a texture, not a count the eye reads — thinning it on a small
- * canvas keeps it from swallowing the labelled ring. The legend still states
- * the true total, so nothing is being under-claimed. */
-const HALO_CAP = NARROW ? 26 : Infinity;
+const RING = 186; // target orbit for a named repo
+const HALO_MIN = 246; // inner edge of the unlabelled field
+const HALO_MAX = 302;
 
 function el(name, attrs) {
     const n = document.createElementNS(NS, name);
@@ -140,7 +119,7 @@ function build(data) {
     const wrap = document.getElementById('registry-graph');
     if (!wrap) return;
 
-    const named = data.nodes.slice(0, NAMED_CAP).map((d, i, arr) => {
+    const named = data.nodes.map((d, i, arr) => {
         const seedAngle = (i / arr.length) * Math.PI * 2 - Math.PI / 2;
         return {
             ...d,
@@ -158,7 +137,7 @@ function build(data) {
     });
 
     const halo = [];
-    const haloCount = Math.min(data.unnamed, HALO_CAP);
+    const haloCount = data.unnamed;
     for (let i = 0; i < haloCount; i += 1) {
         // Golden-angle placement: an even ring reads as a decorative pattern,
         // and Math.random() would move on every reload. This is stable and
@@ -243,9 +222,6 @@ function render(svg, data, all, named, seed, solved) {
         // attribute so the stylesheet keeps ownership of the palette.
         disc.style.setProperty('--heat', p.heat);
         const label = el('text', { class: 'rg-label' });
-        // The viewBox is smaller on a phone, so a fixed 10.5px font scales UP
-        // with it and turns into headline-sized labels. Counter-scale it.
-        if (NARROW) label.setAttribute('font-size', '13');
         label.textContent = p.id;
         g.append(hit, disc, label);
         gNode.append(g);
@@ -255,7 +231,7 @@ function render(svg, data, all, named, seed, solved) {
 
     place(items, seed, solved, 0);
     wireReadout(svg, items, data, coreG);
-    buildRail(data);
+    buildList(data);
 
     if (REDUCED.matches) {
         place(items, seed, solved, 1);
@@ -451,18 +427,19 @@ function dispatchPulse(svg, items) {
  */
 
 const HASH_PREFIX = '#system/';
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 function detailOf(n, isCore) {
     return {
         id: n.id,
-        tier: isCore ? 'CORE' : String(n.tier || '').toUpperCase(),
-        what: n.what || n.blurb || '—',
+        tier: { core: 'Core', flagship: 'Flagship', shipped: 'Shipped', tool: 'Tool' }[isCore ? 'core' : n.tier] ?? '',
+        what: n.what || n.blurb || '',
         proves: n.proves || null,
         // lang comes from gh and stack is authored, so they can disagree in
         // wording; show the authored stack when there is one, since it names
         // what was actually used rather than what GitHub guessed from bytes.
-        stack: (n.stack && n.stack.length ? n.stack : [n.lang].filter(Boolean)).join(' · '),
-        pushed: n.pushedAt ? `PUSHED ${n.pushedAt}` : '',
+        stack: (n.stack && n.stack.length ? n.stack : [n.lang].filter(Boolean)).join(', '),
+        pushed: n.pushedAt ? `Pushed ${day(n.pushedAt)}` : '',
         live: n.live || null,
         code: n.code || null,
         private: !!n.private,
@@ -530,10 +507,10 @@ function wireReadout(svg, items, data, coreG) {
 
         // Links only render while pinned. Showing them on hover advertises a
         // target the pointer cannot reach without dismissing the panel.
-        setLink(f.live, isPinned ? v.live : null, 'OPEN →');
+        setLink(f.live, isPinned ? v.live : null, 'Open →');
         // A private repo has no code link by construction — the generator emits
         // null — so this hides itself without a special case here.
-        setLink(f.code, isPinned ? v.code : null, 'CODE ↗');
+        setLink(f.code, isPinned ? v.code : null, 'Code ↗');
 
         if (f.hint) f.hint.hidden = isPinned || !!pinned;
         if (f.close) f.close.hidden = !isPinned;
@@ -544,6 +521,7 @@ function wireReadout(svg, items, data, coreG) {
         const was = pinned;
         pinned = null;
         if (was) was.classList.remove('is-pinned');
+        document.querySelectorAll('.rg-card.is-pinned').forEach((c) => c.classList.remove('is-pinned'));
         svg.classList.remove('is-focus');
         items.forEach((it) => it.group && it.group.classList.remove('is-on'));
         if (coreG) coreG.classList.remove('is-on');
@@ -558,6 +536,7 @@ function wireReadout(svg, items, data, coreG) {
         if (pinned && pinned !== group) pinned.classList.remove('is-pinned');
         pinned = group;
         group.classList.add('is-pinned', 'is-on');
+        document.querySelectorAll('.rg-card').forEach((c) => c.classList.toggle('is-pinned', c.dataset.id === v.id));
         svg.classList.add('is-focus');
         show(v, true);
         if (history.replaceState) {
@@ -658,350 +637,29 @@ function wireReadout(svg, items, data, coreG) {
     });
 }
 
-/* ---------- the rail ----------
- *
- * A horizontal snap slider, one card per curated repo. It is a <ul> of real
- * anchors underneath — the slider is layout. Strip the CSS and a crawler still
- * reads a list, which is the whole reason this block exists: the SVG is
- * aria-hidden and canvas-only, so the named repositories were unreachable to a
- * screen reader and invisible to a crawler.
- *
- * It also carries the phone. The narrow layout caps the graph at six labelled
- * nodes, so on a phone the rail is the ONLY place the other seven exist.
- *
- * Scrolling is native — `scroll-snap-type` in CSS, `scrollBy` here. A JS
- * animation loop would have to reimplement momentum, rubber-banding and the
- * trackpad's own inertia, and would fight the browser for the same gesture.
- */
-function buildRail(data) {
-    const rail = document.getElementById('rg-rail');
+/* ---------- the list ----------
+ * Every named repository as a real link beside the wall. The graph is aria-hidden, so this is how a keyboard,
+ * a screen reader and a thumb reach each one; a click pins the same node the wall shows. */
+function buildList(data) {
     const track = document.getElementById('rg-rail-track');
-    if (!rail || !track) return;
-
-    const rows = [data.core].concat(data.nodes);
-
-    const title = rail.querySelector('.rg-rail-title');
-    if (title) {
-        // Never a hardcoded count. "THE TWELVE" in the markup would go stale the
-        // first time a repo is added to the curation, which is the same class of
-        // bug as the three snapshot dates.
-        title.childNodes[0].nodeValue = `${rows.length} REPOSITORIES, HAND-PICKED `;
-    }
-
-    const ofEl = rail.querySelector('[data-rail="of"]');
-    const atEl = rail.querySelector('[data-rail="at"]');
-    const fill = rail.querySelector('.rg-rail-fill');
-    const prev = rail.querySelector('[data-rail="prev"]');
-    const next = rail.querySelector('[data-rail="next"]');
-    if (ofEl) ofEl.textContent = String(rows.length);
-
-    track.innerHTML = '';
-
-    rows.forEach((n, i) => {
-        const isCore = n === data.core;
-        const v = detailOf(n, isCore);
-
+    if (!track) return;
+    const rows = [data.core, ...data.nodes].map((n) => {
         const li = document.createElement('li');
         li.className = 'rg-card';
-        li.dataset.id = v.id;
-        if (isCore) li.classList.add('is-core');
-
-        // Heat as a hairline along the card's top edge. The graph encodes recency
-        // as node brightness, which is unreadable once you are looking at text;
-        // the same number as a bar is legible at a glance and uses the identical
-        // value, so the two views cannot disagree.
-        const heat = document.createElement('span');
-        heat.className = 'rg-card-heat';
-        heat.style.setProperty('--heat', n.heat === undefined ? 1 : n.heat);
-        li.append(heat);
-
-        const num = document.createElement('span');
-        num.className = 'rg-card-num';
-        num.textContent = String(i + 1).padStart(2, '0');
-
-        const tier = document.createElement('span');
-        tier.className = 'rg-card-tier';
-        tier.dataset.tier = v.tier.toLowerCase();
-        tier.textContent = v.tier;
-
-        const top = document.createElement('div');
-        top.className = 'rg-card-top';
-        top.append(num, tier);
-
-        const name = document.createElement('a');
-        name.className = 'rg-card-name';
-        name.href = HASH_PREFIX + v.id;
-        name.dataset.rgJump = v.id;
-        name.textContent = v.id;
-
-        const what = document.createElement('p');
-        what.className = 'rg-card-what';
-        what.textContent = v.what;
-
-        li.append(top, name, what);
-
-        if (v.proves) {
-            const pr = document.createElement('p');
-            pr.className = 'rg-card-proves';
-            // The label is a separate element, not a prefix in the string, so the
-            // evidence line stays selectable and quotable on its own.
-            const lab = document.createElement('span');
-            lab.className = 'rg-card-proves-k';
-            lab.textContent = 'PROVES';
-            pr.append(lab, document.createTextNode(v.proves));
-            li.append(pr);
-        }
-
-        const meta = document.createElement('div');
-        meta.className = 'rg-card-meta';
-        if (v.stack) {
-            const st = document.createElement('span');
-            st.textContent = v.stack;
-            meta.append(st);
-        }
-        if (v.pushed) {
-            const ps = document.createElement('span');
-            ps.textContent = v.pushed;
-            meta.append(ps);
-        }
-        li.append(meta);
-
-        const links = document.createElement('div');
-        links.className = 'rg-card-links';
-        if (v.live) {
-            const a = document.createElement('a');
-            a.className = 'rg-card-btn is-live';
-            a.href = typeof v.live === 'string' ? v.live : v.live.url;
-            a.textContent = (typeof v.live === 'string' ? 'OPEN' : v.live.label) || 'OPEN';
-            if (/^https?:/i.test(a.href)) {
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-            }
-            links.append(a);
-        }
-        if (v.code) {
-            const a = document.createElement('a');
-            a.className = 'rg-card-btn';
-            a.href = v.code;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.textContent = 'CODE ↗';
-            links.append(a);
-        }
-        if (!v.code && v.private) {
-            // Say why. A missing link on a page about shipped work reads as
-            // nothing shipped.
-            const sp = document.createElement('span');
-            sp.className = 'rg-card-note';
-            sp.textContent = 'PRIVATE REPOSITORY';
-            links.append(sp);
-        }
-        if (links.childNodes.length) li.append(links);
-
-        track.append(li);
+        li.dataset.id = n.id;
+        const a = document.createElement('a');
+        a.href = HASH_PREFIX + n.id;
+        a.dataset.rgJump = n.id;
+        a.textContent = n.id;
+        li.append(a);
+        return li;
     });
-
-    // Tail card: the unlabelled remainder, stated rather than implied.
-    const tail = document.createElement('li');
-    tail.className = 'rg-card rg-card-tail';
-    tail.innerHTML = '';
-    const tn = document.createElement('span');
-    tn.className = 'rg-card-tailnum';
-    tn.textContent = `+${data.unnamed}`;
-    const tt = document.createElement('p');
-    tt.className = 'rg-card-what';
-    tt.textContent =
-        'more repositories in the registry — counted, and deliberately not named. Client work and private experiments live here.';
-    tail.append(tn, tt);
-    track.append(tail);
-
-    /* ---------- slider mechanics ---------- */
-
-    const cards = () => [...track.querySelectorAll('.rg-card')];
-
-    function stepSize() {
-        const list = cards();
-        if (list.length < 2) return track.clientWidth;
-        // Measured from two real cards rather than assumed from CSS. The gap is
-        // a clamp() and the card width is a min() of two units, so any constant
-        // here would drift the moment the viewport changed.
-        return Math.round(list[1].offsetLeft - list[0].offsetLeft);
-    }
-
-    function currentIndex() {
-        const list = cards();
-        const x = track.scrollLeft;
-        let best = 0;
-        let bestD = Infinity;
-        list.forEach((c, i) => {
-            const d = Math.abs(c.offsetLeft - track.offsetLeft - x);
-            if (d < bestD) {
-                bestD = d;
-                best = i;
-            }
-        });
-        return best;
-    }
-
-    function sync() {
-        const max = track.scrollWidth - track.clientWidth;
-        const p = max > 0 ? track.scrollLeft / max : 0;
-        if (fill) fill.style.transform = `scaleX(${Math.max(0.04, Math.min(1, p)).toFixed(3)})`;
-        if (atEl) atEl.textContent = String(Math.min(rows.length, currentIndex() + 1));
-
-        // Disable rather than hide. A control that disappears mid-gesture moves
-        // the one next to it under the finger already travelling toward it.
-        if (prev) prev.disabled = track.scrollLeft <= 2;
-        if (next) next.disabled = track.scrollLeft >= max - 2;
-
-        rail.classList.toggle('at-end', track.scrollLeft >= max - 2);
-    }
-
-    function nudge(dir) {
-        track.scrollBy({ left: dir * stepSize(), behavior: REDUCED.matches ? 'auto' : 'smooth' });
-    }
-
-    prev?.addEventListener('click', () => nudge(-1));
-    next?.addEventListener('click', () => nudge(1));
-
-    track.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            nudge(1);
-        } else if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            nudge(-1);
-        } else if (e.key === 'Home') {
-            e.preventDefault();
-            track.scrollTo({ left: 0, behavior: 'smooth' });
-        } else if (e.key === 'End') {
-            e.preventDefault();
-            track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
-        }
-    });
-
-    /* SCROLL TRAP. Chrome maps a vertical wheel onto a horizontally-scrollable
-     * element that has no vertical overflow — so scrolling the PAGE with the
-     * cursor anywhere over this rail scrolls the RAIL sideways instead, and the
-     * page stays put until the rail hits its end. On a 13-card rail that is a
-     * dead zone the height of the cards, which a visitor reads as the page
-     * having frozen.
-     *
-     * The fix has to be manual: there is no CSS property that opts out of the
-     * translation (overscroll-behavior governs chaining, not this). So when the
-     * gesture is dominantly vertical, cancel it and scroll the window by the
-     * same delta. A dominantly horizontal gesture — a trackpad two-finger swipe,
-     * a shift-wheel — still belongs to the rail and is left alone.
-     *
-     * passive:false because preventDefault is the entire point; a passive
-     * listener cannot cancel and the browser would ignore it. */
-    track.addEventListener(
-        'wheel',
-        (e) => {
-            if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-            e.preventDefault();
-            // deltaMode 1 is lines, 2 is pages. Treating either as pixels makes
-            // a mouse wheel move the page by three pixels per notch.
-            const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
-            window.scrollBy({ top: e.deltaY * unit, behavior: 'auto' });
-        },
-        { passive: false }
-    );
-
-    /* Drag to pan with a mouse. Touch already has this natively, so the handler
-     * ignores anything that is not a mouse — adding it for touch would fight the
-     * browser's own momentum and make the rail feel heavier on the device that
-     * needs it most. */
-    let drag = null;
-    track.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'mouse' || e.button !== 0) return;
-        if (e.target.closest('a, button')) return; // a link is for clicking, not dragging
-        drag = { x: e.clientX, left: track.scrollLeft, moved: false };
-        track.classList.add('is-grabbing');
-    });
-    track.addEventListener('pointermove', (e) => {
-        if (!drag) return;
-        const dx = e.clientX - drag.x;
-        if (Math.abs(dx) > 3) drag.moved = true;
-        track.scrollLeft = drag.left - dx;
-    });
-    function endDrag() {
-        if (!drag) return;
-        drag = null;
-        track.classList.remove('is-grabbing');
-    }
-    track.addEventListener('pointerup', endDrag);
-    track.addEventListener('pointercancel', endDrag);
-    track.addEventListener('pointerleave', endDrag);
-    // A drag that ends on top of a card must not also fire that card's link.
-    track.addEventListener(
-        'click',
-        (e) => {
-            if (drag && drag.moved) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-        },
-        true
-    );
-
-    /* Keep the rail and the graph pointing at the same repo. Scrolling the rail
-     * marks the card in view as active and lights its node; without this they
-     * are two lists of the same thing that never agree on where you are. */
-    let activeId = null;
-    function markActive() {
-        const list = cards();
-        const i = currentIndex();
-        list.forEach((c, k) => c.classList.toggle('is-active', k === i));
-        const id = list[i]?.dataset.id || null;
-        if (id === activeId) return;
-        activeId = id;
-        document.querySelectorAll('.rg-node, .rg-core').forEach((g) => {
-            g.classList.toggle('is-near', !!id && g.dataset.id === id);
-        });
-    }
-    /* ONE rAF-coalesced scroll handler for both readouts. A scroll event can fire
-     * once per frame per pixel, and doing layout reads inline janks the very
-     * gesture being measured.
-     *
-     * cancel-then-request, never a boolean latch. A `if (pending) return;
-     * pending = true` guard set BEFORE the frame is requested is a trap: if that
-     * frame never arrives — the page was opened in a background tab, where the
-     * browser throttles rAF to nothing — the flag stays true forever and every
-     * later scroll returns early. The progress bar and the active card would be
-     * dead for the life of the page, silently, on the one visit where the
-     * visitor came back to a tab they had left open. Holding the id and
-     * cancelling means the newest callback simply runs whenever frames resume.
-     *
-     * A hidden tab flushes synchronously instead, so the rail is already correct
-     * the moment it becomes visible rather than one frame late. */
-    let raf = 0;
-    function onScroll() {
-        if (document.hidden) {
-            sync();
-            markActive();
-            return;
-        }
-        if (raf) cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(() => {
-            raf = 0;
-            sync();
-            markActive();
-        });
-    }
-
-    track.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('visibilitychange', onScroll);
-
-    // Card widths come from clamp()/min(), so a resize changes the step and the
-    // progress bar without any scroll happening.
-    window.addEventListener('resize', () => {
-        sync();
-        markActive();
-    });
-
-    sync();
-    markActive();
+    // The rest, stated: without this line the list looks like all there is.
+    const rest = document.createElement('li');
+    rest.className = 'rg-card-tail';
+    rest.textContent = `${data.unnamed} more are counted and not named: client work and private experiments. GitHub was read on ${day(data.generatedAt)}.`;
+    track.replaceChildren(...rows, rest);
+    document.querySelectorAll('[data-rg-total]').forEach((node) => { node.textContent = String(data.totals.active); });
 }
 
 fetch(SRC)

@@ -1339,7 +1339,7 @@ export const Desktop = {
                     { name: 'MUSTHAVEFRENCHIES', desc: 'Premium French Bulldog breeder \u2014 CMS, puppy listings, admin panel', status: 'live', link: 'https://musthavefrenchies.com' },
                     { name: 'SAVV4X', desc: 'Toronto rapper \u2014 artist portfolio, music links, events', status: 'live', link: 'https://savv4x.com' },
                     { name: 'SYREN_EFFECT', desc: 'Twitch streamer & content creator \u2014 Discord integration, media gallery', status: 'live', link: 'https://syreneffect.com' },
-                    { name: 'TDOTS_PORTFOLIO', desc: 'Scroll-cinema music video portfolio for TdotsSolutionsz \u2014 101 films on YouTube for 54 artists, of 300+ made', status: 'live', link: 'https://tdotssolutionsz.com' },
+                    { name: 'TDOTS_PORTFOLIO', desc: 'His music video catalogue \u2014 101 films on YouTube for 54 artists, of 300+ made', status: 'live', link: 'https://tdotssolutionsz.com' },
                 ],
             },
             {
@@ -2513,7 +2513,7 @@ export const Desktop = {
 
         content.innerHTML = `
             <div class="services-hero scroll-reveal" data-reveal="scale">
-                <div class="services-hero-label">TDOT SOLUTIONS</div>
+                <div class="services-hero-label">S-TIER SOLUTIONS</div>
                 <h1 class="services-hero-title">WEB DESIGN &<br>DIGITAL SERVICES</h1>
                 <p class="services-hero-sub">Custom websites, e-commerce, branding, and AI solutions.<br>Built by an engineer, designed for results.</p>
             </div>
@@ -2652,7 +2652,7 @@ export const Desktop = {
 
         WindowManager.create({
             id: 'services',
-            title: 'SERVICES.exe | TDot Solutions',
+            title: 'SERVICES.exe | S-Tier Solutions',
             icon: '◈',
             content,
             width: winWidth,

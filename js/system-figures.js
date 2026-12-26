@@ -62,7 +62,7 @@ fetch(SRC)
         // so a reader can tell machine-verified from hand-counted.
         for (const [k, m] of Object.entries(snap.manual ?? {})) {
             values[k] = m.value;
-            defs[k] = `Hand-counted, not measured: ${m.note} — as of ${m.asOf}`;
+            defs[k] = `${m.note[0].toUpperCase()}${m.note.slice(1)}. As of ${new Date(m.asOf).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`;
             manualKeys.add(k);
         }
 
@@ -73,7 +73,7 @@ fetch(SRC)
         if (values.bibReadAt && values.bibAsOf) {
             const bibDays = (Date.now() - new Date(values.bibReadAt).getTime()) / 86400000;
             if (Number.isFinite(bibDays) && bibDays >= 3) {
-                values.bibAsOf = `${values.bibAsOf} \u00b7 ${Math.round(bibDays)} DAYS OLD`;
+                values.bibAsOf = `${values.bibAsOf}, ${Math.round(bibDays)} days old`;
             }
         }
 
@@ -132,8 +132,8 @@ fetch(SRC)
             const days = (Date.now() - snapAt.getTime()) / 86400000;
             if (days >= SNAPSHOT_STALE_DAYS) {
                 const word = `${Math.round(days)} DAYS OLD`;
-                document.querySelectorAll('[data-fig="snapshotDate"]').forEach((el) => {
-                    el.textContent = `${values.snapshotDate} \u00b7 ${word}`;
+                document.querySelectorAll('[data-fig="snapshotDate"], [data-fig="snapshotDay"]').forEach((el) => {
+                    el.textContent = el.dataset.fig === 'snapshotDay' ? `${values.snapshotDay}, ${Math.round(days)} days ago` : `${values.snapshotDate} \u00b7 ${word}`;
                     el.dataset.state = 'stale';
                     el.setAttribute(
                         'title',
@@ -176,12 +176,16 @@ fetch(SRC)
                 const inLink = el.closest('a');
                 if (!inLink) el.tabIndex = 0;
                 const target = inLink ?? el;
-                target.addEventListener('pointerenter', () => show(el));
+                // On the board the big number answers for its whole panel; a small one answers for itself.
+                const over = el.closest('.num') ? el.closest('[data-fig-cell]') ?? target : target;
+                over.addEventListener('pointerenter', () => show(el));
                 target.addEventListener('focus', () => show(el));
-                target.addEventListener('click', () => show(el));
-                target.addEventListener('pointerleave', clear);
+                over.addEventListener('click', () => show(el));
+                over.addEventListener('pointerleave', clear);
                 target.addEventListener('blur', clear);
             };
+            // A number typed into the page carries its own explanation.
+            document.querySelectorAll('[data-def]').forEach((el) => { el.title = el.dataset.def; wire(el); });
             document.querySelectorAll('[data-fig][data-explained]').forEach(wire);
 
             /* Gate panels are cloned from <template> long after this runs, so a

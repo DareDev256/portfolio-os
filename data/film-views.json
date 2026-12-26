@@ -1,0 +1,15 @@
+{
+  "_comment": "YouTube view counts of the music videos James made, copied from src/data/videos.json in the tdotssolutionsz.com repo (101 videos, last read on readOn). tools/build-figures.mjs turns them into the figures the pages show, always with this date. To refresh: read the counts again, change every number here together, and move readOn. On the Masicka video James was the camera; Donskilachi directed.",
+  "readOn": "2026-02-11",
+  "count": 101,
+  "artists": 54,
+  "total": 25332774,
+  "films": {
+    "fire": { "title": "Shortiie Raw, Fire", "youtube": "82_xVuYR45c", "views": 7957 },
+    "check": { "title": "Street Bud, Run My Check Up", "youtube": "cUnESoCRPsw", "views": 425790 },
+    "dope": { "title": "Casper TNG ft. Fresh, Dope Boy", "youtube": "E7ZStZMn-ac", "views": 5243020 },
+    "nocap": { "title": "Street Bud, No Cap", "youtube": "AKuI1b-o69M", "views": 1141632 },
+    "drill": { "title": "King Louie, Made Drill", "youtube": "8p4i1b5IW2k", "views": 2683652 },
+    "masicka": { "title": "Masicka, Everything Mi Want", "youtube": "u3O5PKN9vCQ", "views": 5741613 }
+  }
+}

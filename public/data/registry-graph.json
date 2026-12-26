@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-11T11:44:58.800Z",
+  "generatedAt": "2026-12-26T01:50:46.864Z",
   "source": "gh repo list DareDev256 --limit 300 (all visibilities, archived excluded) merged with data/registry-curation.json",
   "totals": {
-    "repos": 123,
-    "active": 119,
-    "archived": 4,
-    "public": 23,
+    "repos": 228,
+    "active": 209,
+    "archived": 19,
+    "public": 31,
     "namedOnGraph": 13
   },
   "definitions": {
@@ -33,10 +33,10 @@
   },
   "core": {
     "id": "passion-agent",
-    "label": "CORE",
+    "label": "Passion Agent",
     "r": 26,
     "tier": "core",
-    "what": "The autonomous agent that manages the rest of the registry — it reads the repos, opens the work, and reports to Discord without being asked.",
+    "what": "The autonomous agent that manages the rest: it reads the repositories, opens the work, and reports to Discord without being asked.",
     "proves": "First-party code, running unattended on a Mac Mini.",
     "stack": [
       "Node",
@@ -45,7 +45,7 @@
     ],
     "live": null,
     "code": null,
-    "pushedAt": "2026-10-10",
+    "pushedAt": "2026-12-18",
     "lang": "JavaScript",
     "private": true
   },
@@ -56,64 +56,66 @@
       "r": 21,
       "heat": 0.989,
       "ageDays": 1,
-      "pushedAt": "2026-10-09",
+      "pushedAt": "2026-12-24",
       "lang": "Python",
-      "stars": 121,
-      "forks": 22,
+      "stars": 198,
+      "forks": 36,
       "private": false,
-      "what": "The first MCP server for Final Cut Pro XML — drive a professional video timeline with natural language.",
-      "proves": "121 stars and 22 forks from developers who found it on their own. 11 releases published to PyPI.",
+      "what": "The first MCP server for Final Cut Pro XML: drive a professional video timeline in plain language.",
+      "proves": "198 stars and 36 forks from developers who found it on their own.",
       "stack": [
         "Python",
         "MCP",
         "FCPXML"
       ],
       "live": {
-        "label": "VIEW ON PYPI",
+        "label": "See it on PyPI ↗",
         "url": "https://pypi.org/project/fcp-mcp-server/"
       },
       "code": "https://github.com/DareDev256/fcp-mcp-server"
     },
     {
-      "id": "betmetrics",
+      "id": "one-lesson",
       "tier": "flagship",
       "r": 21,
-      "heat": 1,
-      "ageDays": 0,
-      "pushedAt": "2026-10-11",
-      "lang": "TypeScript",
-      "stars": 0,
-      "forks": 0,
-      "private": true,
-      "what": "Sports-betting platform on play credits, built for a paying client.",
-      "proves": "A paid build, March to August 2026, with real accounts and settled bets on play credits.",
-      "stack": [
-        "Next.js",
-        "Convex",
-        "TypeScript"
-      ],
-      "live": null,
-      "code": null
-    },
-    {
-      "id": "coldopen",
-      "tier": "flagship",
-      "r": 21,
-      "heat": 0.967,
-      "ageDays": 3,
-      "pushedAt": "2026-10-07",
+      "heat": 0.922,
+      "ageDays": 7,
+      "pushedAt": "2026-12-18",
       "lang": "TypeScript",
       "stars": 0,
       "forks": 0,
       "private": false,
-      "what": "Generates an artist website as a named world rather than a template — it derives type, colour and motion from the artist's own premise.",
+      "what": "Memory for a fleet of home robots that a person can govern: teach one a skill, every home learns it, undo it in one click. The robots are simulated.",
+      "proves": "A finalist among 98 projects at the MongoDB hackathon in Toronto.",
+      "stack": [
+        "TypeScript",
+        "MongoDB"
+      ],
+      "live": {
+        "label": "Open One Lesson ↗",
+        "url": "https://onelesson.jamesdare.com"
+      },
+      "code": "https://github.com/DareDev256/one-lesson"
+    },
+    {
+      "id": "musician-website-builder",
+      "tier": "flagship",
+      "r": 21,
+      "heat": 0.922,
+      "ageDays": 7,
+      "pushedAt": "2026-12-18",
+      "lang": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "private": false,
+      "what": "Generates an artist website as a named world, not a template: type, colour and motion come from the artist's own premise.",
       "proves": "In its one documented blind A/B, the judge asked to spot the generated site picked a hand-built one and ranked the generated site the most hand-made of five. It refuses to print a number it cannot source.",
       "stack": [
         "TypeScript",
         "Next.js"
       ],
       "live": null,
-      "code": "https://github.com/DareDev256/coldopen"
+      "code": "https://github.com/DareDev256/musician-website-builder"
     },
     {
       "id": "portfolio-os",
@@ -121,20 +123,20 @@
       "r": 21,
       "heat": 1,
       "ageDays": 0,
-      "pushedAt": "2026-10-11",
+      "pushedAt": "2026-12-26",
       "lang": "JavaScript",
       "stars": 1,
       "forks": 0,
       "private": false,
-      "what": "This site, plus a full draggable desktop OS at /os — 20 apps and 46 vanilla modules with no framework and no runtime dependencies.",
-      "proves": "No UI framework and no component library — 46 vanilla modules. Every number on this page traces to a generator that exits non-zero rather than invent one.",
+      "what": "This site, plus a full desktop in the browser at /os, with its apps written by hand in plain JavaScript.",
+      "proves": "No UI framework and no component library. The numbers come from a generator that stops with an error before it would invent one.",
       "stack": [
         "Vanilla JS",
         "Three.js",
         "Vite"
       ],
       "live": {
-        "label": "OPEN THE DESKTOP",
+        "label": "Open the desktop →",
         "url": "/os"
       },
       "code": "https://github.com/DareDev256/portfolio-os"
@@ -145,19 +147,19 @@
       "r": 15,
       "heat": 1,
       "ageDays": 0,
-      "pushedAt": "2026-10-11",
+      "pushedAt": "2026-12-25",
       "lang": "TypeScript",
       "stars": 0,
       "forks": 0,
       "private": true,
-      "what": "Mission control for the agent — the surface that shows what it ran, what it changed, and what it is blocked on.",
+      "what": "Mission control for the agent: what it ran, what it changed, and what it is blocked on.",
       "proves": "Serving live agent telemetry daily. The public view runs on demo data so client names never leave the machine.",
       "stack": [
         "Next.js 16",
         "React 19"
       ],
       "live": {
-        "label": "OPEN THE DASHBOARD",
+        "label": "Open the dashboard →",
         "url": "/passion"
       },
       "code": null
@@ -166,124 +168,88 @@
       "id": "tdotssolutionsz-portfolio",
       "tier": "shipped",
       "r": 15,
-      "heat": 0.978,
-      "ageDays": 2,
-      "pushedAt": "2026-10-08",
+      "heat": 0.822,
+      "ageDays": 16,
+      "pushedAt": "2026-12-09",
       "lang": "JavaScript",
       "stars": 1,
       "forks": 0,
       "private": false,
-      "what": "The music-video directing catalogue — the other half of the career, kept deliberately separate from the engineering surface.",
-      "proves": "Live, and the source of record for the directing credits claimed on this page.",
+      "what": "The music video catalogue: the other half of the career, kept on its own site.",
+      "proves": "Live, and the source of record for the film credits on this page.",
       "stack": [
         "JavaScript"
       ],
       "live": {
-        "label": "OPEN THE REEL",
+        "label": "Open the catalogue ↗",
         "url": "https://tdotssolutionsz.com"
       },
       "code": "https://github.com/DareDev256/tdotssolutionsz-portfolio"
     },
     {
-      "id": "syreneffect-site",
+      "id": "ontario-paystub-checker",
       "tier": "shipped",
       "r": 15,
-      "heat": 0.967,
-      "ageDays": 3,
-      "pushedAt": "2026-10-07",
+      "heat": 0.722,
+      "ageDays": 25,
+      "pushedAt": "2026-11-30",
       "lang": "TypeScript",
       "stars": 0,
       "forks": 0,
-      "private": true,
-      "what": "Content-creator and Twitch-streamer site built for a client, shipped end to end.",
-      "proves": "Deployed and handed over, with contact delivery verified by receipt rather than by the page's success banner.",
-      "stack": [
-        "Next.js 16",
-        "Tailwind"
-      ],
-      "live": null,
-      "code": null
-    },
-    {
-      "id": "perfectpixel-studio",
-      "tier": "shipped",
-      "r": 15,
-      "heat": 0.3,
-      "ageDays": 63,
-      "pushedAt": "2026-08-09",
-      "lang": "Go",
-      "stars": 0,
-      "forks": 0,
       "private": false,
-      "what": "Desktop app that generates character sprite sheets — 8 directions and 100+ actions from one text prompt.",
-      "proves": "A native desktop binary, not a web demo. Written in Go with a React front end.",
+      "what": "Checks an Ontario paystub against the Employment Standards Act, on your phone.",
+      "proves": "The photo is never uploaded, and it refuses rather than guesses.",
       "stack": [
-        "Go",
-        "Wails",
-        "React"
+        "TypeScript"
       ],
-      "live": null,
-      "code": "https://github.com/DareDev256/perfectpixel-studio"
-    },
-    {
-      "id": "clickfix-defense-kit",
-      "tier": "tool",
-      "r": 10,
-      "heat": 0.178,
-      "ageDays": 74,
-      "pushedAt": "2026-07-29",
-      "lang": "Shell",
-      "stars": 1,
-      "forks": 1,
-      "private": false,
-      "what": "macOS anti-infostealer toolkit that blocks curl-pipe-shell paste attacks and audits how far a leaked secret would reach.",
-      "proves": "Written after a real ClickFix attack, not from a threat report. Defensive use only.",
-      "stack": [
-        "Shell",
-        "macOS"
-      ],
-      "live": null,
-      "code": "https://github.com/DareDev256/clickfix-defense-kit"
+      "live": {
+        "label": "Check a paystub ↗",
+        "url": "https://ontariopaystubchecker.ca"
+      },
+      "code": "https://github.com/DareDev256/ontario-paystub-checker"
     },
     {
       "id": "passionate-learning",
       "tier": "tool",
       "r": 10,
-      "heat": 0.967,
-      "ageDays": 3,
-      "pushedAt": "2026-10-07",
+      "heat": 0.922,
+      "ageDays": 7,
+      "pushedAt": "2026-12-18",
       "lang": "TypeScript",
       "stars": 1,
       "forks": 1,
       "private": false,
-      "what": "A free, open-source learning game: 60-second rounds that teach generative-AI concepts by playing them — prompt craft, hallucination hunting, red teaming.",
+      "what": "A free, open-source learning game: 60-second rounds that teach generative AI by playing it: prompt craft, hallucination hunting, red teaming.",
       "proves": "Spaced repetition on the FSRS algorithm, so retention is scheduled rather than hoped for.",
       "stack": [
         "Next.js",
         "FSRS",
         "PWA"
       ],
-      "live": null,
+      "live": {
+        "label": "Play free ↗",
+        "url": "https://passionate-learning.pages.dev"
+      },
       "code": "https://github.com/DareDev256/passionate-learning"
     },
     {
       "id": "Ultimate-Image-Video-Prompt-Generator",
       "tier": "tool",
       "r": 10,
-      "heat": 0.556,
-      "ageDays": 40,
-      "pushedAt": "2026-08-31",
+      "heat": 0.922,
+      "ageDays": 7,
+      "pushedAt": "2026-12-18",
       "lang": "TypeScript",
-      "stars": 10,
+      "stars": 9,
       "forks": 4,
       "private": false,
       "what": "Structured prompt builder for nine image and video engines.",
-      "proves": "10 stars and 4 forks, and it runs on its own domain.",
+      "proves": "9 stars and 4 forks, and it runs on its own domain.",
       "stack": [
         "TypeScript"
       ],
       "live": {
-        "label": "OPEN THE TOOL",
+        "label": "Open the tool ↗",
         "url": "https://prompts.tdotssolutionsz.com"
       },
       "code": "https://github.com/DareDev256/Ultimate-Image-Video-Prompt-Generator"
@@ -292,9 +258,9 @@
       "id": "rag-system-with-citations",
       "tier": "tool",
       "r": 10,
-      "heat": 0.556,
-      "ageDays": 40,
-      "pushedAt": "2026-08-31",
+      "heat": 0.922,
+      "ageDays": 7,
+      "pushedAt": "2026-12-18",
       "lang": "Python",
       "stars": 2,
       "forks": 0,
@@ -307,7 +273,46 @@
       ],
       "live": null,
       "code": "https://github.com/DareDev256/rag-system-with-citations"
+    },
+    {
+      "id": "llm-evaluation-harness",
+      "tier": "tool",
+      "r": 10,
+      "heat": 0.556,
+      "ageDays": 40,
+      "pushedAt": "2026-11-15",
+      "lang": "Python",
+      "stars": 2,
+      "forks": 0,
+      "private": false,
+      "what": "Regression tests for LLM and RAG systems: rule checks, semantic similarity and a model as the judge.",
+      "proves": "It compares two runs and names what got worse when a prompt, a model or the retrieval changed.",
+      "stack": [
+        "Python"
+      ],
+      "live": null,
+      "code": "https://github.com/DareDev256/llm-evaluation-harness"
+    },
+    {
+      "id": "clickfix-protection-macos",
+      "tier": "tool",
+      "r": 10,
+      "heat": 0.556,
+      "ageDays": 40,
+      "pushedAt": "2026-11-15",
+      "lang": "Shell",
+      "stars": 1,
+      "forks": 1,
+      "private": false,
+      "what": "Seven defensive tools for macOS that stop paste-this-command attacks and show how far a leaked secret would reach.",
+      "proves": "Written after a real ClickFix attack, not from a threat report. Defensive use only.",
+      "stack": [
+        "Shell",
+        "macOS"
+      ],
+      "live": null,
+      "code": "https://github.com/DareDev256/clickfix-protection-macos"
     }
   ],
-  "unnamed": 106
+  "unnamed": 196
 }

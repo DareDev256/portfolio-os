@@ -221,7 +221,7 @@ const out = {
     tiers: Object.fromEntries(Object.entries(tiers).map(([k, v]) => [k, { r: v.r, legend: v.legend }])),
     core: {
         id: curation.core.repo,
-        label: 'CORE',
+        label: 'Passion Agent',
         r: 26,
         tier: 'core',
         what: curation.core.what,
