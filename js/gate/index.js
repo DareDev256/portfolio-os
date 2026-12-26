@@ -881,7 +881,9 @@ function enterRoof() {
     lastFrame = 0;
     scene?.resetTiming();
     room = element('iframe', { title: 'Passion’s rooftop', src: `${ROOF}/?room=1#world`, allow: 'autoplay; encrypted-media; fullscreen' });
-    const tools = element('div', { class: 'roof-tools' }, button('‹ Studio · Esc', () => go('home')));
+    const back = button('‹ Studio', () => go('home'));
+    back.append(element('span', { class: 'by-key' }, ' · Esc'));
+    const tools = element('div', { class: 'roof-tools' }, back);
     document.body.classList.remove('is-ripping');
     roof.replaceChildren(room, tools);
     // The picture of her roof is what he opened the rift on, and it stays up until her page has something to show.

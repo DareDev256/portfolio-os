@@ -258,6 +258,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .is-ripping :is(#gate-name, .cf-role, .cf-tag, .uc, .cf-tools, .cf-tabs, #roam-hint) { opacity: 0; pointer-events: none; }
 /* In her world her own menu has the floor. The button at the top, Escape and the browser's back lead home. */
 body[data-tab=passion] :is(.cf-tools, .cf-tabs) { opacity: 0; visibility: hidden; transition: opacity 260ms ease-out, visibility 0s 260ms; }
+/* On a phone her name stands where the tag is, so the tag goes under the button. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) { body[data-tab=passion] .uc { top: calc(max(12px, env(safe-area-inset-top)) + 52px); right: max(12px, env(safe-area-inset-right)); left: auto; padding: 3px 7px; background: #120a25; } }
+.by-key { white-space: pre; }
+@media (hover: none) and (pointer: coarse) { .by-key { display: none; } }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #james-menu { grid-template-columns: repeat(2, auto); }
     #james-menu button { min-height: 44px; padding: 0 10px; }

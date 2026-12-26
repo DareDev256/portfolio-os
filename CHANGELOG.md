@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.125.0
+version: 4.125.1
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.125.1 — 2026-12-26 · A phone's way back from the rooftop
+
+- On a phone the "Under construction" tag ran into the button that leads back from Passion's rooftop. It stands under the button now, and the button no longer names a key a phone does not have.
 
 ## 4.125.0 — 2026-12-26 · The ninja stands like one
 

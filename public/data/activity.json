@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T22:25:09.069Z",
+  "generatedAt": "2026-12-26T22:35:49.514Z",
   "windowHours": 36,
   "ranInWindow": 4,
   "jobsWatched": 6,
@@ -11,7 +11,7 @@
       "source": "life-rhythm",
       "at": "2026-12-26T17:42:31.242Z",
       "time": "12:42",
-      "ageMinutes": 283
+      "ageMinutes": 293
     },
     {
       "id": "branch-shepherd",
@@ -19,7 +19,7 @@
       "source": "branch-shepherd",
       "at": "2026-12-26T14:14:33.170Z",
       "time": "09:14",
-      "ageMinutes": 491
+      "ageMinutes": 501
     },
     {
       "id": "check-daily-rollup",
@@ -27,7 +27,7 @@
       "source": "check-daily-rollup",
       "at": "2026-12-26T13:00:01.116Z",
       "time": "08:00",
-      "ageMinutes": 565
+      "ageMinutes": 576
     },
     {
       "id": "daily-brief",
@@ -35,7 +35,7 @@
       "source": "daily-brief · Discord",
       "at": "2026-12-26T11:45:53.786Z",
       "time": "06:45",
-      "ageMinutes": 639
+      "ageMinutes": 650
     }
   ],
   "skipped": [
