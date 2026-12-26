@@ -166,6 +166,16 @@ export function makeTear(T, reel) {
                 });
             }
         },
+        /** A door in the air gives: pieces fly out of it, most of them away from the hand that pulled. */
+        shatter({ x, y, z, size: k, time }) {
+            for (let i = 0; i < 24; i++) {
+                const up = Math.random(), side = Math.random() < .68 ? 1 : -1;
+                add(PIECE, .5 + .5 * Math.random(), time + .07 * Math.random(), {
+                    at: [x + side * .05 * k, y + (.15 + 2.1 * up) * k, z + .04 * k], go: [side * (.5 + 1.9 * Math.random()) * k, (.3 + 1.7 * (up - .25)) * k, (.3 + 1.2 * Math.random()) * k],
+                    wide: (.016 + .050 * Math.random()) * k, spin: 4 + 9 * Math.random(), k,
+                });
+            }
+        },
         clear() { live = []; },
         setWall({ x, y, z, w, h, r, foot }) { size.value.set(w, h); wall.value.set(x, z, r, foot); ground.value = y; },
         update(time, colour) {

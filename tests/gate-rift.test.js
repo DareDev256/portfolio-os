@@ -84,7 +84,7 @@ describe('the wall', () => {
     });
     it('throws nothing about on a slow machine', () => {
         expect(scene).toMatch(/place\.mesh\.visible && !budget\.low\) tear\.burst\(/);
-        expect(scene).toMatch(/trail\?\.update\(hand && !budget\.low \? /);
+        expect(scene).toMatch(/trail\?\.update\(hand && !atDoor && !budget\.low \? /);
     });
 });
 

@@ -882,7 +882,11 @@ function enterRoof() {
     scene?.resetTiming();
     room = element('iframe', { title: 'Passion’s rooftop', src: `${ROOF}/?room=1#world`, allow: 'autoplay; encrypted-media; fullscreen' });
     const tools = element('div', { class: 'roof-tools' }, button('‹ Studio · Esc', () => go('home')));
+    document.body.classList.remove('is-ripping');
     roof.replaceChildren(room, tools);
+    // The picture of her roof is what he opened the rift on, and it stays up until her page has something to show.
+    roof.classList.remove('is-there');
+    setTimeout(() => roof.classList.add('is-there'), 6000);
     roof.hidden = false;
     panel.inert = true;
     tools.firstElementChild.focus();
@@ -900,6 +904,7 @@ addEventListener('message', (event) => {
     if (!room || event.origin !== ROOF || event.source !== room.contentWindow) return;
     if (event.data?.her === 'ready' && !roomReady) {
         roomReady = true;
+        roof.classList.add('is-there');
         room.contentWindow.postMessage({ room: 'enter' }, ROOF);
     }
     if (event.data?.her === 'home') go('home');
@@ -1555,7 +1560,8 @@ canvas.addEventListener('click', (event) => {
     if (prepared && scene?.hitComputer(event.clientX, event.clientY)) enterComputer(event);
     else if (free) {
         if (dragged) return;
-        if (scene?.hitRift(event.clientX, event.clientY)) go('passion', { event });
+        // He goes and opens it. Where he cannot, it is simply a door.
+        if (scene?.hitRift(event.clientX, event.clientY)) { if (!scene.openDoor(() => go('passion', { event }))) go('passion', { event }); schedule(); }
         else if (scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
     } else if (scene?.rogue.hit(event.clientX, event.clientY)) pokeRogue(event);
     else if (scene?.hitShrine(event.clientX, event.clientY)) swapRogue(event);
@@ -1677,6 +1683,7 @@ function frame(ms) {
         };
         if (scene.leaving) openProject(ON_STAGE[stageAt]);
         if (scene.stepped) chime.rip();
+        if (document.body.classList.contains('is-ripping') !== scene.ripping) document.body.classList.toggle('is-ripping', scene.ripping);
         if (!computerMode && !room && !settings.open) playPad();
         // The film plays in the page while the room loads. The room opens when everybody is in and has that film on its wall.
         if (!root.classList.contains('room-up') && (scene.ready || tab !== 'home' || ms > 6000)) {

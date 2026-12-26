@@ -100,8 +100,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .computer-entry img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); }
 .computer-entry span { display: flex; justify-content: space-between; gap: 6px; padding: clamp(8px, 1.15vw, 16px); font: 850 clamp(15px, 2vw, 25px)/1.2 var(--display); }
 .computer-entry i { color: var(--dim); font-style: normal; }
-#roof { position: fixed; inset: 0; z-index: 5; background: #070318; }
-#roof iframe { width: 100%; height: 100%; border: 0; }
+#roof { position: fixed; inset: 0; z-index: 5; background: #070318 url(/assets/gate/rooftop.webp) center / cover; }
+#roof iframe { width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 700ms ease-out; }
+#roof.is-there iframe { opacity: 1; }
 #roof .roof-tools { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 #roof :is(a, button) { background: #120a25; }
 .build-label { color: #ffe14e; font: 600 13px var(--body); }
@@ -252,6 +253,9 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 @keyframes his-menu { from { opacity: 0; transform: translateX(-12px); } }
 @media (min-width: 761px) and (min-aspect-ratio: 4/5) { #settings-sheet .is-his { display: none; } #settings-sheet .is-forget { grid-column: 1 / -1; } }
 .free-look-active .cf-tabs { opacity: .52; }
+/* He opens the way into Passion's world, and nothing stands in front of it. */
+:is(#gate-name, .cf-role, .cf-tag, .uc, .cf-tools, .cf-tabs, #roam-hint) { transition: opacity 260ms ease-out; }
+.is-ripping :is(#gate-name, .cf-role, .cf-tag, .uc, .cf-tools, .cf-tabs, #roam-hint) { opacity: 0; pointer-events: none; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #james-menu { grid-template-columns: repeat(2, auto); }
     #james-menu button { min-height: 44px; padding: 0 10px; }

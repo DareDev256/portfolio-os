@@ -11,6 +11,7 @@ import { makeFlight } from './flight.js';
 import { makeBots, makePart } from './bots.js';
 import { makeKnight } from './knight.js';
 import { ACTS, CUT, KINDS, WIND, lasts, makeTrail, reach } from './gestures.js';
+import { HALF, RIPPED, hand as gripping, makeDoor, ready, story } from './rift-door.js';
 
 const TRAVEL = 10;
 const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
@@ -271,10 +272,89 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
         at(rift, phone ? .17 : .19, .55, -.75, phone ? .68 : .94);
         rift.position.x -= TRAVEL;
-        rift.visible = free && Math.abs(viewX + TRAVEL) < 4;
+        rift.visible = free && !hasDoor() && Math.abs(viewX + TRAVEL) < 4;
         rift.material.uniforms.clock.value = reduce ? 0 : time;
     }
+    /* The way into Passion's world: a crack of light in the front room. It shows in Free look, and once in a while it flickers for
+     * whoever just stands there. A phone keeps the slit out in the dark, and so does everybody who asked for less motion. */
+    const door = makeDoor(T, () => new T.TextureLoader().loadAsync('/assets/gate/rooftop.webp').then((map) => Object.assign(map, { colorSpace: T.NoColorSpace })));
+    world.add(door.mesh);
+    const passage = { phase: 'shut', from: 0, k: 1, blink: 26, hover: false, broke: false, lift: 0, done: null, now: null, show: channel(), near: channel(), view: channel(), spot: new T.Vector3() };
+    const eye = new T.Vector3(), beyond = new T.Vector3(), aimed = new T.Vector3();
+    const hasDoor = () => !phone && !reduce && !budget.low && !!current?.reach;
+    const REACH = .40;
+    /** Somebody touched the crack: he goes and opens it, and `done` is called when the camera is through. */
+    function openDoor(done) {
+        if (!hasDoor() || !free || tab !== 'home' || passage.phase !== 'shut') return false;
+        door.fetch();
+        move = null;
+        setPose('stand');
+        hero.want = 0;
+        hero.to = T.MathUtils.clamp(passage.spot.x - REACH * passage.k - room.mark, hero.low, hero.high);
+        Object.assign(passage, { phase: 'called', from: lastT, done, broke: false });
+        return true;
+    }
+    function shutDoor() {
+        if (passage.phase === 'shut') return;
+        Object.assign(passage, { phase: 'shut', done: null, now: null });
+        hero.to = 0;
+    }
+    function runDoor(time, dt, step, viewX) {
+        const here = hasDoor() && tab === 'home' && Math.abs(viewX) < TRAVEL * .6;
+        if (!here) {
+            shutDoor();
+            passage.lift = passage.show.value = passage.view.value = 0;
+            door.mesh.visible = false;
+            return;
+        }
+        const k = passage.k = jamesSlot.scale.x, { spot } = passage;
+        spot.set(.283 * spanAt(.02) * camera.aspect, room.floor, .02);
+        // Nobody asked for it, and there it is for half a second.
+        if (free || passage.phase !== 'shut') { passage.blink = 40; door.fetch(); }
+        else if ((passage.blink -= dt) < -.55) passage.blink = 48;
+        if (passage.phase === 'called' && (hero.to === null && !hero.speed || time - passage.from > 6)) Object.assign(passage, { phase: 'opens', from: time });
+        const now = passage.now = passage.phase === 'opens' || passage.phase === 'through' ? story(time - passage.from) : null;
+        if (now && !passage.broke && time - passage.from >= RIPPED) {
+            passage.broke = hero.heard = true;
+            tear.shatter({ x: spot.x, y: spot.y, z: spot.z, size: k, time });
+            knight?.startle();
+        }
+        const show = step(passage.show, free || passage.phase !== 'shut' ? 1 : passage.blink < 0 ? .7 : 0, passage.blink < 0 ? 26 : 5);
+        step(passage.view, Number(passage.phase !== 'shut'), 3.4);
+        door.place(spot.x, spot.y + (HALF - .06) * k, spot.z, k);
+        door.set({ show, gape: now?.gape, flash: now?.flash, through: now?.through, near: step(passage.near, Number(passage.hover || passage.phase === 'called'), 7), time, width: renderer.domElement.width, height: renderer.domElement.height });
+        if (now?.over && passage.phase === 'opens') {
+            const { done } = passage;
+            Object.assign(passage, { phase: 'through', done: null });
+            done?.();
+        }
+    }
+    /** The light it throws on the floor, for the mirror in it. */
+    const ripping = () => passage.phase !== 'shut';
+    const doorLight = () => {
+        const { spot, k, show: { value: on }, now } = passage, wide = now?.gape ?? 0;
+        return on > .02 ? [[spot.x + .27 * k * wide, spot.z, (.05 + .50 * wide) * k, 2.3 * k, .72, .34, .92, on * (.30 + .60 * Math.max(wide, now?.flash ?? 0))]] : [];
+    };
+    /** His left hand on the way to the crack, in it, and pulling. `yaw` is how he stands turned. */
+    function doorHand(time, dt, yaw) {
+        const { phase, spot, k } = passage;
+        passage.lift = T.MathUtils.clamp(passage.lift + (phase === 'called' ? dt / .45 : phase === 'shut' ? -dt / .30 : 0), 0, 1);
+        if (phase !== 'opens' && phase !== 'through') return passage.lift > 0 ? ready(T.MathUtils.smoothstep(passage.lift, 0, 1)) : null;
+        // Where that is from where he stands, turned as he is.
+        aimed.set(spot.x - .01 * k, spot.y + 1.23 * k, spot.z + .05 * k).sub(jamesSlot.position).divideScalar(k).applyAxisAngle(world.up, -yaw);
+        return gripping(time - passage.from, aimed.toArray());
+    }
     function hitRift(x, y) {
+        if (hasDoor()) {
+            passage.hover = false;
+            if (!free || tab !== 'home' || passage.phase !== 'shut' || passage.show.value < .3) return false;
+            cursor.set(2 * x / width - 1, 1 - 2 * y / height);
+            ray.setFromCamera(cursor, camera);
+            riftPlane.constant = -passage.spot.z;
+            if (!ray.ray.intersectPlane(riftPlane, riftHit)) return false;
+            const up = (riftHit.y - passage.spot.y) / passage.k;
+            return passage.hover = Math.abs(riftHit.x - passage.spot.x) < .24 * passage.k && up > -.1 && up < 2 * HALF;
+        }
         if (!rift?.visible) return false;
         cursor.set(2 * x / width - 1, 1 - 2 * y / height);
         ray.setFromCamera(cursor, camera);
@@ -651,6 +731,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
         hero.want = 0;
         hero.left = false;
+        Object.assign(passage, { phase: 'shut', done: null, now: null, lift: 0 });
+        passage.show.value = passage.view.value = 0;
         spirit.pulse();
         tab = next;
         crewAt = reactionAt = null;
@@ -851,7 +933,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
 
     function controls(isFree, dx = 0, dy = 0) {
         free = isFree;
-        if (!free) { orbit.fill(0); return; }
+        if (!free) { shutDoor(); orbit.fill(0); return; }
+        // While he is at it the camera is his.
+        if (passage.phase !== 'shut') return;
         const origin = DESTINATION[tab] ?? 0;
         orbit[0] = T.MathUtils.clamp(orbit[0] - dx * (15 / width),
             TRAVEL * (DESTINATION.computer - origin), TRAVEL * (DESTINATION.work - origin));
@@ -1059,6 +1143,13 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const flash = near ? Math.sin(Math.PI * Math.min(1, reel.opening / .62)) * power : 0;
         rim.intensity += tear.light * 1.3 + flash * 1.1;
         rim.color.set('#a447ff').lerp(mixed.setRGB(r, g, b), amount * (1 - .7 * flash));
+        // The light of Passion's world, when the way there is open. It lands on him first.
+        const open = passage.now?.gape ?? 0;
+        if (open > .01) {
+            rim.intensity += open * .9;
+            rim.color.lerp(mixed.setRGB(1, .30, .72), open * .65);
+            models.mood.tint.value.lerp(beyond.set(1, .34, .78), open * .7);
+        }
     }
     /** Both places are measured on the screen, with the picture raised as far as it is right now. */
     function glideWall(viewX, way, step) {
@@ -1153,6 +1244,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         torn = reel.opening;
         if (before < RIP && torn >= RIP && torn < 1 && place.mesh.visible && !budget.low) tear.burst({ place, from: reel.shared.from.value.toArray(), slant: reel.shared.slant.value, time });
         tear.update(time, lit);
+        runDoor(time, dt, step, viewX);
         const photoVisible = !!stage.photo && Math.abs(viewX - TRAVEL) < 6.6;
         stage.photo?.setVisible(photoVisible);
         if (stage.throne) {
@@ -1252,9 +1344,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
                 const isStriding = walkPending && walkingAt !== null, strolling = moving > .02 && !walkPending;
                 if (move && time - move.t >= move.end) move = null;
-                const hand = handAct(time, dt);
+                const atDoor = doorHand(time, dt, .065 + turned), hand = atDoor ?? handAct(time, dt);
                 current.hands?.(move ? 'both' : hand?.out ? 'Left' : null);
-                trail?.update(hand && !budget.low ? time - act.from : null, act.kind, act.wind, act.count * 3.7);
+                trail?.update(hand && !atDoor && !budget.low ? time - act.from : null, act.kind, act.wind, act.count * 3.7);
                 if (isStriding || move || strolling || hand) {
                     // Both solvers use the original rig frame, before responsive cast placement.
                     current.man.removeFromParent();
@@ -1390,10 +1482,17 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 still: plan.still && !onBuild && !guideSpot, size: plan.size, visible: spiritShown, flaring: inCrew && crewActor === 4,
                 time, dt, reduce, low: budget.low, scan, cameraX: viewX });
         }
+        // It comes nearer when he goes to the crack, and when it is open it goes through.
+        if (passage.view.value > .001) {
+            const { spot, k, now } = passage, push = now?.through ?? 0, jolt = (now?.flash ?? 0) * .022 * k;
+            eye.set(spot.x - .40 * k + jolt * Math.sin(time * 67), spot.y + 1.16 * k + jolt * Math.cos(time * 53), 3.35 * k).lerp(beyond.set(spot.x + .27 * k, spot.y + 1.12 * k, spot.z + .52 * k), push);
+            camera.position.lerp(eye, passage.view.value);
+            target.lerp(eye.set(spot.x + (.67 * push - .40) * k, spot.y + (1.06 + .06 * push) * k, spot.z - 3 * push), passage.view.value);
+        }
         camera.lookAt(target);
         viewPlaced = true;
         // Last, when everybody stands where this frame shows them. Somebody who asked for less motion gets one frame, not sixty.
-        if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(gliding() ? glide.home : tab) ? [...standing(), ...tear.glints] : []);
+        if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(gliding() ? glide.home : tab) ? [...doorLight(), ...standing(), ...tear.glints] : []);
         stageFloor.mirror(renderer, soft.value > .002);
         if (runner) {
             if (runner.root.visible && (runner.crossing || runner.dust.busy) && runner.ninja.root.parent === runner.root) pinBar();
@@ -1405,7 +1504,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
 
     return {
-        load, resize, select, prepare, action, cinema, rogue, controls, draw, company, greet, roam, walk, walkTo, screenOffset, hitJames, jamesMarker, hitRift, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
+        load, resize, select, prepare, action, cinema, rogue, controls, draw, company, greet, roam, walk, walkTo, screenOffset, hitJames, jamesMarker, hitRift, openDoor, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
         /** The wall: which piece is on it, where a pointer touches it, and whether it shows anything yet. */
         reel: {
             show: reel.show, fetch: reel.fetch,
@@ -1433,6 +1532,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         /** True once, when he has been walked out of the picture. */
         get leaving() { const was = hero.left; hero.left = false; return was; },
         /** True once for every step that tore the room. */
+        /** He is on his way to the crack or has it open: the page keeps out of the picture. */
+        get ripping() { return ripping(); },
         get stepped() { const was = hero.heard; hero.heard = false; return was; },
         dive(active) { diving = active; },
         diveAt(target) { return computerBlend.value === target && (target === 0 || Math.abs(travel.value + 2) < .13); },

@@ -270,6 +270,7 @@ export const ROGUE_LINES = {
         'Hit Free look and wander off. There’s a throne out there.',
         'Switch the theme. You’ll see who’s standing in the dark.',
         'Some doors only open if you type the right name.',
+        'There’s a crack in this room. Hit Free look and you’ll see it.',
     ],
 };
 // Each stop: the tab, the line, where he holds (fractions of the screen), which side his bubble

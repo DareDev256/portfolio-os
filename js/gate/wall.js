@@ -375,7 +375,7 @@ export function makeWall(T, reel, { copy, soft }) {
     };
 }
 
-const PEOPLE = 14;
+const PEOPLE = 16;
 /** The stage floor. It follows each line of sight down, back up and onto the wall, so it mirrors the picture without
  *  drawing the room a second time. The people on it are told to it as upright shapes. */
 export function makeFloor(T, reel) {
