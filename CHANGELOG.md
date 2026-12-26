@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.110.0
+version: 4.111.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.111.0 — 2026-12-26 · Rogue in 3D
+
+- **Nin Online.** Rogue is a new 3D figure: a black bamboo hat over the hood of a War Mantle, only his glasses showing, his closed fan on his back. The mantle is real cloth: it streams behind him when he runs and falls shut around him when he stands.
+- Open Nin Online and he comes out of a puff of smoke at the far side of the picture, runs across it the way they run in the game, and leaps onto his stone.
+- Tap him, standing or running, and there is a log in a puff of smoke where he was. Then he comes running back and kicks it out of his way.
+- With reduced motion he stands there from the start.
+- The tag under James stays on one line at the edge of a phone.
 
 ## 4.110.0 — 2026-12-26 · He tears the room open
 

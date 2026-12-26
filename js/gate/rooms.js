@@ -104,8 +104,8 @@ export async function makeWork(T) {
             plaque.position.z = .03;
             const at = new T.Object3D();
             place(at, x, foot, 1, 1, -.12);
-            // Where he stands, and where he turns up after a swap: the near side of the stone.
-            corner = { unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, spots: [[-.21, .10, .12], [.17, .10, .15]] };
+            // His mark on the stone, and the far side of the picture, where he comes running from.
+            corner = { unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, spots: [[-.23, .10, .10], [(hole.left - x) / tall + .64, 0, .20]] };
             stand();
         },
     };

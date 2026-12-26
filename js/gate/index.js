@@ -215,11 +215,13 @@ hint.addEventListener('click', tapJames);
 throneEntry.addEventListener('click', (event) => {
     go('on-set', { event, focus: true });
 });
-// The substitution: smoke, a log, and he is standing somewhere else. A low knock, then a bright flick.
+// The substitution: smoke and a log. A low knock, a bright flick as he turns up again, and a thump when he lands on his
+// stone and the log goes flying.
 const SMOKE = [[0, 196, 'triangle', .060, .10], [.03, 98, 'sine', .070, .16], [.44, 1174.7, 'sine', .026, .12], [.50, 1760, 'sine', .022, .20]];
 function swapRogue(event) {
-    if (!scene?.swapRogue()) return;
-    chime.play(event, SMOKE);
+    const back = scene?.swapRogue();
+    if (!back) return;
+    chime.play(event, [...SMOKE, [back - .06, 262, 'triangle', .040, .06], [back, 82, 'sine', .070, .16]]);
     schedule();
 }
 rogueSwap.addEventListener('click', swapRogue);
@@ -1577,6 +1579,7 @@ function frame(ms) {
         place(inspiration, plaque);
         const statue = !reduce && tab === 'work' && scene.shrineMarker();
         rogueSwap.hidden = !statue;
+        rogueSwap.classList.toggle('is-aside', !!statue?.aside);
         place(rogueSwap, statue);
         const names = scene.crewMarkers();
         castLabelBox.hidden = !names.length;

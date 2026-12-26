@@ -1,25 +1,31 @@
-// The Nin corner of the Work room. The gold plaque goes up in smoke, the game's star spins in, and Rogue
-// stands in front of it in his real body: hat, glasses, ragged cloak, the closed fan on his back. He leaves the way a ninja
-// leaves: a puff of smoke, and a log where he stood. Tap him and he swaps places with it.
+// The Nin corner of the Work room. The gold plaque goes up in smoke, the game's star spins in, and Rogue runs across the
+// picture the way he runs in the game and leaps onto the stone in front of it: black hat, glasses, War Mantle, the closed
+// fan on his back. Tap him and he is a log in a puff of smoke, and comes running back to kick it off his stone. He leaves
+// the same way.
 //
-// Everything is one unit tall and stands on y = 0; scene.js puts it where the plaque hangs.
-const FALL = .30, LAND = .56, LOG_LIFE = .92, PUFFS = 26;
+// Everything is one unit tall and stands on y = 0; scene.js puts it where the plaque hangs. His body is in ninja.js.
+import { LEAP, RUN, CYCLE, HOP, dash, makeNinja } from './ninja.js';
+
+const LOG_LIFE = .92, PUFFS = 44, SIZE = .86, FACE = .20, COVER = .05, FLIGHT = .34, WAITS = 2.4;
+/** How long after he is called he turns up, and how long the smoke has the floor to itself after a tap. */
+export const COMES = .16, BACK = .42;
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const smooth = (value, from, to) => { const u = clamp01((value - from) / (to - from)); return u * u * (3 - 2 * u); };
 
-/** What stands there at a moment, so the timing can be read and tested without a graphics card. The stone
+/** What stands on this wall at a moment, so the timing can be read and tested without a graphics card. The stone
  *  goes down with the star, before the next picture is hung: it never stands in front of someone else's poster. */
 export function beat(phase, age) {
-    if (phase === 'away') return { rogue: 0, star: 0, log: 0, stone: 0, plaque: 1, drop: 0 };
-    if (phase === 'arrive') return {
-        rogue: age < FALL ? 0 : 1, star: smooth(age, .06, .62), log: 0, stone: smooth(age, 0, .24), plaque: age < .07 ? 1 : 0,
-        drop: age < FALL ? 1 : (1 - clamp01((age - FALL) / (LAND - FALL))) ** 2,
-    };
-    // Leaving, or swapping places: smoke first, then the log, then whatever comes next.
-    const log = age < .05 ? 0 : 1 - smooth(age, LOG_LIFE - .16, LOG_LIFE);
-    if (phase === 'swap') return { rogue: 0, star: 1, log: age < .05 ? 0 : 1, stone: 1, plaque: 0, drop: 0 };
-    return { rogue: age < .05 ? 1 : 0, star: 1 - smooth(age, .30, LOG_LIFE - .1), log, stone: 1 - smooth(age, LOG_LIFE - .26, LOG_LIFE), plaque: age > LOG_LIFE ? 1 : 0, drop: 0 };
+    if (phase === 'away') return { star: 0, log: 0, stone: 0, plaque: 1 };
+    if (phase === 'arrive') return { star: smooth(age, .06, .62), log: 0, stone: smooth(age, 0, .24), plaque: age < .07 ? 1 : 0 };
+    return { star: 1 - smooth(age, .30, LOG_LIFE - .1), log: age < COVER ? 0 : 1 - smooth(age, LOG_LIFE - .16, LOG_LIFE), stone: 1 - smooth(age, LOG_LIFE - .26, LOG_LIFE), plaque: age > LOG_LIFE ? 1 : 0 };
+}
+/** The log he leaves behind, `age` seconds after the smoke: it tumbles once and lands standing. `kick` is how long ago he
+ *  kicked it away, or null. Heights are above whatever it fell on. */
+export function fallenLog(age, kick = null, from = 0) {
+    if (kick !== null) return { x: kick * 3.4, y: .31 + kick * 2.3 - kick * kick * 4.2, turn: .06 - kick * 15, gone: kick >= FLIGHT };
+    const toss = clamp01((age - COVER) / .36);
+    return { x: 0, y: .31 + Math.sin(Math.PI * toss) * .30 + from * (1 - toss), turn: (1 - toss) * -4.4 + .06, gone: age >= WAITS };
 }
 
 const canvasTexture = (T, w, h, paint) => {
@@ -217,133 +223,137 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
         }
     }
 
-    // Rogue himself. The cloak is one mesh, so its hem moves in the shader: more the lower and wider it is.
-    const rogue = new T.Group(), wind = { value: 0 }, gust = { value: 0 };
-    rogue.visible = false;
-    root.add(rogue);
-    let body = null;
-    const figure = models.optional('/assets/gate/rogue.glb').then((gl) => {
-        if (!gl) return;
-        body = gl.scene;
-        const box = new T.Box3().setFromObject(body), size = box.getSize(new T.Vector3());
-        body.scale.multiplyScalar(.76 / size.y);
-        box.setFromObject(body);
-        const mid = box.getCenter(new T.Vector3());
-        body.position.sub(new T.Vector3(mid.x, box.min.y, mid.z));
-        const parts = [];
-        body.updateMatrixWorld(true);
-        body.traverse((node) => { if (node.isMesh) parts.push(node); });
-        for (const part of parts) {
-            const scale = part.getWorldScale(new T.Vector3()).x;
-            const { ink } = models.style(part, { width: .0055, rim: .42, emission: .46, scale });
-            const bounds = part.geometry.boundingBox ?? (part.geometry.computeBoundingBox(), part.geometry.boundingBox);
-            const low = bounds.min.y, tall = bounds.max.y - low;
-            for (const material of [part.material, ink]) {
-                const before = material.onBeforeCompile;
-                material.onBeforeCompile = (shader, renderer) => {
-                    before(shader, renderer);
-                    shader.uniforms.uWind = wind;
-                    shader.uniforms.uGust = gust;
-                    shader.vertexShader = `uniform float uWind, uGust;\n${shader.vertexShader.replace('#include <project_vertex>', `
-                        float up = (position.y - (${low.toFixed(5)})) / ${tall.toFixed(5)};
-                        float loose = (1. - smoothstep(.16, .62, up)) * smoothstep(.05, .20, up);
-                        float wave = sin(uWind * 2.1 + position.x * ${(7 / tall).toFixed(3)} + position.z * ${(9 / tall).toFixed(3)});
-                        transformed.xz *= 1. + loose * (wave * .035 + uGust * .22);
-                        transformed.y += loose * uGust * ${(tall * .06).toFixed(5)};
-                        transformed.x += loose * sin(uWind * 1.3 + up * 5.) * ${(tall * .012).toFixed(5)};
-                        #include <project_vertex>`)}`;
-                };
-                const key = material.customProgramCacheKey();
-                material.customProgramCacheKey = () => `${key}-cloak`;
-                material.needsUpdate = true;
-            }
-        }
-        rogue.add(body);
-    });
+    // Rogue himself, on the same floor, and the soft shadow under him.
+    const ninja = makeNinja(T, models, { reduce });
+    ninja.root.scale.setScalar(SIZE);
+    root.add(ninja.root);
+    const shade = mesh(new T.PlaneGeometry(.62, .40), new T.ShaderMaterial({
+        transparent: true, depthWrite: false, uniforms: { uDark: { value: 0 } },
+        vertexShader: 'varying vec2 vP; void main() { vP = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: 'uniform float uDark; varying vec2 vP; void main() { gl_FragColor = vec4(0., 0., 0., uDark * (1. - smoothstep(.10, 1., length(vP)))); }',
+    }));
+    shade.rotation.x = -Math.PI / 2;
+    shade.visible = false;
 
-    const perch = new T.Vector3(-.19, .10, .12), away = new T.Vector3(), here = new T.Vector3(), left = new T.Vector3();
-    let phase = 'away', since = 0, turned = 0, spin = 0, swapped = false, landed = false, thud = false, swapPending = false, now = 0;
-    function enter(value) { phase = value; since = now; landed = thud = false; }
+    const perch = new T.Vector3(-.23, .10, .10), start = new T.Vector3(-3, 0, .20), here = new T.Vector3(), fell = new T.Vector3();
+    let phase = 'away', since = 0, now = 0, turned = 0, spin = 0;
+    // When he sets off, and what has happened on the way. He is nowhere until then.
+    let off = null, seen = false, landed = false, risen = false, met = false, foot = 0, covered = null, hidden = null;
+    // The log: when it fell, from how high, and when he kicked it.
+    let dropped = null, height = 0, kicked = null, stood = false;
+    const look = [0, 0], units = (at) => [at.x / SIZE, at.y / SIZE, at.z / SIZE];
+    const out = () => off !== null && now >= off && seen && (covered === null || now < covered);
+    /** How long he needs from his smoke to his mark. */
+    const way = () => { const [a, b] = [units(start), units(perch)]; return Math.max(0, Math.hypot(b[0] - a[0], b[2] - a[2]) - HOP) / RUN + LEAP; };
+    function call(wait) { off = now + wait; seen = landed = risen = false; covered = null; foot = 0; }
+    /** Smoke where he is, and a log in his place. */
+    function substitute() {
+        // One log at a time: the one he had not kicked away yet goes up in smoke.
+        if (dropped !== null) burst(log.position.x, log.position.y, fell.z, 8, .8);
+        fell.copy(here);
+        // On his stone it lands on the stone, anywhere else on the floor.
+        fell.y = Math.abs(here.x) < .34 ? perch.y : 0;
+        height = Math.max(0, here.y - fell.y);
+        burst(here.x, here.y + .44, here.z, 14, 1.05);
+        dropped = now;
+        kicked = null;
+        stood = false;
+        covered = now + COVER;
+    }
 
     return {
-        root, ready: figure,
+        root, ready: ninja.ready,
         /** True while the plaque should hang on the wall. */
         plaque: () => beat(phase, now - since).plaque === 1,
-        get here() { return phase !== 'away' && phase !== 'leave'; },
-        /** Somebody to tap. If his model did not load, the star stands alone and nothing offers a trick. */
-        get tappable() { return !!body && !reduce && phase === 'arrive'; },
+        get here() { return phase === 'arrive'; },
+        /** Somebody to tap, standing or running. If his model did not load, the star stands alone and nothing offers a trick. */
+        get tappable() { return ninja.here && !reduce && phase === 'arrive' && out(); },
         /** His button stays up through a swap, so a keyboard keeps its place on it. */
-        get offered() { return !!body && !reduce && (phase === 'arrive' || phase === 'swap'); },
+        get offered() { return ninja.here && !reduce && phase === 'arrive' && met; },
+        /** On his way: his button steps aside for him. */
+        get running() { return !landed; },
+        /** Where he is, in the statue's own units. */
+        get at() { return here; },
         setTheme(useGray) { gray.value = Number(useGray); stone.setTheme(useGray); },
-        /** Where he stands, and where he turns up after a swap, in the statue's own units. He keeps to one
-         *  side so the star shows beside him, and the log never lands behind him. */
-        setSpots(stand, swap) { perch.set(...stand); away.set(...swap); },
+        /** His mark on the stone, and where he comes out of the smoke, in the statue's own units. He keeps to one side of the
+         *  stone so the star shows beside him. */
+        setSpots(stand, from) { perch.set(...stand); start.set(...from); },
         arrive(time) {
             now = time;
-            if (phase === 'arrive' || phase === 'swap') return;
-            swapped = false;
-            enter('arrive');
+            if (phase === 'arrive') return;
+            phase = 'arrive';
+            since = now;
             spin = 1;
-            if (reduce) { since = now - 9; landed = true; return; }
-            burst(perch.x * .5, .50, .12, 13, 1.25);
+            met = false;
+            dropped = null;
+            call(COMES);
+            if (reduce) { since = now - 9; off = now - 9; return; }
+            burst(0, .50, .12, 13, 1.25);
         },
         leave(time) {
             now = time;
-            if (phase === 'away' || phase === 'leave') return;
-            left.copy(swapped ? away : perch);
-            swapped = swapPending = false;
-            enter('leave');
-            if (reduce) { phase = 'away'; return; }
-            burst(left.x, left.y + .42, left.z, 13, 1);
+            if (phase !== 'arrive') return;
+            const was = out();
+            phase = 'leave';
+            since = now;
+            if (reduce) { phase = 'away'; off = null; return; }
+            // If he is on his way he goes from there. If he is nowhere yet, only the star and the stone leave.
+            if (was) substitute();
+            else { dropped = null; off = null; }
         },
         /** Off at once, for when nobody is looking at this wall. */
         clear() {
             if (phase === 'away') return;
-            swapped = swapPending = false;
             phase = 'away';
+            off = dropped = null;
             bits.forEach((bit) => { bit.age = 1; });
         },
-        /** Tap: smoke, a log in his place, and he is somewhere else. Tap again and he is back. */
+        /** Tap: smoke, a log in his place, and he comes running from the far side of the picture. Says how long until he lands. */
         swap(time) {
             now = time;
-            if (phase !== 'arrive' || now - since < LAND || !body || reduce) return false;
-            const from = swapped ? away : perch;
-            burst(from.x, from.y + .42, from.z, 13, 1);
-            swapPending = true;
-            swapped = !swapped;
-            enter('swap');
-            return true;
+            if (phase !== 'arrive' || !out() || !ninja.here || reduce) return 0;
+            substitute();
+            const gone = covered;
+            call(BACK);
+            covered = null;
+            hidden = gone;
+            return BACK + way();
         },
-        update(time, dt) {
+        /** `gaze` is where the pointer is from him: to his side and above him, about -1 to 1. */
+        update(time, dt, gaze = null) {
             now = time;
             const age = now - since;
             root.visible = phase !== 'away' || bits.some((bit) => bit.age < 1);
             if (!root.visible) return;
-            if (phase === 'leave' && age > LOG_LIFE + .1) { burst(0, .5, .12, 9, 1.1); enter('away'); }
-            if (phase === 'swap' && age > .42 && swapPending) {
-                const to = swapped ? away : perch;
-                swapPending = false;
-                burst(to.x, to.y + .36, to.z, 11, .9);
-            }
+            if (phase === 'leave' && age > LOG_LIFE + .1) { burst(0, .5, .12, 9, 1.1); phase = 'away'; off = dropped = null; }
             const show = beat(phase, age);
             stone.base.visible = show.stone > .01;
             stone.base.scale.setScalar(Math.max(.001, show.stone));
-            const back = phase === 'swap' && age > .46;
-            rogue.visible = !!body && (show.rogue > 0 || back);
-            here.copy(swapped ? away : perch);
-            if (phase === 'leave') here.copy(left);
-            rogue.position.copy(here);
-            const drop = phase === 'swap' ? Math.max(0, 1 - (age - .46) / .16) ** 2 : show.drop;
-            rogue.position.y += drop * .34;
-            const touch = phase === 'swap' ? age - .62 : age - LAND;
-            if (touch > 0 && !landed && (phase === 'arrive' || back)) { landed = true; gust.value = 1; }
-            gust.value *= Math.exp(-dt * 5.5);
-            // Knees give on landing, then he stands. After that he only breathes.
-            const give = touch > 0 ? Math.exp(-touch * 9) * Math.cos(touch * 17) * .10 : -.05 * drop;
-            const breath = reduce ? 0 : Math.sin(time * 1.7) * .006;
-            rogue.scale.set(1 + give * .55, 1 - give + breath, 1 + give * .55);
-            rogue.rotation.y = (swapped ? -.30 : .16) + (reduce ? 0 : Math.sin(time * .43) * .16);
-            wind.value = reduce ? 0 : time;
+
+            const from = units(start), to = units(perch);
+            if (off !== null && now >= off && ninja.here && phase === 'arrive') {
+                const run = dash(now - off, from, to), side = Math.sign(Math.sin(run.heading)) || 1, along = run.heading - side * .24;
+                const first = !seen;
+                if (first && !reduce) burst(start.x, start.y + .40, start.z, 12, 1);
+                seen = true;
+                for (const [k, goal] of [[0, gaze ? gaze[0] : 0], [1, gaze ? gaze[1] : 0]]) look[k] += (goal - look[k]) * (1 - Math.exp(-dt * 5));
+                here.set(run.x, run.y, run.z).multiplyScalar(SIZE);
+                ninja.set({ x: run.x, y: run.y, z: run.z, yaw: along + (FACE - along) * run.turn, run: run.run, leap: run.leap, crouch: run.crouch, phase: run.gone / (RUN * CYCLE), speed: run.landed ? 0 : RUN, glance: -side },
+                    { fresh: first, time, dt, look, floor: Math.min(run.y, to[1]) + .02 });
+                // Dust under each foot, a thump on the stone, and his glasses catch the light as he stands up.
+                const step = Math.floor(run.gone / (RUN * CYCLE) * 2);
+                if (!reduce && run.run > .9 && step > foot) { foot = step; burst(here.x - side * .10, .02, here.z, 2, .40); }
+                if (run.landed && !landed) { landed = met = true; if (!reduce) burst(perch.x, perch.y + .02, perch.z, 6, .60); }
+                if (run.turn > .82 && !risen) { risen = true; if (!reduce) ninja.flash.value = 1; }
+                // Whatever is in his way he kicks out of it.
+                if (dropped !== null && kicked === null && now - dropped > BACK && here.x > fell.x - .24 && Math.abs(here.x - fell.x) < .5) kicked = now;
+            }
+            ninja.root.visible = ninja.here && phase !== 'away' && (out() || (hidden !== null && now < hidden));
+            if (hidden !== null && now >= hidden) hidden = null;
+            shade.visible = ninja.root.visible && show.stone > .5;
+            const ground = Math.abs(here.x) < .36 ? perch.y : 0;
+            shade.position.set(here.x, ground + .003, here.z + .10);
+            shade.material.uniforms.uDark.value = .62 * (1 - clamp01((here.y - ground) / .34));
 
             star.scale.setScalar(Math.max(.001, show.star));
             star.visible = show.star > .01;
@@ -351,15 +361,16 @@ export async function makeShrine(T, models, { reduce = false } = {}) {
             turned += dt * (reduce ? 0 : .16 + spin ** 3 * 17);
             wheel.rotation.z = .98 + turned;
 
-            // The log tumbles once and lands standing. When he swaps back it goes up in smoke with him.
-            const logShown = show.log > .01 && !(phase === 'swap' && !swapped);
-            log.visible = logShown || (phase === 'arrive' && swapped);
-            const toss = clamp01((age - .05) / .36), hop = phase === 'arrive' ? 0 : Math.sin(Math.PI * toss) * .30;
-            log.position.set(perch.x, .41 + hop, perch.z);
-            trunk.rotation.set(0, .5, phase === 'arrive' ? .06 : (1 - toss) * -4.4 + .06);
-            log.scale.setScalar(phase === 'leave' ? Math.max(.001, show.log) : 1);
-            if (toss === 1 && !thud && logShown) { thud = true; burst(perch.x, .14, perch.z, 5, .55); }
-            if (phase === 'swap' && age > .95) { phase = 'arrive'; since = now - 9; }
+            log.visible = false;
+            if (dropped !== null && now - dropped > COVER) {
+                const at = fallenLog(now - dropped, kicked === null ? null : now - kicked, height);
+                log.visible = phase === 'arrive' || show.log > .01;
+                log.position.set(fell.x + at.x, fell.y + at.y, fell.z);
+                trunk.rotation.set(0, .5, at.turn);
+                log.scale.setScalar(phase === 'leave' ? Math.max(.001, show.log) : 1);
+                if (!stood && now - dropped > .41) { stood = true; burst(fell.x, fell.y + .04, fell.z, 5, .55); }
+                if (at.gone && phase === 'arrive') { burst(log.position.x, log.position.y, fell.z, 8, .8); dropped = null; log.visible = false; }
+            }
 
             bits.forEach((bit, i) => {
                 if (bit.age < 1) bit.age += dt / bit.span;

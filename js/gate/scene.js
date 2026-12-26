@@ -643,6 +643,13 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
     }
 
+    /** Builds the shaders and sends the pictures of something nobody has seen yet, without holding a frame. */
+    async function warm(root) {
+        const seen = new Set();
+        root.traverse(({ material }) => { for (const map of [material?.map]) if (map && !seen.has(map)) { seen.add(map); renderer.initTexture(map); } });
+        await renderer.compileAsync(root, camera, world);
+    }
+
     // Each piece brings its own thing to the wall, and each is fetched the first time it is opened, never before.
     async function feature(id, thing) {
         featured = id;
@@ -666,6 +673,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             await shrine.ready;
             // The theme may have changed while he was loading.
             shrine.setTheme(gray);
+            // Everything about him is built before he is called, so the first run is as smooth as the second.
+            await warm(shrine.root);
             stage.work.setShrine(shrine);
         });
     }
@@ -676,8 +685,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (!shrine?.tappable || !stage.work.root.visible) return false;
         cursor.set(2 * x / width - 1, 1 - 2 * y / height);
         ray.setFromCamera(cursor, camera);
-        shrineBox.min.set(-.50, 0, -.3); shrineBox.max.set(.50, 1.12, .4);
-        return ray.ray.intersectsBox(shrineBox.applyMatrix4(shrine.root.matrixWorld));
+        // Him, wherever he is running, or the stone he belongs on.
+        const { x: his } = shrine.at;
+        return [[his - .32, his + .32], [-.50, .50]].some(([from, to]) => {
+            shrineBox.min.set(from, 0, -.3); shrineBox.max.set(to, 1.12, .4);
+            return ray.ray.intersectsBox(shrineBox.applyMatrix4(shrine.root.matrixWorld));
+        });
     }
     function shrineMarker() {
         const shrine = stage.work?.shrine;
@@ -686,9 +699,17 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         shrinePoint.set(-.46, phone ? .18 : .10, .3);
         shrine.root.localToWorld(shrinePoint).project(camera);
         // The tag is a fixed 96px and he is not, so it is placed from his edge, not from his middle.
-        return { x: width * (.5 + shrinePoint.x * .5) - 56, y: height * (.5 - shrinePoint.y * .5) };
+        return { x: width * (.5 + shrinePoint.x * .5) - 56, y: height * (.5 - shrinePoint.y * .5), aside: shrine.running };
     }
-    const swapRogue = () => !!stage.work?.shrine?.swap(lastT);
+    /** Seconds until he is back on his stone, or 0 if there is nobody to swap. */
+    const swapRogue = () => stage.work?.shrine?.swap(lastT) ?? 0;
+    /** Where the pointer is from him, so his glasses can follow it. */
+    function shrineGaze(shrine) {
+        if (gazeX === null || reduce) return null;
+        shrinePoint.copy(shrine.at).setY(shrine.at.y + .7);
+        shrine.root.localToWorld(shrinePoint).project(camera);
+        return [Math.max(-.62, Math.min(.42, (gazeX - shrinePoint.x) * .62)), Math.max(-.16, Math.min(.24, (gazeY + shrinePoint.y) * .26))];
+    }
 
     async function action(id, stillCurrent = () => true) {
         await load;
@@ -1010,7 +1031,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (shrineUp()) shrine.arrive(time);
             else if (!stage.work.root.visible) shrine.clear();
             else if (tab === 'work' && !free) shrine.leave(time);
-            shrine.update(time, dt);
+            shrine.update(time, dt, shrine.root.visible ? shrineGaze(shrine) : null);
             stage.work.hang(shrine.plaque());
         }
         if (stage.work?.root.visible) stage.work.update(time, dt, reduce);

@@ -311,21 +311,17 @@ describe('Rogue', () => {
 });
 
 describe('The Nin corner', () => {
-    it('keeps the plaque up until the smoke covers it, then stands Rogue in front of the star', () => {
-        expect(beat('away', 0)).toEqual({ rogue: 0, star: 0, log: 0, stone: 0, plaque: 1, drop: 0 });
-        expect(beat('arrive', 0)).toMatchObject({ rogue: 0, plaque: 1 });
-        expect(beat('arrive', .4)).toMatchObject({ rogue: 1, plaque: 0 });
-        expect(beat('arrive', 2)).toEqual({ rogue: 1, star: 1, log: 0, stone: 1, plaque: 0, drop: 0 });
+    it('keeps the plaque up until the smoke covers it, then brings the stone and the star up', () => {
+        expect(beat('away', 0)).toEqual({ star: 0, log: 0, stone: 0, plaque: 1 });
+        expect(beat('arrive', 0)).toMatchObject({ star: 0, plaque: 1 });
+        expect(beat('arrive', .4)).toMatchObject({ stone: 1, plaque: 0 });
+        expect(beat('arrive', 2)).toEqual({ star: 1, log: 0, stone: 1, plaque: 0 });
     });
 
-    it('leaves a log where he stood, and never shows both at once', () => {
-        for (let age = 0; age < 1.4; age += .01) {
-            const { rogue, log } = beat('leave', age);
-            expect(rogue && log, age).toBe(0);
-        }
-        expect(beat('leave', .4)).toMatchObject({ rogue: 0, log: 1, plaque: 0 });
-        expect(beat('leave', 1.2)).toMatchObject({ rogue: 0, star: 0, log: 0, plaque: 1 });
-        expect(beat('swap', .4)).toMatchObject({ rogue: 0, star: 1, log: 1, plaque: 0 });
+    it('leaves a log where he stood, then nothing', () => {
+        expect(beat('leave', .02)).toMatchObject({ log: 0, plaque: 0 });
+        expect(beat('leave', .4)).toMatchObject({ log: 1, plaque: 0 });
+        expect(beat('leave', 1.2)).toMatchObject({ star: 0, log: 0, stone: 0, plaque: 1 });
     });
 
     it('takes the stone away before the next picture is hung', () => {
@@ -334,7 +330,6 @@ describe('The Nin corner', () => {
             expect(stone * plaque, age).toBe(0);
         }
         expect(beat('leave', .5).stone).toBe(1);
-        expect(beat('swap', .4).stone).toBe(1);
     });
 });
 

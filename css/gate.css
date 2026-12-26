@@ -133,11 +133,14 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
 .cf-tools { gap: 2px; margin-right: -7px; }
 .cf-tools button { min-height: 44px; padding: 0 10px; color: var(--dim); background: none; border: 1px solid transparent; font: 600 13px var(--body); }
 .cf-tools button:is(:hover, [aria-pressed=true]) { color: #fff; border-color: var(--line); background: #000; }
-.james-hint { position: fixed; z-index: 3; translate: -50% -50%; min-height: 44px; padding: 0 12px; color: var(--paper); border: 1px solid var(--line); background: #000c; font: 600 13px var(--body); }
+.james-hint { position: fixed; z-index: 3; translate: -50% -50%; min-height: 44px; padding: 0 12px; color: var(--paper); border: 1px solid var(--line); background: #000c; font: 600 13px var(--body); white-space: nowrap; }
 .james-hint:hover { color: #fff; border-color: #fff; }
 /* His name plate: under his shoes, not across his legs. The touch area reaches past the drawn edge. */
 #james-hint { translate: -50% 0; min-height: 30px; margin-top: 4px; padding: 0 9px; border-color: transparent; }
 #james-hint::after { content: ""; position: absolute; inset: -7px -12px; }
+/* While Rogue runs home to his stone his tag is out of his way. It keeps its place for a keyboard. */
+#rogue-swap { transition: opacity 160ms ease; }
+#rogue-swap.is-aside:not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* The System AI uses this easing for panel and dive reveals. */
 .system-window { --window-ease: cubic-bezier(.2,.8,.2,1); }
 .system-window[data-window-motion=open] { animation: window-open 440ms var(--window-ease); }
