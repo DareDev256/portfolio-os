@@ -1,6 +1,6 @@
 import { openWindow, closeWindow, windowClosing, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, clearName, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
@@ -129,7 +129,15 @@ function toggleSound() {
     }
 }
 mute.addEventListener('click', toggleSound);
-settingsOptions.append(...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
+/** One line for each: what is behind it. */
+function door(name, what, href) {
+    const row = link('', href);
+    row.classList.add('is-door');
+    row.append(element('b', {}, name), element('span', {}, what));
+    return row;
+}
+settingsOptions.append(door('Monitor', 'Every project, with live numbers', '/monitor'), door('James OS', 'A console that runs games', '/os'),
+button('Tour with Rogue', () => { dismissSettings(); tour(0); }), ...SETTINGS_SCENES.map(([id, label]) => button(label, (event) => {
     dismissSettings();
     go(id, { event });
 })), link('Résumé ↗', '/cv'), soundOption, lookOption, forgetOption,
@@ -139,6 +147,8 @@ function openSettings() {
     showCharacterMenu(false);
     dismissDetail();
     settingsButton.focus({ preventScroll: true });
+    // On a phone the button says Menu: the two other rooms are only in here.
+    $('settings-title').textContent = narrowView() ? 'Menu' : 'Settings';
     settingsMin.reset();
     settings.inert = false;
     if (!settings.open) settings.showModal();
@@ -220,9 +230,12 @@ throneEntry.addEventListener('click', (event) => {
 // The substitution: smoke and a log. A low knock, a bright flick as he turns up again, and a thump when he lands on his
 // stone and the log goes flying.
 const SMOKE = [[0, 196, 'triangle', .060, .10], [.03, 98, 'sine', .070, .16], [.44, 1174.7, 'sine', .026, .12], [.50, 1760, 'sine', .022, .20]];
+const TAG_FOR = 7;
+let tagSince = null;
 function swapRogue(event) {
     const back = scene?.swapRogue();
     if (!back) return;
+    tagSince = -Infinity;
     chime.play(event, [...SMOKE, [back - .06, 262, 'triangle', .040, .06], [back, 82, 'sine', .070, .16]]);
     schedule();
 }
@@ -368,11 +381,12 @@ function drawStage() {
     if (!showing) return;
     if (accentOf !== showing) {
         accentOf = showing;
-        root.style.setProperty('--light', ACCENT[showing]);
+        root.style.setProperty('--light', ACCENT[showing] ?? ACCENT.films);
     }
     // Whose film it is, and his part in it. It changes with the cut.
     const films = WORK_PROJECTS.find(({ id }) => id === showing)?.films ?? [];
     const [, who = '', part = ''] = films.filter(([at]) => scene.reel.second >= at).at(-1) ?? films[0] ?? [];
+    if (tab === 'work' && part !== videoNow) markVideo(part);
     for (const node of [onScreen, body.querySelector('.on-wall')]) {
         if (!node || node.dataset.says === who + part) continue;
         node.dataset.says = who + part;
@@ -513,8 +527,38 @@ function requestFigures() {
         for (const [id, number] of Object.entries(proof(figures))) pitch.querySelector(`[data-proof="${id}"]`).textContent = number;
         if (tab === 'home') home();
         // Only the words change: the picture may be playing.
-        if (tab === 'work') body.querySelector('.project-copy')?.replaceWith(projectCopy(WORK_PROJECTS[index]));
+        if (tab === 'work') { body.querySelector('.project-copy')?.replaceWith(projectCopy(WORK_PROJECTS[index])); markVideo(); }
     });
+}
+/** Which music video was picked from the list on their card. Null while the reel of all of them plays. */
+let videoUp = null, videoNow = '';
+/** The music videos by name. A row puts its video on the wall, and the button under the list then opens that one. */
+function videoList({ videos }) {
+    if (!videos) return [];
+    return [element('ul', { class: 'videos', 'aria-label': 'Six of the videos' }, ...videos.map(({ id, title, artist, part, views, year }) => {
+        const row = button('', () => {
+            videoUp = videoUp === id ? null : id;
+            scene?.reel.show(videoUp ? `video-${videoUp}` : 'films');
+            markVideo();
+            schedule();
+        }, { class: 'video', 'data-video': id, 'data-name': title });
+        const count = views && figures?.manual?.[views]?.value;
+        row.append(element('b', {}, title), element('span', {}, `${artist.split(',')[0]}${part === 'Camera' ? ', camera' : ''}`), element('small', {}, ...(count ? [count, element('i', {}, ' views')] : [year])));
+        return element('li', {}, row);
+    }))];
+}
+/** The row of the video that is on the wall now, and where the button goes. */
+function markVideo(now = videoNow) {
+    videoNow = now;
+    const rows = body.querySelectorAll('[data-video]');
+    if (!rows.length) return;
+    for (const row of rows) {
+        row.setAttribute('aria-pressed', String(row.dataset.video === videoUp));
+        row.classList.toggle('is-up', videoUp ? row.dataset.video === videoUp : row.dataset.name === now);
+    }
+    const { videos, link: reel } = WORK_PROJECTS[index], one = videos?.find(({ id }) => id === videoUp), out = body.querySelector('.project-copy .actions a');
+    out.href = one?.href ?? reel.href;
+    out.textContent = one ? `Watch ${one.title} ↗` : `${reel.text} ↗`;
 }
 function projectCopy(project) {
     const [what, ...facts] = project.detail(figures);
@@ -532,8 +576,9 @@ function projectCopy(project) {
     return element('div', { class: 'project-copy' },
         element('header', { class: 'project-head' }, element('p', { class: 'readout' }, project.label ?? project.type), element('h3', {}, project.title)),
         element('p', { class: 'project-what' }, what),
-        // A reel of several people's work says whose is up.
-        ...(project.films?.length > 2 ? [element('p', { class: 'on-wall', 'aria-hidden': 'true' })] : []),
+        ...videoList(project),
+        // A film made of several says which one is up, and what his part in it is. The music videos have their list for that.
+        ...(project.films?.length > 1 && !project.videos ? [element('p', { class: 'on-wall', 'aria-hidden': 'true' })] : []),
         ...facts.map((line, i) => element('p', { class: i ? 'project-fact' : 'project-fact is-lead' }, line)), actions(...links, all));
 }
 let rosterTask;
@@ -553,9 +598,13 @@ function projectCredits(project) {
     const drawn = (art) => element('img', { class: 'credit-art', src: art, alt: '', width: 208, height: 208, decoding: 'async' });
     const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, { href, art } = {}]) =>
         element('li', art ? { class: 'has-art' } : {}, ...(art ? [drawn(art)] : []),
-            element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece), element('small', {}, `Art by ${artist}`))));
-    return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
-        ...project.commissioned.flatMap(([, , { art } = {}]) => (art ? [drawn(art)] : [])), 'Art I commissioned for the game'), list)];
+            element('p', {}, href ? element('a', { href }, `${piece}\u00a0↗`) : piece), element('small', {}, `Art by ${artist}`))));
+    // Open, it takes the place of the pictures under the wall, so all of it is in view at once (css/gate.css).
+    const name = element('span', {}, 'Art I commissioned for the game');
+    const box = element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
+        ...project.commissioned.flatMap(([, , { art } = {}]) => (art ? [drawn(art)] : [])), name), list);
+    box.addEventListener('toggle', () => { name.textContent = box.open ? 'Close the list' : 'Art I commissioned for the game'; scroll.scrollTop = 0; markMore(); });
+    return [box];
 }
 const GLYPH = { play: 'M8 5.4v13.2L18.6 12z', pause: 'M7 5.4h3.7v13.2H7zm6.3 0H17v13.2h-3.7z' };
 function glyph(name) {
@@ -604,6 +653,8 @@ function hangWall() {
     if (tab !== 'work' || !scene) return;
     const slot = body.querySelector('.project-screen');
     if (!slot || !windowTo) { scene.frame(null); return; }
+    // A closed window measures nothing. The wall stays where it was.
+    if (!slot.offsetWidth) return;
     let left = windowTo[0] - windowTo[2] / 2, top = windowTo[1] - windowTo[3] / 2;
     for (let node = slot; node && node !== panel; node = node.offsetParent) { left += node.offsetLeft; top += node.offsetTop; }
     scene.frame({ left, top: top - scroll.scrollTop, width: slot.offsetWidth, height: slot.offsetHeight });
@@ -629,6 +680,7 @@ function work() {
         return;
     }
     const project = WORK_PROJECTS[index], along = strip?.scrollLeft ?? 0, moving = !!strip?.isConnected;
+    videoUp = null;
     requestFigures();
     // The redraw is for reduced motion, where nothing else asks for a frame once the model is in.
     scene?.feature(project.id, project.beside).then(schedule).catch((error) => console.warn('What stands beside the work did not load', error));
@@ -657,6 +709,7 @@ function work() {
             element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project), ...projectRoster(project))),
     );
     showStrip(along, moving);
+    markVideo('');
     hangWall();
     schedule();
 }
@@ -1012,7 +1065,7 @@ function hush() {
     closeWindow(says, () => { says.hidden = true; });
 }
 // Off the tour he only has one good place to talk from while James is standing: up by the hood.
-const PERCH = [.47, .24], PHONE_PERCH = [.2, .45];
+const PERCH = [.47, .24], PHONE_PERCH = [.2, .45], COLUMN_PERCH = [.40, .27];
 // With the first screen up there is an empty corner under its buttons, and from there he never covers the wall.
 function corner() {
     const box = pitch.getBoundingClientRect(), foot = $('keys').offsetHeight ? $('keys').getBoundingClientRect().top : dockTop;
@@ -1024,9 +1077,11 @@ function chat(line, controls, hold) {
     // While the first screen is up on a phone he speaks from the bottom edge: the sentence and the pictures stay in view.
     const under = narrow && tab === 'home' && !pitch.classList.contains('is-away');
     const spot = standing && !under && !(narrow && tab !== 'home') ? (narrow ? PHONE_PERCH : tab === 'home' && !pitch.classList.contains('is-away') ? corner() : PERCH) : null;
+    // Beside the words in the column he hangs his line under him, between them and James.
+    const between = spot === PERCH && tab !== 'home' && inColumn(tab, innerWidth, innerHeight);
     scene.rogue.call(true);
-    if (spot) scene.rogue.hold(spot);
-    say(line, controls, { spot, side: 'right', hold, high: tab === 'home' && !under });
+    if (spot) scene.rogue.hold(between ? COLUMN_PERCH : spot);
+    say(line, controls, { spot: between ? COLUMN_PERCH : spot, side: between ? 'below' : 'right', hold, high: tab === 'home' && !under });
 }
 // Where he hovers when something on the page has his attention: beside it, never on top of it.
 function visit(node, options) {
@@ -1048,7 +1103,7 @@ function visit(node, options) {
         // No room beside a full-width window, so he perches on its edge.
         x = box.left + box.width * .5;
         y = frame.top > innerHeight * .3 ? frame.top - away * 1.1 : frame.bottom + away * 1.1;
-    } else if (frame) x = frame.left - away * 1.45;
+    } else if (frame) x = tab !== 'work' && inColumn(tab, innerWidth, innerHeight) ? frame.right + away : frame.left - away * 1.45;
     scene?.rogue.visit(Math.min(innerWidth - away, Math.max(away, x)), y, options);
     schedule();
 }
@@ -1114,8 +1169,8 @@ function inSight(node) {
     return box.width > 0 && (!frame || (middle > frame.top && middle < frame.bottom));
 }
 function showStop() {
-    const { phone, ...stop } = TOUR[tourAt];
-    const { line, spot: place, side, point } = narrowView() ? { ...stop, ...phone } : stop;
+    const { phone, column, ...stop } = TOUR[tourAt];
+    const { line, spot: place, side, point } = { ...stop, ...(narrowView() ? phone : inColumn(tab, innerWidth, innerHeight) && column) };
     scene?.rogue.hold(place);
     say(line, tourControls(), { spot: place, side, label: `Rogue · ${tourAt + 1} of ${TOUR.length}` });
     pointing.forEach(clearTimeout);
@@ -1165,11 +1220,11 @@ function panelVisible(id) {
 // A window that holds more than it shows fades at its lower edge until you reach the end.
 const markMore = () => scroll.classList.toggle('has-more', scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop > 14);
 scroll.addEventListener('scroll', markMore, { passive: true });
-const FITTED = ['contact', 'crew', 'build', 'style', 'moves', 'on-set'];
+const FITTED = ['home', 'contact', 'crew', 'build', 'photo', 'style', 'moves', 'on-set'];
 const sizes = new ResizeObserver((changes) => {
     markMore();
     // The window and what it holds often change in the same frame, so every change is looked at, not the first.
-    if (windowTo && (FITTED.includes(tab) || (tab === 'home' && narrowView())) && changes.some(({ target }) => target !== scroll)) { resizeWindow(); schedule(); }
+    if (windowTo && FITTED.includes(tab) && changes.some(({ target }) => target !== scroll)) { resizeWindow(); schedule(); }
 });
 for (const node of [scroll, body, contact]) sizes.observe(node);
 
@@ -1413,6 +1468,8 @@ canvas.addEventListener('click', (event) => {
 /** How far a notch or larger type pushes the name and the role line down on a phone. */
 const headerRoom = () => Math.max(0, document.querySelector('.cf-role').getBoundingClientRect().bottom - 87);
 
+/** The tab the window was last placed for. */
+let posedFor = null;
 function resizeWindow(fitDetail = false) {
     const narrow = innerWidth <= 760 || innerWidth / innerHeight < .8;
     const notch = narrow ? headerRoom() : 0;
@@ -1435,9 +1492,13 @@ function resizeWindow(fitDetail = false) {
         windowTo[1] -= (originalHeight - windowTo[3]) / 2;
     }
     // Work is laid out once, at its full size: the wall is hung on it.
-    if (!windowFrom || tab === 'work' || (fitDetail && narrow && tab === 'home')) {
+    // Coming from there the next window opens at its own size, and does not shrink out of the whole room.
+    if (!windowFrom || tab === 'work' || posedFor === 'work' || (fitDetail && narrow && tab === 'home')) {
         windowFrom = windowTo.map((value) => ({ value, velocity: 0 }));
+        // It has that size now and not at the next frame: the wall is measured on it, and the last tab's window was narrow.
+        Object.assign(panel.style, { width: `${windowTo[2]}px`, height: `${windowTo[3]}px` });
     }
+    posedFor = tab;
     hangWall();
     positionHomeDetail();
     fitRoom();
@@ -1466,7 +1527,8 @@ function drawWindow(dt) {
     set('transform', `translate(-50%, -50%) perspective(520px) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`);
     set('opacity', opacity.toFixed(3));
     set('visibility', fade && opacity < .002 && !windowClosing(panel) ? 'hidden' : 'visible');
-    if (!panel.inert && Math.abs(offset) < innerWidth * .12) {
+    // It opens the moment it is in view, once.
+    if (!panel.inert) {
         if (windowNeedsOpen) {
             windowNeedsOpen = false;
             openWindow(panel, $('window-title'));
@@ -1538,7 +1600,9 @@ function frame(ms) {
         place(inspiration, plaque);
         const statue = !reduce && tab === 'work' && scene.shrineMarker();
         rogueSwap.hidden = !statue;
-        rogueSwap.classList.toggle('is-aside', !!statue?.aside);
+        // It says what to do for a few seconds, once. After that he is there to be found.
+        if (statue && !statue.aside) tagSince ??= time;
+        rogueSwap.classList.toggle('is-aside', !!statue?.aside || time - tagSince > TAG_FOR);
         place(rogueSwap, statue);
         const names = scene.crewMarkers();
         castLabelBox.hidden = !names.length;

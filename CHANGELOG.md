@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.115.0
+version: 4.116.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,20 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.116.0 — 2026-12-26 · The wall comes with you
+
+- **The wall travels.** Between Work and every other tab the film stays on the wall and the wall grows or shrinks to its new place, so the screen is never black. Before this, a second visit to Work could show an empty wall.
+- **One place for the words.** On a wide screen the words of every tab stand in the column under his name, and the room beside it stays clear.
+- **The first screen says more.** The views on his videos stand under his name, filled in from the counted number when the site is built.
+- **Phones.** The first screen holds less: his name, two lines, four rows and two buttons. The corner has one Menu, and it says what the Monitor and James OS are. James OS opens over the whole screen.
+- **Music videos by name.** Six videos are listed with their artist, their views and what James did. Press one and it plays on the wall, and the button opens that one on YouTube.
+- **The art made for Nin Online fits on one page.** All ten pieces and their artists are in view at once.
+- **Films.** Nin Online starts on the logo and keeps it whole. The pay stub checker and StageCheck come closer, so their words can be read from across the room. The studio's film keeps its headline whole on a phone. Second Opinion and James OS have new films on the Monitor.
+- **Three different times.** Contact offers an early, a middle and a late time on the next three days.
+- **Stormy** has the hard light and shadow the rest of the crew is drawn with.
+- **James OS.** The lower edge of a window fades while there is more below it. Code says how many public repositories there are and when they were counted.
+- **Words.** One job title on every page, and Cold Open gives its results in a sentence.
 
 ## 4.115.0 — 2026-12-26 · The work at its own size
 

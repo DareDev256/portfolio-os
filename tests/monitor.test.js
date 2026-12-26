@@ -74,7 +74,9 @@ describe('monitor markup', () => {
     it('credits the loop of music videos with the same names, at the same seconds, as the front room', () => {
         const marks = html.match(/id="src-films"[^>]*data-marks="([^"]+)"/)[1].split('|').map((one) => one.split('='));
         const { films } = WORK_PROJECTS.find(({ id }) => id === 'films');
-        expect(marks).toEqual(films.map(([from, ...who]) => [String(from), who.join(', ')]));
+        expect(marks.map(([from]) => Number(from))).toEqual(films.map(([from]) => from));
+        // Where one video is up, both name it. While they change too fast for that, the Monitor lists whose they are.
+        for (const [i, [, who, title]] of films.entries()) expect(marks[i][1]).toBe(title ? `${who}, ${title}` : 'Casper TNG, King Louie, Masicka, Street Bud');
         const words = html.slice(html.indexOf('id="take-films"')).match(/<p class="what">([^<]+)/)[1];
         expect(words).toMatch(/For King Louie and Masicka I was behind the camera/);
         expect(html).not.toMatch(/ten years/i);

@@ -116,6 +116,7 @@ h1, h2, h3, p, ul, dl, dd, table { margin: 0; }
 .tool svg { width: 20px; height: 20px; }
 .tool:hover { color: #fff; background: #221d2b; }
 .window-body { min-height: 0; overflow: auto; padding: 20px 20px 24px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4c4656 transparent; }
+.window-body.goes-on { -webkit-mask: linear-gradient(#000 calc(100% - 52px), #0000 calc(100% - 6px)); mask: linear-gradient(#000 calc(100% - 52px), #0000 calc(100% - 6px)); }
 .window-body h3 { margin: 24px 0 7px; font: 800 18px/1.2 var(--display); }
 .window-body .links:first-child { margin-top: 0; }
 .window-body .big { font: 750 clamp(19px, 1.65vw, 25px)/1.24 var(--display); letter-spacing: -.008em; text-wrap: pretty; }

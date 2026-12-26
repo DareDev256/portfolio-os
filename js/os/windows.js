@@ -103,6 +103,16 @@ export function makeWindows({ host, home, small = () => false, still = () => fal
         return button;
     };
 
+    // What goes on below the lower edge fades out there, so no line looks cut off.
+    const goesOn = (body, content) => {
+        const look = () => body.classList.toggle('goes-on', body.scrollHeight - body.clientHeight - body.scrollTop > 6);
+        body.addEventListener('scroll', look, { passive: true });
+        if (!globalThis.ResizeObserver) return;
+        const sizes = new ResizeObserver(look);
+        sizes.observe(body);
+        sizes.observe(content);
+    };
+
     return {
         /** `make()` gives `{ title, w, h, node, ready, closed }`. Asking for one that is open brings it forward. */
         open(id, make, opener = null) {
@@ -118,6 +128,7 @@ export function makeWindows({ host, home, small = () => false, still = () => fal
                 doorOf(id) ? tool('away', 'Minimize', () => send(one)) : null, one.fullButton, tool('close', 'Close', () => close(one)));
             one.node = el('section', { id: `window-${id}`, class: 'os-window system-window', role: 'dialog', 'aria-labelledby': name.id, tabindex: '-1' },
                 bar, el('div', { class: 'window-body', 'data-of': id }, content));
+            goesOn(one.node.lastElementChild, content);
             Object.assign(one, windowSpot(all.size, { w: innerWidth, h: innerHeight }, { w, h }));
             one.node.style.setProperty('--w', `${one.w}px`);
             one.node.style.setProperty('--h', `${one.h}px`);

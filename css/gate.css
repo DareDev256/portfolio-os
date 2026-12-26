@@ -40,10 +40,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 #cf > * { position: absolute; }
 .cf-tag { left: max(32px, env(safe-area-inset-left)); top: max(24px, env(safe-area-inset-top)); margin: 0; }
 .cf-tag b { display: block; width: max-content; font: 900 italic 60px/1 var(--display); font-stretch: 68%; letter-spacing: .02em; background: #592894; color: #fff; padding: 0 27px 3px 11px; clip-path: polygon(0 0,100% 0,86% 100%,0 100%); }
-.cf-role { left: max(34px, env(safe-area-inset-left)); top: calc(max(24px, env(safe-area-inset-top)) + 74px); margin: 0; font: 600 15px/1.35 var(--body); color: var(--dim); white-space: nowrap; }
-/* On a narrow window the wall starts sooner, and the city gives way before the line touches it. */
-@media (min-width: 761px) and (max-width: 1360px) { .cf-role { font-size: 14px; } }
-@media (min-width: 761px) and (max-width: 1250px) { .cf-role span { display: none; } }
+.cf-role { left: max(34px, env(safe-area-inset-left)); top: calc(max(24px, env(safe-area-inset-top)) + 74px); margin: 0; font: 600 clamp(14px, 1vw, 18px)/1.35 var(--body); color: var(--dim); white-space: nowrap; }
+/* On a narrow window the wall starts sooner, and the views give way before the line touches it. */
+@media (min-width: 761px) and (max-width: 1340px) { .cf-role { font-size: 13px; } }
+@media (min-width: 761px) and (max-width: 1279px) { .cf-role span { display: none; } }
 @media (min-width: 761px) and (max-width: 1100px) { .cf-role { font-size: 13px; } }
 .cf-tools {
     pointer-events: auto; display: flex; gap: 6px;
@@ -97,6 +97,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 #roof .roof-tools { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 #roof :is(a, button) { background: #120a25; }
 body[data-tab=build] .window-title h2 { text-transform: none; }
+@media (min-width: 1181px) and (min-height: 621px) and (max-width: 1699px) { body[data-tab=build] #gate-window .window-title h2 { font-size: min(2.35vw, 38px); line-height: 1.2; white-space: nowrap; } }
 .build-label { color: #ffe14e; font: 600 13px var(--body); }
 .noscript { position: fixed; z-index: 6; inset: 150px 20px 20px; overflow: auto; background: #171027; padding: 20px; }
 
@@ -139,6 +140,9 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
 /* The tag in the middle needs its room: on a small window the switches wait in Settings, as on a phone. */
 @media (min-width: 761px) and (max-width: 1139px) { .cf-tools button.only-wide { display: none; } }
 .cf-tools button { min-height: 44px; padding: 0 10px; color: var(--dim); background: none; border: 1px solid transparent; font: 600 13px var(--body); }
+@media (min-width: 1240px) { .cf-tools button { font-size: 14px; } }
+@media (min-width: 1360px) { .cf-tools button { font-size: 15px; } }
+:is(.cf-tools, #roam-hint) .only-phone { display: none; }
 .cf-tools button:is(:hover, [aria-pressed=true]) { color: #fff; border-color: var(--line); background: #000; }
 .james-hint { position: fixed; z-index: 3; translate: -50% -50%; min-height: 44px; padding: 0 12px; color: var(--paper); border: 1px solid var(--line); background: #000c; font: 600 13px var(--body); white-space: nowrap; }
 .james-hint:hover { color: #fff; border-color: #fff; }
@@ -147,7 +151,7 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
 #james-hint::after { content: ""; position: absolute; inset: -7px -12px; }
 /* While Rogue runs home to his stone his tag is out of his way. It keeps its place for a keyboard. */
 #rogue-swap { transition: opacity 160ms ease; }
-#rogue-swap.is-aside:not(:focus-visible) { opacity: 0; pointer-events: none; }
+:is(#rogue-swap.is-aside, body:has(.project-credits[open]) #rogue-swap):not(:focus-visible) { opacity: 0; pointer-events: none; }
 /* The System AI uses this easing for panel and dive reveals. */
 .system-window { --window-ease: cubic-bezier(.2,.8,.2,1); }
 .system-window[data-window-motion=open] { animation: window-open 440ms var(--window-ease); }
@@ -299,7 +303,7 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 #window-content .on-wall { min-height: 21px; margin-bottom: 12px; overflow: hidden; color: var(--dim); font-size: 14px; line-height: 21px; text-overflow: ellipsis; white-space: nowrap; }
 .project-copy { display: flex; flex-direction: column; }
 /* The date of a number goes under the button, never between the words and the way in. */
-.project-copy > .project-fact:not(.is-lead) { order: 1; }
+.project-copy > .project-fact:not(.is-lead), .project-copy:has(.videos) > .project-fact { order: 1; }
 .project-copy .actions { margin: 6px 0 14px; }
 .project-copy .actions .action:first-child { color: #000; background: var(--paper); border-color: var(--paper); }
 .project-copy .actions .action:first-child:hover { background: #fff; }
@@ -329,6 +333,33 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 .project-credits summary::-webkit-details-marker { display: none; }
 .project-credits[open] .credits { margin-top: 8px; }
 .credits small { flex: none; max-width: 48%; color: var(--dim); font-size: 13px; text-align: right; }
+/* The music videos by name. A bar at the left marks the one on the wall. */
+.videos { margin: 0 0 14px; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.video { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 9px; width: 100%; min-height: 36px; padding: 7px 0; color: var(--dim); background: none; border: 0; border-top: 1px solid var(--line); font: 500 14px/1.3 var(--body); text-align: left; cursor: pointer; transition: color 140ms ease-out; }
+.videos b { color: var(--paper); font: 650 15px/1.3 var(--display); font-stretch: 95%; white-space: nowrap; }
+.videos span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.videos small { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.videos i { font-style: normal; }
+@media (max-width: 1400px) { .videos i { display: none; } }
+@media (max-height: 899px) and (min-width: 761px) { .video { min-height: 30px; padding-block: 4px; } }
+/* A narrow column: whose video it is, and what he did on it, goes before how often it was seen. */
+@media (min-width: 761px) and (max-width: 1180px) { .videos small { display: none; } .videos b { font-stretch: 86%; } }
+@media (min-width: 761px) and (max-width: 1180px), (min-width: 761px) and (max-height: 800px) { .videos ~ .project-fact { display: none; } }
+.video:hover { color: #fff; }
+.videos .is-up::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--light); }
+/* Open, the artist follows the piece in the same line. */
+.project-credits[open] .credits li { display: block; padding: 5px 0 4px; line-height: 1.3; }
+#window-content .project-credits[open] .credits li > :is(p, small) { display: inline; }
+.project-credits[open] .credits small { margin-left: 6px; }
+.project-credits[open] .credits .credit-art { float: left; margin: 1px 9px 0 0; }
+/* The commissions, open: ten pieces in the place of the eleven pictures, all of them in view. */
+@media (min-width: 761px) and (min-aspect-ratio: 4/5) {
+    .project-credits[open] .credits {
+        position: absolute; z-index: 2; inset: auto 0 0; min-height: calc((100cqw - 80px) / 11 * .5625 + var(--names, 44px) - 8px);
+        grid-template: repeat(2, minmax(min-content, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 0 22px; margin: 0; background: #000;
+    }
+    #gate-window:has(.project-credits[open]) .is-strip { visibility: hidden; }
+}
 /* The client sites: one name, one site. */
 #window-content .roster { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 12px 0 0; padding-top: 6px; border-top: 1px solid var(--line); }
 #window-content .roster:empty { display: none; }
@@ -352,6 +383,17 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
     .project:has(.has-shot) .only-phone span { display: none; }
     .project-nav { margin-left: auto; }
     .project-credits summary { width: 100%; }
+    /* A phone: while the list is open the other words step away, and it stands in two columns. */
+    .project-words:has(.project-credits[open]) > :not(.project-credits) { display: none; }
+    .project-credits[open] .credits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+    .project-credits[open] .credits li { padding: 3px 0 4px; font-size: 13px; line-height: 1.28; }
+    .project-credits[open] .credits .credit-art { display: none; }
+    .project-credits[open] .credits a { padding: 0; }
+    .project-credits[open] summary { min-height: 38px; }
+    .project-credits[open] .credits { margin-top: 4px; }
+    .videos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; margin-bottom: 8px; }
+    .video { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 44px; padding: 5px 0; font-size: 13px; line-height: 1.25; }
+    .videos small { display: none; }
     .project-words { display: flex; flex-direction: column; }
     .project-words > * { flex: none; }
     /* The row of pictures takes what the words leave, up to a size where two and a half of them fill the screen. */
@@ -377,6 +419,48 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 }
 
 @media (max-aspect-ratio: 10/19) { .project-screen { aspect-ratio: 4 / 3; max-height: 44%; } }
+
+/* A wide screen: every tab's words stand in the column on the left, like Home's and Work's, and nothing stands over the room.
+   js/gate/logic.js (inColumn) puts them there. Lists are rows between hairlines, as on Home. */
+@media (min-width: 1181px) and (min-height: 621px) and (min-aspect-ratio: 4/5) {
+    body:not([data-tab=computer], [data-tab=work]) #gate-window { background: none; border: 0; box-shadow: none; }
+    body:not([data-tab=computer]) #gate-window::before, body:not([data-tab=computer]) #gate-window::after { display: none; }
+    body:not([data-tab=computer], [data-tab=work]) #gate-window .window-inner { padding: 0 4px 0 0; }
+    body:not([data-tab=computer]) #gate-window :is(.crew-cards, .running) { grid-template-columns: minmax(0, 1fr); gap: 0; border-bottom: 1px solid var(--line); }
+    body:not([data-tab=computer]) #gate-window :is(.crew-cards, .running) .action { padding: 10px 0; background: none; border-width: 1px 0 0; }
+    #gate-window .crew-cards .action { min-height: 62px; }
+    #gate-window .crew-cards strong { font: 650 17px/1.2 var(--display); }
+    #gate-window .crew-cards span { font-size: 14px; }
+    #gate-window .crew-cards .action[aria-pressed=true] { box-shadow: inset 0 2px var(--light); }
+    #gate-window .running .action { min-height: 46px; }
+    #gate-window .running b { font: 650 17px/1.2 var(--display); }
+    #gate-window .activity { padding: 0; border-width: 0 0 1px; }
+    #gate-window .activity li { padding-block: 8px; }
+    #contact .comm-tile { flex-direction: column; gap: 1px; min-height: 54px; }
+    #contact .comm-tile .comm-icon { width: 20px; height: 20px; flex-basis: 20px; }
+    #contact .comm-request { padding-inline: 8px; white-space: nowrap; }
+}
+/* A low laptop window: the ready-made message is in WhatsApp anyway. */
+@media (min-width: 1181px) and (min-height: 621px) and (max-height: 800px) {
+    #gate-window .comm-preview { display: none; }
+    #contact .comm-request { font-size: 15px; }
+}
+/* On a big screen the words of the column are as large as Home's. */
+@media (min-width: 1700px) and (min-height: 900px) and (min-aspect-ratio: 4/5) {
+    body:not([data-tab=computer], [data-tab=work]) #gate-window .window-title h2 { font-size: 54px; }
+    body:not([data-tab=work]) #window-content > p, #window-content .crew-lead, .comm-channel > p { font-size: 19px; }
+    #gate-window :is(.crew-cards strong, .running b) { font-size: 21px; }
+    #gate-window :is(.crew-cards span, .running span, .comm-or, .comm-preview, .activity li, .home-bio, .action) { font-size: 17px; }
+    body[data-tab=build] #gate-window .window-title h2 { font-size: 45px; line-height: 1.2; white-space: nowrap; }
+    #gate-window .crew-cards .action { min-height: 76px; }
+    #gate-window .running .action { min-height: 56px; }
+    #gate-window .readout, #window-content h3.readout, .comm-preview b { font-size: 15.5px; }
+    #contact .comm-time { min-height: 62px; font-size: 17px; }
+    #gate-window .comm-time small { font-size: 14.5px; }
+    #contact .comm-request { min-height: 62px; font-size: 20px; }
+    #contact .comm-tile { min-height: 64px; font-size: 15.5px; }
+    .comm-channel > .comm-fallback { font-size: 16px; }
+}
 
 body[data-tab=computer] .gate-window {
     background: #060509;
@@ -431,6 +515,9 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 #settings-sheet h2 { margin: 0; color: #eee3ff; font: 850 26px var(--display); }
 .settings-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .settings-options .action { justify-content: flex-start; min-height: 48px; }
+#settings-sheet .is-door { grid-column: 1 / -1; justify-content: space-between; gap: 14px; }
+.is-door b { font: 650 17px/1.2 var(--display); white-space: nowrap; }
+.is-door span { color: var(--dim); font: 500 14px/1.25 var(--body); text-align: right; }
 #tour { margin-top: 12px; }
 
 #window-content h3.readout { margin: 0 0 6px; font: 600 13px/1.4 var(--body); }
@@ -473,8 +560,8 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 #on-screen { position: fixed; right: 34px; bottom: 96px; margin: 0; font: 500 clamp(16px, 1.25vw, 23px)/1.3 var(--body); color: var(--dim); }
 :is(#on-screen, .on-wall) b { color: #fff; font: 750 1.05em/1.3 var(--display); }
 :is(#on-screen, .on-wall)::before { content: ""; display: inline-block; width: .56em; height: .66em; margin-right: .5em; background: var(--light); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-#keys { position: fixed; z-index: 2; left: 33px; bottom: 94px; display: none; gap: 16px; margin: 0; font: 500 13px/1.3 var(--body); color: #a9a3b4; pointer-events: none; }
-#keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 1px 5px; border: 1px solid var(--line); color: var(--paper); font: 600 12px/1.35 var(--body); text-align: center; }
+#keys { position: fixed; z-index: 2; left: 33px; bottom: 94px; display: none; gap: 13px; margin: 0; font: 500 14px/1.3 var(--body); color: var(--dim); pointer-events: none; }
+#keys kbd { display: inline-block; min-width: 22px; margin-right: 3px; padding: 1px 5px; border: 1px solid #ffffff52; color: var(--paper); font: 600 13px/1.35 var(--body); text-align: center; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1400px) and (min-height: 780px) { body[data-tab=home]:has(#pitch:not(.is-away)) #keys { display: flex; } }
 /* Rogue’s bubble comes down to the same line, so the keys step aside while he talks. */
 body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
@@ -523,13 +610,15 @@ body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #pitch { left: 16px; right: 16px; top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); width: auto; }
     .pitch-line { margin-bottom: 8px; font-size: min(34px, 8.8vw); }
+    @media (min-height: 780px) { .pitch-line { width: min-content; margin-bottom: 14px; font-size: min(58px, 13.6vw); line-height: .93; } }
     .pitch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: 10px; border: 0; }
     .pitch-list a { display: grid; align-content: center; justify-content: start; gap: 1px; min-height: 46px; }
     .pitch-list b { font-size: 15px; }
     .pitch-list span { font-size: 13px; text-align: left; }
     .pitch-actions > * { min-height: 46px; }
     #tour-ask { display: inline-flex; flex: none; padding: 0 13px; }
-    #on-screen { position: static; margin: 0 0 5px; font-size: 14.5px; white-space: nowrap; }
+    /* The open row says whose film it is. Less on the first screen, and the film and his line get the room. */
+    #on-screen, #tour-ask { display: none; }
     .running { gap: 5px; }
     .running .action { min-height: 44px; padding-block: 4px; }
 }
@@ -617,6 +706,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 [data-theme=gray] .sitebar-links a { color: var(--paper); }
 [data-theme=gray] .cf-tabs button[aria-selected=true] { color: #fff; background: #17151c; }
 [data-theme=gray] .uc { background: var(--gray-panel); border-color: var(--gray-edge); color: var(--paper); }
+@media (max-width: 760px), (max-aspect-ratio: 4/5) { [data-theme=gray] .uc { background: none; } }
 [data-theme=gray] :is(.cf-tools button, .james-hint, #roam-hint, #james-menu button, #rogue-says, #crew-names span) {
     background: var(--gray-panel); border-color: var(--gray-edge); color: var(--paper);
 }
@@ -693,6 +783,9 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
     font: 500 12px/1.25 var(--body); text-align: left;
 }
 .inspiration-frame img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+/* In the colours of the room it hangs in. Its own come back under the pointer. */
+.inspiration-frame img { filter: grayscale(1) sepia(1) hue-rotate(222deg) saturate(2.6) brightness(.86); transition: filter 220ms ease-out; }
+.inspiration-frame:is(:hover, :focus-visible) img { filter: none; }
 .inspiration-frame strong { font: 600 13px var(--body); }
 .inspiration-frame span { white-space: nowrap; }
 .inspiration-frame:hover { border-color: #fff; }
@@ -726,6 +819,14 @@ body.computer-live { background: none; isolation: isolate; }
 }
 [data-theme=gray] .computer-tools :is(button, a) { color: var(--paper); background: var(--gray-panel); border-color: var(--gray-edge); }
 
+/* On a phone James OS takes the whole screen once he has walked up to it: inside the frame of the monitor its words were cut. */
+@media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .computer-live #computer-view { z-index: 4; inset: calc(56px + env(safe-area-inset-top)) 0 0 !important; width: auto !important; height: auto !important; animation: fade-in 180ms ease-out; }
+    .computer-live .computer-tools { top: calc(6px + env(safe-area-inset-top)); bottom: auto; left: 12px; right: 12px; justify-content: space-between; translate: none; }
+    .computer-live #rogue-tap, .computer-live #gl { visibility: hidden; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+
 /* Contact, Crew and Build on a phone: the window is as tall as what it holds (js/gate/index.js), so what it
    holds is kept to what a phone needs. The stage names sit on the figures themselves right under it. */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
@@ -733,6 +834,7 @@ body.computer-live { background: none; isolation: isolate; }
     body:not([data-tab=work]) #gate-window .window-title h2 { min-height: 38px; margin-bottom: 8px; padding-right: 56px; }
     #gate-window .window-minimize { top: -4px; right: -4px; }
     .only-wide, .activity li:nth-child(n + 4) { display: none; }
+    :is(.cf-tools, #roam-hint) .only-phone { display: inline; }
     .comm-channel > p { margin-bottom: 8px; }
     .comm-tiles { margin-block: 8px; }
     #contact .comm-tile { flex-direction: column; gap: 1px; min-height: 52px; }

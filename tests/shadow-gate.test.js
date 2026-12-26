@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
+import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, inColumn, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
 import { ACCENT, CREW_LEAD, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
 import { CLIPS, TALL, lightAt, tallPhone, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
@@ -67,7 +67,7 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('has a film, a still, a thumbnail and its light for every piece on the wall', () => {
-        expect(Object.keys(CLIPS).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
+        expect(Object.keys(CLIPS).filter((id) => !CLIPS[id].wide).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
         for (const { id, thumb, beside } of WORK_PROJECTS) {
             for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-s.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
             expect(existsSync(`public${thumb}`), thumb).toBe(true);
@@ -75,6 +75,17 @@ describe('Shadow Gate navigation', () => {
             // The room is lit by the clip itself, so a clip nobody measured would leave him in the dark.
             expect(Math.max(...[0, 1, 2, 3].map((second) => lightAt(id, second)[3])), id).toBeGreaterThan(.02);
             if (beside?.figure) expect(existsSync(`public/assets/studio/ships/${beside.figure}.gltf`), beside.figure).toBe(true);
+        }
+    });
+
+    it('can put each of the six videos on the wall by itself, lit by its own light', () => {
+        const { videos } = WORK_PROJECTS.find(({ id }) => id === 'films');
+        expect(videos).toHaveLength(6);
+        expect(Object.keys(CLIPS).filter((id) => CLIPS[id].wide).sort()).toEqual(videos.map(({ id }) => `video-${id}`).sort());
+        for (const { id, title, href } of videos) {
+            for (const end of ['.mp4', '-s.mp4', '.webp']) expect(existsSync(`public/assets/system/reel/film-${CLIPS[`video-${id}`].file}${end}`), id + end).toBe(true);
+            expect(Math.max(...[0, 1, 2, 3].map((second) => lightAt(`video-${id}`, second)[3])), id).toBeGreaterThan(.02);
+            expect(href, title).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
         }
     });
 
@@ -138,13 +149,14 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
-        const { films, detail } = WORK_PROJECTS.find(({ id }) => id === 'films');
+        const { films, videos, detail } = WORK_PROJECTS.find(({ id }) => id === 'films');
         expect(films[0][0]).toBe(0);
         expect(films.map(([from]) => from)).toEqual(films.map(([from]) => from).sort((a, b) => a - b));
         const words = detail(null)[0];
-        for (const [, credit] of films) expect(words, credit).toContain(credit.split(',')[0]);
-        expect(words).toMatch(/For King Louie and Masicka I was behind the camera/);
-        expect(words.slice(0, words.indexOf('For King Louie'))).not.toMatch(/King Louie|Masicka/);
+        for (const [, artist, title] of films) if (title) expect(videos.find((one) => one.title === title), title).toMatchObject({ artist, part: 'Director' });
+        expect(videos.filter(({ part }) => part === 'Camera').map(({ artist }) => artist)).toEqual(['King Louie', 'Masicka']);
+        expect(words).toMatch(/On two of these six I was behind the camera/);
+        expect(words).not.toMatch(/direct/i);
     });
 
     it('offers a client site only while it answers, and never by a name nobody checked', () => {
@@ -233,9 +245,30 @@ describe('Shadow Gate window', () => {
         }
     });
 
-    it('docks every panel on one line at the right, under the buttons, with its foot over the tab bar', () => {
-        for (const [w, h] of [[1280, 720], [1440, 900], [1920, 1080]]) {
-            for (const tab of ['crew', 'contact', 'build', 'style', 'moves', 'photo', 'on-set']) {
+    const PANELS = ['crew', 'contact', 'build', 'style', 'moves', 'photo', 'on-set'];
+
+    it('puts the words of every tab in the column under his name, so the room stays clear', () => {
+        for (const [w, h] of [[1181, 700], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300]]) {
+            const spots = new Set(PANELS.map((tab) => windowPose(tab, w, h).join()));
+            expect(spots.size, `${w}`).toBe(1);
+            const [x, y, wide, tall] = windowPose('crew', w, h);
+            expect(x - wide / 2).toBeCloseTo(32, 6);
+            // It ends before the wall begins, under the line below his name, and over the tab bar.
+            expect(x + wide / 2, `${w}`).toBeLessThan(w * .27);
+            expect(y - tall / 2, `${w}`).toBeGreaterThanOrEqual(124);
+            expect(y + tall / 2, `${w}`).toBeLessThan(h - 80);
+        }
+    });
+
+    it('has the same window sizes for the column in the script and in the style sheet', () => {
+        expect(readFileSync('css/gate.css', 'utf8')).toContain('@media (min-width: 1181px) and (min-height: 621px) and (min-aspect-ratio: 4/5) {');
+        expect([[1181, 621], [1180, 621], [1181, 620], [1181, 1480]].map(([w, h]) => inColumn('crew', w, h))).toEqual([true, false, false, false]);
+        expect(inColumn('computer', 1440, 900)).toBe(false);
+    });
+
+    it('docks every panel on one line at the right where a column would be too narrow', () => {
+        for (const [w, h] of [[900, 640], [1024, 768], [1180, 820]]) {
+            for (const tab of PANELS) {
                 const [x, y, wide, tall] = windowPose(tab, w, h);
                 expect(x + wide / 2, `${tab} ${w}`).toBeCloseTo(w - 34, 6);
                 expect(y - tall / 2, `${tab} ${w}`).toBeGreaterThan(60);

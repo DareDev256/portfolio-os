@@ -2,9 +2,9 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.modul
 import { makeModels } from './models.js';
 import { makeProps } from './props.js';
 import { painted } from './painted.js';
-import { frameBudget, spring, screenPose, windowPose } from './logic.js';
+import { frameBudget, inColumn, spring, screenPose, windowPose } from './logic.js';
 import { dissolve, makeRise } from './walk-in.js';
-import { makeFloor, makeReel, makeWall, tallPhone } from './wall.js';
+import { between, makeFloor, makeReel, makeWall, tallPhone } from './wall.js';
 import { footfalls, makeTear } from './tear.js';
 import { makeSpirit } from './spirit.js';
 import { makeFlight } from './flight.js';
@@ -311,7 +311,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (!stage.throne?.visible || tab !== 'on-set' || free || Math.abs(travel.value + 1) > .05) return null;
         const planeZ = -.75;
         const span = 2 * (DISTANCE - planeZ) * Math.tan(T.MathUtils.degToRad(FOV / 2));
-        screen.set(-TRAVEL + (phone ? .337 : -.293) * span * camera.aspect, (phone ? -.18 : .018) * span, planeZ);
+        screen.set(-TRAVEL + (phone ? .337 : column ? -.165 : -.293) * span * camera.aspect, (phone ? -.18 : .018) * span, planeZ);
         screen.project(camera);
         return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5) };
     }
@@ -322,7 +322,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         return ray.ray.intersectsBox(throneBounds.setFromObject(stage.throne));
     }
 
-    let width = 1, height = 1, phone = false;
+    let width = 1, height = 1, phone = false, column = false;
     const spanAt = (z) => 2 * (DISTANCE - z) * Math.tan(T.MathUtils.degToRad(FOV / 2));
     // The front room for this window: the floor everybody stands on, the wall behind them, and how far the picture is raised.
     const room = { floor: -1.06, lift: .039, size: 1, mark: 0, wall: { x: 0, y: -1.06, z: -2.35, w: 5.1, h: 2.76, r: 7.5, foot: .1 } };
@@ -392,6 +392,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const computerBlend = { value: 0, velocity: 0 };
     // Where the page wants the picture on the Work tab, in its own pixels. Null while it shows no picture.
     let hole = null;
+    // From the front room to Work and back the wall comes along, so the film on it never leaves the screen.
+    const glide = { on: false, home: 'home', lift: { value: 1, velocity: 0 } };
+    const gliding = () => glide.on && !!hole;
     const glassFade = { value: 1, velocity: 0 }, glassCorner = new T.Vector3();
     let diving = false, screenOn = false, watching = false;
     // Which picture is open on the Work wall. Nin brings Rogue out in his real body.
@@ -419,7 +422,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
     }
     function screenOffset(id) {
-        if (id !== 'work' && id !== 'computer') return 0;
+        // Work's words need not wait for the camera: the wall is there with them. Nor does a phone's list of pieces.
+        if ((id !== 'work' && id !== 'computer') || (id === 'work' && (glide.on || !hole))) return 0;
         roomOffset.set(TRAVEL * DESTINATION[id], 0, -.31).project(camera);
         return width * roomOffset.x / 2;
     }
@@ -489,6 +493,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                     x = [.67, .86, .49][i];
                     scale *= .72;
                 }
+            } else if (column && !home) {
+                // The words have the left, so everybody stands in the middle of the wall.
+                x = .625 + (x - .425) * Math.min(1.1, 1.6 / camera.aspect);
             } else if (!home) {
                 // Pull the crew together when the viewport is wide enough to create extra black margins.
                 x = .5 + (x - .5) * Math.min(1.16, 1.6 / camera.aspect);
@@ -520,12 +527,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         dogContact.position.y -= .009;
         dogContact.scale.set(phone ? .43 * share : .67, phone ? .64 * share : .95, 1);
 
-        if (stage.build) at(stage.build.root, phone ? .31 : .30, phone ? .817 : .789, -.22, phone ? .41 : .87);
-        if (stage.throne) at(stage.throne, phone ? .5 : .415, phone ? .872 : .827, 0, phone ? .48 : .97);
+        if (stage.build) at(stage.build.root, phone ? .31 : column ? .50 : .30, phone ? .817 : .789, -.22, phone ? .41 : .87);
+        if (stage.throne) at(stage.throne, phone ? .5 : column ? .63 : .415, phone ? .872 : .827, 0, phone ? .48 : .97);
         if (stage.throne) stage.throne.position.x -= TRAVEL;
         if (stage.photo) {
             const photoScale = phone ? Math.min(.66, camera.aspect * 1.46) : 1;
-            at(stage.photo.root, phone ? .5 : .39, phone ? .871 : .81, 0, photoScale);
+            at(stage.photo.root, phone ? .5 : column ? .62 : .39, phone ? .871 : .81, 0, photoScale);
             stage.photo.root.position.x += TRAVEL;
         }
     }
@@ -535,6 +542,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         safeTop = top;
         height = h;
         phone = w <= 760 || w / h < .8;
+        column = inColumn('home', w, h);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         // Full-resolution HUD text is DOM, so keep GPU fill bounded on large Retina displays.
@@ -582,6 +590,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     });
 
     function select(next) {
+        const from = DESTINATION[tab] ?? 0, to = DESTINATION[next] ?? 0, was = glide.on;
+        glide.on = !reduce && !free && [from, to].every((at) => !at || at === DESTINATION.work) && (was || (from !== to && Math.abs(travel.value - from) < .13));
+        glide.home = to ? tab : next;
+        if (!was) glide.lift.value = from ? Number(LIFTED.has(next)) : lift.value;
+        // A phone's list of pieces covers the room, so there is no way back to show.
+        if (tab === 'work' && !hole && from !== to && !free) Object.assign(travel, { value: to, velocity: 0 });
         // He comes back in from the side he went out on, and walks to his mark.
         if (next === 'home' && tab !== 'home' && !reduce) {
             hero.x = hero.dog.value = DESTINATION[tab] > 0 ? hero.high * .8 : hero.low;
@@ -804,7 +818,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         part.visible = false;
         for (const [i, shade] of shades.entries()) {
             const direction = i ? 1 : -1;
-            const crossing = i < 2 && (i ? trip > .50 && trip < .78 : trip > .24 && trip < .52);
+            // On the way to Work the film is up in front of them, so they keep out of it.
+            const crossing = i < 2 && tab !== 'work' && !gliding() && (i ? trip > .50 && trip < .78 : trip > .24 && trip < .52);
             const { root } = shade;
             const building = tab === 'build' && !!stage.build;
             // On Home the wall is the backdrop, so the shadowbots keep to Crew and Build.
@@ -878,7 +893,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     // Crew: pi.exe and Rogue hold the front. The shadowbots stand back in the dark, eyes lit.
     function placeCrew(time, dt) {
         part.visible = false;
-        const x = phone ? [.27, .085, .52, .915] : [.325, .175, .455, .625];
+        const x = phone ? [.27, .085, .52, .915] : column ? [.55, .40, .68, .85] : [.325, .175, .455, .625];
         const y = phone ? [.815, .752, .742, .752] : [.80, .700, .684, .700];
         const z = [.05, -1.35, -1.6, -1.35];
         const scales = phone ? [.60, .33, .33, .33] : [1.40, .70, .70, .70];
@@ -891,7 +906,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 const shade = shades[i - 1];
                 shade.from = null;
                 moveBot(shade, i - 1, dt, {
-                    yaw: (.50 - x[i]) * .7, look: selected ? 0 : gazeAt(x[i]) ?? scanning(i - 1),
+                    yaw: ((column ? .62 : .50) - x[i]) * .7, look: selected ? 0 : gazeAt(x[i]) ?? scanning(i - 1),
                     pose: 'salute', weight: salute(selected ? time : null), light: selected ? .85 : 0, reveal: crewRise[i].reveal.value,
                 });
             } else slot.rotation.set(0, 0, 0);
@@ -914,13 +929,13 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const lit = [0, 0, 0];
     // The colour on everybody comes from the picture behind them. Away from the wall the room has its own purple.
     function lightRoom(step, viewX) {
-        const near = Math.abs(viewX) < TRAVEL * .8, plays = PLAYS[tab] ?? 0;
+        const near = gliding() || Math.abs(viewX) < TRAVEL * .8, plays = PLAYS[tab] ?? 0;
         const power = Math.max(0, step(burn, reel.lit ? plays : 0, tab === 'home' && walkPending ? 3.4 : 6));
         const idle = Math.max(0, step(standby, Number(!plays), 6)), burning = power + idle > .004;
         reel.shared.show.value = power;
         reel.shared.idle.value = idle;
         wall.mesh.visible = near && burning;
-        workWall.mesh.visible = !!hole && burning && Math.abs(viewX - TRAVEL * DESTINATION.work) < 7.4;
+        workWall.mesh.visible = !!hole && !gliding() && burning && Math.abs(viewX - TRAVEL * DESTINATION.work) < 7.4;
         const seen = near ? wall : workWall;
         stageFloor.mesh.visible = seen.mesh.visible && !budget.low;
         if (stageFloor.mesh.visible) {
@@ -946,6 +961,18 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         // An open slit is a light at his back.
         rim.intensity += tear.light * 1.3;
         rim.color.set('#a447ff').lerp(mixed.setRGB(r, g, b), amount);
+    }
+    /** Both places are measured on the screen, with the picture raised as far as it is right now. */
+    function glideWall(viewX, way, step) {
+        const t = way * way * (3 - 2 * way), raised = step(glide.lift, Number(LIFTED.has(glide.home)), 7) * room.lift;
+        const seen = (place, x, lifted) => ({ ...place, x: place.x - x, y: place.y + (lifted - homeLift) * spanAt(place.z) });
+        const place = between(seen(room.wall, 0, raised), seen(workWall.at, TRAVEL * DESTINATION.work, 0), t);
+        place.x += viewX;
+        wall.set(place);
+        if (!stageFloor.mesh.visible) return;
+        stageFloor.under(place, phone ? .794 * room.size : 1, phone ? .74 : 1);
+        const power = reel.shared.show.value;
+        stageFloor.uniforms.power.value = T.MathUtils.lerp(.62 * Math.min(1, power ** 2.2 + reel.shared.idle.value), .40 * power ** 2.2, t);
     }
     // Who the floor mirrors: his two legs and his body, the dog, and pi.exe with its keyboard. Every leg is where its foot is.
     const footing = new T.Vector3(), trunk = [new T.Vector3(), new T.Vector3()];
@@ -998,6 +1025,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (step(size, want.size, 7) !== room.size || step(rise, want.lift, 7) !== room.lift) fitStage();
         }
         const trip = step(travel, moveTo, 4.6);
+        if (glide.on && (free || trip === moveTo)) { glide.on = false; wall.set(room.wall); }
         const inCrew = tab === 'crew';
         const homeIdle = tab === 'home' && !free && !walkPending && !reduce && !budget.low;
         const { moving, turned } = reduce ? { moving: 0, turned: 0 } : moveHero(dt);
@@ -1148,7 +1176,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 const left = reduce ? 0 : (.5 + .5 * Math.sin(time * 19)) ** 4 * work;
                 const right = reduce ? 0 : (.5 + .5 * Math.sin(time * 23 + 2.1)) ** 4 * work;
                 const glanceUp = work > .5 ? ramp(Math.sin(time * .55), .72, .9) : 1;
-                const gaze = gazeAt(inCrew ? .2 : phone ? .74 : .55) ?? Math.sin(time * .47) * .45;
+                const gaze = gazeAt(inCrew ? (column ? .55 : .2) : phone ? .74 : .55) ?? Math.sin(time * .47) * .45;
                 knightDesk.rotation.y = theta;
                 knight.begin();
                 if (!reduce) knight.stand(time, 1.3, .9);
@@ -1178,7 +1206,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const distance = distance0 * (1 - drift * .07 * (.5 + .5 * Math.sin(time * .27)));
         // The camera travels past the edge of the cast before the shoot or throne comes into view.
         // The same path is sampled in reverse on exit, even if interrupted partway through.
-        const corridor = Math.abs(Math.sin(Math.PI * trip));
+        const corridor = gliding() ? 0 : Math.abs(Math.sin(Math.PI * trip));
         const camX = viewX, camY = homeCameraY + corridor * .23;
         camera.position.set(camX + nudgeX, camY + nudgeY, DISTANCE - corridor * 1.1);
         target.set(camX, camY - homeCameraY * .35, 0);
@@ -1192,7 +1220,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             target.lerp(photoTarget, photoView);
         }
         homeLift = room.lift * step(lift, Number(LIFTED.has(tab)), 7) * (1 - T.MathUtils.smoothstep(Math.abs(viewX), 2, 6));
-        const across = width * (phone ? 0 : .105) * photoView, down = height * (homeLift - (phone ? .155 : .047) * photoView);
+        if (gliding()) glideWall(viewX, trip / DESTINATION.work, step);
+        const across = width * (phone ? 0 : column ? -.125 : .105) * photoView, down = height * (homeLift - (phone ? .155 : .047) * photoView);
         if (photoOffset !== across + down * 7) {
             photoOffset = across + down * 7;
             if (!across && !down) camera.clearViewOffset();
@@ -1221,7 +1250,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             spots.bot.copy(shades[1].root.position).y += 1.62 * shades[1].root.scale.x;
             spots.bot.z += .3;
             if (inCrew) {
-                at(crewAnchor, phone ? .70 : .540, phone ? .70 : .40, .1, 1);
+                at(crewAnchor, phone ? .70 : column ? .765 : .540, phone ? .70 : .40, .1, 1);
                 spots.perch.copy(crewAnchor.position);
                 spiritSize = phone ? .30 : .62;
                 show = crewAt !== null;
@@ -1260,7 +1289,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         camera.lookAt(target);
         viewPlaced = true;
         // Last, when everybody stands where this frame shows them. Somebody who asked for less motion gets one frame, not sixty.
-        if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(tab) ? [...standing(), ...tear.glints] : []);
+        if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(gliding() ? glide.home : tab) ? [...standing(), ...tear.glints] : []);
         stageFloor.mirror(renderer);
         renderer.render(world, camera);
         if (save) return renderer.domElement;

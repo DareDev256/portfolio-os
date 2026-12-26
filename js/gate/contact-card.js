@@ -1,6 +1,6 @@
 /* contact-card.js: ask for a time over WhatsApp, with the calendar and email one tap away.
  * James picked this order. The front room's Contact tab and the Contact window in James OS show the same card.
- * Under the message stand the next open times, one per day, read from his calendar at that moment. Each opens /book with
+ * Under the message stand three open times, one on each of the next days, read from his calendar at that moment. Each opens /book with
  * that time chosen. While the calendar has not answered, or when nothing is open, the link to it stands there alone. */
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
 import { EMAIL } from './content.js';
@@ -35,16 +35,20 @@ const channel = (text, href, icon) => element('a', { class: 'action comm-tile sy
 const TORONTO = { timeZone: 'America/Toronto' };
 const dayOf = (iso) => new Date(iso).toLocaleDateString('en-GB', { ...TORONTO, weekday: 'short', day: 'numeric', month: 'short' });
 const timeOf = (iso) => new Date(iso).toLocaleTimeString('en-US', { ...TORONTO, hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP])M/, (_, half) => `\u00a0${half.toLowerCase()}m`);
-/** The first open time of each day. [iso, day, time] */
-export function firstTimes(slots, count = 3) {
+/** One open time on each of the next days: the first of one day, one from the middle of the next, the last of the third. Three
+ *  different times are a choice, and three times a quarter to five are not. [iso, day, time] */
+export function nextTimes(slots, count = 3) {
     const days = new Map();
-    for (const iso of slots) if (!days.has(dayOf(iso))) days.set(dayOf(iso), iso);
-    return [...days].slice(0, count).map(([day, iso]) => [iso, day, timeOf(iso)]);
+    for (const iso of slots) days.set(dayOf(iso), [...(days.get(dayOf(iso)) ?? []), iso]);
+    return [...days].slice(0, count).map(([day, open], i) => {
+        const iso = open[Math.round((open.length - 1) * i / Math.max(1, count - 1))];
+        return [iso, day, timeOf(iso)];
+    });
 }
 async function openTimes() {
     try {
         const { slots = [] } = await fetch('/api/slots', { cache: 'no-store' }).then((answer) => answer.json());
-        return firstTimes(slots);
+        return nextTimes(slots);
     } catch { return []; }
 }
 
@@ -71,8 +75,8 @@ export function contactCard({ still = () => false } = {}) {
     });
     // Some in-app browsers drop the WhatsApp hand-off without an error, so the name is always on screen too.
     const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME}, or write to `, element('a', { href: `mailto:${EMAIL}` }, EMAIL), '.');
-    const nextTimes = element('div', { class: 'comm-times comm-open', role: 'group', 'aria-label': 'Next open times, Toronto time' });
-    openTimes().then((open) => nextTimes.replaceChildren(...open.map(([iso, day, time]) =>
+    const openRow = element('div', { class: 'comm-times comm-open', role: 'group', 'aria-label': 'Next open times, Toronto time' });
+    openTimes().then((open) => openRow.replaceChildren(...open.map(([iso, day, time]) =>
         element('a', { class: 'action comm-time', href: `/book?at=${encodeURIComponent(iso)}` }, element('b', {}, time), element('small', {}, day)))));
     const card = element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
         element('h3', { id: 'comm-title', class: 'sr-only' }, 'Talk to James'),
@@ -80,7 +84,7 @@ export function contactCard({ still = () => false } = {}) {
         element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
         request, preview,
         element('p', { class: 'comm-or' }, 'Or book an open time', element('a', { href: '/book' }, 'Whole calendar')),
-        nextTimes,
+        openRow,
         element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
             channel('Email', `mailto:${EMAIL}`, 'email'),
             channel('Résumé', '/cv', 'resume'),

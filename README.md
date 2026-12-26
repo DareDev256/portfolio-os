@@ -53,6 +53,7 @@ One Vite config builds six pages (`grep -c "resolve(import.meta.dirname" vite.co
 ![The room: James in front of a curved wall of screens that plays his work, with Rogue and the dog](docs/pictures/room.jpg)
 
 - **The wall plays what he works on now** (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel all three pages share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (`-s.mp4` is the 4:3 cut for tall phones, `-av1.mp4` plays where the browser can, `.webp` is the still, `-t.webp` the cover, and `-full` the whole picture for the Monitor where the room shows a closer one). The line under the wall comes from `films` beside each piece.
+- **The wall travels.** Between Work and the other tabs one wall goes with the camera (`glideWall` in `js/gate/scene.js`), so the film never leaves the screen. On a wide screen the words of every tab stand in one column under his name (`inColumn` and `windowPose` in `js/gate/logic.js`, and the block with the same sizes in `css/gate.css`).
 - **Fast first.** Before the room loads, `/` paints the first film, two lines, the rows and two buttons (`#first` and `#pitch` in `gate/index.html`).
 - **Arrow keys, WASD or a controller walk James** and change the wall. His steps tear the room open (`js/gate/tear.js`).
 - **The Computer tab** brings the monitor up until James OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). `/#play` goes straight there.
@@ -139,7 +140,7 @@ and adds the age once they are 3 days old. Re-run `bib-panel.py`, then `npm run 
 then commit the data files and deploy.
 
 The wiki's own figures move three times a day with `/fandom-flow`, so a build reads them from that page
-(`tools/wiki-count.mjs`) and stops when it cannot. `tools/publish-live-data.sh` is the morning job: it sends the numbers
+(`tools/wiki-count.mjs`) and stops when it cannot. The views under his name on the first screen are filled in by `tools/page-record.mjs` in the same way. `tools/publish-live-data.sh` is the morning job: it sends the numbers
 out first, then records the agent's film and sends that.
 
 ## About the code
@@ -148,9 +149,9 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2026-12-26, 4.115.0) | Measure it |
+| Figure (measured 2026-12-26, 4.116.0) | Measure it |
 |---|---|
-| 1099 tests in 74 files | `npm test` |
+| 1114 tests in 76 files | `npm test` |
 | 169 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
 | 58 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 

@@ -80,7 +80,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}`;
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, fine } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, fur = false, fine } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
@@ -94,10 +94,13 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 #include <dithering_fragment>
                 float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
                 float side = mix(.32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x), 1., gateBoth);
+                ${fur ? `
+                float lamp = dot(normalize(vNormal), normalize(vec3(-.46, .62, .64)));
+                gl_FragColor.rgb *= mix(vec3(.50, .46, .52), vec3(1.), smoothstep(.16, .20, lamp)) * (1. + .20 * smoothstep(.76, .80, lamp));` : ''}
                 gl_FragColor.rgb += rim * side * gateTint * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
-        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}`;
+        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}`;
         if (black) clothe(mesh.material, energy, { rim });
         return inkHull(mesh, width, scale, line, fine);
     }
@@ -144,7 +147,8 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         root.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
         for (const mesh of meshes) {
             if (mesh.material.map) mesh.material.map = paint(mesh.material.map);
-            style(mesh, { scale: mesh.getWorldScale(v()).x, width: .0048, emission: .38, rim: .5, fine: [-.62, -.30] });
+            // Drawn like his clothes: the same lamp, and a hard edge between its lit side and its dark side.
+            style(mesh, { scale: mesh.getWorldScale(v()).x, width: .0070, emission: .30, rim: .5, fur: true, fine: [-.62, -.30] });
         }
         const mixer = new T.AnimationMixer(root);
         const actions = new Map(gl.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));

@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { clientRoster } from './tools/client-roster.mjs';
+import { pageRecord } from './tools/page-record.mjs';
 import { promoteStudio } from './tools/promote-studio.mjs';
 import { wikiCount } from './tools/wiki-count.mjs';
 
@@ -10,7 +11,7 @@ import { wikiCount } from './tools/wiki-count.mjs';
 // /monitor. The why, and the swap itself, live in tools/promote-studio.mjs.
 export default defineConfig({
     appType: 'mpa',
-    plugins: [clientRoster(import.meta.dirname), promoteStudio(), wikiCount(import.meta.dirname)],
+    plugins: [clientRoster(import.meta.dirname), pageRecord(import.meta.dirname), promoteStudio(), wikiCount(import.meta.dirname)],
     build: {
         rollupOptions: {
             input: {

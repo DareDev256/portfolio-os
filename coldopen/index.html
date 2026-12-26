@@ -43,14 +43,6 @@
         h1 { font: 900 italic clamp(50px, 9.4vw, 100px)/.94 Archivo, sans-serif; font-stretch: 72%; text-transform: uppercase; margin: 0 0 22px -.06em; }
         .co-lede { font-size: 19px; color: var(--ink); max-width: 62ch; margin: 0 0 34px; }
 
-        .co-figs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 40px 0 8px;
-            border: 1px solid var(--ln); }
-        /* > div, not div — the descendant selector also boxed .co-n and .co-cap, so each
-           figure rendered as three nested padded boxes instead of one cell. */
-        .co-figs > div { padding: 18px; background: #0b0b0e; }
-        .co-figs .co-n { font: 850 36px/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
-        .co-figs .co-cap { font: 500 14px/1.35 "IBM Plex Sans", sans-serif; letter-spacing: 0; color: var(--mut); margin: 6px 0 0; }
-
         h2 { font: 850 30px/1.12 Archivo, sans-serif; margin: 60px 0 14px; }
         h3 { font: 800 21px/1.25 Archivo, sans-serif; margin: 34px 0 10px; }
         p { max-width: 68ch; }
@@ -81,8 +73,6 @@
             font-size: 14px; color: var(--mut); }
         @media (max-width: 600px) {
             header.co-top { padding-top: 40px; }
-            .co-figs > div { padding: 14px 12px; }
-            .co-figs .co-n { font-size: 26px; white-space: nowrap; }
         }
     </style>
 </head>
@@ -106,11 +96,9 @@
                 site, and ranked the generated one the most hand-made of the five.
             </p>
 
-            <div class="co-figs">
-                <div><div class="co-n">1</div><div class="co-cap">Artist site it generated</div></div>
-                <div><div class="co-n co-cy">0</div><div class="co-cap">Unsourced figures</div></div>
-                <div><div class="co-n co-gd">1 of 5</div><div class="co-cap">Most hand-made · one blind judge</div></div>
-            </div>
+            <p class="co-lede">
+                It has generated one artist site so far, and no figure on it is unsourced.
+            </p>
         </header>
 
         <h2>The problem</h2>

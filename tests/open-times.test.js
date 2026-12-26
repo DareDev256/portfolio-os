@@ -2,7 +2,7 @@
 /* The next open times: on the Contact card, on the Call wall and in the link that opens the calendar on one of them. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { contactCard, firstTimes } from '../js/gate/contact-card.js';
+import { contactCard, nextTimes } from '../js/gate/contact-card.js';
 
 const widget = readFileSync('public/booking/widget.js', 'utf8');
 const $ = (selector) => document.querySelector(selector), all = (selector) => [...document.querySelectorAll(selector)];
@@ -14,18 +14,24 @@ const slots = [at(4, 21, 45), at(4, 22), at(5, 2, 30), at(5, 21, 45), at(6, 22, 
 afterEach(() => { vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); document.body.innerHTML = ''; });
 
 describe('the open times under the message', () => {
-    it('are the first one of each day, by the day in Toronto', () => {
-        expect(firstTimes(slots)).toEqual([
+    it('are one on each of the next three days, by the day in Toronto', () => {
+        expect(nextTimes(slots)).toEqual([
             [at(4, 21, 45), 'Mon 4 Jan', '4:45\u00a0pm'], [at(5, 21, 45), 'Tue 5 Jan', '4:45\u00a0pm'], [at(6, 22, 15), 'Wed 6 Jan', '5:15\u00a0pm'],
         ]);
-        expect(firstTimes([])).toEqual([]);
+        expect(nextTimes([])).toEqual([]);
+    });
+
+    it('are three different times when the days are alike', () => {
+        const alike = [4, 5, 6].flatMap((day) => [[21, 45], [22, 0], [22, 15]].map(([hour, minute]) => at(day, hour, minute)));
+        expect(nextTimes(alike).map(([, , time]) => time)).toEqual(['4:45\u00a0pm', '5:00\u00a0pm', '5:15\u00a0pm']);
+        for (const [iso] of nextTimes(alike)) expect(alike).toContain(iso);
     });
 
     it('stand under WhatsApp, which stays the first way in, and each opens the calendar on itself', async () => {
         calendar(slots);
         document.body.append(contactCard());
         await vi.waitFor(() => expect(all('.comm-open a')).toHaveLength(3));
-        expect(all('.comm-open a').map((link) => new URL(link.href).searchParams.get('at'))).toEqual(firstTimes(slots).map(([iso]) => iso));
+        expect(all('.comm-open a').map((link) => new URL(link.href).searchParams.get('at'))).toEqual(nextTimes(slots).map(([iso]) => iso));
         const order = all('a, button');
         expect(order.indexOf($('.comm-request'))).toBeLessThan(order.indexOf($('.comm-open a')));
         expect($('.comm-or a').getAttribute('href')).toBe('/book');

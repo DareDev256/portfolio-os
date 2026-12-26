@@ -47,19 +47,7 @@ export const APPS = [
     { id: 'contact', name: 'Contact', icon: 'M4 5h16v11H9l-5 4V5Z' },
 ];
 
-/* The six films on the Monitor's Reel, in its order. tests/os.test.js compares the two. On the Masicka film he
- * was behind the camera and somebody else directed. */
-export const REEL = [
-    { id: 'fire', artist: 'Shortiie Raw', title: 'Fire', year: 2024, part: 'Director', watch: '82_xVuYR45c' },
-    { id: 'check', artist: 'Street Bud', title: 'Run My Check Up', year: 2018, part: 'Director', views: 'viewsCheck', watch: 'cUnESoCRPsw',
-        line: 'A music video made like a video game, with a character select screen and a health bar.' },
-    { id: 'dope', artist: 'Casper TNG, with Fresh', title: 'Dope Boy', year: 2015, part: 'Director', views: 'viewsDope', watch: 'E7ZStZMn-ac',
-        line: 'The single is certified Gold in Canada.' },
-    { id: 'nocap', artist: 'Street Bud', title: 'No Cap', year: 2017, part: 'Director', views: 'viewsNocap', watch: 'AKuI1b-o69M' },
-    { id: 'drill', artist: 'King Louie', title: 'Made Drill', year: 2014, part: 'Camera', views: 'viewsDrill', watch: '8p4i1b5IW2k' },
-    { id: 'masicka', artist: 'Masicka', title: 'Everything Mi Want', year: 2016, part: 'Camera', views: 'viewsMasicka', watch: 'u3O5PKN9vCQ',
-        line: 'Directed by Donskilachi.' },
-].map((film) => ({ ...film, href: `https://www.youtube.com/watch?v=${film.watch}`, file: `/assets/system/reel/film-${film.id}` }));
+export { REEL } from '../gate/content.js';
 
 /* The status line stays on the front page and the Monitor (James 2026-12-25). */
 export const FACTS = HOME.filter(([key]) => key !== 'Status');

@@ -78,13 +78,13 @@
     <p class="sr-only">James is a creative technologist and software engineer in Toronto building production AI, open to roles. <a href="/monitor">All projects</a>, <a href="/os">James OS</a>, <a href="/cv">Résumé</a>, <a href="/book">Book a call</a>.</p>
     <header id="cf">
         <h1 class="cf-tag"><b>James</b></h1>
-        <p class="cf-role">Software engineer and video director<span>, Toronto</span></p>
+        <p class="cf-role">Software engineer and video director<span>, {{views}} views</span></p>
         <div class="cf-tools">
             <button id="gate-theme" class="only-wide" type="button" aria-pressed="false">Theme</button>
-            <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet">Settings</button>
+            <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet"><span class="only-wide">Settings</span><span class="only-phone">Menu</span></button>
             <button id="gate-look" class="only-wide" type="button" aria-pressed="false" aria-keyshortcuts="F">Free look</button>
             <button id="gate-mute" class="only-wide" type="button" aria-pressed="false" aria-label="Mute system chime">Sound on</button>
-            <!-- The other two rooms, where every page has them. Home and Contact are in the bar below, and on a phone these two are in Build. -->
+            <!-- The other two rooms, where every page has them. Home and Contact are in the bar below, and on a phone these two are in the Menu. -->
             <nav class="sitebar-links only-wide" aria-label="Site"><a href="/monitor">Monitor</a><a href="/os">James OS</a></nav>
         </div>
     </header>
@@ -96,14 +96,14 @@
             <p id="on-screen" aria-hidden="true"><b>S-Tier Solutions</b>, my studio’s company film</p>
             <p class="pitch-line">Creative technologist</p>
             <ul class="pitch-list">
-                <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span>My studio</span></a></li>
+                <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span>My studio, Toronto</span></a></li>
                 <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative direction</span></a></li>
                 <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">Open source</span></a></li>
                 <li><a href="#work" data-project="edson"><b>Edson Legal</b><span>Law firm, contract</span></a></li>
             </ul>
             <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a><button id="tour-ask" type="button">Tour</button></p>
         </section>
-        <p id="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> walk</span><span><kbd>↑</kbd><kbd>↓</kbd> change the wall</span><span><kbd>Enter</kbd> open</span><span><kbd>Space</kbd> move</span></p>
+        <p id="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> walk</span><span><kbd>↑</kbd><kbd>↓</kbd> change the wall</span><span><kbd>Enter</kbd> open</span></p>
         <section class="gate-window system-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">
                 <header class="window-title">
@@ -135,7 +135,7 @@
             <p class="rogue-copy" aria-hidden="true"><span id="rogue-ghost"></span><span id="rogue-text"></span></p>
             <div id="rogue-actions" class="actions"></div>
         </section>
-        <p id="roam-hint" hidden>Drag or use ← →</p>
+        <p id="roam-hint" hidden>Drag<span class="only-wide"> or use ← →</span><span class="only-phone"> to look around</span></p>
         <button id="throne-entry" class="james-hint" type="button" hidden>On Set ↗</button>
         <button id="rogue-swap" class="james-hint" type="button" aria-label="Tap Rogue: he swaps places with a log" hidden>Tap Rogue</button>
         <div id="crew-names" hidden></div>

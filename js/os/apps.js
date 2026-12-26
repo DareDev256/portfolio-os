@@ -79,12 +79,12 @@ export function makeApps({ figures = () => null, still = () => false, small = ()
         },
         code: () => {
             const list = el('ul', { class: 'repos' }, el('li', {}, 'Reading the list…'));
-            read('/data/registry-graph.json').then(({ nodes, totals }) => {
+            read('/data/registry-graph.json').then(({ nodes, totals, generatedAt }) => {
                 const mine = nodes.filter(({ code, private: hidden }) => code && !hidden);
                 list.replaceChildren(...mine.map(({ id, what, lang, stars, pushedAt, code, live }) => el('li', {},
                     el('h3', {}, link(id, code)), el('p', {}, what),
                     el('p', { class: 'at' }, [lang, stars > 0 && `${stars} ${stars === 1 ? 'star' : 'stars'}`, day(pushedAt) && `changed ${day(pushedAt)}`].filter(Boolean).join(', '), live?.url ? ', ' : '', live?.url ? link('see it run', live.url) : ''))));
-                count.textContent = `${mine.length} picked out of ${totals.public} public repositories.`;
+                count.textContent = `${mine.length} picked out of ${totals.public} public repositories, counted ${day(generatedAt)}.`;
             }).catch(() => list.replaceChildren(el('li', {}, 'The list did not load. It is on GitHub too.')));
             const count = el('p', { class: 'at' });
             return { title: 'Code', w: 720, h: 560, node: el('div', {}, buttons(main('All of it on GitHub', 'https://github.com/DareDev256')), count, list) };
@@ -102,7 +102,7 @@ export function makeApps({ figures = () => null, still = () => false, small = ()
             return { title: 'Terminal', w: 680, h: 420, node: term.node, ready: term.focus };
         },
         arcade: () => ({ title: 'Arcade', w: 800, h: 690, node: arcadeContent() }),
-        contact: () => ({ title: 'Contact', w: 560, h: 520, node: contactCard({ still }) }),
+        contact: () => ({ title: 'Contact', w: 560, h: 548, node: contactCard({ still }) }),
         nin: () => ({
             title: 'Nin Online', w: 720, h: 600,
             node: el('div', { class: 'nin' },

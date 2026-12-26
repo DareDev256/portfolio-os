@@ -14,8 +14,8 @@ const countedOn = (data, key) => {
 
 // Who he is, in the order a visitor asks. One tap shows all of it.
 export const HOME = [
-    ['Role', 'Software engineer, production AI'],
-    ['Craft', 'Creative technologist, video director'],
+    ['Role', 'Creative technologist'],
+    ['Craft', 'Software engineer, video director'],
     ['Base', 'Toronto'],
     ['Status', 'Open to roles'],
 ];
@@ -39,8 +39,8 @@ export const running = (data) => data ? [
 export const NIN = {
     title: 'Creative, Nin Online', type: 'Hitspark',
     // One time round. The logo is the studio's own and the rest is his film of the game on a Mac, which is on its channel.
-    stay: 11.4,
-    films: [[0, 'Nin Online', 'creative direction and films'], [3.29, 'Nin Online on Mac', 'a film I made']],
+    stay: 10.4,
+    films: [[0, 'Nin Online', 'creative direction and films'], [2.29, 'Nin Online on Mac', 'a film I made']],
     role: 'Creative direction and films for the ninja MMORPG.',
     // His list of 25 December, with the names their public wiki pages carry (ninonline.fandom.com). Only what James said may be listed.
     commissioned: [
@@ -61,16 +61,32 @@ export const NIN = {
     ],
 };
 
+/* The six films on the Monitor's Reel, in its order. tests/os.test.js compares the two. The King Louie and Masicka videos he
+ * filmed and somebody else directed. */
+export const REEL = [
+    { id: 'fire', artist: 'Shortiie Raw', title: 'Fire', year: 2024, part: 'Director', watch: '82_xVuYR45c' },
+    { id: 'check', artist: 'Street Bud', title: 'Run My Check Up', year: 2018, part: 'Director', views: 'viewsCheck', watch: 'cUnESoCRPsw',
+        line: 'A music video made like a video game, with a character select screen and a health bar.' },
+    { id: 'dope', artist: 'Casper TNG, with Fresh', title: 'Dope Boy', year: 2015, part: 'Director', views: 'viewsDope', watch: 'E7ZStZMn-ac',
+        line: 'The single is certified Gold in Canada.' },
+    { id: 'nocap', artist: 'Street Bud', title: 'No Cap', year: 2017, part: 'Director', views: 'viewsNocap', watch: 'AKuI1b-o69M' },
+    { id: 'drill', artist: 'King Louie', title: 'Made Drill', year: 2014, part: 'Camera', views: 'viewsDrill', watch: '8p4i1b5IW2k' },
+    { id: 'masicka', artist: 'Masicka', title: 'Everything Mi Want', year: 2016, part: 'Camera', views: 'viewsMasicka', watch: 'u3O5PKN9vCQ',
+        line: 'Directed by Donskilachi.' },
+].map((film) => ({ ...film, href: `https://www.youtube.com/watch?v=${film.watch}`, file: `/assets/system/reel/film-${film.id}` }));
+
 const FILMS = {
     id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
     stay: 7.25,
-    // Whose video is on the wall, and from which second.
-    films: [[0, 'Shortiie Raw', 'Fire'], [1.6, 'Casper TNG, King Louie, Masicka, Street Bud'], [4.85, 'Street Bud', 'Run My Check Up'], [5.8, 'Street Bud', 'No Cap'], [7, 'Shortiie Raw', 'Fire']],
+    // Whose video is on the wall, and from which second. Between the first cut and Run My Check Up they change too fast to name.
+    films: [[0, 'Shortiie Raw', 'Fire'], [1.6, 'Music videos'], [4.85, 'Street Bud', 'Run My Check Up'], [5.8, 'Street Bud', 'No Cap'], [7, 'Shortiie Raw', 'Fire']],
+    // Each of them on the wall by itself.
+    videos: REEL,
     link: { href: '/monitor#reel', text: 'Watch the reel' },
     // On the King Louie and Masicka videos somebody else directed, so neither is ever counted as his direction.
     detail: (data) => [
-        'I direct them: Casper TNG, Street Bud, Shortiie Raw. For King Louie and Masicka I was behind the camera.',
-        `${counted(data, 'musicVideos')} made since 2012. ${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube${countedOn(data, 'directedViews')}.`,
+        `${counted(data, 'musicVideos')} made since 2012. On two of these six I was behind the camera.`,
+        `${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube${countedOn(data, 'directedViews')}.`,
     ],
 };
 const MANY_ROADS = {
@@ -246,8 +262,8 @@ export const rogueTour = (projects) => [
         phone: { spot: [.2, .45], line: 'Five doors down here. Tap one, or swipe.' } },
     { tab: 'work', project: 0, line: `This is the work. First up, ${called(projects[0], 'his projects')}.`, spot: [.36, .62], side: 'right', point: '.project h3', phone: { spot: [.17, .24] } },
     { tab: 'work', project: 1, line: `Then ${called(projects[1], 'the next one')}. Keep flipping, there’s more.`, spot: [.36, .62], side: 'right', point: '.project-nav', phone: { spot: [.17, .24] } },
-    { tab: 'crew', line: 'The crew. The local runner and me up front. The other three keep to the back.', spot: [.408, .38], side: 'above', point: '.crew-cards button', phone: { spot: [.70, .61] } },
-    { tab: 'build', line: 'The local runner is getting a new body. Mind the sparks.', spot: [.40, .21], side: 'right', phone: { spot: [.80, .57] } },
+    { tab: 'crew', line: 'The crew. The local runner and me up front. The other three keep to the back.', spot: [.408, .38], side: 'above', point: '.crew-cards button', column: { spot: [.62, .36] }, phone: { spot: [.70, .61] } },
+    { tab: 'build', line: 'The local runner is getting a new body. Mind the sparks.', spot: [.40, .21], side: 'right', column: { spot: [.36, .24] }, phone: { spot: [.80, .57] } },
     { tab: 'on-set', line: 'The throne. Free look gets you here on your own.', spot: [.055, .745], side: 'right', point: '#gate-look', phone: { spot: [.16, .57] } },
-    { tab: 'contact', line: 'That’s the loop. Want to talk to him? Pick a time right here.', spot: [.262, .25], side: 'left', point: '.comm-request', phone: { spot: [.16, .60] } },
+    { tab: 'contact', line: 'That’s the loop. Want to talk to him? Pick a time right here.', spot: [.262, .25], side: 'left', point: '.comm-request', column: { spot: [.40, .27], side: 'below' }, phone: { spot: [.16, .60] } },
 ];

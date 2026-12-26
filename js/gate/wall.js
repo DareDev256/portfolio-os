@@ -4,26 +4,41 @@
 import { LIGHT } from './wall-light.js';
 
 const FILES = '/assets/gate/work/wall-';
-/** `still` is the second the picture shows when nothing may move. `focus` stays in view when the wall is wider or
- *  taller than the clip. `hold` is where a clip goes back to: the Nin logo is drawn once and then stays. */
+const REEL_FILES = '/assets/system/reel/film-';
+/** `still` is the second the picture shows when nothing may move. `focus` is the point that always stays in view when the wall
+ *  is wider or taller than the clip, from its lower left corner, and `tall` is that point for the four by three cut where one
+ *  needs its own: the star of the Nin logo reaches the upper edge there. `hold` is where a clip goes back to: the logo is
+ *  drawn once and then stays. `wide` marks a file that has one shape for every wall. */
 export const CLIPS = {
     films: { file: 'films', still: 0, focus: [.5, .60] },
     stier: { file: 'stier', still: 0, focus: [.5, .50] },
     edson: { file: 'edson', still: 0, focus: [.5, .50] },
     sites: { file: 'sites', still: 0, focus: [.5, .50] },
     'g-fcp': { file: 'fcp', still: 7.5, focus: [.5, .54] },
-    'g-wiki': { file: 'nin', still: 2.6, focus: [.5, .60], hold: 2.4 },
+    'g-wiki': { file: 'nin', still: 1.6, focus: [.5, .60], tall: [.5, 1], hold: 1.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
     'g-bib': { file: 'bib', still: 1, focus: [.5, .50] },
     onelesson: { file: 'onelesson', still: 3, focus: [.5, .50] },
     paystub: { file: 'paystub', still: 0, focus: [.5, .50] },
     stagecheck: { file: 'stagecheck', still: 0, focus: [.5, .50] },
+    // The music videos one by one, for the list on their card. These are the Monitor's files, each with one shape for every wall.
+    'video-fire': { file: 'fire', still: 0, focus: [.5, .50], wide: true },
+    'video-check': { file: 'check', still: 0, focus: [.5, .50], wide: true },
+    'video-dope': { file: 'dope', still: 0, focus: [.5, .50], wide: true },
+    'video-nocap': { file: 'nocap', still: 0, focus: [.5, .50], wide: true },
+    'video-drill': { file: 'drill', still: 0, focus: [.5, .50], wide: true },
+    'video-masicka': { file: 'masicka', still: 0, focus: [.5, .50], wide: true },
 };
 /** A phone held upright has a wall of four by three, and every film has a cut of that shape ("-s"). On a shorter window the
  *  wall is wide again and shows the wide film. gate/index.html asks for its first film by the same line. */
 export const TALL = 10 / 19;
 export const tallPhone = (width, height) => width / height <= TALL;
 export const TURN = .92;
+const PLACE = ['x', 'y', 'z', 'w', 'h', 'r', 'foot'];
+/** The point of a film that stays in view on a cut of this shape. */
+export const focusOf = (id, shape) => (shape < 1.5 && CLIPS[id].tall) || CLIPS[id].focus;
+/** The same wall on its way from one place to another, 0 to 1. */
+export const between = (from, to, t) => Object.fromEntries(PLACE.map((key) => [key, from[key] + (to[key] - from[key]) * t]));
 const readings = Object.fromEntries(Object.entries(LIGHT).map(([id, line]) => [id, Uint8Array.from(line.match(/../g), (pair) => parseInt(pair, 16))]));
 
 /** What a clip throws into the room at a second of its own time: red, green, blue and how bright, each 0 to 1. */
@@ -97,9 +112,9 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     let tall = false, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1, nudged = 0, ending = null;
 
     const raw = (map) => { map.colorSpace = T.NoColorSpace; map.minFilter = map.magFilter = T.LinearFilter; map.generateMipmaps = false; return map; };
-    const name = (id) => `${FILES}${CLIPS[id].file}${tall ? '-s' : ''}`;
+    const name = (id) => `${CLIPS[id].wide ? REEL_FILES : FILES}${CLIPS[id].file}`;
     function picture(id) {
-        const url = `${name(id)}.webp`;
+        const url = `${name(id)}${tall && !CLIPS[id].wide ? '-s' : ''}.webp`;
         if (!stills.has(url)) stills.set(url, loader.loadAsync(url).then(raw).catch((error) => { stills.delete(url); throw error; }));
         return stills.get(url);
     }
@@ -107,7 +122,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     function film(id) {
         // AV1 is about a third smaller. A browser that is not sure of it gets the other file.
         ending ??= document.createElement('video').canPlayType(AV1) === 'probably' ? '-av1.mp4' : '.mp4';
-        const url = `${name(id)}${ending}`;
+        const url = `${name(id)}${tall ? '-s' : ''}${CLIPS[id].wide ? '.mp4' : ending}`;
         if (!films.has(url)) films.set(url, fetch(url).then((res) => { if (!res.ok) throw new Error(`${res.status} for ${url}`); return res.blob(); })
             .then((blob) => URL.createObjectURL(blob)).catch((error) => { films.delete(url); throw error; }));
         return films.get(url);
@@ -145,7 +160,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     }
     const crop = ({ id, map, video }, out) => {
         const { width, height } = video ? { width: video.videoWidth, height: video.videoHeight } : map.image;
-        return out.set(...CLIPS[id].focus, width / height || 16 / 9);
+        return out.set(...focusOf(id, width / height), width / height || 16 / 9);
     };
     function bring(next, mine) {
         if (mine !== ticket) { drop(next); return; }
@@ -186,13 +201,15 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         shared.mapA.value = shared.mapB.value;
         shared.cropA.value.copy(shared.cropB.value);
     };
+    const seen = () => coming && begun >= 0 ? coming : up;
     return {
         shared, light,
         get id() { return wanted; },
         /** What is really on the wall: a piece counts from the moment its panels start to turn. */
-        get showing() { return (coming && begun >= 0 ? coming : up)?.id ?? null; },
+        get showing() { return seen()?.id ?? null; },
         get lit() { return !!up || begun >= 0; },
-        get second() { return up?.video?.currentTime ?? 0; },
+        /** How far in that film is. */
+        get second() { return seen()?.video?.currentTime ?? 0; },
         show,
         /** Have a film in memory before somebody asks for it. */
         fetch(id) { return CLIPS[id] && moving() ? film(id).then(() => {}, () => {}) : Promise.resolve(); },

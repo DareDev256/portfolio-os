@@ -8,7 +8,9 @@ it stops if a clip is missing.
 import pathlib, re, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-CLIPS = dict(re.findall(r"^    '?([\w-]+)'?: \{ file: '(\w+)'", (HERE / 'js/gate/wall.js').read_text(), re.M))
+FOUND = re.findall(r"^    '?([\w-]+)'?: \{ file: '(\w+)'(.*)", (HERE / 'js/gate/wall.js').read_text(), re.M)
+# `wide` marks the six music videos, which are the Monitor's files.
+CLIPS = {piece: ('public/assets/system/reel/film-' if 'wide: true' in rest else 'public/assets/gate/work/wall-') + name for piece, name, rest in FOUND}
 if len(CLIPS) < 5: sys.exit('wall-light: could not read the clips in js/gate/wall.js')
 
 # Light adds up in linear light, so a small flame outshines a large dark blue wall.
@@ -17,7 +19,7 @@ screen = lambda v: v * 12.92 if v <= .0031308 else 1.055 * v ** (1 / 2.4) - .055
 
 lines = []
 for piece, name in [pair for piece, name in CLIPS.items() for pair in ((piece, name), (piece + '-s', name + '-s'))]:
-    clip = HERE / f'public/assets/gate/work/wall-{name}.mp4'
+    clip = HERE / f'{name}.mp4'
     if not clip.exists(): sys.exit(f'wall-light: {clip} is missing')
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(clip), '-vf', 'fps=10,scale=48:27:flags=area', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], capture_output=True, check=True).stdout
     step, line = 48 * 27 * 3, ''

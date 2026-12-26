@@ -87,6 +87,10 @@ export function clearName(names, one, tall) {
     for (const { y } of others) if (Math.abs(y - mine.y) < tall) mine.y = y + tall;
 }
 
+/** A wide screen: the words of every tab stand in the column on the left, where Home's and Work's do, so nothing stands over
+ *  the room. On a smaller one they get a window at the right. css/gate.css draws the same line. */
+export const inColumn = (tab, w, h) => tab !== 'computer' && w > 1180 && h > 620 && w / h >= .8;
+
 export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
     if (tab === 'work') return workPose(w, h, phone, safeTop);
@@ -100,13 +104,17 @@ export function windowPose(tab, w, h, safeTop = 0) {
         const top = UNDER_HIM.includes(tab) ? h - 74 - height : highest;
         return [x, top + height / 2, w - 30, height, 0, 0];
     }
+    if (inColumn(tab, w, h)) {
+        const width = Math.min(400, Math.max(264, w * .23)), top = h <= 800 ? 124 : 142, height = h - 90 - top;
+        return [32 + width / 2, top + height / 2, width, height, 0, 0];
+    }
     const homeHeight = Math.min(510, h * .64);
     const width = large ? Math.min(w * .55, 790)
         : tab === 'home' ? Math.min(320, Math.max(242, w * .22))
             : tab === 'contact' ? Math.min(470, w * .36)
                 : Math.min(390, w * (tab === 'build' ? .235 : .278));
     // Every panel stands on the same line at the right, under the buttons in the corner.
-    const x = large ? .62 * w : tab === 'home' ? .71 * w : w - 34 - width / 2;
+    const x = large ? .62 * w : w - 34 - width / 2;
     const height = tab === 'home' ? homeHeight : large ? Math.max(homeHeight + 18, h * .49)
         : tab === 'photo' ? 280 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
     const y = h * (large ? .458 : tab === 'photo' ? .43 : .467);
