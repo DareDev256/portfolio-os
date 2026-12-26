@@ -51,8 +51,10 @@ export const NIN = {
 
 const FILMS = {
     id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
+    // Seconds on the front page before the next piece: one time round. The others have six.
+    stay: 7.2,
     // Whose film is on the wall, and from which second.
-    films: [[0, 'Shortiie Raw, Fire'], [2.87, 'Casper TNG, Dope Boy'], [4.03, 'Street Bud, No Cap'], [5.2, 'Masicka, Everything Mi Want']],
+    films: [[0, 'Shortiie Raw, Fire'], [1.6, 'Casper TNG, King Louie, Masicka, Street Bud'], [4.85, 'Street Bud, Run My Check Up'], [5.8, 'Street Bud, No Cap'], [7, 'Shortiie Raw, Fire']],
     link: { href: '/monitor#reel', text: 'Watch the reel' },
     // On the Masicka film he was behind the camera and somebody else directed, so it is never counted as his direction.
     detail: (data) => [

@@ -58,11 +58,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="/css/gate.css">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-films.webp" fetchpriority="high">
     <script src="/warp-arrive.js"></script>
 </head>
 <body data-tab="home">
-    <!-- The wall before the room is up: the same picture in the same place, so the first second is never black. -->
-    <picture id="first" aria-hidden="true"><img src="/assets/gate/work/wall-films.webp" width="960" height="540" alt="" fetchpriority="high"></picture>
+    <!-- The wall before the room is up: the film plays here from the first moment, and the room takes over this same element.
+         js/gate/wall.js, makeReel. -->
+    <div id="first" aria-hidden="true"><video poster="/assets/gate/work/wall-films.webp" width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1">
+        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-films-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
+        <source media="(prefers-reduced-motion: no-preference) and (max-width: 760px)" src="/assets/gate/work/wall-films-s.mp4" type="video/mp4">
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-films-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-films.mp4" type="video/mp4">
+    </video></div>
     <canvas id="gl" aria-hidden="true"></canvas>
     <p class="uc">Under construction</p>
     <p class="sr-only">James is a software engineer in Toronto building production AI, open to roles. <a href="/monitor">All projects</a>, <a href="/os">James OS</a>, <a href="/cv">Résumé</a>, <a href="/book">Book a call</a>.</p>
@@ -91,7 +98,7 @@
             </ul>
             <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a></p>
         </section>
-        <p id="on-screen" aria-hidden="true"></p>
+        <p id="on-screen" aria-hidden="true">Shortiie Raw, Fire</p>
         <p id="keys" aria-hidden="true"><span><kbd>←</kbd><kbd>→</kbd> walk</span><span><kbd>↑</kbd><kbd>↓</kbd> change the wall</span><span><kbd>Enter</kbd> open</span><span><kbd>Space</kbd> move</span></p>
         <section class="gate-window system-window" id="gate-window" role="tabpanel" tabindex="0" aria-label="Character file" hidden>
             <div class="window-inner">

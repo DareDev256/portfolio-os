@@ -336,7 +336,7 @@ function openProject(id, event) {
 
 // The front room. The pieces take turns on the wall until somebody picks one; from then on the wall waits for them.
 const rows5 = [...pitch.querySelectorAll('[data-project]')], onScreen = $('on-screen'), root = document.documentElement;
-const HOLD = 6, mouse = matchMedia('(hover: hover) and (pointer: fine)');
+const holdFor = (id) => WORK_PROJECTS.find((piece) => piece.id === id).stay ?? 6, mouse = matchMedia('(hover: hover) and (pointer: fine)');
 let stageAt = 0, auto = !reduce, shownAt = null, accentOf = '';
 /** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. */
 function stagePiece(next, { from, picked = false } = {}) {
@@ -352,6 +352,7 @@ function stagePiece(next, { from, picked = false } = {}) {
         else row.removeAttribute('aria-current');
     }
     pitch.classList.toggle('is-auto', auto);
+    pitch.style.setProperty('--stay', `${holdFor(ON_STAGE[stageAt])}s`);
     schedule();
 }
 function drawStage() {
@@ -375,7 +376,7 @@ function drawStage() {
         const ahead = ON_STAGE[wrapIndex(stageAt + 1, ON_STAGE.length)];
         setTimeout(() => { if (tab === 'home') scene?.reel.fetch(ahead); }, 1800);
     }
-    if (auto && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > HOLD) stagePiece(stageAt + 1);
+    if (auto && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > holdFor(showing)) stagePiece(stageAt + 1);
 }
 pitch.addEventListener('click', (event) => {
     const target = event.target.closest('a');
@@ -1522,10 +1523,7 @@ function frame(ms) {
         // Frames skipped for a game are not a slow machine, so they are not counted as one.
         const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, osPlaying ? 0 : frameMs);
         if (image) capture(image, theme);
-        if (!lowEffects && scene.info().lowEffects) {
-            lowEffects = true;
-            document.body.classList.add('gate-low-effects');
-        }
+        if (lowEffects !== scene.info().lowEffects) document.body.classList.toggle('gate-low-effects', lowEffects = !lowEffects);
         if (computerMode === 'entering' && scene.diveAt(1)) mountComputer();
         if (computerMode === 'inside' || computerMode === 'leaving') placeComputer();
         if (computerMode === 'leaving' && scene.diveAt(0) && scene.dark()) finishComputer();
@@ -1536,8 +1534,11 @@ function frame(ms) {
         };
         if (scene.leaving) openProject(ON_STAGE[stageAt]);
         if (!computerMode && !room && !settings.open) playPad();
-        // The picture in the page gives way once the same one is on the wall, or if it never comes.
-        if (!root.classList.contains('room-up') && (scene.reel.lit || tab !== 'home' || time > 3)) root.classList.add('room-up');
+        // The film plays in the page while the room loads. The room opens when everybody is in and has that film on its wall.
+        if (!root.classList.contains('room-up') && (scene.ready || tab !== 'home' || ms > 6000)) {
+            scene.open();
+            root.classList.add('room-up');
+        }
         // Under his shoes, like a name plate, and never on the tab bar.
         const anchor = !free && scene.jamesMarker(-.02);
         if (anchor) anchor.y = Math.min(anchor.y, dockTop - 42);
@@ -1616,7 +1617,9 @@ async function start() {
     }
     try {
         const { createScene } = await import('./scene.js');
-        scene = createScene(canvas, reduce, !reduce && tab === 'home', schedule);
+        const video = document.querySelector('#first video');
+        if (reduce) video.pause();
+        scene = createScene(canvas, reduce, !reduce && tab === 'home', schedule, reduce ? null : { id: ON_STAGE[0], video });
         if (!scene) { location.replace('/monitor'); return; }
         scene.setTheme(theme);
         resize();

@@ -46,26 +46,29 @@ export function spring(channel, target, dt, rate = 12) {
     return channel.value;
 }
 
+/** How the machine keeps up, a second at a time. Two slow seconds in a row (over 22 ms a frame) and the picture gets
+ *  fewer pixels; three more and the extras go. Eight good ones bring the extras back, twice at most, so nothing flickers. */
 export function frameBudget() {
-    const intervals = [];
-    let total = 0, average = 0, low = false;
+    let total = 0, frames = 0, average = 0, slow = 0, good = 0, level = 0, returns = 0;
     return {
         sample(ms) {
-            if (ms <= 0 || low) return;
-            intervals.push(ms);
-            total += ms;
-            while (total - intervals[0] >= 1000) total -= intervals.shift();
-            if (total >= 1000) {
-                average = total / intervals.length;
-                low = average > 22;
-            }
+            if (ms <= 0) return;
+            // One long stop is a hiccup, not a slow machine.
+            total += Math.min(ms, 100);
+            frames++;
+            if (total < 1000) return;
+            average = total / frames;
+            total = frames = 0;
+            if (average > 22) { slow++; good = 0; } else { good++; slow = 0; }
+            if (slow >= (level ? 3 : 2) && level < 2) { level++; slow = 0; }
+            else if (level === 2 && good >= 8 && returns < 2) { level = 1; returns++; good = 0; }
         },
-        reset() {
-            intervals.length = 0;
-            total = 0;
-        },
+        reset() { total = frames = slow = 0; },
         get average() { return average; },
-        get low() { return low; },
+        /** Fewer pixels, nothing else. */
+        get lean() { return level > 0; },
+        /** The extras are off: the mirror in the floor, idle moves and window effects. */
+        get low() { return level > 1; },
     };
 }
 

@@ -20,14 +20,15 @@ a { color: inherit; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #22e5ff; outline-offset: 2px; }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity 420ms ease-out; }
 .room-up #gl { opacity: 1; }
-/* The same picture as the wall, in the same place, until the room is up. */
+/* The same film as on the wall, in the same place, until the room is up. It keeps playing after that: the room uses it. */
 #first {
     position: fixed; left: 26.4vw; width: 72.4vw; top: 5.9vh; height: 65.2vh;
     clip-path: polygon(0 0, 12% 1.4%, 25% 2.5%, 50% 3.3%, 75% 2.5%, 88% 1.4%, 100% 0, 100% 97.4%, 88% 95.6%, 75% 94.4%, 50% 93.4%, 25% 94.4%, 12% 95.6%, 0 97.4%);
 }
-#first img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; opacity: .8; }
-.room-up #first { visibility: hidden; transition: visibility 0s 420ms; }
-.to-tab #first, body[data-tab]:not([data-tab=home]) #first { display: none; }
+#first video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; opacity: .9; }
+#first video::-webkit-media-controls-start-playback-button { display: none; }
+.room-up #first { opacity: 0; transition: opacity 0s 420ms; }
+.to-tab #first, body[data-tab]:not([data-tab=home]) #first { opacity: 0; transition: none; }
 #gl.free { touch-action: none; cursor: grab; }
 #gl.free.rift-hover { cursor: pointer; }
 #gl.free:active { cursor: grabbing; }
@@ -425,7 +426,7 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 .pitch-list [aria-current]::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--light); transform-origin: 0 50%; }
 /* While the pieces take turns, the line fills as the turn runs out. js/gate/index.js counts the same six seconds. */
 .is-auto .pitch-list [aria-current]::after { transform: scaleX(0); }
-.is-auto.is-counting .pitch-list [aria-current]::after { animation: turn-line 6s linear both; }
+.is-auto.is-counting .pitch-list [aria-current]::after { animation: turn-line var(--stay, 6s) linear both; }
 @keyframes turn-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .pitch-actions { display: flex; gap: 8px; margin: 0; }
 .pitch-actions a {

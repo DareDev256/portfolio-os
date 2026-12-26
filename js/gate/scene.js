@@ -24,7 +24,8 @@ const SHOT_VIEW = {
     side: [-.90, .16, 5.35], back: [2.63, .19, 5.35],
 };
 
-export function createScene(canvas, reduce, walkIn, changed) {
+/** `page` is the film that plays in the page until the room is open. See makeReel. */
+export function createScene(canvas, reduce, walkIn, changed, page) {
     let renderer;
     try {
         renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -43,8 +44,7 @@ export function createScene(canvas, reduce, walkIn, changed) {
     world.add(white, rim, fill);
     const models = makeModels(T);
     const props = makeProps(T);
-    let castIn;
-    const reel = makeReel(T, { reduce, changed, after: new Promise((done) => { castIn = done; }) }), wall = makeWall(T, reel), workWall = makeWall(T, reel), stageFloor = makeFloor(T, reel);
+    const reel = makeReel(T, { reduce, changed, page }), wall = makeWall(T, reel), workWall = makeWall(T, reel), stageFloor = makeFloor(T, reel);
     world.add(wall.mesh, workWall.mesh, stageFloor.mesh);
     const roomColor = { fill: new T.Color('#dbc9ef'), ground: new T.Color('#35134f') }, mixed = new T.Color();
     let gray = false;
@@ -79,7 +79,7 @@ export function createScene(canvas, reduce, walkIn, changed) {
     const crewRise = crewSlots.map((_, i) => makeRise(T, world, i ? 1.22 : .85, { value: walkIn ? 0 : 1 }));
     const fade = { value: walkIn ? 0 : 1 };
     const budget = frameBudget();
-    let crewAt = null, castReady = false, patrolTime = 0;
+    let crewAt = null, castReady = false, opened = false, openFor = 0, lean = false, patrolTime = 0;
     let buildAt = null, welding = null, crewActor = -1, reactionAt = null;
     let gazeX = null, gazeY = null;
     const glance = { value: 0, velocity: 0 }, glancePitch = { value: 0, velocity: 0 };
@@ -520,7 +520,7 @@ export function createScene(canvas, reduce, walkIn, changed) {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         // Full-resolution HUD text is DOM, so keep GPU fill bounded on large Retina displays.
-        const pixelBudget = 2_600_000;
+        const pixelBudget = lean ? 1_500_000 : 2_600_000;
         renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(pixelBudget / (w * h)))));
         renderer.setSize(w, h, false);
         camera.clearViewOffset();
@@ -558,7 +558,6 @@ export function createScene(canvas, reduce, walkIn, changed) {
         }),
     ]).then((results) => {
         castReady = true;
-        castIn();
         const rejected = results.filter((r) => r.status === 'rejected');
         rejected.forEach((r) => console.warn('Gate cast member unavailable', r.reason));
         return rejected.length === 0;
@@ -890,7 +889,8 @@ export function createScene(canvas, reduce, walkIn, changed) {
             stageFloor.uniforms.power.value = near ? .62 * Math.min(1, power ** 2.2 + idle) : .40 * power ** 2.2;
             stageFloor.people(near && LIFTED.has(tab) ? standing() : []);
         }
-        reel.rest(power < .01 || !(wall.mesh.visible || workWall.mesh.visible) || !!diving);
+        // Until the room is open the film plays in the page, where everybody can see it.
+        if (opened) reel.rest(power < .01 || !(wall.mesh.visible || workWall.mesh.visible) || !!diving);
         const amount = step(glow, Number(tab === 'home' || atWork), 6) * (gray ? .55 : 1);
         homeLight = LIFTED.has(tab) ? T.MathUtils.smoothstep(power + idle, .1, .9) : Math.min(homeLight, power);
         const { r, g, b, l } = reel.light, mix = T.MathUtils.lerp;
@@ -908,8 +908,8 @@ export function createScene(canvas, reduce, walkIn, changed) {
     }
     // Who the floor mirrors: his two legs and his body, the dog, and pi.exe with its keyboard.
     function standing() {
-        const { x, z } = jamesSlot.position, k = jamesSlot.scale.x, legs = Math.cos(hero.yaw.value) * .118 * k, there = jamesSlot.visible ? fade.value || Number(walkPending) : 0;
-        const list = there ? [[x - legs, z, .066 * k, .92 * k, .035, .03, .045, .93], [x + legs, z, .066 * k, .92 * k, .035, .03, .045, .93], [x, z - .01, .20 * k, 1.66 * k, .03, .027, .04, .62]] : [];
+        const { x, z } = jamesSlot.position, k = jamesSlot.scale.x, legs = Math.cos(hero.yaw.value) * .118 * k, there = jamesSlot.visible ? walkPending ? current?.reveal.value ?? 0 : fade.value : 0;
+        const list = there ? [[x - legs, z, .066 * k, .92 * k, .035, .03, .045, .93 * there], [x + legs, z, .066 * k, .92 * k, .035, .03, .045, .93 * there], [x, z - .01, .20 * k, 1.66 * k, .03, .027, .04, .62 * there]] : [];
         if (dogSlot.visible && dog) {
             const { x: at, z: near } = dogSlot.position, d = dogSlot.scale.x;
             list.push([at - .15 * d, near, .035 * d, .22 * d, .26, .24, .25, .5], [at + .13 * d, near, .04 * d, .22 * d, .26, .24, .25, .5], [at, near, .20 * d, .42 * d, .30, .28, .29, .42, .18 * d]);
@@ -923,11 +923,13 @@ export function createScene(canvas, reduce, walkIn, changed) {
 
     function draw(time, dt, save = false, frameMs = 0) {
         lastT = time;
-        budget.sample(frameMs);
+        // Loading is never counted against the machine.
+        if (opened && (openFor += dt) > 2) budget.sample(frameMs);
+        if (budget.lean && !lean) { lean = true; resize(width, height, safeTop); }
         if (!budget.low && !reduce) patrolTime += dt;
         if (budget.low || free) skipWalk();
-        // The room lights up first, then he steps out in front of it. A picture that never comes does not keep him.
-        if (walkPending && current && walkingAt === null) {
+        // The room opens first, then he steps out in front of the wall. A picture that never comes does not keep him.
+        if (walkPending && current && opened && walkingAt === null) {
             waited += dt;
             if (Math.abs(travel.value) < .13 && (burn.value > .5 || waited > 2.5)) walkingAt = time;
         }
@@ -949,7 +951,6 @@ export function createScene(canvas, reduce, walkIn, changed) {
         const homeIdle = tab === 'home' && !free && !walkPending && !reduce && !budget.low;
         const { moving, turned } = reduce ? { moving: 0, turned: 0 } : moveHero(dt);
         reel.update(time, dt);
-        if (budget.low) reel.freeze();
         const follow = homeIdle && gazeX !== null;
         const headYaw = step(glance, follow && !moving ? T.MathUtils.clamp((gazeX + .16) * .25, -.25, .25) : 0, 6);
         const headPitch = step(glancePitch, follow ? T.MathUtils.clamp((gazeY + .17) * .13, -.13, .13) : 0, 6);
@@ -1243,6 +1244,14 @@ export function createScene(canvas, reduce, walkIn, changed) {
         },
         shot(name) { photoShot = name; },
         resetTiming() { budget.reset(); },
+        /** Everybody is in and the wall has its picture: the room can take over from the page. */
+        get ready() { return castReady && reel.lit; },
+        /** The wall was lit in the page already, so it is lit in the room from its first frame. */
+        open() {
+            if (opened) return;
+            opened = true;
+            if (tab === 'home' && reel.lit) burn.value = 1;
+        },
         point(x, y) {
             gazeX = x === null ? null : x / width * 2 - 1;
             gazeY = x === null ? null : y / height * 2 - 1;

@@ -8,6 +8,7 @@ import draft from '../api/draft.js';
 import slots from '../api/slots.js';
 import book from '../api/book.js';
 import agentCall from '../api/agent-call.js';
+import { part } from './part.mjs';
 import GLOBAL_HEADERS from './global-headers.json' with { type: 'json' };
 
 const API = { '/api/chat': chat, '/api/draft': draft, '/api/slots': slots, '/api/book': book, '/api/agent-call': agentCall };
@@ -89,6 +90,8 @@ export default {
       const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard demo offline | James Olusoga</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#0a0a0b;font:16px/1.5 -apple-system,system-ui,sans-serif}main{max-width:32rem;padding:24px}h1{font-size:1.5rem;margin:0 0 .5rem}a{color:#d1381a}</style></head><body><main><h1>The dashboard demo is offline for a moment.</h1><p>It is moving to a new host. The rest of the site works: <a href="/">go back home</a>, or email <a href="mailto:james@stiersolutions.ca">james@stiersolutions.ca</a>.</p></main></body></html>';
       return withGlobalHeaders(new Response(html, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'retry-after': '3600', 'cache-control': 'no-store' } }));
     }
+
+    if (p.endsWith('.mp4')) return part(await env.ASSETS.fetch(request), request);
 
     // Real file first, then the SPA rewrite (Vercel checks the filesystem before rewrites).
     // A trailing-slash redirect from the asset layer counts as "no file" for a rewrite path,

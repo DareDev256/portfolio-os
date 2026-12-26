@@ -66,7 +66,7 @@ describe('Shadow Gate navigation', () => {
     it('has a film, a still, a thumbnail and its light for every piece on the wall', () => {
         expect(Object.keys(CLIPS).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
         for (const { id, thumb, beside } of WORK_PROJECTS) {
-            for (const end of ['.mp4', '-s.mp4', '.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
+            for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
             expect(existsSync(`public${thumb}`), thumb).toBe(true);
             expect(ACCENT[id], id).toMatch(/^#[0-9a-f]{6}$/);
             // The room is lit by the clip itself, so a clip nobody measured would leave him in the dark.
@@ -83,7 +83,18 @@ describe('Shadow Gate navigation', () => {
             const { short, title } = WORK_PROJECTS.find((project) => project.id === id);
             expect(name).toBe(short ?? title);
         }
-        expect(page.match(/<picture id="first"[^>]*><img src="([^"]+)"/)[1]).toBe(`/assets/gate/work/wall-${CLIPS[ON_STAGE[0]].file}.webp`);
+    });
+
+    it('plays the first film in the page while the room loads, and shows its first picture until then', () => {
+        const page = readFileSync('gate/index.html', 'utf8'), clip = CLIPS[ON_STAGE[0]], file = `/assets/gate/work/wall-${clip.file}`;
+        const video = page.match(/<div id="first"[\s\S]*?<\/div>/)[0];
+        for (const word of ['autoplay', 'muted', 'loop', 'playsinline', `poster="${file}.webp"`]) expect(video).toContain(word);
+        expect(page).toContain(`<link rel="preload" as="image" href="${file}.webp"`);
+        // The still stands in for the film's first frame, so the hand-over cannot be seen.
+        expect(clip.still).toBe(0);
+        const sources = [...video.matchAll(/<source media="([^"]+)" src="([^"]+)"/g)].map(([, media, src]) => [media, src]);
+        expect(sources.map(([, src]) => src)).toEqual(['-s-av1.mp4', '-s.mp4', '-av1.mp4', '.mp4'].map((end) => file + end));
+        for (const [media] of sources) expect(media).toContain('prefers-reduced-motion: no-preference');
     });
 
     it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
@@ -156,19 +167,36 @@ describe('Shadow Gate window', () => {
         }
     });
 
-    it('drops effects after a sustained slow second, and keeps the downgrade after a pause', () => {
-        const budget = frameBudget();
-        for (let i = 0; i < 80; i++) budget.sample(16);
-        budget.sample(90);
-        expect(budget.low).toBe(false);
+    it('gives up pixels first and extras last, and takes them back when the machine has time again', () => {
+        const budget = frameBudget(), seconds = (n, ms) => { for (let i = 0; i < n * Math.ceil(1000 / ms); i++) budget.sample(ms); };
+        seconds(3, 16);
+        // One stop, however long, is not a slow machine.
+        budget.sample(900);
+        seconds(1, 30);
+        seconds(1, 16);
+        expect([budget.lean, budget.low]).toEqual([false, false]);
+        seconds(2, 30);
+        expect(budget.average).toBe(30);
+        expect([budget.lean, budget.low]).toEqual([true, false]);
         budget.reset();
-        for (let i = 0; i < 39; i++) budget.sample(25);
-        expect(budget.low).toBe(false);
-        budget.sample(25);
-        expect(budget.average).toBe(25);
-        expect(budget.low).toBe(true);
-        budget.reset();
-        expect(budget.low).toBe(true);
+        seconds(3, 30);
+        expect([budget.lean, budget.low]).toEqual([true, true]);
+        // Eight good seconds bring the extras back. After the second time they stay off.
+        for (const back of [true, true, false]) {
+            seconds(8, 16);
+            expect(budget.low).toBe(!back);
+            expect(budget.lean).toBe(true);
+            seconds(3, 30);
+            expect(budget.low).toBe(true);
+        }
+    });
+
+    it('never stops a film because the machine is slow', () => {
+        const scene = readFileSync('js/gate/scene.js', 'utf8'), wall = readFileSync('js/gate/wall.js', 'utf8');
+        expect(scene).not.toMatch(/reel\.(freeze|rest)\([^)]*budget/);
+        expect(wall).not.toMatch(/freeze/);
+        // Loading does not count against it either.
+        expect(scene).toMatch(/if \(opened && \(openFor \+= dt\) > 2\) budget\.sample/);
     });
 
     it('springs in either direction and can retarget in flight', () => {

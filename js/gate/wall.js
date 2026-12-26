@@ -7,7 +7,7 @@ const FILES = '/assets/gate/work/wall-';
 /** `still` is the second the picture shows when nothing may move. `focus` stays in view when the wall is wider or
  *  taller than the clip. `hold` is where a clip goes back to: the Nin logo is drawn once and then stays. */
 export const CLIPS = {
-    films: { file: 'films', still: 1.1, focus: [.5, .60] },
+    films: { file: 'films', still: 0, focus: [.5, .60] },
     'g-fcp': { file: 'fcp', still: 2, focus: [.5, .62] },
     'g-wiki': { file: 'nin', still: 4, focus: [.5, .60], tall: [.567, 0, 1.3], hold: 2.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
@@ -72,8 +72,11 @@ const PICTURE = `
         return (show > .002 ? picture(at) * show : vec3(0.)) + wash * idle;
     }`;
 
-/** The picture itself: which piece is up, its film, and the change from one to the next. */
-export function makeReel(T, { reduce = false, changed = () => {}, after = null } = {}) {
+const AV1 = 'video/mp4; codecs="av01.0.05M.08"';
+/** The picture itself: which piece is up, its film, and the change from one to the next.
+ *  `page` is the film that already plays in the page while the room loads: { id, video }. The room takes over that very
+ *  element, so the picture never stops or starts again. */
+export function makeReel(T, { reduce = false, changed = () => {}, page = null } = {}) {
     const dark = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
     dark.needsUpdate = true;
     const shared = {
@@ -82,7 +85,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, after = null }
     };
     const loader = new T.TextureLoader(), stills = new Map(), films = new Map();
     const light = { r: .42, g: .16, b: .72, l: .22 };
-    let phone = false, still = reduce, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1;
+    let phone = false, resting = false, up = null, coming = null, queued = null, wanted = null, touch = null, ticket = 0, begun = -1, nudged = 0, ending = null;
 
     const raw = (map) => { map.colorSpace = T.NoColorSpace; map.minFilter = map.magFilter = T.LinearFilter; map.generateMipmaps = false; return map; };
     function picture(id) {
@@ -91,15 +94,24 @@ export function makeReel(T, { reduce = false, changed = () => {}, after = null }
     }
     // Fetched whole and played from memory, so a host that will not answer a range request still plays on an iPhone.
     function film(id) {
-        const url = `${FILES}${CLIPS[id].file}${phone ? '-s' : ''}.mp4`;
+        // AV1 is about a third smaller. A browser that is not sure of it gets the other file.
+        ending ??= document.createElement('video').canPlayType(AV1) === 'probably' ? '-av1.mp4' : '.mp4';
+        const url = `${FILES}${CLIPS[id].file}${phone ? '-s' : ''}${ending}`;
         if (!films.has(url)) films.set(url, fetch(url).then((res) => { if (!res.ok) throw new Error(`${res.status} for ${url}`); return res.blob(); })
             .then((blob) => URL.createObjectURL(blob)).catch((error) => { films.delete(url); throw error; }));
         return films.get(url);
     }
-    const moving = () => !still && !navigator.connection?.saveData;
+    const moving = () => !reduce && !navigator.connection?.saveData;
+    const loaded = (video) => video.readyState > 1 ? null : new Promise((done, fail) => { video.addEventListener('loadeddata', done, { once: true }); video.addEventListener('error', fail, { once: true }); });
     async function play(id) {
-        // The people in the room come first: until they are in, the wall holds a still.
-        await after;
+        if (page?.id === id) {
+            const { video } = page;
+            try {
+                await video.play();
+                await loaded(video);
+                return { id, video, map: raw(new T.VideoTexture(video)) };
+            } catch { page = null; }
+        }
         const src = await film(id), video = document.createElement('video'), { hold } = CLIPS[id];
         video.muted = video.defaultMuted = video.playsInline = true;
         video.setAttribute('playsinline', '');
@@ -108,15 +120,17 @@ export function makeReel(T, { reduce = false, changed = () => {}, after = null }
         if (hold) video.addEventListener('ended', () => { video.currentTime = hold; video.play().catch(() => {}); });
         video.src = src;
         await video.play();
-        if (video.readyState < 2) await new Promise((done, fail) => { video.addEventListener('loadeddata', done, { once: true }); video.addEventListener('error', fail, { once: true }); });
+        await loaded(video);
         return { id, video, map: raw(new T.VideoTexture(video)) };
     }
     function drop(one) {
         if (!one?.video) return;
         one.video.pause();
+        one.map.dispose();
+        // The page's own film is kept for the next time its piece is up.
+        if (one.video === page?.video) return;
         one.video.removeAttribute('src');
         one.video.load();
-        one.map.dispose();
     }
     const crop = (id, out) => { const { focus: [x, y], tall } = CLIPS[id]; return phone && tall ? out.set(...tall) : out.set(x, y, 1); };
     function bring(next, mine) {
@@ -131,12 +145,13 @@ export function makeReel(T, { reduce = false, changed = () => {}, after = null }
     /** Put a piece up. `at` is the point on the wall the change starts from. */
     function show(id, at) {
         if (!CLIPS[id] || id === wanted) return;
-        const first = !wanted, mine = ++ticket;
+        // The page shows the first film by itself, so nothing has to stand in for it.
+        const first = !wanted && page?.id !== id, mine = ++ticket;
         wanted = id;
         touch = at ?? null;
         const flat = () => picture(id).then((map) => ({ id, map, video: null }));
         if (!moving()) { flat().then((one) => bring(one, mine)).catch(() => {}); return; }
-        // The first picture is a still at once. After that a film gets two and a half seconds before its still steps in.
+        // A film gets two and a half seconds before its still steps in. A first picture that nobody shows yet is a still at once.
         let shown = false;
         const settle = (one) => { shown = true; bring(one, mine); };
         // Its still is up already: the film picks up from that very picture.
@@ -172,13 +187,12 @@ export function makeReel(T, { reduce = false, changed = () => {}, after = null }
             phone = isPhone;
             if (up) crop(up.id, shared.cropB.value);
         },
-        /** Nobody is looking at a wall, or the machine is slow: the films stop where they are. */
+        /** Nobody is looking at a wall: the films stop where they are. A slow machine is no reason to stop them. */
         rest(on) {
             if (resting === on) return;
             resting = on;
             for (const one of [up, coming, queued]) if (one?.video) { if (on) one.video.pause(); else one.video.play().catch(() => {}); }
         },
-        freeze() { still = true; for (const one of [up, coming, queued]) one?.video?.pause(); },
         update(time, dt) {
             if (coming && begun < 0) {
                 begun = time;
@@ -194,6 +208,8 @@ export function makeReel(T, { reduce = false, changed = () => {}, after = null }
                 if (shared.turn.value >= 1) { swap(); begun = -1; }
             }
             const now = coming ?? up;
+            // A browser may stop a film on its own, say after a while in the background.
+            if (now?.video?.paused && !resting && time - nudged > 1) { nudged = time; now.video.play().catch(() => {}); }
             if (now) {
                 const [r, g, b, l] = lightAt(now.id, now.video ? now.video.currentTime : CLIPS[now.id].still), k = reduce ? 1 : 1 - Math.exp(-dt * 8);
                 light.r += (r - light.r) * k; light.g += (g - light.g) * k; light.b += (b - light.b) * k; light.l += (l - light.l) * k;

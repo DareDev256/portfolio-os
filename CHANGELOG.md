@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.103.0
+version: 4.104.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.104.0 — 2026-12-25 · The wall plays from the first second
+
+- **Films, not a still.** The front page opens on a film that is already playing. It breaks into sixteen shots from six of the videos at once, then lands on two of them full size. The names under the wall change with the cut.
+- **A fault put right.** On a busy computer the page decided after one slow second that the machine was weak, and held the wall on a still for the whole visit. Loading is no longer counted. A machine that stays slow gets fewer pixels first, then loses the extras, and gets them back when it has time again. The film never stops.
+- **One film, handed over.** It plays in the page while the room loads, and the room uses that same running film, so there is no jump and no dark moment in between.
+- **Smaller.** Every clip on the wall has an AV1 version, together 38% smaller, for the browsers that can play it.
+- **iPhone and Safari.** The site now answers for a part of a film, which Safari asks for before it plays one.
 
 ## 4.103.0 — 2026-12-25 · Lit by the work
 
