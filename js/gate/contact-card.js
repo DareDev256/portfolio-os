@@ -48,7 +48,7 @@ export function nextTimes(slots, count = 3) {
 async function openTimes() {
     try {
         const { slots = [] } = await fetch('/api/slots', { cache: 'no-store' }).then((answer) => answer.json());
-        return nextTimes(slots);
+        return slots;
     } catch { return []; }
 }
 
@@ -74,16 +74,21 @@ export function contactCard({ still = () => false } = {}) {
         return chip;
     });
     // Some in-app browsers drop the WhatsApp hand-off without an error, so the name is always on screen too.
-    const fallback = element('p', { class: 'comm-fallback' }, `No WhatsApp window? Search @${WA_USERNAME}, or write to `, element('a', { href: `mailto:${EMAIL}` }, EMAIL), '.');
+    const fallback = element('p', { class: 'comm-fallback' }, `@${WA_USERNAME} on WhatsApp, `, element('a', { href: `mailto:${EMAIL}` }, EMAIL));
     const openRow = element('div', { class: 'comm-times comm-open', role: 'group', 'aria-label': 'Next open times, Toronto time' });
-    openTimes().then((open) => openRow.replaceChildren(...open.map(([iso, day, time]) =>
-        element('a', { class: 'action comm-time', href: `/book?at=${encodeURIComponent(iso)}` }, element('b', {}, time), element('small', {}, day)))));
+    // Three are shown, and the link says how many there are: three alone would read as nearly full.
+    const calendar = element('a', { href: '/book' }, 'Whole calendar');
+    openTimes().then((open) => {
+        openRow.replaceChildren(...nextTimes(open).map(([iso, day, time]) =>
+            element('a', { class: 'action comm-time', href: `/book?at=${encodeURIComponent(iso)}` }, element('b', {}, time), element('small', {}, day))));
+        if (open.length > 3) calendar.textContent = `All ${open.length} open times`;
+    });
     const card = element('section', { class: 'comm-channel', 'aria-labelledby': 'comm-title' },
         element('h3', { id: 'comm-title', class: 'sr-only' }, 'Talk to James'),
-        element('p', {}, 'A free 15-minute call: a role, a collaboration or an AI build. Toronto time.'),
+        element('p', {}, 'A free 15-minute call', element('span', { class: 'only-wide' }, ': a role, a collaboration or an AI build'), '. Toronto time.'),
         element('div', { class: 'comm-times', role: 'group', 'aria-label': 'When suits you, Toronto time' }, ...times),
         request, preview,
-        element('p', { class: 'comm-or' }, 'Or book an open time', element('a', { href: '/book' }, 'Whole calendar')),
+        element('p', { class: 'comm-or' }, 'Or book an open time', calendar),
         openRow,
         element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
             channel('Email', `mailto:${EMAIL}`, 'email'),

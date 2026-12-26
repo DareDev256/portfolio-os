@@ -48,7 +48,7 @@
         {
             q: 'What have you actually shipped?',
             a: [
-                'An open source tool that lets an AI edit in Final Cut Pro: {stars} stars on GitHub, about {installs} installs a month. Two browser games. An agent that writes most of a game wiki. {clientSitesUp} client sites live at the last check.',
+                'An open source tool that lets an AI edit in Final Cut Pro: {stars} stars on GitHub, about {installs} downloads a month. Two browser games. An agent that writes most of a game wiki. {clientSitesUp} client sites live at the last check.',
                 'And {musicVideos} music videos made; the {directedFilms} still on YouTube, for {directedArtists} artists, have {directedViews} views. Everything here links to the running thing.',
             ],
             cta: { label: 'See the work', href: '#monitor' },

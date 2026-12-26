@@ -204,7 +204,7 @@ export function makeSpirit(T) {
         labelPoint(target) { return target.copy(head.position).add(delta.set(0, -.55 * scale - .06, 0)); },
         update({ target, look, rate = 3.4, excite = 0, still = true, size, visible, flaring, time, dt, reduce, low, scan, cameraX = 0 }) {
             dt = Math.min(dt || .016, .05);
-            show += ((visible ? 1 : 0) - show) * (1 - Math.exp(-dt * 3.2));
+            show += ((visible ? 1 : 0) - show) * (reduce ? 1 : 1 - Math.exp(-dt * 3.2));
             if (show < .01 && !visible) { holder.visible = false; placed = false; ring.visible = false; return; }
             holder.visible = true;
             const calm = reduce || low;

@@ -224,10 +224,10 @@ h1, h2, h3, p, ul, dl, dd, table { margin: 0; }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     :root { --pad: 16px; --big: 45vw; --small: 28vw; }
     html, body { height: auto; overflow: visible; }
-    main { position: relative; display: flex; flex-direction: column; min-height: 100dvh; }
+    main { position: relative; display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
     .sitebar.is-over { position: relative; padding-bottom: 4px; }
     .sitebar::before, .sitebar :is(#sound, #full, #clock) { display: none; }
-    .film { position: relative; width: 100%; height: auto; aspect-ratio: 4 / 3; -webkit-mask-image: linear-gradient(#000 70%, #0000); mask-image: linear-gradient(#000 70%, #0000); touch-action: pan-y; }
+    .film { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 10; -webkit-mask-image: linear-gradient(#000 70%, #0000); mask-image: linear-gradient(#000 70%, #0000); touch-action: pan-y; }
     .floor { display: none; }
     .covers { position: static; margin-top: -14px; }
     .cover .name { font-size: 13px; }
@@ -235,8 +235,10 @@ h1, h2, h3, p, ul, dl, dd, table { margin: 0; }
     .piece h2 { font-size: clamp(38px, 11.5vw, 56px); }
     .piece .what { font-size: 16px; }
     .piece .fact { font-size: 15px; }
-    .apps { position: static; translate: none; display: grid; grid-template-columns: repeat(4, 1fr); width: auto; margin: 24px 16px calc(18px + env(safe-area-inset-bottom)); gap: 1px; background: var(--line); }
-    .app { min-height: 66px; background: #050407; }
+    /* The dock stands where the tabs stand on the other pages, under the thumb. */
+    .apps { bottom: max(10px, env(safe-area-inset-bottom)); width: calc(100vw - 20px); background: #050407; }
+    .app { min-height: 54px; min-width: 0; gap: 4px; font: 650 12px/1.1 var(--display); font-stretch: 70%; }
+    .app svg { width: 20px; height: 20px; }
     /* A window is a sheet, and the page behind it waits. */
     body:has(.os-window) { overflow: hidden; }
     #windows:has(.os-window)::before { content: ""; position: fixed; z-index: 0; inset: 0; background: #000b; }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import worker from '../cf/worker.mjs';
 import { startBoard } from '../js/passion/index.js';
-import { LINES, atMoment, foundText, openWords, spoken } from '../js/passion/logic.js';
+import { LINES, atMoment, checked, foundText, openWords, spoken } from '../js/passion/logic.js';
 
 const page = readFileSync('passion/index.html', 'utf8');
 const css = readFileSync('css/board.css', 'utf8');
@@ -120,6 +120,8 @@ describe('the board', () => {
         expect(foundText(['stars', 'pypiVersion'])).toBe('Here she found the star count and the version behind, and the site was corrected.');
         // A film from before 4.115.0 has no list, and a name nobody knows is not printed.
         expect(foundText(undefined)).toBe('');
+        expect(checked(['forks'])).toEqual([['GitHub stars', true], ['GitHub forks', false], ['Version on PyPI', true]]);
+        expect(checked(undefined)).toEqual([]);
         expect(foundText(['somethingElse'])).toBe('All three matched.');
     });
 });

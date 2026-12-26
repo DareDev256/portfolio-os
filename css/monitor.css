@@ -378,7 +378,7 @@ dialog.ask::backdrop { background: #000000c7; }
 
 /* ---------- a phone: the wall across the top, the words, the robots, the rooms ---------- */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    :root { --pad: 16px; --left: 0px; --words: calc(100vw - 32px); --top: calc(92px + env(safe-area-inset-top)); --wall-w: 100vw; --wall-h: calc(100vw * 9 / 16); --foot: calc(70px + env(safe-area-inset-bottom)); --row: 124px; --bot: min(40px, 10vw); }
+    :root { --pad: 16px; --left: 0px; --words: calc(100vw - 32px); --top: calc(92px + env(safe-area-inset-top)); --wall-w: 100vw; --wall-h: calc(100vw * 9 / 16); --foot: calc(70px + env(safe-area-inset-bottom)); --row: 98px; --bot: 46px; }
     /* The site's links stand where this line is on a wide window. */
     .who-line, .keys { display: none !important; }
     .sitebar .open b { font-size: 14px; }
@@ -402,12 +402,14 @@ dialog.ask::backdrop { background: #000000c7; }
     .has-more .copy { --soft: 6px; }
     .has-more::after { content: ''; position: absolute; left: calc(50% - 5px); bottom: 9px; width: 8px; height: 8px; border: solid var(--dim); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
     .lede { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    .robots { left: 10px; right: 10px; bottom: calc(var(--foot) + 2px); grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px 0; }
-    .src { min-height: 56px; padding-top: 10px; }
+    /* One row that slides under the thumb: large enough to see what each holds, and the cut one at the edge says there are more. */
+    .robots { left: 0; right: 0; bottom: var(--foot); padding: 0 12px; grid-template-columns: repeat(16, 72px); gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+    .robots::-webkit-scrollbar { display: none; }
+    .src { min-height: 88px; padding-top: 18px; scroll-snap-align: center; }
     .src .name { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-    .src .short { display: block; margin-top: 5px; font: 650 12px/1.2 var(--display); font-stretch: 68%; white-space: nowrap; }
+    .src .short { display: block; margin-top: 7px; font: 650 13.5px/1.2 var(--display); font-stretch: 74%; white-space: nowrap; }
     .src[aria-selected=true] .short { color: #fff; }
-    .src[aria-selected=true]::before { top: 0; width: 11px; height: 7px; margin-left: -5px; }
+    .src[aria-selected=true]::before { top: 3px; width: 11px; height: 7px; margin-left: -5px; }
     .src[aria-selected=true] .sprite { transform: scale(1.22); }
     /* Over the robots there are only the numbers here, and a hint may not stand on them. */
     .coach { display: none; }
@@ -450,13 +452,10 @@ dialog.ask::backdrop { background: #000000c7; }
 }
 @media (max-width: 760px) and (max-height: 760px) {
     /* The whole picture, a size smaller, not a slice of it. */
-    :root { --left: 10vw; --wall-w: 80vw; --wall-h: 45vw; --row: 82px; }
+    :root { --left: 10vw; --wall-w: 80vw; --wall-h: 45vw; --row: 82px; --bot: 38px; }
     .on-wall-now { right: calc(10vw + 6px); }
-    /* One row that slides under the thumb: the names fit, and the words above it get the room. */
-    .robots { left: 0; right: 0; bottom: var(--foot); padding: 0 12px; grid-template-columns: repeat(16, 60px); gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
-    .robots::-webkit-scrollbar { display: none; }
-    .src { min-height: 74px; padding-top: 16px; scroll-snap-align: center; }
-    .src[aria-selected=true]::before { top: 3px; }
+    .robots { grid-template-columns: repeat(16, 64px); }
+    .src { min-height: 74px; padding-top: 16px; }
     .take > :is(.job, .why) { display: none; }
     .what { font-size: 15px; }
     .bar { min-height: 48px; }

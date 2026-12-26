@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { CLIPS, between, focusOf } from '../js/gate/wall.js';
+import { TABS } from '../js/gate/logic.js';
 
 const scene = readFileSync('js/gate/scene.js', 'utf8');
 
@@ -24,6 +25,37 @@ describe('the wall that travels', () => {
 
     it('is off when nothing may move and in free look, where he goes by himself', () => {
         expect(scene).toMatch(/glide\.on = !reduce && !free &&/);
+    });
+});
+
+describe('the wall behind people', () => {
+    const table = (name) => new Function(`return ${scene.match(new RegExp(`const ${name} = (\\{[^}]*\\})`))[1]}`)();
+
+    it('is out of focus wherever words or people stand before it, and sharp where the work is the subject', () => {
+        const soft = table('SOFT'), plays = table('PLAYS');
+        for (const id of ['home', 'work']) expect(soft[id], id).toBeUndefined();
+        for (const [id] of TABS) if (!['home', 'work'].includes(id)) expect(soft[id], id).toBeGreaterThan(.5);
+        // Only a wall that plays can be out of focus.
+        for (const id of Object.keys(soft)) expect(plays[id], id).toBeGreaterThan(0);
+    });
+
+    it('goes back to sharp on a machine that cannot keep up', () => {
+        expect(scene).toMatch(/step\(focus, budget\.low \? 0 : SOFT\[tab\] \?\? 0,/);
+    });
+
+    it('is told how close he is to Work in every frame, also when nothing moves', () => {
+        const light = scene.slice(scene.indexOf('function lightRoom('), scene.indexOf('\n    }', scene.indexOf('function lightRoom(')));
+        expect(light).toMatch(/reel\.shared\.near\.value = there \* there/);
+        expect(scene.match(/shared\.near\.value =/g)).toHaveLength(1);
+    });
+
+    it('comes closer on Work only by a part that lies inside the film', () => {
+        for (const [id, { work }] of Object.entries(CLIPS)) {
+            if (!work) continue;
+            const [x, y, zoom] = work;
+            expect(zoom, id).toBeGreaterThan(.7);
+            for (const from of [x, y]) { expect(from, id).toBeGreaterThanOrEqual(0); expect(from + zoom, id).toBeLessThanOrEqual(1.0001); }
+        }
     });
 });
 

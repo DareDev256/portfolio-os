@@ -20,10 +20,15 @@ export const HOME = [
     ['Status', 'Open to roles'],
 ];
 
-/** The number beside a row on the first screen. The row keeps its words until the file is read. */
-export const proof = (data) => data ? {
-    'g-fcp': `${fig(data.figures, 'installs')} installs a month`,
-} : {};
+/** What stands under a row on the first screen: today's number, or plain words when the file has none. The build writes them into
+ *  the page (tools/page-record.mjs), and the room reads them again. PyPI counts downloads, so the page says downloads. */
+export const proof = (data) => {
+    const say = (key, words, plain) => fig(data?.figures, key) === DASH ? plain : words(fig(data.figures, key));
+    return {
+        stier: say('clientSitesUp', (count) => `My studio, ${count} client sites live`, 'My studio, Toronto'),
+        'g-fcp': say('installs', (count) => `${count} downloads a month`, 'My open source tool'),
+    };
+};
 /** What is running today, in words a visitor knows. [project on the Work tab, name, number] */
 export const running = (data) => data ? [
     ['g-bib', 'Bodies In Boxes', `${fig(data.figures, 'bibRuns')} runs`],
@@ -38,8 +43,9 @@ export const running = (data) => data ? [
  * public wiki already shows. */
 export const NIN = {
     title: 'Creative, Nin Online', type: 'Hitspark',
-    // One time round. The logo is the studio's own and the rest is his film of the game on a Mac, which is on its channel.
-    stay: 10.4,
+    // One time round, and the shorter turn it has the first time. The logo is the studio's own and the rest is his film of the
+    // game on a Mac, which is on its channel.
+    stay: 8.9, first: 5.9,
     films: [[0, 'Nin Online', 'creative direction and films'], [2.29, 'Nin Online on Mac', 'a film I made']],
     role: 'Creative direction and films for the ninja MMORPG.',
     // His list of 25 December, with the names their public wiki pages carry (ninonline.fandom.com). Only what James said may be listed.
@@ -77,16 +83,16 @@ export const REEL = [
 
 const FILMS = {
     id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
-    stay: 7.25,
-    // Whose video is on the wall, and from which second. Between the first cut and Run My Check Up they change too fast to name.
-    films: [[0, 'Shortiie Raw', 'Fire'], [1.6, 'Music videos'], [4.85, 'Street Bud', 'Run My Check Up'], [5.8, 'Street Bud', 'No Cap'], [7, 'Shortiie Raw', 'Fire']],
+    stay: 8.9,
+    // Whose video is on the wall, and from which second. Every shot is one he directed.
+    films: [[0, 'Shortiie Raw', 'Fire'], [2.71, 'Street Bud', 'Run My Check Up'], [5.17, 'Casper TNG, with Fresh', 'Dope Boy'], [7.71, 'Street Bud', 'No Cap']],
     // Each of them on the wall by itself.
     videos: REEL,
     link: { href: '/monitor#reel', text: 'Watch the reel' },
     // On the King Louie and Masicka videos somebody else directed, so neither is ever counted as his direction.
     detail: (data) => [
         `${counted(data, 'musicVideos')} made since 2012. On two of these six I was behind the camera.`,
-        `${counted(data, 'directedViews')} views on the ${counted(data, 'directedFilms')} still on YouTube${countedOn(data, 'directedViews')}.`,
+        `${counted(data, 'directedViews')} views on ${counted(data, 'directedFilms')} videos${countedOn(data, 'directedViews')}.`,
     ],
 };
 const MANY_ROADS = {
@@ -98,18 +104,25 @@ const MANY_ROADS = {
 export const STUDIO = { name: 'S-Tier Solutions', href: 'https://stiersolutions.ca' };
 const STIER = {
     id: 'stier', title: STUDIO.name, type: 'My studio',
+    label: 'My studio · Founder',
     // One time round, like every `stay`.
-    stay: 9.5,
-    // What the page says about the film that is on the wall, and from which second: whose it is, and his part in it.
-    films: [[0, STUDIO.name, 'my studio’s company film']],
+    stay: 8.3,
+    // What the page says about the film that is on the wall, and from which second: whose it is, and his part in it. The names
+    // are the ones on the studio's own work page.
+    films: [[0, 'Dimes Caribbean', 'restaurant site by my studio'], [1.92, 'Dimes Caribbean', 'order planner by my studio'], [3.46, 'NirvanaDeshaun', 'home builder’s site by my studio'],
+        [5.29, 'Paystub Checker', 'a free Ontario tool I built'], [6.96, STUDIO.name, 'my studio in Toronto']],
     link: { href: STUDIO.href, text: 'Watch the full film' },
-    detail: () => ['Websites, software and AI tools for businesses, built in Toronto.', 'A person checks every piece before it ships.'],
+    links: [{ href: STUDIO.href, text: 'Watch the full film' }, { href: `${STUDIO.href}/work/`, text: 'Case studies' }],
+    detail: (data) => [
+        `I founded it, and I design and build what it ships: sites, software and AI tools for businesses.${fig(data?.figures, 'clientSitesUp') === DASH ? '' : ` ${fig(data.figures, 'clientSitesUp')}\u00a0client sites are live.`}`,
+        'On the wall: a restaurant, a home builder and a free paystub check.',
+    ],
 };
 
 // Every word is on the studio's public case study, and the film is the public front page.
 const EDSON = {
     id: 'edson', title: 'Edson Legal', type: 'Client', label: 'Client · Law firm',
-    stay: 7.4,
+    stay: 7.4, first: 5.2,
     films: [[0, 'Edson Legal', 'the live site I work on']],
     link: { href: 'https://edsonlegal.com', text: 'See it live' },
     links: [{ href: 'https://edsonlegal.com', text: 'See it live' }, { href: `${STUDIO.href}/work/edson/`, text: 'Case study' }],
@@ -139,7 +152,7 @@ const GATE_WHAT = {
 const GATE_CARD = {
     'g-fcp': {
         title: 'AI editing for Final Cut Pro', short: 'Final Cut Pro AI', label: 'Cleared gate · Open source tool', open: 'See the code',
-        stay: 9.2, films: [[0, 'Final Cut Pro AI', 'a demo of the tool I built']],
+        stay: 9.2, first: 7.4, films: [[0, 'Final Cut Pro AI', 'a demo of the tool I built']],
     },
     'g-wiki': { short: 'Nin Online', label: 'Game studio · Hitspark' },
     'g-bib': { label: 'Cleared gate · Browser game', open: 'Play it' },
@@ -164,14 +177,14 @@ const SHIP_WHAT = {
 const FIGURE_SPOT = { onelesson: { at: .625, size: .80 } };
 
 export const PROJECTS = [
-    // His main work first, in his order: the studio, the game studio, the tool, the law firm (James 2026-12-25). The first
-    // four are the four on the front page. Then the music videos, every client site, his games and what shipped last.
+    // The studio, then the music videos: what most people know him for comes second and not fifth. After that his other three on
+    // the front page in his order (James 2026-12-25), every client site, his games and what shipped last.
     STIER,
+    FILMS,
     // The role leads. The bot's live count stays, under it.
     { ...wiki, ...NIN, detail: (data) => [NIN.role, `I also run its wiki. ${wiki.detail(data)[0].replace(' reverted', '\u00a0reverted')}`] },
     fcp,
     EDSON,
-    FILMS,
     SITES,
     MANY_ROADS,
     bib,

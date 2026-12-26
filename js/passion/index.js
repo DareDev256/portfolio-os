@@ -5,7 +5,7 @@
  * to a server that can do something. The one file it reads is the date of the film. */
 import { dayText } from '../day.js';
 import { systemChime } from '../gate/chime.js';
-import { LINES, NEXT, atMoment, foundText, openWords, spoken } from './logic.js';
+import { LINES, NEXT, atMoment, checked, foundText, openWords, spoken } from './logic.js';
 
 const FILM = '/data/agent-feed.json';
 const LOOK = 1150;          // how long she looks before a row closes
@@ -172,6 +172,16 @@ export function startBoard(doc = document, win = window) {
         if (!film?.recordedAt) return;
         doc.querySelector('[data-filmed]').textContent = `Filmed ${dayText(film.recordedAt)}`;
         doc.querySelector('[data-found]').textContent = foundText(film.drift);
+        const found = checked(film.drift).map(([name, right]) => {
+            const row = doc.createElement('div'), what = doc.createElement('dt'), is = doc.createElement('dd');
+            what.textContent = name;
+            is.textContent = right ? 'Matched' : 'Behind, corrected';
+            is.classList.toggle('is-behind', !right);
+            row.append(what, is);
+            return row;
+        });
+        $('checks').replaceChildren(...found);
+        $('checks').hidden = !found.length;
     }).catch(() => {});
 
     /* ---------- she breathes, and leans to where the pointer is ---------- */

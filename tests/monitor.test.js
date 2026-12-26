@@ -281,7 +281,7 @@ describe('the room', () => {
         expect(words('bib').hidden).toBe(false);
         expect(words('fcp').hidden).toBe(true);
         expect(document.querySelectorAll('.take:not([hidden])').length).toBe(1);
-        expect($('monitor').querySelector('[data-at]').textContent).toBe('05');
+        expect($('monitor').querySelector('[data-at]').textContent).toBe('06');
         expect(robot('bib').tabIndex).toBe(0);
         expect(robot('fcp').tabIndex).toBe(-1);
         expect(document.querySelectorAll('#switcher [aria-selected="true"]').length).toBe(1);
@@ -445,8 +445,8 @@ describe('the room', () => {
         expect(api.current).toBe('fandom');
         expect(document.activeElement).toBe(robot('fandom'));
         press(robot('fandom'), 'End');
-        expect(api.current).toBe('sites');
-        press(robot('sites'), 'ArrowRight');
+        expect(api.current).toBe('registry');
+        press(robot('registry'), 'ArrowRight');
         expect(api.current).toBe('fcp');
         press(robot('fcp'), 'Home');
         expect(api.current).toBe('fcp');
@@ -463,7 +463,7 @@ describe('the room', () => {
         expect(api.current).toBe('films');
         back.click();
         back.click();
-        expect(api.current).toBe('sites');
+        expect(api.current).toBe('registry');
     });
 
     it('stops and starts the wall with Space, the button, or a press on the wall', () => {

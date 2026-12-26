@@ -35,11 +35,12 @@ describe('Shadow Gate navigation', () => {
 
     it('leads with what he works on now, keeps every cleared gate and recent ship, and links each one', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'stier', 'g-wiki', 'g-fcp', 'edson', 'films', 'sites', 'manyroads', 'g-bib', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'stier', 'films', 'g-wiki', 'g-fcp', 'edson', 'sites', 'manyroads', 'g-bib', 'onelesson', 'paystub', 'stagecheck', 'gold',
         ]);
         // James, 25 December: these four on the front page, the games and the music videos on Work only.
         expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
-        expect(ON_STAGE).toEqual(WORK_PROJECTS.slice(0, ON_STAGE.length).map(({ id }) => id));
+        // Work goes through them in the same order, with the videos second: nobody has to look for those.
+        expect(WORK_PROJECTS.map(({ id }) => id).filter((id) => ON_STAGE.includes(id))).toEqual(ON_STAGE);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
@@ -127,12 +128,12 @@ describe('Shadow Gate navigation', () => {
 
     it('says whose film is on the wall and his part in it, before the room is up and after', () => {
         const page = readFileSync('gate/index.html', 'utf8'), first = WORK_PROJECTS[0].films[0];
-        expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b>, ${first[2]}`);
+        expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b><span>${first[2]}</span>`);
         for (const id of ON_STAGE) {
             const { films, title, short } = WORK_PROJECTS.find((project) => project.id === id);
             expect(films[0][0], id).toBe(0);
-            // The words beside it name the same thing as the row that is open.
-            expect(films[0][1], id).toBe(short ?? title);
+            // The words on it name the same thing as the row that is open. The studio's film shows its clients first and signs at the end.
+            expect(films.at(id === 'stier' ? -1 : 0)[1], id).toBe(short ?? title);
             for (const [, who, what] of films) expect(who && what, id).toBeTruthy();
         }
         // His film of the game is his. The game studio did not make it.
@@ -145,7 +146,7 @@ describe('Shadow Gate navigation', () => {
         expect(lesson.at).toBeLessThan(.75);
         expect(lesson.size).toBeLessThan(1);
         expect(WORK_PROJECTS.find(({ id }) => id === 'paystub').beside).toEqual({ figure: 'paystub' });
-        expect(readFileSync('js/gate/rooms.js', 'utf8')).toMatch(/const \{ at = null, size = 1 \} = each === toys \? spot : \{\}/);
+        expect(readFileSync('js/gate/rooms.js', 'utf8')).toMatch(/const \{ at = null, size = 1 \} = each === toys \? spot : rogue;/);
     });
 
     it('credits every film on the wall, and never counts the one he only shot as his direction', () => {
@@ -169,7 +170,9 @@ describe('Shadow Gate navigation', () => {
         expect(sites.films).toBeUndefined();
         for (const { name } of listed) if (name !== 'Edson Legal') expect(JSON.stringify(sites), name).not.toContain(name);
         for (const { url } of listed) expect(url).toMatch(/^https:\/\//);
-        for (const text of [JSON.stringify(WORK_PROJECTS), plain]) expect(text).not.toMatch(/dimes|kenora/i);
+        // The studio's own film shows three pieces it lists on stiersolutions.ca/work, and each is named while it is on the wall. Nowhere else.
+        const unnamed = WORK_PROJECTS.map((piece) => piece.id === 'stier' ? { ...piece, films: [] } : piece);
+        for (const text of [JSON.stringify(unnamed), plain]) expect(text).not.toMatch(/dimes|kenora/i);
         const edson = WORK_PROJECTS.find(({ id }) => id === 'edson');
         expect(edson.links.map(({ href }) => href)).toEqual(['https://edsonlegal.com', `${STUDIO.href}/work/edson/`]);
         // A law firm's page: what the site does, never who its clients are or what they won.

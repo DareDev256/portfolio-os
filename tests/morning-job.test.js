@@ -43,7 +43,8 @@ describe('which jobs were on time', () => {
     });
 });
 
-describe.runIf(['git', 'jq', 'bash'].every(has))('what goes out in the morning', () => {
+// Each of these runs the real script in a repository of its own: on a busy machine that takes more than the usual five seconds.
+describe.runIf(['git', 'jq', 'bash'].every(has))('what goes out in the morning', { timeout: 30000 }, () => {
     const git = (...words) => execFileSync('git', ['-C', join(dir, 'repo'), '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...words], { encoding: 'utf8' });
     const order = () => readFileSync(join(dir, 'order'), 'utf8').trim().split('\n');
     const note = (word) => `import { appendFileSync, writeFileSync } from 'node:fs';\nappendFileSync(${JSON.stringify(join(dir, 'order'))}, '${word}\\n');\n`;

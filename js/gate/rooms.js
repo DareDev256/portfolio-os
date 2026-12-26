@@ -49,10 +49,10 @@ export async function makeWork(T) {
     let shrine = null, toys = null, corner = null, spot = {};
     const stand = () => {
         if (!corner) return;
-        const { unit, x, foot, tall, spots, left, wide } = corner;
+        const { unit, x, foot, tall, spots, left, wide, rogue } = corner;
         for (const each of [shrine, toys]) if (each) {
             // A figure can name its own place along the picture, where that picture has nothing to read.
-            const { at = null, size = 1 } = each === toys ? spot : {};
+            const { at = null, size = 1 } = each === toys ? spot : rogue;
             each.root.position.set(at === null ? x : left + wide * at, foot, -.12);
             each.root.scale.setScalar(tall * size * unit);
             each.root.userData.size = tall * size * unit;
@@ -111,7 +111,12 @@ export async function makeWork(T) {
             const at = new T.Object3D();
             place(at, x, foot, 1, 1, -.12);
             // His mark on the stone, and the far side of the picture, where he comes running from.
-            corner = { unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, left: at.position.x + (hole.left - x) * at.scale.y, wide: hole.width * at.scale.y, spots: [[-.23, .10, .10], [(hole.left - x) / tall + .64, 0, .20]] };
+            // Rogue is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
+            const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6;
+            corner = {
+                unit: at.scale.y, x: at.position.x, foot: at.position.y, tall, left: at.position.x + (hole.left - x) * at.scale.y, wide: hole.width * at.scale.y,
+                rogue: { at: far / hole.width, size }, spots: [[-.23, .10, .10], [-far / (tall * size) + .64, 0, .20]],
+            };
             stand();
         },
     };

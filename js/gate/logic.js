@@ -91,6 +91,10 @@ export function clearName(names, one, tall) {
  *  the room. On a smaller one they get a window at the right. css/gate.css draws the same line. */
 export const inColumn = (tab, w, h) => tab !== 'computer' && w > 1180 && h > 620 && w / h >= .8;
 
+/** Where the words start: under his name and the two lines about him, which grow with the window. */
+const between = (low, value, high) => Math.min(high, Math.max(low, value));
+const wordsTop = (w, h) => h <= 720 ? 132 : (h <= 800 ? 107 : 119) + 2.72 * (w <= 1300 ? between(12.5, w * .012, 15) : between(15.5, w * .0116, 22));
+
 export function windowPose(tab, w, h, safeTop = 0) {
     const phone = w <= 760 || w / h < 0.8;
     if (tab === 'work') return workPose(w, h, phone, safeTop);
@@ -105,7 +109,7 @@ export function windowPose(tab, w, h, safeTop = 0) {
         return [x, top + height / 2, w - 30, height, 0, 0];
     }
     if (inColumn(tab, w, h)) {
-        const width = Math.min(400, Math.max(264, w * .23)), top = h <= 800 ? 124 : 142, height = h - 90 - top;
+        const width = between(264, w * .23, 490), top = wordsTop(w, h), height = h - 90 - top;
         return [32 + width / 2, top + height / 2, width, height, 0, 0];
     }
     const homeHeight = Math.min(510, h * .64);
@@ -119,9 +123,10 @@ export function windowPose(tab, w, h, safeTop = 0) {
         : tab === 'photo' ? 280 : Math.max(220, h * (tab === 'contact' ? .65 : tab === 'crew' ? .60 : tab === 'build' ? .51 : .445));
     const y = h * (large ? .458 : tab === 'photo' ? .43 : .467);
     // A phone held sideways: stay between the buttons on top and the tab bar.
+    // The way to reach him lies in two columns there, so nothing of it is under a scroll.
     if (h < 500) {
-        const fits = Math.min(height, h - 128);
-        return [x, Math.max(y, 62 + fits / 2), width, fits, 0, 0];
+        const wide = tab === 'contact' ? w * .65 : width, fits = tab === 'contact' ? h - 120 : Math.min(height, h - 128);
+        return [tab === 'contact' ? w - 16 - wide / 2 : x, Math.max(y, 58 + fits / 2), wide, fits, 0, 0];
     }
     return [x, y, width, height, 0, 0];
 }

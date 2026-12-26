@@ -37,6 +37,17 @@ describe('the open times under the message', () => {
         expect($('.comm-or a').getAttribute('href')).toBe('/book');
     });
 
+    it('are three of many, and the link says how many', async () => {
+        calendar(slots);
+        document.body.append(contactCard());
+        await vi.waitFor(() => expect($('.comm-or a').textContent).toBe(`All ${slots.length} open times`));
+        document.body.innerHTML = '';
+        calendar(slots.slice(0, 2));
+        document.body.append(contactCard());
+        await vi.waitFor(() => expect(all('.comm-open a').length).toBeGreaterThan(0));
+        expect($('.comm-or a').textContent).toBe('Whole calendar');
+    });
+
     it('leave only the link to the calendar when it does not answer', async () => {
         vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
         document.body.append(contactCard());

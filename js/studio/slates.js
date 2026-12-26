@@ -114,7 +114,7 @@ export const isNightShift = (h) => h >= 20 || h < 6;
 
 /** The three cleared gates on the back flat. Every number is a figures.json key. */
 export const GATES = [
-    { id: 'g-fcp', title: 'fcp-mcp-server', big: 'installs', sub: 'PyPI installs, last 30 days', foot: (f) => `${fig(f, 'stars')} stars · v${fig(f, 'pypiVersion')}`, link: 'https://github.com/DareDev256/fcp-mcp-server' },
+    { id: 'g-fcp', title: 'fcp-mcp-server', big: 'installs', sub: 'PyPI downloads, last 30 days', foot: (f) => `${fig(f, 'stars')} stars · v${fig(f, 'pypiVersion')}`, link: 'https://github.com/DareDev256/fcp-mcp-server' },
     { id: 'g-wiki', title: 'RawBOT · Nin Online', big: 'wikiEdits', sub: 'wiki edits, unattended', foot: (f) => `${fig(f, 'wikiReverted')} reverted of the last ${fig(f, 'wikiRevertSample')}`, link: '/fandom-flow' },
     { id: 'g-bib', title: 'Bodies In Boxes', big: 'bibPlayers', sub: 'players', foot: (f) => `${fig(f, 'bibRuns')} runs · v${fig(f, 'bibVersion')}`, link: 'https://savv4x.com/play?ref=portfolio' },
 ];

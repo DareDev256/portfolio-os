@@ -20,6 +20,13 @@ a { color: inherit; }
 button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid #22e5ff; outline-offset: 2px; }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity 420ms ease-out; }
 .room-up #gl { opacity: 1; }
+/* The column of words: how large his line is, where the words start under it, how wide they are. windowPose in js/gate/logic.js
+   puts the panels of the other tabs on the same lines. */
+:root { --role: clamp(15.5px, 1.16vw, 22px); --words: calc(119px + 2.72 * var(--role)); --column: clamp(264px, 23vw, 490px); }
+@media (min-width: 761px) and (max-width: 1300px) { :root { --role: clamp(12.5px, 1.2vw, 15px); } }
+@media (max-height: 800px) { :root { --words: calc(107px + 2.72 * var(--role)); } }
+@media (max-height: 720px) { :root { --words: 132px; } }
+@media (max-height: 500px) { :root { --words: 60px; } }
 /* The same film as on the wall, in the same place, until the room is up. It keeps playing after that: the room uses it. */
 #first {
     position: fixed; left: 26.4vw; width: 72.4vw; top: 6vh; height: 62.8vh;
@@ -40,11 +47,10 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 #cf > * { position: absolute; }
 .cf-tag { left: max(32px, env(safe-area-inset-left)); top: max(24px, env(safe-area-inset-top)); margin: 0; }
 .cf-tag b { display: block; width: max-content; font: 900 italic 60px/1 var(--display); font-stretch: 68%; letter-spacing: .02em; background: #592894; color: #fff; padding: 0 27px 3px 11px; clip-path: polygon(0 0,100% 0,86% 100%,0 100%); }
-.cf-role { left: max(34px, env(safe-area-inset-left)); top: calc(max(24px, env(safe-area-inset-top)) + 74px); margin: 0; font: 600 clamp(14px, 1vw, 18px)/1.35 var(--body); color: var(--dim); white-space: nowrap; }
-/* On a narrow window the wall starts sooner, and the views give way before the line touches it. */
-@media (min-width: 761px) and (max-width: 1340px) { .cf-role { font-size: 13px; } }
-@media (min-width: 761px) and (max-width: 1279px) { .cf-role span { display: none; } }
-@media (min-width: 761px) and (max-width: 1100px) { .cf-role { font-size: 13px; } }
+/* What he does, in plain words, and what it came to. Two lines beside the wall, one on a phone. */
+.cf-role { left: max(33px, env(safe-area-inset-left)); top: calc(max(24px, env(safe-area-inset-top)) + 73px); margin: 0; font: 650 var(--role)/1.36 var(--body); color: #fff; white-space: nowrap; }
+.cf-role > span { display: block; }
+.cf-role i { display: none; }
 .cf-tools {
     pointer-events: auto; display: flex; gap: 6px;
     top: max(12px, env(safe-area-inset-top)); right: max(20px, env(safe-area-inset-right));
@@ -96,8 +102,6 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 #roof iframe { width: 100%; height: 100%; border: 0; }
 #roof .roof-tools { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 #roof :is(a, button) { background: #120a25; }
-body[data-tab=build] .window-title h2 { text-transform: none; }
-@media (min-width: 1181px) and (min-height: 621px) and (max-width: 1699px) { body[data-tab=build] #gate-window .window-title h2 { font-size: min(2.35vw, 38px); line-height: 1.2; white-space: nowrap; } }
 .build-label { color: #ffe14e; font: 600 13px var(--body); }
 .noscript { position: fixed; z-index: 6; inset: 150px 20px 20px; overflow: auto; background: #171027; padding: 20px; }
 
@@ -109,7 +113,8 @@ body[data-tab=build] .window-title h2 { text-transform: none; }
     #first { left: 0; width: 100vw; top: calc(92px + env(safe-area-inset-top)); height: min(57.6vw, calc(100% - 442px)); clip-path: none; }
     .cf-tag { left: 16px; top: calc(14px + env(safe-area-inset-top)); }
     .cf-tag b { font-size: 44px; padding: 0 20px 2px 9px; }
-    .cf-role { left: 17px; top: calc(67px + env(safe-area-inset-top)); font-size: 14px; }
+    .cf-role { left: 17px; top: calc(66px + env(safe-area-inset-top)); font-size: min(15px, 3.86vw); }
+    .cf-role > span, .cf-role i { display: inline; font-style: normal; }
     #cf > .cf-tools { right: 5px; margin-right: 0; top: calc(12px + env(safe-area-inset-top)); }
     .cf-tabs { width: calc(100vw - 20px); max-width: none; bottom: calc(10px + env(safe-area-inset-bottom)); }
     .cf-tabs button { min-width: 0; min-height: 50px; padding: 0 4px; }
@@ -284,13 +289,13 @@ body[data-tab=work] #gate-window::after, body[data-tab=work] #gate-window::befor
 body[data-tab=work] #gate-window .window-minimize, #window-kicker { display: none; }
 body[data-tab=work] .window-inner {
     display: grid; padding: 0; overflow: hidden; -webkit-mask-image: none; mask-image: none;
-    grid-template: auto minmax(0, 1fr) auto / clamp(264px, 23vw, 400px) minmax(0, 1fr); column-gap: clamp(22px, 2.6vw, 44px);
+    grid-template: auto minmax(0, 1fr) auto / var(--column) minmax(0, 1fr); column-gap: clamp(22px, 2.6vw, 44px);
     container-type: inline-size;
 }
 /* What the row of eleven pictures takes: a picture is an eleventh of the window wide, and its name stands under it. */
 :is(.project-screen, .project-words) { --strip: calc((100cqw - 80px) / 11 * .5625 + var(--names, 44px)); }
 body[data-tab=work] :is(#window-content, .project) { display: contents; }
-body[data-tab=work] #gate-window .window-title { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; margin-top: 46px; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+body[data-tab=work] #gate-window .window-title { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; margin-top: calc(var(--words) - min(84px, 10vh)); padding: 0 0 10px; border-bottom: 1px solid var(--line); }
 body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 .project-screen { grid-area: 1 / 2 / 4 / 3; align-self: start; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100% - var(--strip)); }
 .project-words { grid-area: 2 / 1; min-height: 0; margin-bottom: var(--strip); overflow: auto; scrollbar-width: thin; scrollbar-color: #4c4656 transparent; padding: 16px 4px 12px 0; }
@@ -396,18 +401,20 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
     .videos small { display: none; }
     .project-words { display: flex; flex-direction: column; }
     .project-words > * { flex: none; }
-    /* The row of pictures takes what the words leave, up to a size where two and a half of them fill the screen. */
+    /* The row of pictures takes what the words leave, up to a size where two and a half of them fill the screen. Less than a
+       whole picture is none: the grid is one tap away. */
     .project-words > .is-strip {
         position: relative; left: auto; right: auto; bottom: auto; display: flex; gap: 8px; container-type: size;
-        flex: 1 1 58px; min-height: 58px; max-height: 130px; margin: auto -16px -6px; padding: 14px 16px 3px;
+        flex: 1 1 0; min-height: 0; max-height: 130px; margin: auto -16px -6px; padding: 0 16px;
         overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none;
     }
     .is-strip::-webkit-scrollbar { display: none; }
-    .is-strip li { flex: none; height: 100%; }
+    .is-strip li { flex: none; height: calc(100% - 17px); margin-top: 14px; }
     .is-strip .pick { display: grid; grid-template-rows: minmax(0, 1fr) auto; width: auto; height: 100%; font-size: 13.5px; font-stretch: 86%; }
     .is-strip .pick img { width: auto; height: 100%; min-height: 0; }
     .is-strip .pick span { width: 0; min-width: 100%; }
-    @container (max-height: 78px) { .is-strip .pick span { display: none; } }
+    @container (max-height: 95px) { .is-strip .pick span { display: none; } }
+    @container (max-height: 70px) { .is-strip li { display: none; } }
     #window-content .roster { gap: 0 15px; margin-top: 8px; padding-top: 4px; }
     .roster a { padding: 3px 0; font-size: 14px; }
     body[data-tab=work] #window-content:has(> .is-grid) { display: block; order: 2; flex: 1 1 0; overflow: auto; padding: 0 16px 12px; }
@@ -451,7 +458,6 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
     body:not([data-tab=work]) #window-content > p, #window-content .crew-lead, .comm-channel > p { font-size: 19px; }
     #gate-window :is(.crew-cards strong, .running b) { font-size: 21px; }
     #gate-window :is(.crew-cards span, .running span, .comm-or, .comm-preview, .activity li, .home-bio, .action) { font-size: 17px; }
-    body[data-tab=build] #gate-window .window-title h2 { font-size: 45px; line-height: 1.2; white-space: nowrap; }
     #gate-window .crew-cards .action { min-height: 76px; }
     #gate-window .running .action { min-height: 56px; }
     #gate-window .readout, #window-content h3.readout, .comm-preview b { font-size: 15.5px; }
@@ -495,6 +501,10 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
     min-height: 44px; padding: 7px 12px; border: 1px solid var(--line); color: var(--paper);
     background: #000; font: 700 14px var(--display);
 }
+/* In the column of words both of his buttons stay on one line. */
+#rogue-says.is-inside { padding-inline: 12px; }
+.is-inside #rogue-actions { flex-wrap: nowrap; }
+.is-inside #rogue-actions .action { flex: 0 1 auto; padding-inline: 9px; white-space: nowrap; }
 #rogue-actions .action:hover { border-color: #fff; background: #221d2b; color: #fff; }
 #rogue-actions .action.is-next { color: #000; background: var(--paper); border-color: var(--paper); }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
@@ -529,18 +539,20 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 
 /* The first screen: who he is, what is on the wall, and the way in. It is painted before the room loads. */
 #pitch {
-    position: fixed; z-index: 3; left: max(32px, env(safe-area-inset-left)); top: 142px; width: clamp(264px, 23vw, 400px);
+    position: fixed; z-index: 3; left: max(32px, env(safe-area-inset-left)); top: var(--words); width: var(--column);
     pointer-events: none; transition: opacity 200ms ease-out;
 }
 #pitch.is-away { opacity: 0; visibility: hidden; transition: opacity 160ms ease-in, visibility 0s 160ms; }
 .to-tab #pitch { visibility: hidden; }
 #pitch :is(a, button) { pointer-events: auto; color: inherit; text-decoration: none; }
 /* As large as the column lets the longer of the two words be. */
-.pitch-line { margin: 0 0 24px; font: 800 clamp(42px, 3.85vw, 67px)/.98 var(--display); letter-spacing: -.028em; }
+.pitch-line { margin: 0 0 24px; font: 800 clamp(42px, 3.85vw, 81px)/.98 var(--display); letter-spacing: -.028em; }
 .pitch-list { margin: 0 0 22px; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
-.pitch-list a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; border-top: 1px solid var(--line); color: var(--dim); transition: color 140ms ease-out; }
-.pitch-list b { font: 650 17px/1.2 var(--display); white-space: nowrap; }
-.pitch-list span { font: 500 14px/1.2 var(--body); font-variant-numeric: tabular-nums; text-align: right; }
+/* His main work, set like the menu of a game. */
+.pitch-list a { position: relative; display: grid; align-content: center; gap: 4px; min-height: 58px; border-top: 1px solid var(--line); color: var(--dim); transition: color 140ms ease-out; }
+.pitch-list b { font: italic 900 clamp(22px, 1.78vw, 32px)/1 var(--display); font-stretch: 74%; letter-spacing: .012em; text-transform: uppercase; white-space: nowrap; transition: translate 160ms cubic-bezier(.23, 1, .32, 1); }
+.pitch-list span { font: 500 clamp(14px, 1.06vw, 18px)/1.2 var(--body); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .pitch-list a:hover b { translate: 5px 0; } }
 .pitch-list a:is(:hover, [aria-current]) { color: #fff; }
 .pitch-list [aria-current]::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--light); transform-origin: 0 50%; }
 /* While the pieces take turns, the line fills as the turn runs out. js/gate/index.js counts the same six seconds. */
@@ -556,25 +568,34 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 .pitch-actions > :hover { border-color: #fff; }
 #pitch .pitch-actions .is-main { color: #000; background: var(--paper); border-color: var(--paper); }
 #pitch .pitch-actions .is-main:hover { background: #fff; }
-/* Whose film is playing and his part in it, on every screen. The keys are for one with room for them. */
-#on-screen { position: fixed; right: 34px; bottom: 96px; margin: 0; font: 500 clamp(16px, 1.25vw, 23px)/1.3 var(--body); color: var(--dim); }
-:is(#on-screen, .on-wall) b { color: #fff; font: 750 1.05em/1.3 var(--display); }
-:is(#on-screen, .on-wall)::before { content: ""; display: inline-block; width: .56em; height: .66em; margin-right: .5em; background: var(--light); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+/* Whose work is on the wall and his part in it, the way a music video is credited: on the picture's lower edge, beside him. On a
+   phone it hangs under the picture. js/gate/index.js, placeCredit, puts it there; until the room is up these are its places. */
+#on-screen { position: fixed; left: 39.1vw; top: 68.2vh; translate: 0 -100%; display: grid; gap: 4px; margin: 0; padding: 11px 20px 12px 16px; border-top: 2px solid var(--light); color: var(--dim); background: #000; font: 500 clamp(15px, 1.12vw, 21px)/1.2 var(--body); transition: opacity 160ms ease-out; }
+#on-screen b { color: #fff; font: italic 900 clamp(24px, 1.95vw, 36px)/1 var(--display); font-stretch: 74%; letter-spacing: .012em; text-transform: uppercase; }
+#on-screen.is-passed { opacity: 0; }
+.on-wall b { color: #fff; font: 750 1.05em/1.3 var(--display); }
+.on-wall::before { content: ""; display: inline-block; width: .56em; height: .66em; margin-right: .5em; background: var(--light); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+/* The keys are for a screen with room for them. */
 #keys { position: fixed; z-index: 2; left: 33px; bottom: 94px; display: none; gap: 13px; margin: 0; font: 500 14px/1.3 var(--body); color: var(--dim); pointer-events: none; }
 #keys kbd { display: inline-block; min-width: 22px; margin-right: 3px; padding: 1px 5px; border: 1px solid #ffffff52; color: var(--paper); font: 600 13px/1.35 var(--body); text-align: center; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1400px) and (min-height: 780px) { body[data-tab=home]:has(#pitch:not(.is-away)) #keys { display: flex; } }
 /* Rogue’s bubble comes down to the same line, so the keys step aside while he talks. */
 body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
 @media (min-width: 761px) and (max-height: 800px) {
-    #pitch { top: 124px; }
-    .pitch-line { font-size: clamp(36px, 3.5vw, 52px); margin-bottom: 16px; }
-    .pitch-list { margin-bottom: 16px; }
-    .pitch-list a { min-height: 40px; }
+    .pitch-line { font-size: clamp(36px, 3.4vw, 50px); margin-bottom: 14px; }
+    .pitch-list { margin-bottom: 14px; }
+    .pitch-list a { min-height: 53px; gap: 2px; }
 }
 /* On a small laptop the wall's corners come up to the links and his line comes down to the Work row: the head of the page moves up. */
 @media (min-width: 761px) and (max-height: 720px) {
     .cf-tag { top: 14px; }
-    .cf-role { top: 85px; }
+    .cf-role { top: 84px; }
+    .pitch-list a { min-height: 49px; }
+    /* Between the buttons and the tab bar there is room for what he says and his two buttons, no more. */
+    .is-inside #rogue-name { display: none; }
+    #rogue-says.is-inside { padding: 9px 10px 10px; }
+    .is-inside .rogue-copy { margin-bottom: 7px; font-size: 15px; }
+    .is-inside #rogue-actions .action { padding-inline: 6px; font-size: 13px; }
     .cf-tools { top: 0; }
     .uc { top: 9px; }
 }
@@ -582,46 +603,79 @@ body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
 @media (min-width: 761px) and (max-width: 1180px) and (min-aspect-ratio: 4/5) {
     #pitch { width: calc(26.4vw - 46px); }
     .pitch-line { font-size: 3.6vw; }
-    .pitch-list a { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 47px; }
-    .pitch-list b { font-size: 15px; }
-    .pitch-list span { font-size: 13px; text-align: left; }
+    .pitch-list a { gap: 2px; min-height: 47px; }
+    .pitch-list b { font-size: 20px; }
+    .pitch-list span { font-size: 13px; }
     .pitch-actions { flex-wrap: wrap; }
     .pitch-actions a { padding-inline: 8px; font-size: 14px; }
 }
-@media (min-width: 1700px) { .pitch-list a { min-height: 56px; } .pitch-list b { font-size: 21px; } .pitch-list span { font-size: 17px; } .pitch-actions a { min-height: 56px; font-size: 17px; } }
+@media (min-width: 1700px) { .pitch-list a { min-height: 72px; } .pitch-actions a { min-height: 56px; font-size: 17px; } }
 /* A phone held sideways: everything a size down, so the bar at the bottom covers nothing. */
 @media (min-width: 761px) and (max-height: 500px) {
     .cf-tag { top: 12px; }
     .cf-tag b { font-size: 34px; }
-    .cf-role { display: none; }
-    .cf-tools { top: 4px; }
+    .cf-role { top: 51px; width: 182px; font-size: 12.5px; white-space: normal; }
+    .cf-role :is(span, i) { display: inline; }
+    .cf-role .only-wide { display: none; }
+    body:not([data-tab=home]) .cf-role { display: none; }
+    .cf-tools { top: 6px; }
     .cf-tools .sitebar-links { display: none; }
-    .cf-tools button { background: #000000c8; }
+    .cf-tools button { background: #000; border-color: var(--line); }
     .uc { top: 14px; left: 42%; font-size: 12px; background: #000; }
     .cf-tabs { bottom: 8px; }
     .cf-tabs button { min-height: 44px; }
-    #pitch { top: 64px; }
-    .pitch-line { font-size: 26px; margin-bottom: 12px; }
-    .pitch-list { display: none; }
-    .pitch-actions { flex-direction: column; }
-    .pitch-actions a { flex: none; width: 100%; min-height: 44px; }
-    #on-screen { bottom: 60px; font-size: 14px; }
+    /* His four names and one button: the tabs below hold the other. */
+    #pitch { top: 87px; }
+    .pitch-line { font-size: 25px; margin-bottom: 5px; }
+    .pitch-list { margin-bottom: 7px; }
+    .pitch-list a { min-height: 34px; }
+    .pitch-list b { font-size: 18px; }
+    .pitch-list span, .pitch-actions a:not(.is-main) { display: none; }
+    .pitch-actions a { flex: 1; min-height: 44px; }
+    #on-screen { padding: 5px 12px 6px 10px; gap: 1px; font-size: 12.5px; }
+    #on-screen b { font-size: 17px; }
+    .project-play { display: none !important; }
+    body[data-tab=work] #gate-window :is(.project-what, .project-fact, .project-copy small) { font-size: 13.5px; line-height: 1.32; }
+    body[data-tab=work] #gate-window .project-copy h3 { margin-bottom: 4px; font-size: 21px; }
+    body[data-tab=work] #gate-window .project-copy p { margin-bottom: 5px; }
+    body[data-tab=work] #gate-window .window-title { margin-top: calc(var(--words) - 39px); padding-bottom: 6px; }
+    #gate-window .crew-cards { grid-template-columns: minmax(0, 1fr); }
+    body[data-tab=contact] #gate-window .window-inner { padding: 10px 14px; }
+    body[data-tab=contact] #gate-window .window-title h2 { margin-bottom: 4px; font-size: 27px; }
+    body[data-tab=contact] #gate-window .window-minimize { top: -7px; right: -11px; min-height: 40px; }
+    body[data-tab=contact] :is(#contact .only-wide, .comm-preview b) { display: none; }
+    body[data-tab=contact] .comm-channel { display: grid; grid-template: repeat(3, auto) 1fr / minmax(0, 1.16fr) minmax(0, 1fr); grid-auto-flow: column; gap: 7px 16px; }
+    body[data-tab=contact] .comm-channel > :is(p, div, a) { margin: 0; font-size: 13px; line-height: 1.35; }
+    body[data-tab=contact] .comm-channel > .comm-or { align-items: end; gap: 6px; font-size: 12.5px; white-space: nowrap; }
+    body[data-tab=contact] #contact .comm-request { min-height: 50px; padding-inline: 6px; font-size: 15px; }
+    body[data-tab=contact] #contact .comm-time { padding-inline: 6px; letter-spacing: -.01em; }
+    body[data-tab=contact] #contact .comm-tile { flex-direction: column; gap: 1px; min-height: 50px; }
+    body[data-tab=contact] .comm-channel > .comm-preview { padding: 0; border: 0; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #pitch { left: 16px; right: 16px; top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); width: auto; }
     .pitch-line { margin-bottom: 8px; font-size: min(34px, 8.8vw); }
     @media (min-height: 780px) { .pitch-line { width: min-content; margin-bottom: 14px; font-size: min(58px, 13.6vw); line-height: .93; } }
     .pitch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: 10px; border: 0; }
-    .pitch-list a { display: grid; align-content: center; justify-content: start; gap: 1px; min-height: 46px; }
-    .pitch-list b { font-size: 15px; }
-    .pitch-list span { font-size: 13px; text-align: left; }
+    .pitch-list a { gap: 2px; min-height: 47px; }
+    .pitch-list b { font-size: min(20px, 5.1vw); }
+    .pitch-list span { font-size: clamp(12px, 3.34vw, 13px); letter-spacing: -.012em; white-space: nowrap; }
     .pitch-actions > * { min-height: 46px; }
     #tour-ask { display: inline-flex; flex: none; padding: 0 13px; }
-    /* The open row says whose film it is. Less on the first screen, and the film and his line get the room. */
-    #on-screen, #tour-ask { display: none; }
+    #on-screen { left: 28.5vw; top: calc(92px + env(safe-area-inset-top) + min(57.6vw, 100% - 442px)); translate: 0 9px; padding: 6px 12px 7px 10px; gap: 2px; font-size: 13px; }
+    #on-screen b { font-size: 19px; }
+    @media (max-aspect-ratio: 10/19) { #on-screen { top: calc(92px + env(safe-area-inset-top) + min(76.6vw, 100% - 468px)); } }
+    #tour-ask { display: none; }
     .running { gap: 5px; }
     .running .action { min-height: 44px; padding-block: 4px; }
 }
+/* The narrowest phones: a note may take two lines, and the tag makes room for the menu. */
+@media (max-width: 340px) {
+    .pitch-list span, body .comm-channel > .comm-fallback { font-size: 12px; white-space: normal; }
+    .uc { font-size: 12px; letter-spacing: -.03em; }
+}
+/* A short phone: the credit stands on the foot of the film, so the dog keeps his place under it. */
+@media (max-width: 760px) and (max-height: 760px) { #on-screen { translate: 0 -17px; } }
 @media (max-width: 374px) { #tour-ask { display: none; } }
 @media (prefers-reduced-motion: reduce) { #pitch, #pitch *, #pitch *::after, #gl { transition: none; animation: none !important; } }
 #home-detail { z-index: 3; width: clamp(212px, 16vw, 255px); height: auto; transform: none; }
@@ -671,6 +725,14 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 .comm-channel > .comm-preview { margin-bottom: 0; padding: 2px 0 10px; border-bottom: 1px solid var(--comm-edge); overflow-wrap: anywhere; font-size: 14px; }
 .comm-preview b { display: block; color: var(--dim); font: 600 13px/1.6 var(--body); }
 .comm-channel > .comm-fallback { margin: 0; font-size: 13px; }
+/* A small laptop: the last line of the card stays on it. */
+@media (min-width: 761px) and (max-width: 1199px) and (min-height: 501px), (min-width: 761px) and (min-height: 501px) and (max-height: 730px) {
+    #contact .comm-tile { flex-direction: column; gap: 0; min-height: 44px; padding-block: 3px; }
+    #contact .comm-tile .comm-icon { width: 18px; height: 18px; flex-basis: 18px; }
+    .comm-tiles { margin-block: 8px 6px; }
+    .comm-channel > .comm-or { margin-top: 5px; }
+    #contact .comm-request { min-height: 48px; margin-block: 7px; }
+}
 @media (prefers-reduced-motion: reduce) {
     body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel::after { animation: none; }
     #contact :is(.comm-time, .comm-request, .comm-tile) { transition: none; }
@@ -696,7 +758,9 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 }
 [data-theme=gray] body { background: linear-gradient(#8a8d94, #c9cbd0); }
 [data-theme=gray] :is(button, a, [tabindex]):focus-visible { outline-color: var(--gray-accent); }
-[data-theme=gray] .cf-tag { color: #17151c; }
+[data-theme=gray] :is(.cf-tag, .cf-role) { color: #17151c; }
+/* The credit keeps its black plate in both themes, so its words stay light. */
+[data-theme=gray] #on-screen { color: #c9c2d6; }
 [data-theme=gray] .cf-tag b { background: #8733d3; color: #fff; border-color: #fcfcfd; }
 [data-theme=gray] .cf-tabs {
     background: var(--gray-panel); border-color: var(--gray-edge); box-shadow: none;
@@ -736,7 +800,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 [data-theme=gray] #rogue-actions .action.is-next { color: #fff; background: #17151c; border-color: #17151c; }
 [data-theme=gray] .computer-entry i { color: var(--gray-accent); }
 [data-theme=gray] .running span { color: inherit; }
-[data-theme=gray] .pitch-list a:is(:hover, [aria-current]), [data-theme=gray] :is(#on-screen, #on-screen b, .on-wall b, #keys) { color: var(--paper); }
+[data-theme=gray] .pitch-list a:is(:hover, [aria-current]), [data-theme=gray] :is(.on-wall b, #keys) { color: var(--paper); }
 [data-theme=gray] #pitch .pitch-actions > * { background: var(--gray-panel); border-color: var(--gray-edge); }
 [data-theme=gray] #pitch .pitch-actions .is-main, [data-theme=gray] .project-copy .actions .action:first-child { color: #fff; background: #17151c; border-color: #17151c; }
 [data-theme=gray] body[data-tab=work] #gate-window { background: none; border: 0; box-shadow: none; }
@@ -838,8 +902,10 @@ body.computer-live { background: none; isolation: isolate; }
     .comm-channel > p { margin-bottom: 8px; }
     .comm-tiles { margin-block: 8px; }
     #contact .comm-tile { flex-direction: column; gap: 1px; min-height: 52px; }
+    @media (max-height: 700px) { #contact .comm-tile { min-height: 46px; } .comm-tiles { margin-block: 6px 5px; } #contact .comm-request { min-height: 48px; margin-block: 6px; } }
     #contact .comm-tile .comm-icon { width: 20px; height: 20px; flex-basis: 20px; }
     .comm-channel > :is(p, .comm-preview) { font-size: 14px; }
+    .comm-channel > .comm-fallback { font-size: min(13px, 3.45vw); white-space: nowrap; }
     .comm-channel > .comm-preview { padding-bottom: 6px; font-size: 13px; line-height: 1.35; }
     .comm-channel > .comm-or { margin-top: 5px; }
     #contact .comm-request { min-height: 50px; font-size: 16px; }

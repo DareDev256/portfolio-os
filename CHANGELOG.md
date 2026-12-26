@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.116.0
+version: 4.117.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,21 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.117.0 — 2026-12-26 · Who made what, from the first second
+
+- **A credit for every shot on the wall.** On the first screen each shot says whose it is and what James did in it: the restaurant, the order planner, the home builder, the pay stub checker. It changes with the picture.
+- **The four names say more.** One line stands under each, and two of them are counted: the client sites that are live, and the downloads of the Final Cut Pro tool. When a source does not answer, the line says something plain and no number.
+- **Rest on a name and the wall shows it.** A mouse or the Tab key brings up the piece, and one press opens it.
+- **The wall steps back when people talk.** On Crew, Contact and Build it goes out of focus behind the people and the words. On Home and Work it is always sharp.
+- **Nobody stands on the work.** James stands at the edge of the wall and the others stand on the floor before it, and every film keeps its words clear of them.
+- **Work starts with what he made.** Music videos are second, and each one names its artist. Edson Legal and Final Cut Pro AI come closer when you arrive, so they can be read. The Monitor shows its projects in the same order.
+- **Films.** The studio's film follows a house from the poured floor to the finished build, then shows the builder's site. The music videos play one full picture at a time. All of them together are lighter than before.
+- **Phones.** The client sites take turns at full width. James OS has a dock along the bottom. The robots on the Monitor are one row that slides, with names that can be read. Passion's page lists what she checked. Held sideways, Contact shows everything in two columns.
+- **Contact** fits on one screen from 360 px up, and says how many times are open.
+- **Words.** The count of the Final Cut Pro tool is called downloads, because downloads are what the source counts. The jobs on Build have plain names.
+- **Less motion.** Rogue is in the picture beside his own words. In the gray theme the credits can be read.
+- **For the next film:** `tools/wall-film.sh` makes every file the wall needs from one finished film.
 
 ## 4.116.0 — 2026-12-26 · The wall comes with you
 

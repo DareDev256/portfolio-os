@@ -20,7 +20,7 @@ import rosterFile from '../data/client-sites.json' with { type: 'json' };
 const F = figuresFile?.figures ?? null;
 
 const ossLine = F
-    ? `${F.stars} GitHub stars, ${F.forks} forks, MIT, on PyPI as fcp-mcp-server, about ${F.installs} installs a month. ${F.fcpTools} grouped tools over ${F.fcpOps} operations.`
+    ? `${F.stars} GitHub stars, ${F.forks} forks, MIT, on PyPI as fcp-mcp-server, about ${F.installs} downloads a month. ${F.fcpTools} grouped tools over ${F.fcpOps} operations.`
     : `MIT, on PyPI as fcp-mcp-server. If asked for star or install counts, say you do not have a current figure and point them at the GitHub page.`;
 
 /* The client line used to be a hardcoded "Twelve ... " followed by eleven names.

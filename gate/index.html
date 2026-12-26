@@ -78,7 +78,7 @@
     <p class="sr-only">James is a creative technologist and software engineer in Toronto building production AI, open to roles. <a href="/monitor">All projects</a>, <a href="/os">James OS</a>, <a href="/cv">Résumé</a>, <a href="/book">Book a call</a>.</p>
     <header id="cf">
         <h1 class="cf-tag"><b>James</b></h1>
-        <p class="cf-role">Software engineer and video director<span>, {{views}} views</span></p>
+        <p class="cf-role">Software engineer and video director<span><i>, </i>{{views}}+ <span class="only-wide">music video </span>views</span></p>
         <div class="cf-tools">
             <button id="gate-theme" class="only-wide" type="button" aria-pressed="false">Theme</button>
             <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet"><span class="only-wide">Settings</span><span class="only-phone">Menu</span></button>
@@ -90,16 +90,17 @@
     </header>
     <main aria-label="Shadow Gate">
         <!-- What he makes and the way in, painted before the room loads. It gives way to the Home window.
-             The rows change the wall. The figures come from /data/figures.json: nothing is typed here. -->
+             A pointer on a row puts it on the wall, a press opens it. The build fills the numbers in (tools/page-record.mjs):
+             nothing is typed here. -->
         <section id="pitch" aria-label="What James makes">
-            <!-- Whose film is on the wall, and his part in it. js/gate/index.js changes it with the picture. -->
-            <p id="on-screen" aria-hidden="true"><b>S-Tier Solutions</b>, my studio’s company film</p>
+            <!-- Whose work is on the wall, and his part in it. js/gate/index.js changes it with every cut. -->
+            <p id="on-screen" aria-hidden="true"><b>Dimes Caribbean</b><span>restaurant site by my studio</span></p>
             <p class="pitch-line">Creative technologist</p>
             <ul class="pitch-list">
-                <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span>My studio, Toronto</span></a></li>
-                <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative direction</span></a></li>
-                <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">Open source</span></a></li>
-                <li><a href="#work" data-project="edson"><b>Edson Legal</b><span>Law firm, contract</span></a></li>
+                <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span data-proof="stier">{{stier}}</span></a></li>
+                <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative direction and films</span></a></li>
+                <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">{{g-fcp}}</span></a></li>
+                <li><a href="#work" data-project="edson"><b>Edson Legal</b><span>Law firm site, contract</span></a></li>
             </ul>
             <p class="pitch-actions"><a class="is-main" href="#work">See the work</a><a href="#contact">Talk to James</a><button id="tour-ask" type="button">Tour</button></p>
         </section>

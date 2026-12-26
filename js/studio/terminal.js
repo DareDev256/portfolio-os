@@ -71,7 +71,7 @@ export function createTerminal(ctx) {
                         ['Repos', fig(f, 'repos')],
                         ['Jobs', `${fig(f, 'jobs')} scheduled`],
                         ['Sites', `${fig(f, 'clientSitesUp')}/${fig(f, 'clientSites')} answering`],
-                        ['fcp-mcp', `${fig(f, 'stars')} stars, ${fig(f, 'installs')} installs/30d`],
+                        ['fcp-mcp', `${fig(f, 'stars')} stars, ${fig(f, 'installs')} downloads/30d`],
                     ]
                         .map(([k, v], i) => `<span class="g">${['   .-""-.  ', '  / ∞  ∞ \\ ', '  |  __  | ', '   \\____/  ', '    |  |   ', '           '][i]}</span>  <span class="k">${k.padEnd(8)}</span>${esc(v)}`)
                         .join('\n') + `\n<span class="m">${esc(ctx.asOf())}</span>`

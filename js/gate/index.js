@@ -185,7 +185,7 @@ const tabButtons = new Map(TABS.map(([id, title], i) => {
 }));
 
 function activity() {
-    const heading = element('li', { class: 'readout' }, 'The crew’s last jobs');
+    const heading = element('li', { class: 'readout' }, 'What the crew did last');
     return rows.length ? element('ul', { class: 'activity' }, heading, ...rows.map(({ at, text }) =>
         element('li', {}, element('span', {}, text), element('time', { datetime: at }, relativeAge(at))))) : null;
 }
@@ -353,13 +353,17 @@ function openProject(id, event) {
 
 // The front room. The pieces take turns on the wall until somebody picks one; from then on the wall waits for them.
 const rows5 = [...pitch.querySelectorAll('[data-project]')], onScreen = $('on-screen'), root = document.documentElement;
-const holdFor = (id) => WORK_PROJECTS.find((piece) => piece.id === id).stay ?? 6, mouse = matchMedia('(hover: hover) and (pointer: fine)');
+const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+/** The first time round every piece is up for a shorter turn, so all four are seen before most people leave. */
+let laps = 0;
+const holdFor = (id) => { const { stay = 6, first = stay } = WORK_PROJECTS.find((piece) => piece.id === id); return laps ? stay : first; };
 /** Seconds before its turn that the next film is fetched. */
 const AHEAD = 4.5;
-let stageAt = 0, auto = !reduce, shownAt = null, accentOf = '';
+let stageAt = 0, auto = !reduce, over = false, shownAt = null, accentOf = '', creditAt = '';
 /** Behind these the wall keeps playing, and the four take their turns. */
 const STANDING = ['home', 'contact', 'style', 'moves', 'crew', 'build'];
-/** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. */
+/** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. While a pointer is on a
+ *  row (`over`) nobody else gets a turn. */
 function stagePiece(next, { from, picked = false } = {}) {
     // A piece whose row is hidden is skipped.
     const step = next < stageAt ? -1 : 1;
@@ -372,7 +376,7 @@ function stagePiece(next, { from, picked = false } = {}) {
         if (row.dataset.project === ON_STAGE[stageAt]) row.setAttribute('aria-current', 'true');
         else row.removeAttribute('aria-current');
     }
-    pitch.classList.toggle('is-auto', auto);
+    pitch.classList.toggle('is-auto', auto && !over);
     pitch.style.setProperty('--stay', `${holdFor(ON_STAGE[stageAt])}s`);
     schedule();
 }
@@ -387,10 +391,17 @@ function drawStage() {
     const films = WORK_PROJECTS.find(({ id }) => id === showing)?.films ?? [];
     const [, who = '', part = ''] = films.filter(([at]) => scene.reel.second >= at).at(-1) ?? films[0] ?? [];
     if (tab === 'work' && part !== videoNow) markVideo(part);
-    for (const node of [onScreen, body.querySelector('.on-wall')]) {
-        if (!node || node.dataset.says === who + part) continue;
-        node.dataset.says = who + part;
-        node.replaceChildren(element('b', {}, who), ...(part ? [`, ${part}`] : []));
+    const onWall = body.querySelector('.on-wall');
+    if (onWall && onWall.dataset.says !== who + part) {
+        onWall.dataset.says = who + part;
+        onWall.replaceChildren(element('b', {}, who), ...(part ? [`, ${part}`] : []));
+    }
+    placeCredit();
+    if (onScreen.dataset.says !== who + part) {
+        const first = !onScreen.dataset.says;
+        onScreen.dataset.says = who + part;
+        onScreen.replaceChildren(element('b', {}, who), element('span', {}, part));
+        if (!first && !reduce && tab === 'home') onScreen.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)' });
     }
     if (!STANDING.includes(tab) || showing !== ON_STAGE[stageAt]) return;
     if (shownAt === null) {
@@ -402,23 +413,54 @@ function drawStage() {
         const ahead = ON_STAGE[wrapIndex(stageAt + 1, ON_STAGE.length)];
         setTimeout(() => { if (auto && STANDING.includes(tab)) scene?.reel.fetch(ahead); }, Math.max(1, holdFor(showing) - AHEAD) * 1000);
     }
-    if (auto && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > holdFor(showing)) stagePiece(stageAt + 1);
+    if (auto && !over && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > holdFor(showing)) {
+        if (stageAt === ON_STAGE.length - 1) laps++;
+        stagePiece(stageAt + 1);
+    }
 }
-// A mouse on a row is about to press it.
+/** The credit stands on the wall's lower edge, just right of him. On a phone it is under the wall, between him and pi.exe. It
+ *  steps aside when he walks past it. */
+function placeCredit() {
+    const { x, y } = scene.spot(narrowView() ? .285 : .176, 0), at = `${Math.round(x)} ${Math.round(y)}`;
+    if (at !== creditAt) {
+        creditAt = at;
+        Object.assign(onScreen.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` });
+    }
+    onScreen.classList.toggle('is-passed', scene.walked > .02);
+}
+// A mouse on a row puts its piece on the wall, once it stays there. The keyboard does the same. A press opens it.
+let resting;
+const preview = (project) => { over = true; if (ON_STAGE[stageAt] !== project) stagePiece(ON_STAGE.indexOf(project)); else pitch.classList.remove('is-auto'); };
+const release = () => {
+    clearTimeout(resting);
+    if (!over) return;
+    over = false;
+    // It has its full turn again from here.
+    shownAt = null;
+    pitch.classList.toggle('is-auto', auto);
+    schedule();
+};
 pitch.addEventListener('pointerover', (event) => {
     const { project } = event.target.closest('[data-project]')?.dataset ?? {};
-    if (project && event.pointerType === 'mouse') scene?.reel.fetch(project);
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(resting);
+    if (!project) return release();
+    scene?.reel.fetch(project);
+    resting = setTimeout(() => preview(project), 130);
 });
+pitch.addEventListener('pointerleave', release);
+pitch.addEventListener('focusin', ({ target }) => { if (target.matches('[data-project]:focus-visible')) preview(target.dataset.project); });
+pitch.addEventListener('focusout', release);
 pitch.addEventListener('click', (event) => {
     const target = event.target.closest('a');
     if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
     const { project } = target.dataset;
-    // The first tap puts it on the wall. A tap on the one that is up opens it.
+    clearTimeout(resting);
+    over = false;
     if (project) {
-        const at = ON_STAGE.indexOf(project);
-        if (at === stageAt && !auto) openProject(project, event);
-        else stagePiece(at, { picked: true });
+        stageAt = ON_STAGE.indexOf(project);
+        openProject(project, event);
     } else if (target.hash === '#work') openProject(ON_STAGE[stageAt], event);
     else go(tabId(target.hash), { event, focus: true });
 });
@@ -657,7 +699,9 @@ function hangWall() {
     if (!slot.offsetWidth) return;
     let left = windowTo[0] - windowTo[2] / 2, top = windowTo[1] - windowTo[3] / 2;
     for (let node = slot; node && node !== panel; node = node.offsetParent) { left += node.offsetLeft; top += node.offsetTop; }
-    scene.frame({ left, top: top - scroll.scrollTop, width: slot.offsetWidth, height: slot.offsetHeight });
+    // On a very wide window the wall stops at two to one, so no film loses its top and its foot.
+    const width = narrowView() ? slot.offsetWidth : Math.min(slot.offsetWidth, slot.offsetHeight * 2.06);
+    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight });
 }
 const dropPager = () => { panel.querySelector('.project-nav')?.remove(); strip?.remove(); };
 function showAll() {
@@ -1004,9 +1048,8 @@ function render() {
         inspiration.hidden = true;
     }
     if (tab === 'build') {
-        $('window-title').textContent = 'pi.exe · PROTO 01';
-        body.replaceChildren(element('p', { class: 'build-label' }, 'IN THE WORKS'),
-            element('p', {}, 'A new body for pi.exe, the local runner.'));
+        body.replaceChildren(element('p', { class: 'build-label' }, 'In the works'),
+            element('p', {}, 'A new body for pi.exe, the agent that runs small jobs on his own computer.'));
         const feed = activity();
         if (feed) body.append(feed);
         if (!prepared) body.append(message('Opening the build bay…'));
@@ -1020,7 +1063,7 @@ const TOUR = rogueTour(WORK_PROJECTS);
 const says = $('rogue-says'), saysText = $('rogue-text'), saysActions = $('rogue-actions');
 let saysTimer = 0, sayTyping = 0, visitTimer = 0, pointing = [], pokes = 0;
 const narrowView = () => innerWidth <= 760 || innerWidth / innerHeight < .8;
-function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false } = {}) {
+function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Rogue', high = false, edge = 0 } = {}) {
     clearTimeout(saysTimer);
     clearInterval(sayTyping);
     $('rogue-name').textContent = label;
@@ -1044,9 +1087,13 @@ function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Ro
     // The longest state decides the size, so the bubble never grows while he is typing.
     $('rogue-ghost').textContent = line;
     const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : scene?.rogue.marker();
+    // `edge` keeps him inside the column of words, so his box never stands on James.
+    const gap = at?.r + (edge ? 8 : 22);
+    says.classList.toggle('is-inside', !!edge);
+    says.style.width = edge && !narrowView() ? `${Math.round(edge - at.x - gap)}px` : '';
     if (narrowView() || !at) says.style.left = says.style.top = '';
     else {
-        const { offsetWidth: w, offsetHeight: h } = says, gap = at.r + 22;
+        const { offsetWidth: w, offsetHeight: h } = says;
         if (!spot) side = at.x - gap - w > 16 ? 'left' : at.x + gap + w < innerWidth - 16 ? 'right' : 'below';
         const x = side === 'left' ? at.x - gap - w : side === 'right' ? at.x + gap : at.x - w / 2;
         const y = side === 'below' ? at.y + gap + 8 : side === 'above' ? at.y - gap - h : at.y - h * .5;
@@ -1055,6 +1102,8 @@ function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Ro
     }
     if (wasHidden) openWindow(says);
     if (hold) saysTimer = setTimeout(hush, hold);
+    // With less motion the room is drawn once: he has to be in that picture.
+    schedule();
 }
 function hush() {
     clearTimeout(saysTimer);
@@ -1063,6 +1112,7 @@ function hush() {
     says.inert = true;
     if (tourAt < 0) { scene?.rogue.hold(null); scene?.rogue.call(false); }
     closeWindow(says, () => { says.hidden = true; });
+    schedule();
 }
 // Off the tour he only has one good place to talk from while James is standing: up by the hood.
 const PERCH = [.47, .24], PHONE_PERCH = [.2, .45], COLUMN_PERCH = [.40, .27];
@@ -1081,7 +1131,8 @@ function chat(line, controls, hold) {
     const between = spot === PERCH && tab !== 'home' && inColumn(tab, innerWidth, innerHeight);
     scene.rogue.call(true);
     if (spot) scene.rogue.hold(between ? COLUMN_PERCH : spot);
-    say(line, controls, { spot: between ? COLUMN_PERCH : spot, side: between ? 'below' : 'right', hold, high: tab === 'home' && !under });
+    const inside = spot && ![PERCH, PHONE_PERCH].includes(spot);
+    say(line, controls, { spot: between ? COLUMN_PERCH : spot, side: between ? 'below' : 'right', hold, high: tab === 'home' && !under, edge: inside ? pitch.getBoundingClientRect().right : 0 });
 }
 // Where he hovers when something on the page has his attention: beside it, never on top of it.
 function visit(node, options) {
@@ -1612,6 +1663,7 @@ function frame(ms) {
             // Nobody's name leaves the screen.
             const half = label.offsetWidth / 2 + 5;
             names[i].x = Math.min(innerWidth - half, Math.max(half, names[i].x));
+            names[i].y = Math.min(names[i].y, dockTop - label.offsetHeight - 3);
             names[i].half = half;
         });
         clearName(names, CREW_ROLES.find(({ name }) => name === 'Rogue').actor, castLabels[0].offsetHeight + 2);

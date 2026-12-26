@@ -12,9 +12,9 @@ const REEL_FILES = '/assets/system/reel/film-';
 export const CLIPS = {
     films: { file: 'films', still: 0, focus: [.5, .60] },
     stier: { file: 'stier', still: 0, focus: [.5, .50] },
-    edson: { file: 'edson', still: 0, focus: [.5, .50] },
+    edson: { file: 'edson', still: 0, focus: [.5, .50], work: [.14, .14, .86] },
     sites: { file: 'sites', still: 0, focus: [.5, .50] },
-    'g-fcp': { file: 'fcp', still: 7.5, focus: [.5, .54] },
+    'g-fcp': { file: 'fcp', still: 7.5, focus: [.5, .54], work: [.165, .2, .8] },
     'g-wiki': { file: 'nin', still: 1.6, focus: [.5, .60], tall: [.5, 1], hold: 1.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
     'g-bib': { file: 'bib', still: 1, focus: [.5, .50] },
@@ -66,18 +66,20 @@ export function wallHit(origin, direction, { x, y, z, w, h, r, foot }) {
 /** The film as a shader reads it: `picture(at)` is what is on the wall at a fraction of its width and height. */
 export const PICTURE = `
     uniform sampler2D mapA, mapB;
-    uniform vec3 cropA, cropB;
+    uniform vec3 cropA, cropB, workA, workB;
     uniform vec2 size, from;
-    uniform float turn, show, idle;
-    // Which part of a picture fills the wall: crop is what stays in view, and the picture's own shape.
-    vec2 cover(vec2 at, vec3 crop) {
+    uniform float turn, show, idle, near;
+    // Which part of a picture fills the wall: crop is what stays in view, and the picture's own shape. At Work nobody stands
+    // in front of it, so a picture that leaves room for him comes closer on the way there.
+    vec2 cover(vec2 at, vec3 crop, vec3 work) {
         float wide = size.x / size.y / crop.z;
-        return crop.xy + (at - crop.xy) * (wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.));
+        vec2 whole = crop.xy + (at - crop.xy) * (wide > 1. ? vec2(1., 1. / wide) : vec2(wide, 1.));
+        return mix(whole, work.xy + whole * work.z, near);
     }
     vec2 panels() { return vec2(max(4., floor(size.x / size.y * 4. / 2. + .5) * 2.), 4.); }
     // Every panel turns on its own axis, the nearest to the touch first.
     vec3 picture(vec2 at) {
-        if (turn >= 1.) return texture2D(mapB, cover(at, cropB)).rgb;
+        if (turn >= 1.) return texture2D(mapB, cover(at, cropB, workB)).rgb;
         vec2 grid = panels(), cell = floor(at * grid), inside = fract(at * grid);
         vec2 way = ((cell + .5) / grid - from) * vec2(size.x / size.y, 1.);
         float wait = clamp(length(way) / 2.1, 0., 1.) * .66;
@@ -86,7 +88,7 @@ export const PICTURE = `
         float across = (inside.x - .5) / max(abs(face), .02) + .5;
         if (across < 0. || across > 1.) return vec3(0.);
         vec2 spot = (cell + vec2(across, inside.y)) / grid;
-        vec3 color = face > 0. ? texture2D(mapA, cover(spot, cropA)).rgb : texture2D(mapB, cover(spot, cropB)).rgb;
+        vec3 color = face > 0. ? texture2D(mapA, cover(spot, cropA, workA)).rgb : texture2D(mapB, cover(spot, cropB, workB)).rgb;
         return color * (.30 + .70 * abs(face));
     }
     // Where no film plays it is on standby: a quiet violet wash that lifts black clothes off a black room.
@@ -105,6 +107,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     dark.needsUpdate = true;
     const shared = {
         mapA: { value: dark }, mapB: { value: dark }, cropA: { value: new T.Vector3(.5, .5, 16 / 9) }, cropB: { value: new T.Vector3(.5, .5, 16 / 9) },
+        workA: { value: new T.Vector3(0, 0, 1) }, workB: { value: new T.Vector3(0, 0, 1) }, near: { value: 0 },
         turn: { value: 1 }, from: { value: new T.Vector2(.5, .5) }, show: { value: 1 }, idle: { value: 0 },
     };
     const loader = new T.TextureLoader(), stills = new Map(), films = new Map();
@@ -158,9 +161,11 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         one.video.removeAttribute('src');
         one.video.load();
     }
-    const crop = ({ id, map, video }, out) => {
-        const { width, height } = video ? { width: video.videoWidth, height: video.videoHeight } : map.image;
-        return out.set(...focusOf(id, width / height), width / height || 16 / 9);
+    const crop = ({ id, map, video }) => {
+        const { width, height } = video ? { width: video.videoWidth, height: video.videoHeight } : map.image, shape = width / height || 16 / 9;
+        shared.cropB.value.set(...focusOf(id, shape), shape);
+        // Only the wide cut leaves room for him.
+        shared.workB.value.set(...(shape > 1.5 && CLIPS[id].work || [0, 0, 1]));
     };
     function bring(next, mine) {
         if (mine !== ticket) { drop(next); return; }
@@ -200,6 +205,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         queued = null;
         shared.mapA.value = shared.mapB.value;
         shared.cropA.value.copy(shared.cropB.value);
+        shared.workA.value.copy(shared.workB.value);
     };
     const seen = () => coming && begun >= 0 ? coming : up;
     return {
@@ -232,7 +238,7 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
             if (coming && begun < 0) {
                 begun = time;
                 shared.mapB.value = coming.map;
-                crop(coming, shared.cropB.value);
+                crop(coming);
                 shared.from.value.set(...(touch ?? [.08, .5]));
                 touch = null;
                 // Nothing was up yet, or it is the same piece, or nothing may move: it is simply there.
@@ -253,11 +259,12 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
     };
 }
 
-/** One wall in the room. `set` gives it a place; the picture comes from the reel. */
-export function makeWall(T, reel) {
+/** One wall in the room. `set` gives it a place; the picture comes from the reel. `soft` is how far it is out of focus, 0 to 1,
+ *  and `copy` the small copy of the picture the floor mirrors: a blur read from that costs almost nothing. */
+export function makeWall(T, reel, { copy, soft }) {
     const size = { value: new T.Vector2(5, 2.8) }, bend = { value: 7.5 }, foot = { value: .1 };
     const material = new T.ShaderMaterial({
-        uniforms: { ...reel.shared, size, bend, foot },
+        uniforms: { ...reel.shared, size, bend, foot, copy, soft },
         vertexShader: `
             uniform vec2 size; uniform float bend, foot; varying vec2 spot;
             void main() {
@@ -266,13 +273,29 @@ export function makeWall(T, reel) {
                 gl_Position = projectionMatrix * modelViewMatrix * vec4(sin(a) * bend, up, bend - cos(a) * bend, 1.);
             }`,
         fragmentShader: `${PICTURE}
+            uniform sampler2D copy; uniform float soft;
             varying vec2 spot;
+            // The way a camera holds the person in front of a screen: every point becomes a disc, and the bright ones win.
+            vec3 away(vec2 at) {
+                vec3 sum = vec3(0.);
+                float all = 0.;
+                for (int i = 0; i < 28; i++) {
+                    float far = sqrt((float(i) + .5) / 28.) * soft * .042, round_ = float(i) * 2.39996;
+                    vec3 one = textureLod(copy, clamp(at + vec2(cos(round_), sin(round_) * size.x / size.y) * far, .003, .997), .6 + 1.2 * soft).rgb;
+                    float w = 1. + 3. * dot(one, one);
+                    sum += one * w;
+                    all += w;
+                }
+                return sum / all;
+            }
             void main() {
                 if (spot.y < 0.) { gl_FragColor = vec4(.020, .016, .027, 1.); return; }
                 vec2 grid = spot * panels(), edge = min(fract(grid), 1. - fract(grid)) / fwidth(grid);
                 float seam = 1. - smoothstep(.2, 1.3, min(edge.x, edge.y));
                 // The panels show when the wall is resting. Over a film there is no line.
-                gl_FragColor = vec4(face(spot) * (1. - .34 * seam * min(1., idle)), 1.);
+                vec3 color = face(spot);
+                if (soft > .002) color = mix(color, away(spot), smoothstep(0., .35, soft));
+                gl_FragColor = vec4(color * (1. - .34 * seam * min(1., idle)), 1.);
             }`,
     });
     const plane = new T.PlaneGeometry(1, 1, 48, 1);
@@ -380,8 +403,9 @@ export function makeFloor(T, reel) {
                 uniforms.from.value[i] = one?.[8] ?? -1;
             }
         },
-        mirror(renderer) {
-            if (!mesh.visible) return;
+        /** `anyway`: the wall is out of focus and needs the copy, mirror or not. */
+        mirror(renderer, anyway = false) {
+            if (!mesh.visible && !anyway) return;
             const was = renderer.getRenderTarget();
             renderer.setRenderTarget(target);
             renderer.render(flat, lens);

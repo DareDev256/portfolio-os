@@ -20,6 +20,8 @@ const ENTRY = 1.12, ENTRY_TIME = 1.5;
 /** How bright the wall plays his work behind each tab. It steps back where a panel or the crew has the floor, and where it
  *  is not named it is on standby. */
 const PLAYS = { home: 1, work: 1, style: .85, moves: .85, contact: .7, crew: .6, build: .5 };
+/** How far out of focus the wall is there. On Home and Work it is always sharp. */
+const SOFT = { style: .8, moves: .8, contact: 1, crew: 1, build: 1 };
 const PURPLE = [.69, .17, 1];
 // Azimuth, camera rise and distance from the pair.
 const SHOT_VIEW = {
@@ -47,7 +49,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     world.add(white, rim, fill);
     const models = makeModels(T, { paint: (map) => painted(T, renderer, map) });
     const props = makeProps(T);
-    const reel = makeReel(T, { reduce, changed, page }), wall = makeWall(T, reel), workWall = makeWall(T, reel), stageFloor = makeFloor(T, reel);
+    const reel = makeReel(T, { reduce, changed, page }), stageFloor = makeFloor(T, reel);
+    // Out of focus behind people and words, sharp where the picture is what a visitor came for.
+    const soft = { value: 0 }, focus = { value: 0, velocity: 0 }, optics = { copy: stageFloor.uniforms.copy, soft };
+    const wall = makeWall(T, reel, optics), workWall = makeWall(T, reel, optics);
     const tear = makeTear(T, reel);
     world.add(wall.mesh, workWall.mesh, stageFloor.mesh, tear.mesh);
     const roomColor = { fill: new T.Color('#dbc9ef'), ground: new T.Color('#35134f') }, mixed = new T.Color();
@@ -368,10 +373,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         tear.setWall(room.wall);
         reel.size(phone && tallPhone(width, height));
         const front = spanAt(frames.home[0][2]) * camera.aspect;
-        room.mark = ((phone ? .178 : .375) - .5) * front;
+        room.mark = ((phone ? .178 : .318) - .5) * front;
         hero.trail = (phone ? .54 : .235) * front;
-        hero.low = (phone ? -.05 : -.055) * front;
-        hero.high = (phone ? .58 : .565) * front;
+        hero.low = (phone ? -.05 : -.012) * front;
+        hero.high = (phone ? .58 : .62) * front;
         hero.x = T.MathUtils.clamp(hero.x, hero.low, hero.high);
     }
     const at = (slot, x, y, z = 0, scale = 1) => {
@@ -381,7 +386,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     };
     const frames = {
         // [across, null = on the floor of the front room, nearer or further, size]
-        home: [[.375, null, .10, 1.02], [.83, null, -.55, .94], [.50, null, .30, .88]],
+        home: [[.318, null, .10, 1.02], [.925, null, .34, .70], [.452, null, .36, .88]],
         talk: [[.413, null, 0], [.548, null, -.30], [.318, null, .16]],
         build: [[.528, .854, 0, .94], [.58, .744, -.1, .98], [.368, .854, 0, .86]],
     };
@@ -499,6 +504,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             } else if (!home) {
                 // Pull the crew together when the viewport is wide enough to create extra black margins.
                 x = .5 + (x - .5) * Math.min(1.16, 1.6 / camera.aspect);
+                // A phone held sideways: the ways to reach him take the right, and all of them stand left of that.
+                if (tab === 'contact' && height < 500) x = [.2, .305, .1][i];
             }
             y ??= .5 - room.floor / spanAt(z);
             const p = [x, y, z, scale].map((target, j) => {
@@ -717,8 +724,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     function shrineMarker() {
         const shrine = stage.work?.shrine;
         if (!shrine?.offered || !stage.work.root.visible || Math.abs(travel.value - DESTINATION.work) > .03) return null;
-        // Beside him, on the picture: under him are the other pieces.
-        shrinePoint.set(-.46, phone ? .18 : .10, .3);
+        // Beside his stone, on the floor. On a phone the words start there, so it is on the picture.
+        shrinePoint.set(-.46, phone ? .18 : .02, .3);
         shrine.root.localToWorld(shrinePoint).project(camera);
         // The tag is a fixed 96px and he is not, so it is placed from his edge, not from his middle.
         return { x: width * (.5 + shrinePoint.x * .5) - 56, y: height * (.5 - shrinePoint.y * .5), aside: shrine.running };
@@ -934,6 +941,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const idle = Math.max(0, step(standby, Number(!plays), 6)), burning = power + idle > .004;
         reel.shared.show.value = power;
         reel.shared.idle.value = idle;
+        const there = Math.min(1, Math.max(0, viewX / (TRAVEL * DESTINATION.work)));
+        reel.shared.near.value = there * there * (3 - 2 * there);
+        soft.value = Math.max(0, step(focus, budget.low ? 0 : SOFT[tab] ?? 0, 4.4));
         wall.mesh.visible = near && burning;
         workWall.mesh.visible = !!hole && !gliding() && burning && Math.abs(viewX - TRAVEL * DESTINATION.work) < 7.4;
         const seen = near ? wall : workWall;
@@ -1290,7 +1300,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         viewPlaced = true;
         // Last, when everybody stands where this frame shows them. Somebody who asked for less motion gets one frame, not sixty.
         if (stageFloor.mesh.visible) stageFloor.people(Math.abs(viewX) < TRAVEL * .8 && LIFTED.has(gliding() ? glide.home : tab) ? [...standing(), ...tear.glints] : []);
-        stageFloor.mirror(renderer);
+        stageFloor.mirror(renderer, soft.value > .002);
         renderer.render(world, camera);
         if (save) return renderer.domElement;
         return null;
@@ -1310,6 +1320,13 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 return (tab === 'work' ? workWall : tab === 'home' ? wall : null)?.hit(ray.ray) ?? null;
             },
         },
+        /** Where a point of the wall is on the page while he stands on his mark: `u` along it and `v` up, each 0 to 1. */
+        spot(u, v) {
+            const { x, y, z, w, h, r, foot } = room.wall, a = (u - .5) * w / r, unit = spanAt(z + r * (1 - Math.cos(a))) / height;
+            return { x: width / 2 + (x + Math.sin(a) * r) / unit, y: height * (.5 - room.lift) - (y + foot + v * h) / unit };
+        },
+        /** How far he has been walked from his mark, as a share of the width. */
+        get walked() { return hero.x / (spanAt(frames.home[0][2]) * camera.aspect); },
         /** The page's place for the picture on the Work tab: its left, top, width and height, or null for no picture. */
         frame(place) { hole = place; fitRooms(); },
         /** A phone: the part of the screen the front room has, from under his name to above the words. */
