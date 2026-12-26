@@ -156,8 +156,8 @@ export function makeTear(T, reel) {
                 wide: (.022 + .040 * Math.random()) * k, spin: 5 + 9 * Math.random(), k,
             });
         },
-        /** The slit he comes in through. It is wider than he is and starts under the floor, so he stands inside it. */
-        door({ x, y, z, size: k, time, life }) { add(AIR, life, time, { at: [x, y - .15 * k, z], tall: 2.46 * k, wide: 2.30 * k, lean: .03 }); },
+        /** The slit he comes in through: as wide as he is, so the picture beside him stays whole. It starts under the floor. */
+        door({ x, y, z, size: k, time, life }) { add(AIR, life, time, { at: [x, y - .15 * k, z], tall: 2.46 * k, wide: 1.36 * k, lean: .03 }); },
         /** The picture on the wall is torn open along a line: what breaks off flies out of it. `place` is that wall. */
         burst({ place, from: [u, v], slant, time }) {
             const { w, h } = place.at;

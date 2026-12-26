@@ -9,7 +9,7 @@ import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE,
 
 sideways();
 const $ = (id) => document.getElementById(id);
-const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), rogueSwap = $('rogue-swap'), mute = $('gate-mute'), chime = systemChime();
+const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), rogueSwap = $('rogue-swap'), chime = systemChime();
 const canvas = $('gl'), panel = $('gate-window'), body = $('window-content'), scroll = panel.firstElementChild;
 const tabBar = $('tabs'), contact = $('contact'), roof = $('roof');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -90,7 +90,7 @@ const settingsMin = minimizable(settings, $('settings-title'), {
         control.focus({ preventScroll: true });
     },
 });
-const soundOption = button('Sound on', toggleSound, { 'aria-label': 'Mute system chime in settings', 'aria-pressed': 'false' });
+const soundOption = button('Sound: on', toggleSound, { 'aria-pressed': 'false' });
 // What Rogue knows about this visitor, kept in their own browser.
 let store = null;
 try { store = localStorage; } catch { /* He just never remembers. */ }
@@ -130,12 +130,9 @@ function toggleLook() {
 
 function toggleSound() {
     const off = chime.toggle();
-    for (const control of [mute, soundOption]) {
-        control.setAttribute('aria-pressed', String(off));
-        control.textContent = off ? 'Sound off' : 'Sound on';
-    }
+    soundOption.setAttribute('aria-pressed', String(off));
+    soundOption.textContent = off ? 'Sound: off' : 'Sound: on';
 }
-mute.addEventListener('click', toggleSound);
 /** One line for each: what is behind it. */
 function door(name, what, href) {
     const row = link('', href);
@@ -1628,7 +1625,9 @@ function fitRoom() {
     if (!scene || !windowTo || !narrowView()) return;
     const open = UNDER_HIM.includes(tab) && homeDetail.hidden && !panel.hidden && !panelMin.minimized;
     const words = open ? windowTo[1] - windowTo[3] / 2 : tab === 'home' && !homeOpen ? pitch.offsetTop : innerHeight * .63;
-    scene.stand(94 + headerRoom(), words - (innerHeight < 720 ? 10 : open || homeOpen ? 50 : 20));
+    // The ways to reach him fill most of a phone. There the three of them stand on the upper edge of that card, whole.
+    const card = open && tab === 'contact';
+    scene.stand(94 + headerRoom(), words - (card || innerHeight < 720 ? 10 : open || homeOpen ? 50 : 20), card ? .36 : .56);
 }
 let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {
@@ -1675,6 +1674,8 @@ function frame(ms) {
     if (scene) {
         const capture = photoSave;
         photoSave = null;
+        // The keys under his words step aside while the ninja runs past them.
+        root.classList.toggle('is-crossed', scene.crossing);
         // Frames skipped for a game are not a slow machine, so they are not counted as one.
         const image = scene.draw(time, dt, capture && tab === 'photo' && prepared, osPlaying ? 0 : frameMs);
         if (image) capture(image, theme);

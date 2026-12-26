@@ -16,6 +16,7 @@ const channelArt = {
     whatsapp: 'M5 17 3.5 21l4.3-1.1A9 9 0 1 0 5 17Zm4-8c1.3 3 2.4 4.1 5.4 5.5l1.4-1.3 1.3.9c.6.5-1.1 2.1-2.2 1.9-3.6-.5-6.7-3.6-7.3-7.1-.2-1.1 1.3-2.7 1.8-2l.9 1.3L9 9Z',
     resume: 'M6 3h8l4 4v14H6V3Zm8 0v5h4M9 12h6m-6 4h6',
     github: 'M8 20H5a2 2 0 0 1-2-2v-1m13 4v-3.5c0-1.2-.5-1.9-1-2.4 3-.4 5-1.7 5-5a4.5 4.5 0 0 0-1.1-3c.2-.9.1-2.1-.2-3.1-1.5 0-2.6.7-3.3 1.1a12 12 0 0 0-6.8 0C7.9 4.7 6.8 4 5.3 4 5 5 4.9 6.2 5.1 7.1A4.5 4.5 0 0 0 4 10.1c0 3.3 2 4.6 5 5-.6.5-1 1.3-1 2.4V21',
+    linkedin: 'M5 9.6V19M5 5.3v.1M10 19V9.6m0 4.1c0-2.5 1.7-4.2 4.3-4.2 2.6 0 4.4 1.7 4.4 4.4V19',
     studio: 'm12 3 2.6 5.6 6.1.8-4.5 4.4 1.2 6.2L12 17l-5.4 3 1.2-6.2-4.5-4.4 6.1-.8L12 3Z',
 };
 function channelIcon(icon) {
@@ -93,6 +94,7 @@ export function contactCard({ still = () => false } = {}) {
         element('div', { class: 'comm-tiles', role: 'group', 'aria-label': 'Other ways to reach James' },
             channel('Email', `mailto:${EMAIL}`, 'email'),
             channel('Résumé', '/cv', 'resume'),
+            channel('LinkedIn', 'https://linkedin.com/in/james-olusoga', 'linkedin'),
             channel('GitHub', 'https://github.com/DareDev256', 'github'),
             channel('S-Tier', 'https://stiersolutions.ca', 'studio')),
         fallback);

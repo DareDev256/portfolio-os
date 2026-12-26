@@ -476,10 +476,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const lift = { value: 1, velocity: 0 }, burn = { value: walkIn ? 0 : 1, velocity: 0 }, standby = { value: 0, velocity: 0 }, glow = { value: 1, velocity: 0 };
     let homeLift = 0;
     // A phone: everything on the floor is as large as the space between his name and the words under him, in page pixels.
-    const band = { top: 94, bottom: 486 }, size = { value: 1, velocity: 0 }, rise = { value: .256, velocity: 0 };
+    const band = { top: 94, bottom: 486, least: .56 }, size = { value: 1, velocity: 0 }, rise = { value: .256, velocity: 0 };
     function bandFit() {
         const feet = .968 / spanAt(.238), head = .511 / spanAt(-1.349);
-        const most = (band.bottom - band.top) / height / (feet + head), fits = T.MathUtils.clamp(most, .56, 1.15);
+        const most = (band.bottom - band.top) / height / (feet + head), fits = T.MathUtils.clamp(most, band.least, 1.15);
         // With very little space he keeps his head clear and the words cover his shoes.
         return { size: fits, lift: most < fits ? .5 - head * fits - band.top / height : .5 + feet * fits - band.bottom / height };
     }
@@ -680,8 +680,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (stage.throne) at(stage.throne, phone ? .5 : column ? .63 : .415, phone ? .872 : .827, 0, phone ? .48 : .97);
         if (stage.throne) stage.throne.position.x -= TRAVEL;
         if (stage.photo) {
-            const photoScale = phone ? Math.min(.66, camera.aspect * 1.46) : 1;
-            at(stage.photo.root, phone ? .5 : column ? .62 : .39, phone ? .871 : .81, 0, photoScale);
+            const photoScale = phone ? Math.min(.66, camera.aspect * 1.46) : 1.2;
+            at(stage.photo.root, phone ? .5 : column ? .62 : .39, phone ? .871 : .865, 0, photoScale);
             stage.photo.root.position.x += TRAVEL;
         }
     }
@@ -1099,10 +1099,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     // Crew: pi.exe and Rogue hold the front. The shadowbots stand back in the dark, eyes lit.
     function placeCrew(time, dt) {
         part.visible = false;
-        const x = phone ? [.27, .085, .52, .915] : column ? [.55, .40, .68, .85] : [.325, .175, .455, .625];
+        const x = phone ? [.30, .125, .52, .875] : column ? [.55, .40, .68, .85] : [.325, .175, .455, .625];
         const y = phone ? [.815, .752, .742, .752] : [.80, .700, .684, .700];
         const z = [.05, -1.35, -1.6, -1.35];
-        const scales = phone ? [.60, .33, .33, .33] : [1.40, .70, .70, .70];
+        const scales = phone ? [.56, .29, .29, .29] : [1.40, .70, .70, .70];
         for (const [i, slot] of crewSlots.entries()) {
             const foot = floorMarks[i];
             const selected = i === crewActor;
@@ -1257,8 +1257,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const theta = step(turns, tab === 'crew' ? .20 : .03, 7);
         const homeCameraX = step(orbitX, orbit[0], 9), homeCameraY = step(orbitY, orbit[1], 9);
         fitSlots(dt);
-        // He comes in through a tear in the picture, and it closes behind him.
-        if (walkingAt === time) tear.door({ x: jamesSlot.position.x, y: room.floor, z: jamesSlot.position.z - (ENTRY + .16) * jamesSlot.scale.x, size: jamesSlot.scale.x, time, life: ENTRY_TIME });
+        // He comes in through a tear in the picture, and it closes behind him. A phone's picture is too small to be torn on arrival.
+        if (walkingAt === time && !phone) tear.door({ x: jamesSlot.position.x, y: room.floor, z: jamesSlot.position.z - (ENTRY + .16) * jamesSlot.scale.x, size: jamesSlot.scale.x, time, life: ENTRY_TIME });
         if (hero.lands && !budget.low) {
             tear.step({ x: jamesSlot.position.x, y: room.floor, z: jamesSlot.position.z, way: hero.lands, size: jamesSlot.scale.x, time });
             hero.heard = true;
@@ -1557,7 +1557,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         /** The page's place for the picture on the Work tab: its left, top, width and height, or null for no picture. */
         frame(place) { hole = place; fitRooms(); },
         /** A phone: the part of the screen the front room has, from under his name to above the words. */
-        stand(top, bottom) { Object.assign(band, { top, bottom }); },
+        stand(top, bottom, least = .56) { Object.assign(band, { top, bottom, least }); },
         /** True once, when he has been walked out of the picture. */
         get leaving() { const was = hero.left; hero.left = false; return was; },
         /** True once for every step that tore the room. */

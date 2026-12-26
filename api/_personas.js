@@ -31,8 +31,8 @@ const ossLine = F
  * what a critic caught it doing. All four now read the roster. */
 const roster = rosterFile?.sites ?? [];
 const clientLine = roster.length
-    ? `${roster.length} client sites live in production, each built or rebuilt by James: ${roster.map((s) => s.name).join(', ')}.`
-    : `client sites live in production, each built or rebuilt by James. If asked how many, say you do not have a current figure.`;
+    ? `${roster.length} client sites live in production, each built, rebuilt or looked after by James: ${roster.map((s) => s.name).join(', ')}.`
+    : `client sites live in production, each built, rebuilt or looked after by James. If asked how many, say you do not have a current figure.`;
 
 const M = figuresFile?.manual;
 const filmLine = M?.directedViews

@@ -19,10 +19,10 @@ function lightPools(T, width, height, onFloor) {
             uniform bool gray;
             void main() {
                 vec2 p = poolUV;
-                float pink = 1.0 - smoothstep(0.02, 0.35, length((p - vec2(0.39, 0.5)) * vec2(1.0, falloff)));
-                float blue = 1.0 - smoothstep(0.03, 0.35, length((p - vec2(0.61, 0.5)) * vec2(1.0, falloff)));
+                float pink = 1.0 - smoothstep(0.02, 0.44, length((p - vec2(0.39, 0.5)) * vec2(1.0, falloff)));
+                float blue = 1.0 - smoothstep(0.03, 0.44, length((p - vec2(0.61, 0.5)) * vec2(1.0, falloff)));
                 float edge = smoothstep(0.0, 0.18, min(p.y, 1.0 - p.y));
-                vec3 color = vec3(0.16, 0.027, 0.093) * pink * pink + vec3(0.029, 0.05, 0.14) * blue * blue;
+                vec3 color = vec3(0.31, 0.052, 0.180) * pink * pink + vec3(0.056, 0.098, 0.270) * blue * blue;
                 float glow = max(pink * pink, blue * blue) * edge;
                 gl_FragColor = gray ? vec4(.52, .24, .84, glow * .26) : vec4(color * edge, 1.0);
             }
@@ -77,7 +77,7 @@ export async function makePhoto(T, models, reduce) {
     const lightColors = ['#ff489f', '#47c9ff'];
     const lights = [-.9, .99].map((x, index) => {
         const color = lightColors[index];
-        const light = new T.PointLight(color, 2.1, 3.2, 1.6);
+        const light = new T.PointLight(color, 3.4, 3.6, 1.6);
         // The pink one stands off him, so it colours the hood's edge and leaves his skin its own colour.
         light.position.set(index ? x : -1.62, 1.35, index ? .1 : -.25);
         root.add(light);

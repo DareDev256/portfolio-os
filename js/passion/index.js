@@ -204,7 +204,7 @@ export function startBoard(doc = document, win = window) {
     sound.hidden = false;
     sound.addEventListener('click', () => {
         const muted = chime.toggle();
-        sound.textContent = muted ? 'Sound off' : 'Sound on';
+        sound.textContent = muted ? 'Sound: off' : 'Sound: on';
         sound.setAttribute('aria-pressed', String(!muted));
     });
     count();

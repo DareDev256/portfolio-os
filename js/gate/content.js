@@ -43,10 +43,10 @@ export const running = (data) => data ? [
  * public wiki already shows. */
 export const NIN = {
     title: 'Creative, Nin Online', type: 'Hitspark',
-    // One time round, and the shorter turn it has the first time. The logo is the studio's own and the rest is his film of the
-    // game on a Mac, which is on its channel.
-    stay: 8.9, first: 5.9,
-    films: [[0, 'Nin Online', 'creative direction and films'], [2.29, 'Nin Online on Mac', 'a film I made'], [6.16, 'Nin Online on Mac', 'players’ clips, my edit']],
+    // One time round: the studio's own logo, the fights, then the game on a Mac. All but the logo is from his film, which is on
+    // its channel.
+    stay: 6.4,
+    films: [[0, 'Nin Online', 'creative direction and films'], [2.29, 'Nin Online on Mac', 'players’ clips, my edit'], [5.04, 'Nin Online on Mac', 'a film I made']],
     role: 'Creative direction and films for the ninja MMORPG.',
     // His list of 25 December, with the names their public wiki pages carry (ninonline.fandom.com). Only what James said may be listed.
     commissioned: [
@@ -91,8 +91,8 @@ const FILMS = {
     link: { href: '/monitor#reel', text: 'Watch the reel' },
     // On the King Louie and Masicka videos somebody else directed, so neither is ever counted as his direction.
     detail: (data) => [
-        `${counted(data, 'musicVideos')} made since 2012. On two of these six I was behind the camera.`,
-        `${counted(data, 'directedViews')} views on ${counted(data, 'directedFilms')} videos${countedOn(data, 'directedViews')}.`,
+        `${counted(data, 'musicVideos')} made since 2012. Dope Boy, which I directed, is certified Gold in Canada.`,
+        `${counted(data, 'directedViews')} views on ${counted(data, 'directedFilms')} videos${countedOn(data, 'directedViews')}. On two of these six I was behind the camera.`,
     ],
 };
 const MANY_ROADS = {
@@ -132,7 +132,7 @@ const EDSON = {
     ],
 };
 
-// Every client site he built or rebuilt, on one card (James 2026-12-25). The list is the file the daily check writes, so a
+// Every client site he built, rebuilt or looks after, on one card (James 2026-12-25). The list is the file the daily check writes, so a
 // site that did not answer this morning is not offered, and no client is named here by hand. On the film every site carries
 // its own address.
 const SITES = {
@@ -140,7 +140,7 @@ const SITES = {
     stay: 9,
     roster: '/data/client-sites.json',
     link: { href: `${STUDIO.href}/work/`, text: 'Case studies' },
-    detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} live, built or rebuilt by me: design, build, domain, deploy and mail.`],
+    detail: (data) => [`${fig(data?.figures, 'clientSitesUp')} are live. I built, rebuilt or look after each one: design, build, domain, deploy and mail.`],
 };
 
 // What each cleared gate is, in one line, before its numbers.
@@ -243,7 +243,7 @@ export const INSPIRATION = {
     detail: 'Vegapunk splits his genius across six satellites, each carrying part of the work. This set runs on the same idea: one director, a crew of agents.',
 };
 export const EMAIL = 'dev@jamesdare.com';
-export const CREW_LEAD = 'Five of the AI agents James directs. Pick one.';
+export const CREW_LEAD = 'Five of the AI agents James directs.';
 /** One set of names: the card, the label under the figure and the tour all say the role. `actor` is the figure it is. */
 export const CREW_ROLES = [
     { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },

@@ -41,7 +41,7 @@ describe('he tears the room open when he walks', () => {
         expect(scene).toMatch(/const canWalk = \(\) => .*!reduce/);
         expect(scene).toMatch(/hero\.lands = .*footfalls\(stepped, hero\.step\)/);
         expect(scene).toMatch(/if \(hero\.lands && !budget\.low\) \{\s*tear\.step\(/);
-        expect(scene).toMatch(/if \(walkingAt === time\) tear\.door\(/);
+        expect(scene).toMatch(/if \(walkingAt === time && !phone\) tear\.door\(/);
         expect(scene).toMatch(/tear\.setWall\(room\.wall\)/);
     });
     it('rips once for every step (what the sound itself does: tests/chime.test.js)', () => {

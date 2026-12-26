@@ -149,7 +149,7 @@ describe('Shadow Gate navigation', () => {
             for (const [, who, what] of films) expect(who && what, id).toBeTruthy();
         }
         // His film of the game is his. The game studio did not make it, and the fights in it were recorded by the players it names.
-        expect(WORK_PROJECTS.find(({ id }) => id === 'g-wiki').films.slice(1).map((one) => one.slice(1))).toEqual([['Nin Online on Mac', 'a film I made'], ['Nin Online on Mac', 'players\u2019 clips, my edit']]);
+        expect(WORK_PROJECTS.find(({ id }) => id === 'g-wiki').films.slice(1).map((one) => one.slice(1))).toEqual([['Nin Online on Mac', 'players\u2019 clips, my edit'], ['Nin Online on Mac', 'a film I made']]);
     });
 
     it('stands a small figure on the empty floor under the words, never on the film it belongs to', () => {
@@ -169,11 +169,14 @@ describe('Shadow Gate navigation', () => {
         const { films, videos, detail } = WORK_PROJECTS.find(({ id }) => id === 'films');
         expect(films[0][0]).toBe(0);
         expect(films.map(([from]) => from)).toEqual(films.map(([from]) => from).sort((a, b) => a - b));
-        const words = detail(null)[0];
+        const [lead, count] = detail(null);
         for (const [, artist, title] of films) if (title) expect(videos.find((one) => one.title === title), title).toMatchObject({ artist, part: 'Director' });
         expect(videos.filter(({ part }) => part === 'Camera').map(({ artist }) => artist)).toEqual(['King Louie', 'Masicka']);
-        expect(words).toMatch(/On two of these six I was behind the camera/);
-        expect(words).not.toMatch(/direct/i);
+        expect(count).toMatch(/On two of these six I was behind the camera/);
+        // The words call one film his direction, and that one is.
+        expect(lead.match(/direct/gi)).toHaveLength(1);
+        expect(videos.filter(({ title }) => lead.includes(title))).toMatchObject([{ title: 'Dope Boy', part: 'Director' }]);
+        expect(count).not.toMatch(/direct/i);
     });
 
     it('offers a client site only while it answers, and never by a name nobody checked', () => {
@@ -212,7 +215,7 @@ describe('Shadow Gate navigation', () => {
 
     it('lists the Crew by role and matches each card to a stage character', () => {
         // One set of names: the card, the label under the figure and the tour say the role.
-        expect(CREW_LEAD).toBe('Five of the AI agents James directs. Pick one.');
+        expect(CREW_LEAD).toBe('Five of the AI agents James directs.');
         expect(CREW_ROLES).toEqual([
             { name: 'Orchestrator', job: 'Plans the work and coordinates hand-offs', actor: 3 },
             { name: 'Builder', job: 'Implements the changes and runs the checks', actor: 1 },

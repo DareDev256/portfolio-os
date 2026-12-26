@@ -187,7 +187,7 @@ describe('The long way to his stone', () => {
     it('is not taken where there is no room for it', () => {
         expect(wallRun(stops, .60)).toBe(null);
         expect(wallRun(stops, 2.4)).toBe(null);
-        expect(readFileSync('js/gate/rooms.js', 'utf8')).toMatch(/show = along && wallRun\(along\[1\], \(hole\.edge - stone\) \/ \(tall \* size\)\)/);
+        expect(readFileSync('js/gate/rooms.js', 'utf8')).toMatch(/show = along && wallRun\(along\[1\], \(hole\.edge - 22 - stone\) \/ \(tall \* size\)\)/);
         expect(readFileSync('js/gate/index.js', 'utf8')).toMatch(/ledge, nook, edge: innerWidth \}\)/);
     });
 

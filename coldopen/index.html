@@ -58,8 +58,20 @@
         ul.co-clean li { padding: 12px 0 12px 26px; border-bottom: 1px solid var(--ln); position: relative; max-width: 68ch; }
         ul.co-clean li::before { content: ""; position: absolute; left: 2px; top: calc(12px + .62em); width: 7px; height: 7px; background: var(--cy); }
 
-        .co-shot { width: 100%; border: 1px solid var(--ln); display: block; margin: 30px 0 8px; }
+        .co-shot { width: 100%; height: auto; border: 1px solid var(--ln); display: block; margin: 24px 0 8px; }
         .co-cap { font-size: 14px; line-height: 1.45; color: var(--mut); margin: 0 0 34px; }
+        /* Three names, three sites. Side by side they break out of the column; on a phone they are one under the other. */
+        .co-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 26px 0 0; }
+        .co-three figure { margin: 0; }
+        .co-three img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 20%; border: 1px solid var(--ln); }
+        .co-three figcaption { margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--mut); }
+        .co-three b { color: var(--ink); margin-right: 6px; }
+        .co-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+        @media (max-width: 760px) { .co-three, .co-two { grid-template-columns: minmax(0, 1fr); } .co-three img { aspect-ratio: 2 / 1; }
+            body { font-size: 16px; line-height: 1.55; } .co-lede { font-size: 17px; margin-bottom: 14px; } .co-mut { font-size: 15px; } h2 { margin-top: 36px; font-size: 26px; }
+            .co-two h2 { margin-top: 26px; } ul.co-clean { margin: 0; } ul.co-clean li { padding: 9px 0 9px 24px; } ul.co-clean li::before { top: calc(9px + .56em); }
+            pre { padding: 14px 16px; line-height: 1.55; margin: 16px 0; } blockquote { margin: 16px 0; padding: 14px 16px; font-size: 17px; } .co-cap { margin-bottom: 0; }
+            .co-cta { margin-top: 30px; } footer { margin-top: 36px; padding-top: 18px; } .co-wrap { padding-bottom: 40px; } }
 
         .co-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 46px 0 0; }
         .co-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); background: var(--ink); color: #000;
@@ -98,106 +110,80 @@
 
     <div class="co-wrap">
         <p class="co-lede">
-            One blind judge was shown its output in a lineup of four hand-built sites and asked to find the
+            One blind judge saw its site in a lineup with four hand-built ones and was asked to find the
             generated one. It picked a hand-built site, and ranked the generated one the most hand-made of the five.
         </p>
-        <p class="co-lede">
-            It has generated one artist site so far, and no figure on it is unsourced.
+        <p class="co-mut">
+            One judge, one round, one screen size, on 2026-08-21. The engine has generated one artist site so
+            far, and no figure on it is unsourced.
         </p>
 
-        <h2>The problem</h2>
+        <h2>The name comes first</h2>
         <p>
-            Generated websites read as generated. The layout is not the problem: nothing was
-            <em>decided</em>. A model asked for "a website for an artist" produces the median of every
-            website it has seen, and the median is a hedge: a safe ground colour, a stock hero, a headline
-            that could belong to anyone, and statistics that sound plausible because nobody checked them.
+            Ask a model for "a website for an artist" and you get the average of every website it has seen.
+            So the engine starts from a name, and the type, the colour, the motion and the labels follow from
+            it. Three sites I built by hand work that way:
         </p>
-        <p>
-            The sites that work do not start from layout. They start from a name. KMoney's is
-            <b>The Vault</b>. 100BandPlan's is a <b>classified mission file</b>. SAVV4X's is
-            <b>Problem Child</b>. Once the world has a name, the type, the colour, the motion and even the
-            section labels fall out of it. That is the whole thesis: <b>name the world, derive the design.</b>
-        </p>
+        <div class="co-three">
+            <figure><img src="/assets/system/reel/site-kmoney.jpg" width="1280" height="800" loading="lazy" alt="KMoney's site: a dark vault lined with numbered boxes, his videos on screens along the wall." /><figcaption><b>The Vault</b> KMoney</figcaption></figure>
+            <figure><img src="/assets/system/reel/site-bandplan.jpg" width="1280" height="658" loading="lazy" alt="100BandPlan's site: photographs pinned over a blue drawing, like a classified file." /><figcaption><b>Mission File</b> 100BandPlan</figcaption></figure>
+            <figure><img src="/assets/system/reel/site-savv4x.jpg" width="1280" height="800" loading="lazy" alt="SAVV4X's site: the words Problem Child in red on black." /><figcaption><b>Problem Child</b> SAVV4X</figcaption></figure>
+        </div>
 
-        <h2>The decision that matters</h2>
+        <h2>No number without a source</h2>
         <p>
-            The failure mode of any generator pointed at a public page is not ugliness. It is a confident
-            number nobody verified. So provenance is not a convention here. It is enforced by the type
-            system. A fact cannot be constructed without the URL it was read from and the date it was read:
+            A fact cannot exist in the code without the page it was read from and the date it was read. What
+            cannot be sourced is sealed: it shows on the site as a redaction bar, so the gap is visible.
         </p>
         <pre>new Fact({ value: 344_466 })
-//        ^ UnsourcedFactError: a figure needs the page it came from
+// UnsourcedFactError
 
 new Fact({ value: 344_466,
-           sourceUrl: 'https://open.spotify.com/artist/…',
-           verifiedAt: '2026-07-02' })            // ✓ builds</pre>
-        <p>
-            A claim that is believed but cannot be sourced is <b>sealed</b>. It is not quietly dropped and it
-            is not invented. It renders on the page as a redaction bar, so the gap is visible.
-        </p>
+  sourceUrl: 'https://…',
+  verifiedAt: '2026-07-02' })
+// builds</pre>
         <blockquote>
             "A human refusing to fake a number."
-            <cite>The blind judge, on the redaction bar, before knowing which site was generated</cite>        </blockquote>
+            <cite>The blind judge, on the redaction bar, before knowing which site was generated</cite>
+        </blockquote>
 
-        <h2>Reading the colour instead of choosing it</h2>
+        <h2>Their colour</h2>
         <p>
-            A palette picked by taste is a palette picked from the median. So the engine samples the
-            artist's own release artwork and proposes the hue their work is already drenched in, cited to
-            the single record it came from.
+            It reads the artist's own covers and proposes the colour their work is already full of, with the
+            record it came from.
         </p>
-        <img class="co-shot" src="/assets/system/gates/coldopen.jpg" alt="The COLD OPEN studio showing a sampled palette: hex E6CB0A on a near-black ground, cited to the Sip Cuca single at 80 percent of usable pixels, with four alternates and the ten covers that were decoded." />
-        <p class="co-cap">Sampling ten covers: #E6CB0A, cited to <em>Sip Cuca</em> at 80% of usable pixels.</p>
-        <p>
-            The first version of that sampler averaged hues across the whole catalogue and proposed a colour
-            holding 19% of pixels, while individual covers sat at 68% and 71%. Averaging a catalogue
-            <em>is</em> taking a median, the exact failure the feature existed to prevent, reproduced by
-            the code written to prevent it. Ranking by how hard a single cover commits to a hue fixed it.
-        </p>
+        <img class="co-shot" src="/assets/system/gates/coldopen.jpg" width="1200" height="666" loading="lazy" alt="The COLD OPEN studio showing a sampled palette: hex E6CB0A on a near-black ground, cited to the Sip Cuca single at 80 percent of usable pixels, with four alternates and the ten covers that were decoded." />
+        <p class="co-cap">Ten covers read: #E6CB0A, from <em>Sip Cuca</em>, 80% of its usable pixels.</p>
 
-        <h2>What the engine refuses</h2>
-        <ul class="co-clean">
-            <li><b>It cannot open on cream.</b> The ban is a test on hue, saturation and lightness, not a list
-                of hex codes: a name-list is evaded by nudging one channel.</li>
-            <li><b>One hue means one.</b> A second colour within 25° of the accent is refused. Six near-identical
-                reds is the measurable reason a hand-built site lost a blind round.</li>
-            <li><b>Three premises must actually differ</b>: by topology, by at least 60° of accent separation,
-                and by gesture. Three colourways of the same page do not pass.</li>
-            <li><b>A world that still says REPLACE ME does not build.</b> Placeholder copy is a build error,
-                not a TODO.</li>
-        </ul>
+        <div class="co-two">
+            <div>
+                <h2>What it refuses</h2>
+                <ul class="co-clean">
+                    <li>A cream ground, measured by hue and lightness.</li>
+                    <li>A second colour within 25° of the accent.</li>
+                    <li>Three ideas that are one page in three colours.</li>
+                    <li>Placeholder copy. The build stops.</li>
+                </ul>
+            </div>
+            <div>
+                <h2>What it cannot do</h2>
+                <ul class="co-clean">
+                    <li>Interview the artist. That needs a person.</li>
+                    <li>Read Instagram or TikTok. Both block it.</li>
+                    <li>Tell you whether the page is beautiful.</li>
+                    <li>Build more than one page, or a store.</li>
+                </ul>
+            </div>
+        </div>
 
-        <h2>Proof, not demo</h2>
+        <h2>Where it runs</h2>
         <p>
-            It has shipped to two sites, both my builds: one it generated and one it updated.
-            <b>shortiieraw.com</b> was generated by the engine and ran in production until 2026-10-01, when the artist moved to a hand-built site; the generated
-            one is preserved at <a href="https://shortiieraw.com/carry-on/" rel="noopener">shortiieraw.com/carry-on</a>.
-            <b>100bandplan.com</b> I hand-built. The engine did not make that site, which is the harder
-            case: it read the existing world, patched a new release into that site's own vocabulary, and
-            proved it had not broken the markup before it wrote anything.
+            Two sites, both mine to build. It generated <b>shortiieraw.com</b>, which ran in production until
+            2026-10-01, when the artist moved to a hand-built site; the generated one is kept at
+            <a href="https://shortiieraw.com/carry-on/" rel="noopener">shortiieraw.com/carry-on</a>.
+            <b>100bandplan.com</b> I built by hand: there it added a new release in that site's own style, and
+            checked the markup before it wrote anything.
         </p>
-        <p class="co-mut">
-            The bar was set as a blind A/B: a fresh judge, with no idea which site was which, asked to pick
-            the generated one. It ran once, on 2026-08-21. The judge picked savv4x.com, which is hand-built,
-            at 70% confidence, and ranked the generated site first of the five for looking hand-made. One
-            judge, one round, one viewport; the write-up lists what that does not cover.
-        </p>
-
-        <h2>What it still cannot do</h2>
-        <p>
-            Written plainly, because a tool that oversells itself costs more than it saves.
-        </p>
-        <ul class="co-clean">
-            <li><b>It cannot interview the artist for you.</b> The interview is the highest-value part and it
-                needs a human on the other side.</li>
-            <li><b>It cannot read Instagram or TikTok.</b> Both block automated access, which means the
-                artist's largest number is often the one the engine can never fetch itself.</li>
-            <li><b>It cannot see its own output.</b> The audit checks contrast, palette, lexicon and move
-                count. It cannot tell you the page is beautiful, and it could not have caught a plate hidden
-                behind a centrepiece without a screenshot.</li>
-            <li><b>It cannot judge whether the premise is right.</b> The gate proves three premises are
-                different. It cannot prove any of them is good.</li>
-            <li><b>One page.</b> No multi-page routing, no store, no mailing list.</li>
-        </ul>
 
         <div class="co-cta">
             <a class="co-btn" href="https://github.com/DareDev256/musician-website-builder" rel="noopener">Read the source ↗</a>

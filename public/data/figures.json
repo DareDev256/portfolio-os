@@ -38,7 +38,7 @@
     "snapshotDate": "26•12•20",
     "snapshotDay": "20 Dec 2026",
     "snapshotAt": "2026-12-20T14:30:09Z",
-    "siteVersion": "4.125.3",
+    "siteVersion": "4.126.0",
     "passionVersion": "4.94.0"
   },
   "definitions": {
@@ -51,7 +51,7 @@
     "fcpOps": "operations stated by the same PyPI description; the generator refuses when its two mentions disagree",
     "wikiArticles": "article count on ninonline.fandom.com per the MediaWiki API",
     "installs": "PyPI downloads of fcp-mcp-server in the last 30 days, via pypistats",
-    "clientSites": "client sites he built or rebuilt, whether or not they answered this morning",
+    "clientSites": "client sites he built, rebuilt or looks after, whether or not they answered this morning",
     "clientSitesUp": "how many of the client sites answered this morning. The list is on this page, and each one is a link",
     "wikiReverted": "edits by RawBOT that MediaWiki tagged mw-reverted, in the most recent 500 sampled",
     "wikiRevertSample": "how many recent edits were looked at. The wiki returns at most 500, so this is a sample and not an all-time rate",

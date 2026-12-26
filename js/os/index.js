@@ -136,7 +136,7 @@ export function startOs() {
     hold.addEventListener('click', () => pause(!film.held));
     sound.addEventListener('click', () => {
         const quiet = chime.toggle();
-        sound.textContent = quiet ? 'Sound off' : 'Sound on';
+        sound.textContent = quiet ? 'Sound: off' : 'Sound: on';
         sound.setAttribute('aria-pressed', String(!quiet));
     });
     if (document.fullscreenEnabled) {

@@ -163,9 +163,9 @@ export function makeBots(T, source, count, height, fade) {
                         #include <dithering_fragment>
                         float shadow = smoothstep(-.62, .8, normalize(vNormal).x);
                         gl_FragColor.rgb *= mix(.36, 1., shadow) * mix(1., blink, violet * eyeMask * .72);
-                        // On black the eyes lead and the body is a rim: enough of one to see who is standing there.
-                        float edge = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.1);
-                        vec3 unlit = gl_FragColor.rgb * .17 + vec3(.275, .110, .470) * edge;
+                        // Unlit, the eyes lead and a violet light from behind draws the body: dark, and all of it to be seen.
+                        float edge = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.7);
+                        vec3 unlit = gl_FragColor.rgb * .42 + vec3(.026, .015, .046) + vec3(.460, .235, .740) * edge * mix(.55, 1., shadow);
                         gl_FragColor.rgb = mix(mix(unlit, gl_FragColor.rgb * 1.25, violet), gl_FragColor.rgb, gateLit);
                     `);
             };

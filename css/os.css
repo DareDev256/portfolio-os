@@ -204,7 +204,7 @@ h1, h2, h3, p, ul, dl, dd, table { margin: 0; }
 .comm-channel > .comm-or { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 12px 0 5px; color: var(--dim); font: 600 14px/1.4 var(--body); }
 .comm-or a { padding-block: 6px; color: var(--paper); }
 .comm-open:empty { display: none; }
-.comm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-block: 14px; }
+.comm-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-block: 14px; }
 .comm-channel .comm-tiles .action { gap: 8px; min-width: 0; }
 .comm-icon { display: grid; place-items: center; flex: none; }
 .comm-icon svg { width: 19px; height: 19px; }

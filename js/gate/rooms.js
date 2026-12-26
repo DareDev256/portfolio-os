@@ -128,7 +128,7 @@ export async function makeWork(T) {
         },
         /** `hole` is the picture's place on the page: the ninja and the plaque stand at its lower right, on the floor in front of it.
          *  `hole.ledge` is the upper edge of the row of pictures under it: where his is, how far apart they are, and how high.
-         *  `hole.edge` is where the window ends.
+         *  `hole.edge` is where the window ends: he runs up it a foot's width inside, so nothing of him is cut off.
          *  `hole.nook` is the empty floor under the words, where a small figure hides nothing of the film it belongs to. */
         fit(place, phone, hole) {
             clear = phone;
@@ -146,7 +146,7 @@ export async function makeWork(T) {
             // His mark on the stone, and the far side of the picture, where he comes running from.
             // The ninja is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
             const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6, stone = hole.left + far, perch = [-.23, .10, .10];
-            const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch), show = along && wallRun(along[1], (hole.edge - stone) / (tall * size));
+            const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch), show = along && wallRun(along[1], (hole.edge - 22 - stone) / (tall * size));
             const over = (px) => at.position.x + (px - x) * at.scale.y;
             const spot = nookFor(hole, foot);
             corner = {

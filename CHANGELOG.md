@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.125.3
+version: 4.126.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,18 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.126.0 — 2026-12-26 · The work shows itself first
+
+- The Nin Online film opens on the logo for two seconds and then goes straight to the fights. StageCheck opens on its verdict. The Paystub Checker's film no longer scrolls through half-readable lines, and on a phone the Final Cut film keeps the tool's name in the picture.
+- The line under James's name says what the 25 million is: music video views, on a phone too.
+- Photo and Crew are lit so everyone in them can be seen. On a phone the five of the Crew fit side by side, and on Contact everyone stands above the card instead of behind it.
+- A phone held sideways: both buttons on Home and on Work can be reached, and nothing is cut.
+- The ninja runs up the side of the picture inside the window instead of half outside it, and the keyboard hint steps aside while he crosses the tabs.
+- Contact has LinkedIn beside the résumé and GitHub. The sound switch is in Settings, and it says whether the sound is on.
+- Many Roads is told in time instead of versions: 9 days from the first page of the design to a public game.
+- The client sites are described as what they are: built, rebuilt or looked after.
+- The Cold Open page is about half the words it was, and shows the three sites it talks about.
 
 ## 4.125.3 — 2026-12-26 · The words on the wall change with the picture
 
