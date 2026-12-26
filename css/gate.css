@@ -295,9 +295,6 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 .project-copy .actions .action:first-child:hover { background: #fff; }
 .project .actions .has-shot { gap: 8px; padding-left: 5px; }
 .project .actions .has-shot img { width: 48px; height: 27px; object-fit: cover; }
-/* The way to the client work, in one place for every piece. */
-#window-content .studio-line { grid-area: 3 / 1; margin: 0; padding: 10px 0 2px; color: var(--dim); font-size: 14px; pointer-events: auto; }
-#window-content .studio-line a { white-space: nowrap; }
 #gate-window:focus-visible { outline: none; }
 /* Every piece at once: a row under the wall on a computer, a grid on a phone. */
 .picks { display: grid; margin: 0; padding: 0; list-style: none; }
@@ -307,20 +304,21 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
 .pick:hover img { border-color: #fff; }
 .pick[aria-current] img { border-color: transparent; box-shadow: 0 0 0 2px var(--light); }
 .pick:is([aria-current], :hover) span { color: #fff; }
-.gate-window .is-strip { position: absolute; z-index: 1; left: calc(clamp(264px, 23vw, 400px) + clamp(22px, 2.6vw, 44px)); right: 0; bottom: 0; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; }
+.gate-window .is-strip { position: absolute; z-index: 1; left: calc(clamp(264px, 23vw, 400px) + clamp(22px, 2.6vw, 44px)); right: 0; bottom: 0; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 9px; }
 .grid-mark { width: 13px; height: 13px; margin-right: 7px; background: conic-gradient(from 90deg at 3px 3px, #0000 90deg, currentColor 0) 0 0 / 5px 5px; }
 .project-credits { min-width: 0; }
 #window-content h4.readout { margin: 4px 0 2px; }
 .credits { display: grid; gap: 0 18px; list-style: none; margin: 0; padding: 0; font-size: 14px; }
-.credits li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); line-height: 1.3; }
-#window-content .credits p { margin: 0; }
+.credits li { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); line-height: 1.35; }
+#window-content .credits p { flex: 1 1 0; min-width: 0; margin: 0; }
+.project-credits h4 span { float: right; }
 .credits a { color: inherit; }
 .project-credits .credit-art { flex: none; width: 40px; height: 40px; object-fit: cover; image-rendering: pixelated; border: 1px solid var(--line); }
 .project-credits summary .credit-art { width: 30px; height: 30px; }
 .project-credits summary { gap: 7px; width: max-content; max-width: 100%; list-style: none; cursor: pointer; }
 .project-credits summary::-webkit-details-marker { display: none; }
 .project-credits[open] .credits { margin-top: 8px; }
-.credits small { display: block; color: var(--dim); font-size: 13px; }
+.credits small { flex: none; max-width: 48%; color: var(--dim); font-size: 13px; text-align: right; }
 @media (min-width: 761px) and (max-height: 760px) { .pick span { display: none; } .project-screen { max-height: calc(100% - 84px); } }
 @media (min-width: 1700px) { .project-what { font-size: 19px; } .project-fact { font-size: 17px; } .pick { font-size: 15px; } .project-screen { max-height: calc(100% - 150px); } }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
@@ -328,8 +326,6 @@ body[data-tab=work] .window-title h2 { margin: 0; font-size: 30px; }
     body[data-tab=work] .window-inner { display: flex; flex-direction: column; }
     body[data-tab=work] #gate-window .window-title { order: 1; flex: none; min-height: 50px; margin: 0; padding: 4px 16px; border: 0; }
     body[data-tab=work] .window-title h2 { font-size: 26px; }
-    #window-content .studio-line { order: 3; padding: 4px 16px 8px; font-size: 13px; }
-    #window-content > .studio-line { padding-inline: 0; }
     .project-screen { order: 0; flex: none; max-height: 40%; }
     .project-words { order: 2; flex: 1 1 0; padding: 4px 16px 12px; }
     .project-copy .project-what { font-size: 15.5px; line-height: 1.36; }
@@ -416,8 +412,7 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 #pitch.is-away { opacity: 0; visibility: hidden; transition: opacity 160ms ease-in, visibility 0s 160ms; }
 .to-tab #pitch { visibility: hidden; }
 #pitch a { pointer-events: auto; color: inherit; text-decoration: none; }
-.pitch-line { margin: 0 0 12px; font: 800 clamp(42px, 4.1vw, 74px)/.95 var(--display); letter-spacing: -.028em; }
-.pitch-more { margin: 0 0 20px; font: 500 clamp(16px, 1.22vw, 20px)/1.4 var(--body); color: var(--dim); text-wrap: pretty; }
+.pitch-line { margin: 0 0 24px; font: 800 clamp(42px, 4.1vw, 74px)/.95 var(--display); letter-spacing: -.028em; }
 .pitch-list { margin: 0 0 22px; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
 .pitch-list a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; border-top: 1px solid var(--line); color: var(--dim); transition: color 140ms ease-out; }
 .pitch-list b { font: 650 17px/1.2 var(--display); white-space: nowrap; }
@@ -442,10 +437,11 @@ body:not([data-tab=home]) #on-screen, body:has(#pitch.is-away) #on-screen { disp
 #keys { position: fixed; z-index: 2; left: 33px; bottom: 94px; display: none; gap: 16px; margin: 0; font: 500 13px/1.3 var(--body); color: #a9a3b4; pointer-events: none; }
 #keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 1px 5px; border: 1px solid var(--line); color: var(--paper); font: 600 12px/1.35 var(--body); text-align: center; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1100px) and (min-height: 780px) { body[data-tab=home]:has(#pitch:not(.is-away)) #keys { display: flex; } }
+/* Rogue’s bubble comes down to the same line, so the keys step aside while he talks. */
+body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
 @media (min-width: 761px) and (max-height: 800px) {
     #pitch { top: 124px; }
-    .pitch-line { font-size: clamp(36px, 3.5vw, 52px); margin-bottom: 9px; }
-    .pitch-more { margin-bottom: 14px; }
+    .pitch-line { font-size: clamp(36px, 3.5vw, 52px); margin-bottom: 16px; }
     .pitch-list { margin-bottom: 16px; }
     .pitch-list a { min-height: 40px; }
 }
@@ -462,19 +458,15 @@ body:not([data-tab=home]) #on-screen, body:has(#pitch.is-away) #on-screen { disp
     .cf-tabs button { min-height: 44px; }
     #pitch { top: 78px; width: 32vw; }
     .pitch-line { font-size: 32px; }
-    .pitch-more { font-size: 14px; }
     .pitch-list { display: none; }
     .pitch-actions a { min-height: 44px; }
     #on-screen { bottom: 62px; }
 }
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
     #pitch { left: 16px; right: 16px; top: auto; bottom: calc(72px + env(safe-area-inset-bottom)); width: auto; }
-    .pitch-line { margin-bottom: 4px; font-size: 34px; }
-    .pitch-more { margin-bottom: 10px; font-size: 15px; line-height: 1.3; color: var(--paper); }
+    .pitch-line { margin-bottom: 8px; font-size: 34px; }
     .pitch-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: 10px; border: 0; }
-    /* Four of the five: this one is on the Work tab. */
-    .pitch-list li:has([data-project=g-bib]) { display: none; }
-    .pitch-list a { display: grid; align-content: center; justify-content: start; gap: 1px; min-height: 50px; }
+    .pitch-list a { display: grid; align-content: center; justify-content: start; gap: 1px; min-height: 46px; }
     .pitch-list b { font-size: 15px; }
     .pitch-list span { font-size: 13px; text-align: left; }
     .pitch-actions a { min-height: 46px; }

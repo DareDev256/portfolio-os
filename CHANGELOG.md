@@ -3,7 +3,7 @@
 ---
 
 title: Passion OS Changelog
-version: 4.105.0
+version: 4.106.0
 last_updated: 2026-12-25
 
 ---
@@ -11,6 +11,15 @@ last_updated: 2026-12-25
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.106.0 — 2026-12-25 · The S-Tier film plays on the front page
+
+- **S-Tier Solutions has its own row.** Its company film plays on the wall right after the music videos, and it is a piece on Work with a link to the full film.
+- **"I direct agents." stands alone.** The line under it is gone. Six pieces of work are listed below it, on a phone too.
+- **Nin Online.** Black Criminal Trench Coat, Black Criminal Mask, Square Glasses, Tengu Mask and Old Tengu Mask join the commissioned list. Each artist's name stands beside the piece.
+- **Work.** Nine pictures stand in one row.
+- **On a phone,** "Tap him" no longer touches the headline, and Rogue's bubble no longer covers the name.
+- **The picture that shows when the link is shared** is the front page as it looks today.
 
 ## 4.105.0 — 2026-12-25 · The Monitor is one wall and sixteen robots
 

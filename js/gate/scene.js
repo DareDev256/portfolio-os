@@ -284,6 +284,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             return !!at && Math.hypot(x - at.x, y - at.y) < Math.max(26, at.r * 1.25);
         },
         poke() { spirit.twirl(); },
+        // Where he stops on a phone. His bubble opens while he is still on his way, so it is put here and not where he is.
+        perch() {
+            screen.copy(spots.perch).project(camera);
+            return { x: width * (.5 + screen.x * .5), y: height * (.5 - screen.y * .5), r: width * .075 };
+        },
         marker() {
             if (!spiritShown) return null;
             screen.copy(spirit.position);

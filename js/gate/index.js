@@ -4,7 +4,7 @@ import { TABS, SETTINGS_SCENES, tabId, wrapIndex, swipeDirection, spring, window
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { CALL_TIMES, WA_USERNAME, requestHref, requestMessage } from '../whatsapp-rail.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_LEAD, CREW_ROLES, EMAIL, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT, STUDIO } from './content.js';
+import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_CAST, CREW_LEAD, CREW_ROLES, EMAIL, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
 
 const $ = (id) => document.getElementById(id);
 const hint = $('james-hint'), menu = $('james-menu'), throneEntry = $('throne-entry'), rogueSwap = $('rogue-swap'), mute = $('gate-mute'), chime = systemChime();
@@ -340,7 +340,7 @@ const holdFor = (id) => WORK_PROJECTS.find((piece) => piece.id === id).stay ?? 6
 let stageAt = 0, auto = !reduce, shownAt = null, accentOf = '';
 /** Put a piece on the wall. `from` is where on the wall it was touched, `picked` that a person chose it. */
 function stagePiece(next, { from, picked = false } = {}) {
-    // A phone has four of the five rows, so the wall skips the one it does not list.
+    // A piece whose row is hidden is skipped.
     const step = next < stageAt ? -1 : 1;
     for (let i = 0; i < ON_STAGE.length && !rows5[wrapIndex(next, ON_STAGE.length)].offsetParent; i++) next += step;
     stageAt = wrapIndex(next, ON_STAGE.length);
@@ -515,15 +515,16 @@ function projectCopy(project) {
 }
 function projectCredits(project) {
     if (!project.commissioned) return [];
+    // On a phone or a short screen the list opens from one row, so its heading is never half a line at the edge of the window.
+    const folded = narrowView() || innerHeight < 880;
     const drawn = (art) => element('img', { class: 'credit-art', src: art, alt: '', width: 208, height: 208, decoding: 'async' });
     const list = element('ul', { class: 'credits' }, ...project.commissioned.map(([piece, artist, { href, art } = {}]) =>
         element('li', art ? { class: 'has-art' } : {}, ...(art ? [drawn(art)] : []),
-            element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece, element('small', {}, `Art by ${artist}`)))));
-    // On a phone or a short screen the list opens from one row, so its heading is never half a line at the edge of the window.
-    if (narrowView() || innerHeight < 800) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
+            element('p', {}, href ? element('a', { href }, `${piece} ↗`) : piece), element('small', {}, folded ? `Art by ${artist}` : artist))));
+    if (folded) return [element('details', { class: 'project-credits' }, element('summary', { class: 'action' },
         ...project.commissioned.flatMap(([, , { art } = {}]) => (art ? [drawn(art)] : [])), 'Art I commissioned for the game'), list)];
     return [element('section', { class: 'project-credits', 'aria-labelledby': 'credits-title' },
-        element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game'), list)];
+        element('h4', { class: 'readout', id: 'credits-title' }, 'Commissioned for the game', element('span', {}, 'Art by')), list)];
 }
 const GLYPH = { play: 'M8 5.4v13.2L18.6 12z', pause: 'M7 5.4h3.7v13.2H7zm6.3 0H17v13.2h-3.7z' };
 function glyph(name) {
@@ -534,7 +535,6 @@ function glyph(name) {
     svg.append(path);
     return svg;
 }
-const studioLine = () => element('p', { class: 'studio-line' }, `${STUDIO.line} `, element('a', { href: STUDIO.href }, `${STUDIO.name} ↗`));
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
 /** Every piece with its picture and its name. A row under the window on a computer, the first thing in it on a phone. */
 function picks(kind) {
@@ -566,7 +566,7 @@ function showAll() {
 function work() {
     if (overview && narrowView()) {
         dropPager();
-        body.replaceChildren(picks('is-grid'), actions(link('Everything else, on the Monitor ↗', '/monitor')), studioLine());
+        body.replaceChildren(picks('is-grid'), actions(link('Everything else, on the Monitor ↗', '/monitor')));
         hangWall();
         schedule();
         return;
@@ -605,7 +605,7 @@ function work() {
     }
     body.replaceChildren(
         element('article', { class: 'project', 'aria-live': reelPlaying ? 'off' : 'polite' },
-            element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project)), studioLine()),
+            element('div', { class: 'project-screen', role: 'img', 'aria-label': `${project.title}, playing on the wall` }), element('div', { class: 'project-words' }, details, ...projectCredits(project))),
     );
     hangWall();
     schedule();
@@ -1012,11 +1012,11 @@ function say(line, controls, { spot = null, side = 'left', hold = 0, label = 'Ro
     says.classList.toggle('is-small', small);
     // The longest state decides the size, so the bubble never grows while he is typing.
     $('rogue-ghost').textContent = line;
-    const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : scene?.rogue.marker();
+    const at = spot ? { x: spot[0] * innerWidth, y: spot[1] * innerHeight, r: innerHeight * .055 } : small ? scene?.rogue.perch() : scene?.rogue.marker();
     if (small && at) {
-        says.style.left = `${Math.round(at.x + at.r + 12)}px`;
-        // The buttons stay level with him; the line goes above them, clear of the hood below.
-        says.style.top = `${Math.round(at.y + 22 - says.offsetHeight)}px`;
+        says.style.left = `${Math.round(Math.min(at.x + at.r + 12, innerWidth - says.offsetWidth - 12))}px`;
+        // The buttons stay level with him; the line goes above them, clear of the hood below and of the name above.
+        says.style.top = `${Math.round(Math.max(96 + headerRoom(), at.y + 22 - says.offsetHeight))}px`;
     } else if (narrowView() || !at) says.style.left = says.style.top = '';
     else {
         const { offsetWidth: w, offsetHeight: h } = says, gap = at.r + 22;
@@ -1474,7 +1474,7 @@ function fitRoom() {
     if (!scene || !windowTo || !narrowView()) return;
     const open = UNDER_HIM.includes(tab) && homeDetail.hidden && !panel.hidden && !panelMin.minimized;
     const words = open ? windowTo[1] - windowTo[3] / 2 : tab === 'home' && !homeOpen ? pitch.offsetTop : innerHeight * .63;
-    scene.stand(94 + headerRoom(), words - (innerHeight < 720 ? 10 : 36));
+    scene.stand(94 + headerRoom(), words - (innerHeight < 720 ? 10 : 50));
 }
 let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {

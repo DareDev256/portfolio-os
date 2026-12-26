@@ -35,7 +35,7 @@ describe('Shadow Gate navigation', () => {
 
     it('leads with the films, keeps every cleared gate and recent ship, and links each one', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'films', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'onelesson', 'paystub', 'stagecheck', 'gold',
+            'films', 'stier', 'g-wiki', 'manyroads', 'g-bib', 'g-fcp', 'onelesson', 'paystub', 'stagecheck', 'gold',
         ]);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
@@ -52,7 +52,7 @@ describe('Shadow Gate navigation', () => {
         const pages = [JSON.stringify(nin), readFileSync('gate/index.html', 'utf8'), readFileSync('index.html', 'utf8')]
             .map((text) => text.toLowerCase());
         for (const text of pages) {
-            for (const secret of ['samurai mask', 'cat summon', 'black hanzo', 'weapon skin', 'dreads', 'tengu', 'full face mask']) expect(text).not.toContain(secret);
+            for (const secret of ['samurai mask', 'cat summon', 'black hanzo', 'weapon skin', 'tessaiga', 'dreads', 'jiangshi', 'straw hat', 'full face mask']) expect(text).not.toContain(secret);
         }
         expect(pages[0]).not.toMatch(/\b(new|now|just|joined|since|20\d\d)\b/);
         for (const [item, artist] of nin.commissioned) expect(item && artist, item).toBeTruthy();

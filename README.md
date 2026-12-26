@@ -50,7 +50,7 @@ This repository builds **five** independent pages from one Vite config. Count th
 yourself with `grep -c "resolve(import.meta.dirname" vite.config.js`, or read
 `build.rollupOptions.input` in that file:
 
-**Lit by the work (4.103.0).** A curved wall of screens stands behind James in the front room and plays five pieces of work (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel both rooms share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (and `-s.mp4` for phones, `.webp` for the still, `-t.webp` for the row). Before the room loads, `/` paints the first still, one sentence, the five rows and two buttons (`#first` and `#pitch` in `gate/index.html`). Arrow keys, WASD or a controller walk James and change the wall. Client work is not listed here: it is on stiersolutions.ca.
+**Lit by the work (4.103.0).** A curved wall of screens stands behind James in the front room and plays six pieces of work (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel both rooms share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (and `-s.mp4` for phones, `.webp` for the still, `-t.webp` for the row). Before the room loads, `/` paints the first still, one sentence, the five rows and two buttons (`#first` and `#pitch` in `gate/index.html`). Arrow keys, WASD or a controller walk James and change the wall. Client work is not listed here: it is on stiersolutions.ca.
 
 **The home page is a room (4.97.0).** `/` is built from `gate/index.html` and `js/gate/`; the studio described below was at `/old` until 4.105.0. In its Computer tab the monitor grows until Passion OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). His games run in there too (4.98.0): `js/arcade.js` lists them, and a game only opens inside when its own site allows jamesdare.com in `frame-ancestors` and `vercel.json` names it in `frame-src`. `/#play` goes straight there. What Rogue remembers about a visitor is `js/gate/memory.js`, in their browser only.
 
@@ -283,11 +283,11 @@ Open `http://localhost:5173` for the hiring surface, or `http://localhost:5173/o
 | Metric | Value |
 |--------|-------|
 | **Test Coverage** | 958 tests across 60 files (vitest + jsdom) |
-| **Security** | DOMPurify on all innerHTML, 10 HTTP headers, CSP, SRI |
+| **Security** | DOMPurify on all innerHTML, 9 HTTP headers, CSP, SRI |
 | **Accessibility** | WCAG focus trapping, aria-live, skip-link, reduced-motion |
 | **Performance** | Lazy-loaded modules, RAF pausing, 30fps-throttled FX |
 | **Lint** | 0 ESLint errors |
-| **Bundle** | 132 kB main chunk, code-split lazy modules |
+| **Bundle** | One file per page (`npm run build` prints each size), code-split lazy modules |
 
 ## Deep Dive: 3D Icon Tilt (`icon-tilt.js`)
 
