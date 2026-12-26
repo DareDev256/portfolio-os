@@ -683,7 +683,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     let runner = null;
     const inPerson = () => once('runner', async () => {
         const { makeRogue } = await import('./rogue.js');
-        const made = await makeRogue(T, models, renderer, world, { white, rim, fill }, { reduce });
+        const made = await makeRogue(T, models, renderer, world, { white, rim, fill }, { reduce, warm });
         // Everything about him is built before he is called, so the first run is as smooth as the second.
         await warm(made.root);
         await made.warm(camera);
@@ -705,8 +705,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         // The picture is far behind the tabs: he gets smaller on his way there, and shows his back.
         const { x, y } = spotOn(.80, .16), one = wide / count / bar.size;
         runner.root.worldToLocal(onPlane(x, y, room.wall.z + .5, inside));
-        const stops = [[one * .30, 0, 0, 'hop', .34]];
-        for (let i = 1; i < count - 1; i += 2) stops.push([one * i - .10, 0, 0, 'run'], [one * (i + 1) + .10, 0, 0, 'hop']);
+        // He comes up rolling, and turns over once more on his way along them.
+        const stops = [[one * .30, 0, 0, 'hop', .42, -1]];
+        for (let i = 1; i < count - 1; i += 2) stops.push([one * i - .10, 0, 0, 'run'], [one * (i + 1) + .10, 0, 0, 'hop', ...(i === 1 ? [.42, -1] : [])]);
         // From the last tab he runs a few steps and goes.
         stops.push([one * (count - .62), 0, 0, 'run'], [inside.x, inside.y, inside.z, 'dive', .42]);
         return runner.cross([-.62, -(height - top) / bar.size - 1.1, 0], stops, lastT);
@@ -1124,7 +1125,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (shrineUp()) shrine.arrive(time);
             else if (!stage.work.root.visible) shrine.clear();
             else if (tab === 'work' && !free) shrine.leave(time);
-            shrine.update(time, dt, shrine.root.visible ? shrineGaze(shrine) : null);
+            shrine.update(time, dt, shrine.root.visible ? shrineGaze(shrine) : null, budget.low);
             stage.work.hang(shrine.plaque());
         }
         if (runner) {

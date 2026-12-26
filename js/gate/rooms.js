@@ -42,6 +42,16 @@ export function ledgeRun({ x, y, step }, stone, foot, unit, perch) {
     return [[from, up, near], [...stops, [mark, high, near, 'land']]];
 }
 
+/** The long way, for when he makes an entrance: over his own stone, up the edge of the window as if it were a wall, and back
+ *  onto the stone, turning over in the air. `stops` are the ones from `ledgeRun`, `edge` is where the page ends, in the
+ *  stone's own units. Null where there is no room for it. */
+export function wallRun(stops, edge) {
+    const [mark, high, near] = stops.at(-1), [, up] = stops[0], foot = edge - .38;
+    // He leans into his run, and nothing of him may leave the window.
+    if (foot - mark < .62 || foot - mark > 1.7) return null;
+    return [...stops.slice(0, -1), [foot, up, near, 'hop'], [edge, up + .84, near, 'wall'], [mark, high, near, 'land', .30]];
+}
+
 /** Where a small figure stands: on the empty floor under the words, over the row of pictures, never on the film it belongs to.
  *  With its stone it is about .82 of its scale high. Where the words need the column there is no place for it (null). */
 export function nookFor({ nook, ledge, height }, foot) {
@@ -118,6 +128,7 @@ export async function makeWork(T) {
         },
         /** `hole` is the picture's place on the page: Rogue and the plaque stand at its lower right, on the floor in front of it.
          *  `hole.ledge` is the upper edge of the row of pictures under it: where his is, how far apart they are, and how high.
+         *  `hole.edge` is where the window ends.
          *  `hole.nook` is the empty floor under the words, where a small figure hides nothing of the film it belongs to. */
         fit(place, phone, hole) {
             clear = phone;
@@ -135,12 +146,12 @@ export async function makeWork(T) {
             // His mark on the stone, and the far side of the picture, where he comes running from.
             // Rogue is there the whole time his piece is up, so he is smaller than a figure and nearer the edge of the picture.
             const size = phone ? 1 : .84, far = hole.width - tall * size * .60 - 6, stone = hole.left + far, perch = [-.23, .10, .10];
-            const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch);
+            const along = hole.ledge && ledgeRun(hole.ledge, stone, foot, tall * size, perch), show = along && wallRun(along[1], (hole.edge - stone) / (tall * size));
             const over = (px) => at.position.x + (px - x) * at.scale.y;
             const spot = nookFor(hole, foot);
             corner = {
                 unit: at.scale.y, foot: at.position.y,
-                rogue: { x: over(hole.left + far), tall: tall * size }, spots: along ? [perch, ...along] : [perch, [-far / (tall * size) + .64, 0, .20]],
+                rogue: { x: over(hole.left + far), tall: tall * size }, spots: along ? [perch, ...along, show] : [perch, [-far / (tall * size) + .64, 0, .20]],
                 toy: spot && { x: over(spot.x), tall: spot.tall, foot: at.position.y + (foot - spot.foot) * at.scale.y },
             };
             stand();

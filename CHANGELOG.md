@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.119.0
+version: 4.120.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.120.0 — 2026-12-26 · The ninja trains, and has a second outfit
+
+- **A second outfit: Raw.** The same War Mantle over plain black trousers and brown sandals, with white eyes. The ninja changes in the smoke of his own hand signs, and every tap brings him back in the other one.
+- **He trains while nobody asks him for anything:** hand signs, a back flip, and a round of blows with a spinning kick. The stone answers every one of them.
+- **A longer way in.** On a wide screen he jumps over his own stone, runs up the side of the window, turns over in the air and lands. On the first screen he rolls over the tabs.
+- **His mantle goes round with him** when he turns over, and falls down his back when he lands.
+- **Fixes.** The log he leaves behind waits for him however far he has to run. The purple guide no longer calls the ninja a statue of himself.
 
 ## 4.119.0 — 2026-12-26 · Work opens on Nin Online
 

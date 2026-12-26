@@ -13,6 +13,8 @@ export const RATE = 15;
 export const held = (time, rate = RATE) => Math.floor(time * rate + 1e-4) / rate;
 /** The colours of the hooded War Mantle, the fur, his skin and his eyes, read off the game's picture of him, and its smoke. */
 export const COLOURS = ['#0d0a0a', '#161614', '#232422', '#2b2f33', '#34383d', '#3e4043', '#4b4b4d', '#606062', '#797979', '#26150d', '#482416', '#563220', '#6d4630', '#9a9fa8', '#c9ccd2', '#f2f2f1'];
+/** Raw's: the same mantle, his skin, the wooden soles and red straps of his sandals, and the white round his leg and ankles. */
+export const RAW = ['#0d0a0a', '#161614', '#232422', '#2b2f33', '#34383d', '#3e4043', '#26150d', '#482416', '#66351e', '#7a4529', '#5f4721', '#9c7538', '#b89944', '#752419', '#b93524', '#666666', '#797979', '#8a8a8a', '#9a9fa8', '#c9ccd2', '#e0e0e0', '#f2f2f1'];
 const FINE = 3, MOST = 24;
 /** The lamps he is drawn under: his picture was matched to the game's under these. */
 const LAMPS = { white: .62, rim: 1.55, fill: .95, sky: '#dbc9ef', ground: '#35134f', tint: [.55, .80, .95], both: .85 };

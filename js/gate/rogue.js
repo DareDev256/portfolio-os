@@ -1,14 +1,15 @@
-// Rogue in person, for whichever room he is in: one body, one mantle, the smoke he runs through, and the two ways he is
+// The ninja in person, for whichever room he is in: one mantle, two outfits, the smoke he runs through, and the two ways he is
 // drawn. While he runs across the page he is the game's own sprite, dot by dot. Standing on his stone he is in the round.
 //
 // ninja.js is how he moves, sprite.js is how he is drawn while he does, shrine.js is where he stands. Crossing the front
 // room is here: up over the tabs, along their tops, and into the picture on the wall.
-import { CYCLE, RUN, TALL, course, makeNinja } from './ninja.js';
+import { CYCLE, OUTFITS, RUN, TALL, course, makeNinja } from './ninja.js';
 import { makeSmoke } from './smoke.js';
 import { makeSprite } from './sprite.js';
 
-/** `lamps` are the white, rim and fill lights of `world`. If his model does not load there is nobody, and nobody is missed. */
-export async function makeRogue(T, models, renderer, world, lamps, { reduce = false } = {}) {
+/** `lamps` are the white, rim and fill lights of `world`, and `warm` builds what is new in it before it is seen. If his model
+ *  does not load there is nobody, and nobody is missed. */
+export async function makeRogue(T, models, renderer, world, lamps, { reduce = false, warm = null } = {}) {
     const ninja = makeNinja(T, models, { reduce }), dust = makeSmoke(T, { count: 40, dots: true }), sprite = reduce ? null : makeSprite(T, renderer, world, lamps, models.mood);
     const way = new T.Group(), here = new T.Vector3(), big = new T.Vector3(), spot = new T.Vector3();
     world.add(way);
@@ -23,6 +24,16 @@ export async function makeRogue(T, models, renderer, world, lamps, { reduce = fa
             ninja.root.scale.setScalar(size);
         },
         get crossing() { return !!path; },
+        /** Asks for an outfit's file ahead of time and leaves it with the browser. Nothing else has to wait for it. */
+        expect(name) { fetch(OUTFITS[name].model, { priority: 'low' }).catch(() => {}); },
+        /** Fetches his other outfit and has it ready to put on. */
+        async bring(name) { if (await ninja.bring(name)) await warm?.(ninja.root); },
+        /** Puts an outfit on, if it is there. His picture as a sprite takes the colours of it. */
+        wear(name) {
+            if (!ninja.dress(name)) return false;
+            sprite?.wear(OUTFITS[name].colours);
+            return true;
+        },
         /** Off he goes. `from` and `stops` are in his own units, see `course`. The room keeps `root` where the page's edges are. */
         cross(from, stops, time) {
             if (!ninja.here || reduce) return false;
@@ -55,7 +66,7 @@ export async function makeRogue(T, models, renderer, world, lamps, { reduce = fa
                 const run = path.at(time - began), side = Math.sin(run.heading) < 0 ? -1 : 1;
                 here.set(run.x, run.y, run.z);
                 ninja.dots = true;
-                ninja.set({ x: run.x, y: run.y, z: run.z, yaw: run.heading - side * .24, run: run.run, leap: run.leap, crouch: run.crouch, phase: run.gone / (RUN * CYCLE), speed: RUN, glance: -side },
+                ninja.set({ x: run.x, y: run.y, z: run.z, yaw: run.heading - side * .24, pitch: run.pitch, run: run.run, leap: run.leap, crouch: run.crouch, tuck: run.tuck, phase: run.gone / (RUN * CYCLE), speed: RUN, glance: -side },
                     { fresh: !seen, time, dt, floor: run.floor + .02 });
                 ninja.root.visible = true;
                 if (!seen) { seen = true; dust.burst(here.x, here.y + .46, here.z, 14, 1.1); }

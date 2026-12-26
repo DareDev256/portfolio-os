@@ -1,15 +1,20 @@
-// The Nin corner of the Work room. The gold plaque goes up in smoke, the game's star spins in, and Rogue leaps out from
-// behind the picture somebody picked, runs along the edge of the page as the sprite he is in the game, jumps onto the stone
-// in front of the wall and stands there in the round: the hooded War Mantle and two gray eyes. Tap him and he is a log in a
-// puff of smoke, and comes running back to kick it off his stone. He leaves the same way.
+// The Nin corner of the Work room. The gold plaque goes up in smoke, the game's star spins in, and the ninja leaps out from
+// behind the picture somebody picked, runs along the edge of the page as the sprite he is in the game, over his own stone and
+// up the side of the window, turns over in the air, lands on the stone and stands there in the round: the hooded War Mantle and
+// two eyes. Left alone he trains: signs with both hands that end in smoke and his other outfit, a flip, a round of blows. Tap
+// him and he is a log in a puff of smoke, comes running back in that other outfit and kicks it off his stone. He leaves the
+// same way.
 //
 // Everything is one unit tall and stands on y = 0; scene.js puts it where the plaque hangs. His body is in rogue.js.
+import { makeTraining } from './ninja-moves.js';
 import { CYCLE, RUN, course, straight } from './ninja.js';
 import { makeSmoke } from './smoke.js';
 
 const LOG_LIFE = .92, SIZE = .98, FACE = .20, COVER = .05, FLIGHT = .34, WAITS = 2.4;
 /** How long after he is called he turns up, and how long the smoke has the floor to itself after a tap. */
 export const COMES = .16, BACK = .42;
+/** The moment in his signs when he is somebody else, behind the smoke. */
+const CHANGES = .97;
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 const smooth = (value, from, to) => { const u = clamp01((value - from) / (to - from)); return u * u * (3 - 2 * u); };
@@ -22,11 +27,11 @@ export function beat(phase, age) {
     return { star: 1 - smooth(age, .30, LOG_LIFE - .1), log: age < COVER ? 0 : 1 - smooth(age, LOG_LIFE - .16, LOG_LIFE), stone: 1 - smooth(age, LOG_LIFE - .26, LOG_LIFE), plaque: age > LOG_LIFE ? 1 : 0 };
 }
 /** The log he leaves behind, `age` seconds after the smoke: it tumbles once and lands standing. `kick` is how long ago he
- *  kicked it away, or null. Heights are above whatever it fell on. */
-export function fallenLog(age, kick = null, from = 0) {
+ *  kicked it away, or null, and `waits` is how long it stands there for him. Heights are above whatever it fell on. */
+export function fallenLog(age, kick = null, from = 0, waits = WAITS) {
     if (kick !== null) return { x: kick * 3.4, y: .31 + kick * 2.3 - kick * kick * 4.2, turn: .06 - kick * 15, gone: kick >= FLIGHT };
     const toss = clamp01((age - COVER) / .36);
-    return { x: 0, y: .31 + Math.sin(Math.PI * toss) * .30 + from * (1 - toss), turn: (1 - toss) * -4.4 + .06, gone: age >= WAITS };
+    return { x: 0, y: .31 + Math.sin(Math.PI * toss) * .30 + from * (1 - toss), turn: (1 - toss) * -4.4 + .06, gone: age >= waits };
 }
 
 const canvasTexture = (T, w, h, paint) => {
@@ -118,7 +123,7 @@ export function makeStone(T, models, parent) {
     return { base, setTheme(gray) { lip.material.color.set(gray ? '#c65a10' : '#ff8a20'); } };
 }
 
-/** `rogue` is his body, see rogue.js. He is only borrowed: when he is wanted in another room this one lets him go. */
+/** `rogue` is him, see rogue.js. He is only borrowed: when he is wanted in another room this one lets him go. */
 export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
     const { ninja, dust } = rogue, smoke = makeSmoke(T);
     const root = new T.Group();
@@ -185,17 +190,23 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
     shade.visible = false;
 
     const perch = new T.Vector3(-.23, .10, .10), start = new T.Vector3(-3, 0, .20), here = new T.Vector3(), fell = new T.Vector3();
-    let stops = null, path = null, ground = 0;
+    let stops = null, tricks = null, fancy = true, path = null, ground = 0;
     let phase = 'away', since = 0, now = 0, turned = 0, spin = 0;
     // When he sets off, and what has happened on the way. He is nowhere until then.
     let off = null, seen = false, landed = false, risen = false, met = false, foot = 0, covered = null, hidden = null;
     // The log: when it fell, from how high, and when he kicked it.
-    let dropped = null, height = 0, kicked = null, stood = false;
+    let dropped = null, height = 0, kicked = null, stood = false, waits = WAITS;
+    // What he does on his stone, and whether he is about to change.
+    const training = makeTraining();
+    let changes = false;
+    const other = () => { const name = ninja.outfit === 'ninja' ? 'raw' : 'ninja'; return ninja.has(name) ? name : null; };
+    /** Into his other outfit, if it is there by now. Only ever where nobody can see him do it. */
+    const change = () => { const name = changes && other(); changes = false; if (name) rogue.wear(name); };
     const look = [0, 0], own = (x, y, z) => [x / SIZE, y / SIZE, z / SIZE], mine = () => ninja.root.parent === root;
     const out = () => off !== null && now >= off && seen && mine() && (covered === null || now < covered);
     /** From his smoke to his mark, in his own units. */
-    const way = () => path ??= stops ? course(own(...start), stops.map(([x, y, z, ...how]) => [...own(x, y, z), ...how])) : straight(own(...start), own(...perch));
-    function call(wait) { off = now + wait; seen = landed = risen = false; covered = null; foot = 0; }
+    const way = () => path ??= stops ? course(own(...start), (fancy && tricks || stops).map(([x, y, z, ...how]) => [...own(x, y, z), ...how])) : straight(own(...start), own(...perch));
+    function call(wait) { off = now + wait; seen = landed = risen = false; covered = path = null; foot = 0; training.stop(); }
     /** Smoke where he is, and a log in his place. */
     function substitute() {
         // One log at a time: the one he had not kicked away yet goes up in smoke.
@@ -203,12 +214,26 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
         fell.copy(here);
         // On his stone it lands on the stone, anywhere else on what he was running on.
         fell.y = Math.abs(here.x) < .34 ? perch.y : ground;
-        height = Math.max(0, here.y - fell.y);
-        burst(here.x, here.y + .44, here.z, 14, 1.05);
+        // In the middle of a flip it falls from up there.
+        const y = here.y + ninja.lift * SIZE;
+        height = Math.max(0, y - fell.y);
+        burst(here.x, y + .44, here.z, 14, 1.05);
         dropped = now;
         kicked = null;
         stood = false;
+        waits = WAITS;
         covered = now + COVER;
+    }
+    /** What he does when nobody asks him for anything. The stone answers every beat of it. */
+    function train(calm) {
+        for (const hard of training.tick(now, calm)) {
+            ninja.flash.value = Math.max(ninja.flash.value, hard);
+            spin = Math.max(spin, hard * .62);
+            burst(perch.x, perch.y + .02, perch.z, Math.round(3 + hard * 6), .40 + hard * .42);
+            // The signs are for something: smoke, and he comes out of it in his other outfit.
+            if (training.now(now).name === 'signs' && other()) { burst(here.x, here.y + .56, here.z, 13, 1.05); burst(here.x, here.y + .24, here.z, 9, .95); changes = true; }
+        }
+        if (changes && training.now(now)?.t >= CHANGES) change();
     }
 
     return {
@@ -225,9 +250,10 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
         /** Where he is, in the statue's own units. */
         get at() { return here; },
         setTheme(useGray) { smoke.gray.value = Number(useGray); stone.setTheme(useGray); },
-        /** His mark on the stone, where he turns up, and the way between them if there is more to it than a run (see `course`),
-         *  in the statue's own units. He keeps to one side of the stone so the star shows beside him. */
-        setSpots(stand, from, along = null) { perch.set(...stand); start.set(...from); stops = along; path = null; },
+        /** His mark on the stone, where he turns up, the way between them if there is more to it than a run (see `course`), and the
+         *  long way he takes when he makes an entrance, in the statue's own units. He keeps to one side of the stone so the star
+         *  shows beside him. */
+        setSpots(stand, from, along = null, show = null) { perch.set(...stand); start.set(...from); stops = along; tricks = show; path = null; },
         arrive(time) {
             now = time;
             if (phase === 'arrive') return;
@@ -238,6 +264,11 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
             dropped = null;
             rogue.enter(root, SIZE);
             ninja.root.visible = false;
+            fancy = true;
+            changes = false;
+            training.reset();
+            // His other outfit is on its way while he runs, and unpacked once he stands.
+            if (!reduce) rogue.expect('raw');
             call(COMES);
             if (reduce) { since = now - 9; off = now - 9; return; }
             burst(0, .50, .12, 13, 1.25);
@@ -248,6 +279,7 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
             const was = out();
             phase = 'leave';
             since = now;
+            training.stop();
             if (reduce) { phase = 'away'; off = null; return; }
             // If he is on his way he goes from there. If he is nowhere yet, only the star and the stone leave.
             if (was) substitute();
@@ -261,19 +293,25 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
             smoke.clear();
             if (mine()) { dust.clear(); ninja.root.visible = false; }
         },
-        /** Tap: smoke, a log in his place, and he comes running from the far side of the picture. Says how long until he lands. */
+        /** Tap: smoke, a log in his place, and he comes running from the far side of the picture with something else on. Every second
+         *  time he takes the long way. Says how long until he lands. */
         swap(time) {
             now = time;
             if (phase !== 'arrive' || !out() || !ninja.here || reduce) return 0;
             substitute();
             const gone = covered;
+            fancy = !fancy;
+            changes = true;
             call(BACK);
             covered = null;
             hidden = gone;
-            return BACK + way().lands;
+            const lands = BACK + way().lands;
+            // However far he has to run, the log is still there for him to kick.
+            waits = Math.max(WAITS, lands + .3);
+            return lands;
         },
-        /** `gaze` is where the pointer is from him: to his side and above him, about -1 to 1. */
-        update(time, dt, gaze = null) {
+        /** `gaze` is where the pointer is from him: to his side and above him, about -1 to 1. `calm` leaves him standing. */
+        update(time, dt, gaze = null, calm = false) {
             now = time;
             const age = now - since;
             root.visible = phase !== 'away' || smoke.busy;
@@ -288,17 +326,19 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
                 const first = !seen;
                 here.set(run.x, run.y, run.z).multiplyScalar(SIZE);
                 ground = run.floor * SIZE;
+                if (first) change();
                 if (first && !reduce) dust.burst(here.x, here.y + .40, here.z, 13, 1);
                 seen = true;
+                if (run.done && !reduce) train(calm);
                 for (const [k, goal] of [[0, gaze ? gaze[0] : 0], [1, gaze ? gaze[1] : 0]]) look[k] += (goal - look[k]) * (1 - Math.exp(-dt * 5));
                 // On the way he is the sprite. The moment he lands he is there in the round.
                 ninja.dots = !reduce && !run.landed;
-                ninja.set({ x: run.x, y: run.y, z: run.z, yaw: along + (FACE - along) * run.turn, run: run.run, leap: run.leap, crouch: run.crouch, phase: run.gone / (RUN * CYCLE), speed: run.landed ? 0 : RUN, glance: -side },
+                ninja.set({ x: run.x, y: run.y, z: run.z, yaw: along + (FACE - along) * run.turn, pitch: run.pitch, run: run.run, leap: run.leap, crouch: run.crouch, tuck: run.tuck, act: training.now(now), phase: run.gone / (RUN * CYCLE), speed: run.landed ? 0 : RUN, glance: -side },
                     { fresh: first, time, dt, look, floor: run.floor + .02 });
                 // Dust under each foot, and a thump and a flash on the stone.
                 const step = Math.floor(run.gone / (RUN * CYCLE) * 2);
                 if (!reduce && step > foot) { foot = step; if (run.run > .4 && run.hop === 0) dust.burst(here.x - side * .10, here.y + .02, here.z, 2, .40); }
-                if (run.landed && !landed) { landed = met = true; if (!reduce) { ninja.flash.value = 1; burst(perch.x, perch.y + .02, perch.z, 8, .75); burst(perch.x, perch.y + .52, perch.z, 9, .85); } }
+                if (run.landed && !landed) { landed = met = true; if (!reduce) { rogue.bring('raw'); ninja.flash.value = 1; burst(perch.x, perch.y + .02, perch.z, 8, .75); burst(perch.x, perch.y + .52, perch.z, 9, .85); } }
                 if (run.turn > .82 && !risen) { risen = true; if (!reduce) ninja.flash.value = .8; }
                 // Whatever is in his way he kicks out of it.
                 if (dropped !== null && kicked === null && now - dropped > BACK && here.x > fell.x - .24 && Math.abs(here.x - fell.x) < .5) kicked = now;
@@ -308,7 +348,7 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
             // On the page's edges there is no floor to throw it on: only on his stone.
             shade.visible = mine() && ninja.root.visible && show.stone > .5 && Math.abs(here.x) < .36;
             shade.position.set(here.x, perch.y + .003, here.z + .10);
-            shade.material.uniforms.uDark.value = .62 * (1 - clamp01((here.y - perch.y) / .34));
+            shade.material.uniforms.uDark.value = .62 * (1 - clamp01((here.y + ninja.lift - perch.y) / .34));
 
             star.scale.setScalar(Math.max(.001, show.star));
             star.visible = show.star > .01;
@@ -318,7 +358,7 @@ export async function makeShrine(T, models, rogue, { reduce = false } = {}) {
 
             log.visible = false;
             if (dropped !== null && now - dropped > COVER) {
-                const at = fallenLog(now - dropped, kicked === null ? null : now - kicked, height);
+                const at = fallenLog(now - dropped, kicked === null ? null : now - kicked, height, waits);
                 log.visible = phase === 'arrive' || show.log > .01;
                 log.position.set(fell.x + at.x, fell.y + at.y, fell.z);
                 trunk.rotation.set(0, .5, at.turn);

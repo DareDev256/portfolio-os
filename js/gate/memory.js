@@ -7,7 +7,7 @@ import { ARCADE } from '../arcade.js';
 const KEY = 'gate-memory';
 const AWAY = 30 * 60_000, KEEP = 180 * 86_400_000;
 // Something new on the site since they were last here. One thing, the latest.
-export const NEWS = { at: Date.parse('2026-12-25T17:00:00-05:00'), line: 'There’s a statue of me by the Nin star.', label: 'See it', to: ['project', 'g-wiki'] };
+export const NEWS = { at: Date.parse('2026-12-26T11:00:00-05:00'), line: 'There’s a ninja by the Nin star now. Tap him.', label: 'See it', to: ['project', 'g-wiki'] };
 
 const NAMES = {
     tab: new Map([...TABS, ...HIS_SCENES]),

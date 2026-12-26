@@ -749,7 +749,7 @@ function hangWall() {
     // What the words leave free of their column.
     const words = narrowView() ? null : body.querySelector('.project-words'), last = words?.lastElementChild, end = last && placeOf(last);
     const nook = end && { left: end.left, width: words.clientWidth, top: end.top + last.offsetHeight };
-    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight, ledge, nook });
+    scene.frame({ left: left + (slot.offsetWidth - width) / 2, top: top - scroll.scrollTop, width, height: slot.offsetHeight, ledge, nook, edge: innerWidth });
 }
 const dropPager = () => { panel.querySelector('.project-nav')?.remove(); strip?.remove(); };
 function showAll() {

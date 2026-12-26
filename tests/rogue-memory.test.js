@@ -31,6 +31,10 @@ describe('what Rogue remembers', () => {
         const old = makeMemory(shelf({ 'gate-rogue': '1' }), () => T0);
         expect(greeting(old.back, T0)).toEqual({ line: `You’re back. ${NEWS.line}`, label: 'See it', to: ['project', 'g-wiki'] });
     });
+    it('has news that is out already, and does not take the ninja for himself', () => {
+        expect(NEWS.at).toBeLessThan(Date.now());
+        expect(NEWS.line).not.toMatch(/\b(me|my|mine|rogue)\b/i);
+    });
     it('offers the last game again', () => {
         const store = shelf();
         makeMemory(store, () => T0).left('game', 'many-roads');
