@@ -156,12 +156,12 @@ export const MOVES = {
     },
     perch: {
         marks: [[0, .22, PERCH, 'over'], [.62, .20, LEFT, 'snap'], [1.40, .24, RIGHT, 'snap'], [2.24, .20, PERCH], [2.56, .44, REST]],
-        open: [0, 0], wind: null, flips: [], beats: [[.15, .3]], ends: 3.1,
+        open: [0, 0], wind: null, flips: [], beats: [], ends: 3.1,
     },
     watch: {
         // Round on the ball of one foot, and the mantle flies out round him. He goes on round when he has seen enough.
         marks: [[0, .10, BRACE], [.12, .44, WATCH, 'over'], [1.70, .46, NODS], [3.00, .10, BRACE], [3.14, .48, REST]],
-        open: [0, 0], wind: null, flips: [], turn: [[.08, .50, Math.PI + .34], [3.04, .54, Math.PI * 2]], keeps: [.60, 3.02], beats: [[.14, .15], [3.14, .15]], ends: 3.8,
+        open: [0, 0], wind: null, flips: [], turn: [[.08, .50, Math.PI + .34], [3.04, .54, Math.PI * 2]], keeps: [.60, 3.02], beats: [], ends: 3.8,
     },
 };
 

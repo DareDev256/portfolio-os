@@ -52,7 +52,7 @@ describe.each(NEXT)('%s', (name) => {
     it('has its beats in order and inside it', () => {
         const { beats, ends, flips } = MOVES[name], times = beats.map(([at]) => at);
         expect(times).toEqual([...times].sort((a, b) => a - b));
-        expect(times.at(-1)).toBeLessThan(ends);
+        expect(times.every((time) => time < ends)).toBe(true);
         // The stone answers when he leaves it and when he lands on it.
         for (const { at } of flips) for (const hit of [at, at + FLIGHT]) expect(times.some((time) => Math.abs(time - hit) < .02), `${hit}`).toBe(true);
     });
@@ -92,6 +92,9 @@ describe('His mantle in a move', () => {
             if (t > .7 && t < 2.9) { expect(neat).toBe(true); expect(apart(yaw, Math.PI)).toBeLessThan(.5); }
         }
         expect(MOVES.watch.open).toEqual([0, 0]);
+    });
+    it('stays clean while he sits down or turns round: he does both without a sound, so no smoke comes up through it', () => {
+        expect([MOVES.perch.beats, MOVES.watch.beats]).toEqual([[], []]);
     });
     it('covers him down to the stone while he sits on his heels', () => {
         for (const { t, pose, open, lift } of film('perch')) {
