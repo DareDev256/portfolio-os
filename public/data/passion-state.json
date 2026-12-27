@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-26T14:40:13.946Z",
+  "generatedAt": "2026-12-27T14:40:14.081Z",
   "source": "data/system-snapshot.json — freshness of the agent's own rollup",
-  "status": "offline",
-  "state": "thinking",
-  "mood": "resting",
-  "currentFocus": "227-repository registry",
-  "lastActive": "2026-12-20",
-  "commentary": "No rollup in over a day. The fleet is quiet."
+  "status": "online",
+  "state": "working",
+  "mood": "shipping",
+  "currentFocus": "229-repository registry",
+  "lastActive": "2026-12-27",
+  "commentary": "Rollup written within the last day. The scheduled fleet is reporting."
 }
