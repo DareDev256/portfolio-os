@@ -50,7 +50,7 @@ describe('Shadow Gate navigation', () => {
     it('shows every public Snapchat filter with its own film and the way to try it, and calls each count what Snapchat calls it', () => {
         const filters = WORK_PROJECTS.at(-1);
         expect([filters.id, filters.title]).toEqual(['filters', 'Snapchat filters']);
-        expect(filters.videos.map(({ title }) => title)).toEqual(['Christmas Glow', 'RATED R Squats', 'Countdown Glow']);
+        expect(filters.videos.map(({ title }) => title)).toEqual(['Christmas Glow', 'RATED R Squats', 'Countdown Glow', 'They Say I’m AI', 'Holla At Me']);
         for (const { id, href } of filters.videos) {
             for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-s.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[`video-${id}`].file}${end}`), id + end).toBe(true);
             expect(Math.max(...[0, 1, 2, 3].map((second) => lightAt(`video-${id}`, second)[3])), id).toBeGreaterThan(.02);

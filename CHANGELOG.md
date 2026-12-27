@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.128.1
+version: 4.129.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.129.0 — 2026-12-27 · Two filters of his own
+
+- **They Say I'm AI and Holla At Me are in the Snapchat filters piece**, marked as James's own. Both went public on Snapchat this afternoon.
+- The film opens on all five filters and has a scene for each new one. The scan line crosses the whole wall with the filter's own, and the wall turns red when the card lands.
+- Each has its own film in the list, and its button opens it on Snapchat.
 
 ## 4.128.1 — 2026-12-27 · Views, plays and shares
 

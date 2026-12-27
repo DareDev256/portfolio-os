@@ -172,21 +172,24 @@ const [fcp, wiki, bib] = cleared;
 // James, 27 December: the Christmas filter and the squats, with the films made for them, and one that shows every filter that is
 // public. The views are Snapchat's own count for Christmas Glow (My Lenses, Insights): 79,248 on 25 December and 423.1K on the
 // 26th, UTC. They are the first two whole days, so the numbers never go out of date. Same two days: 312.4K plays, 14,250 shares.
+// Three are Shortiie Raw's. They Say I'm AI and Holla At Me are his own (account solutionsz), public since the same afternoon.
 const LENS = 'https://www.snapchat.com/lens/';
 const FILTERS = {
-    id: 'filters', title: 'Snapchat filters', type: 'AR filters for Shortiie Raw',
-    stay: 13,
-    films: [[0, 'For Shortiie Raw', 'three filters'], [1.83, 'For Shortiie Raw', 'RATED R Squats'], [4.25, 'For Shortiie Raw', 'Countdown Glow'], [6.67, 'For Shortiie Raw', 'Christmas Glow']],
+    id: 'filters', title: 'Snapchat filters', type: 'AR filters, for Shortiie Raw and my own',
+    stay: 16.5,
+    films: [[0, 'Snapchat filters', 'five I built'], [1.83, 'For Shortiie Raw', 'RATED R Squats'], [4.25, 'For Shortiie Raw', 'Countdown Glow'], [6.67, 'My own', 'They Say I’m AI'], [8.42, 'My own', 'Holla At Me'], [10.25, 'For Shortiie Raw', 'Christmas Glow']],
     listed: 'The filters',
     // Each with its own film: the chart, the commercial, the clip from the filter.
     videos: [
         { id: 'glow', title: 'Christmas Glow', artist: 'lights and snow', seen: '502K', href: `${LENS}8fca8e8e91944a258da2374e081d812a` },
         { id: 'squatad', title: 'RATED R Squats', artist: 'counts full squats', href: `${LENS}5a6f740c456d4cd89f139cb3d19abef5` },
         { id: 'countdown', title: 'Countdown Glow', artist: 'counts down to 2027', href: `${LENS}316844c2958340b7907d89abd15c3b07` },
+        { id: 'saidai', title: 'They Say I’m AI', artist: 'my own', href: `${LENS}b089196a927d4ab7ad48cfee30d29015` },
+        { id: 'holla', title: 'Holla At Me', artist: 'my own', href: `${LENS}201757985ce74eaabba03f6b47ce862d` },
     ],
     verb: 'Try',
-    link: { href: 'https://www.snapchat.com/@shortiieraw', text: 'See them on Snapchat' },
-    detail: () => ['Three Snapchat filters I built for Shortiie Raw. All of them are public.', 'Christmas Glow in its first two days: 502,400 views, 312,400 plays and 14,250 shares, by Snapchat’s own count.', 'The people in these films are AI-made or stock.'],
+    link: { href: 'https://www.snapchat.com/@shortiieraw', text: 'Shortiie Raw on Snapchat' },
+    detail: () => ['Five I built: three for Shortiie Raw, two of my own. All public.', 'Christmas Glow in 2 days: 502,400 views, 312,400 plays and 14,250 shares. People shown are AI-made or stock.'],
 };
 
 // Shorter than the card on the old set, so a phone shows the button too.
@@ -224,7 +227,7 @@ export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
 export const ON_STAGE = ['stier', 'g-wiki', 'g-fcp', 'edson'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
-    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', filters: '#fffc00', 'video-glow': '#ffd36b', 'video-squatad': '#fffc00', 'video-countdown': '#ffd36b', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', filters: '#fffc00', 'video-glow': '#ffd36b', 'video-squatad': '#fffc00', 'video-countdown': '#ffd36b', 'video-saidai': '#4dff9a', 'video-holla': '#ffd400', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
 };
 
 export const STYLE = [
