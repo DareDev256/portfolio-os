@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.127.0
+version: 4.127.1
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.127.1 — 2026-12-26 · The label fades with the words it had
+
+- When the S-Tier logo comes up, the label on the wall fades at once. It used to draw its new words while it went.
 
 ## 4.127.0 — 2026-12-26 · Stormy moves like Stormy
 

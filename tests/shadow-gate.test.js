@@ -141,7 +141,7 @@ describe('Shadow Gate navigation', () => {
     it('shows the whole logo of the studio and its address in a low, wide window, with no words standing on them', () => {
         const { films } = WORK_PROJECTS.find(({ id }) => id === 'stier');
         expect(films.filter(([, , , said]) => said)).toEqual([films.at(-1)]);
-        expect(readFileSync('js/gate/index.js', 'utf8')).toContain("onScreen.classList.toggle('is-said', said)");
+        expect(readFileSync('js/gate/index.js', 'utf8')).toMatch(/onScreen\.classList\.toggle\('is-said', said\);\n[^\n]*\n {4}if \(!said && onScreen\.dataset\.says/);
         expect(readFileSync('css/gate.css', 'utf8')).toMatch(/#on-screen:is\(\.is-passed, \.is-said\) \{ opacity: 0; \}/);
         // In the film the logo starts 8.6 % from the top and the address ends 77 % down. The wall cuts around the focus, as `cover` does.
         const [, y] = focusOf('stier', 16 / 9);

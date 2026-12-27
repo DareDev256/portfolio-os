@@ -424,7 +424,8 @@ function drawStage() {
     }
     placeCredit();
     onScreen.classList.toggle('is-said', said);
-    if (onScreen.dataset.says !== who + part) {
+    // Going, it keeps the words it had. New ones would be drawn once more while it fades.
+    if (!said && onScreen.dataset.says !== who + part) {
         const first = !onScreen.dataset.says;
         onScreen.dataset.says = who + part;
         onScreen.replaceChildren(element('b', {}, who), element('span', {}, part));
