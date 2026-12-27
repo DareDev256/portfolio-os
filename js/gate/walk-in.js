@@ -160,49 +160,7 @@ function hoodCloth(T, energy, tint = { value: new T.Vector3(.48, .21, .84) }) {
     return material;
 }
 
-export function makeHood(T, head, reveal, energy, tint) {
-    const group = new T.Group();
-    const center = head.getWorldPosition(new T.Vector3());
-    group.position.set(center.x, center.y + .143, center.z + .005);
-    const rings = [
-        // half-width, half-height, depth, lower edge pulled into the collar
-        [.014, .018, -.241, -.065], [.144, .174, -.192, -.054],
-        [.201, .226, -.101, -.032], [.214, .240, -.029, -.045],
-        [.202, .235, .070, -.046], [.177, .216, .142, -.037],
-        [.145, .186, .170, -.030], [.127, .167, .150, -.026],
-        [.081, .108, .101, -.000], [.0001, .0001, .092, -.000],
-    ];
-    const positions = [], indices = [], colors = [];
-    const sides = 48;
-    const cloth = new T.Color('#242129');
-    for (const [row, [width, height, depth, drop]] of rings.entries()) {
-        for (let i = 0; i < sides; i++) {
-            const a = i / sides * Math.PI * 2;
-            const x = Math.cos(a), y = Math.sin(a);
-            const fold = 1 + Math.cos(13 * a + row * .56) * .014 + Math.cos(7 * a - row * .69) * .025;
-            positions.push(x * width * fold, Math.sign(y) * Math.abs(y) ** .82 * height * fold + drop,
-                depth + y * .029 + x * x * .016);
-            const shade = row >= 8 ? 0 : (row === 6 ? .66 : row === 7 ? .21 : .85)
-                * (.88 + .12 * Math.cos(a * 7 + row * .28));
-            colors.push(cloth.r * shade, cloth.g * shade, cloth.b * shade);
-            if (row) {
-                const k = row * sides + i, next = row * sides + (i + 1) % sides;
-                indices.push(k - sides, k, next - sides, next - sides, k, next);
-            }
-        }
-    }
-    const geometry = new T.BufferGeometry();
-    geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
-    geometry.setIndex(indices);
-    geometry.computeVertexNormals();
-    const material = hoodCloth(T, energy, tint);
-    dissolve(material, reveal, energy);
-    group.add(new T.Mesh(geometry, material));
-    head.attach(group);
-}
-
-// The same hood pushed back: it covers the rear half of his head, the rim crosses his crown and
+// A hood pushed back: it covers the rear half of his head, the rim crosses his crown and
 // comes down behind his ears to the collar, so his face and the front of his braids show.
 export function makeOpenHood(T, head, box, neck) {
     const group = new T.Group(), center = box.getCenter(new T.Vector3()), half = box.getSize(new T.Vector3()).multiplyScalar(.5);

@@ -2,6 +2,7 @@ import { openWindow, closeWindow, windowClosing, fadeOver, minimizable } from '.
 import { systemChime } from './chime.js';
 import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, comesBy, makeTurn, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
+import { STEPS, LAST } from './wardrobe.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
 import { sideways } from '../sideways.js';
@@ -223,9 +224,14 @@ function closeCard(restoreFocus = false) {
 }
 
 menu.append(...HIS_SCENES.map(([id, label], i) => button(label, (event) => go(id, { event, focus: true }), { style: `--i: ${i}` })));
+// The same thing pulling on him does, for a keyboard: hood back, zip down, hood off, and up again.
+const hoodKey = button(STEPS[0], () => { const { step } = scene?.wardrobe ?? { step: 0 }; scene?.wardrobe.to(step < LAST ? step + 1 : 0); nameHood(); schedule(); }, { id: 'james-hood', style: `--i: ${HIS_SCENES.length}` });
+menu.append(hoodKey);
+function nameHood() { hoodKey.textContent = STEPS[scene?.wardrobe.step ?? 0]; }
 function showCharacterMenu(open, restoreFocus = false) {
     hint.setAttribute('aria-expanded', String(open));
     if (open) {
+        nameHood();
         HIS_SCENES.forEach(([id], i) => id === tab ? menu.children[i].setAttribute('aria-current', 'page') : menu.children[i].removeAttribute('aria-current'));
         if (!menu.hidden && !windowClosing(menu)) return;
         menu.hidden = menu.inert = false;
@@ -1261,7 +1267,8 @@ addEventListener('pointerdown', (event) => {
     if (tourAt >= 0 || tab === 'crew' || says.contains(event.target)) return;
     const node = event.target.closest?.(REACTS);
     if (node) visit(node, { hold: 1.2, circle: .05 });
-    else if (event.target === canvas && !scene?.rogue.hit(event.clientX, event.clientY)) scene?.rogue.visit(event.clientX, event.clientY, { hold: 1.5, circle: .07 });
+    // Not onto his face: somebody may be about to pull his hood back.
+    else if (event.target === canvas && !scene?.rogue.hit(event.clientX, event.clientY) && !scene?.hitJames(event.clientX, event.clientY)) scene?.rogue.visit(event.clientX, event.clientY, { hold: 1.5, circle: .07 });
 }, { passive: true });
 
 function armTour(ms) {
@@ -1540,7 +1547,45 @@ for (const surface of [canvas, panel]) {
 }
 addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse') scene?.point(event.clientX, event.clientY); }, { passive: true });
 document.documentElement.addEventListener('pointerleave', () => scene?.point(null));
-let drag = null, dragged = false;
+let drag = null, dragged = false, pulling = null;
+/* Pull on him and his hood comes down. A tap still opens his card: only a pointer that travels up or down is a pull. */
+canvas.addEventListener('pointerdown', (event) => {
+    if (free || computerMode || !event.isPrimary || event.button || !scene?.hitJames(event.clientX, event.clientY)) return;
+    pulling = { id: event.pointerId, y: event.clientY, x: event.clientX, on: false };
+});
+canvas.addEventListener('pointermove', (event) => {
+    if (pulling?.id !== event.pointerId) return;
+    const by = event.clientY - pulling.y;
+    if (!pulling.on) {
+        if (Math.abs(by) < 7 || Math.abs(by) < Math.abs(event.clientX - pulling.x)) return;
+        pulling.on = true;
+        // It is not a swipe to the next tab either.
+        touch = null;
+        canvas.setPointerCapture(event.pointerId);
+        canvas.classList.add('is-pulling');
+        showCharacterMenu(false);
+    }
+    scene?.pullHood(by);
+    pulling.y = event.clientY;
+    schedule();
+});
+function letGo(event) {
+    if (pulling?.id !== event.pointerId) return;
+    if (pulling.on) {
+        scene?.wardrobe.letGo();
+        canvas.classList.remove('is-pulling');
+        nameHood();
+        schedule();
+        // The click that comes after a pull is not a tap on him.
+        dragged = true;
+        setTimeout(() => { dragged = false; }, 60);
+    }
+    pulling = null;
+}
+// A finger that has hold of him does not scroll the page: without this the browser takes the pull away after a few pixels.
+canvas.addEventListener('touchmove', (event) => { if (pulling && event.cancelable) event.preventDefault(); }, { passive: false });
+canvas.addEventListener('pointerup', letGo);
+canvas.addEventListener('pointercancel', letGo);
 canvas.addEventListener('pointerdown', (event) => {
     if (!free) return;
     dragged = false;
@@ -1565,7 +1610,7 @@ canvas.addEventListener('pointermove', (event) => {
 });
 canvas.addEventListener('lostpointercapture', () => { drag = null; });
 canvas.addEventListener('click', (event) => {
-    if (computerMode) return;
+    if (computerMode || (dragged && !free)) return;
     if (prepared && scene?.hitComputer(event.clientX, event.clientY)) enterComputer(event);
     else if (free) {
         if (dragged) return;
@@ -1712,7 +1757,7 @@ function frame(ms) {
         // and the lowest button of his ring stays above it too.
         const panelTop = tab === 'home' && homeOpen && narrowView() ? windowTo[1] - windowTo[3] / 2 : Infinity;
         hint.hidden = !anchor || anchor.y + 36 > panelTop;
-        const name = homeOpen || tab !== 'home' ? 'James' : mouse.matches ? 'Click him' : 'Tap him';
+        const name = homeOpen || tab !== 'home' ? 'James' : mouse.matches ? 'Click or pull him' : 'Tap or pull him';
         if (hint.textContent !== name) hint.textContent = name;
         if (!anchor && !menu.hidden) showCharacterMenu(false);
         place(hint, anchor);

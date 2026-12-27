@@ -73,7 +73,7 @@ describe('the wall', () => {
         expect(wall).toMatch(/due = time \+ \(plain \? 0 : this\.hand\?\.lead\(!!touch\) \?\? 0\)/);
         // The same piece, the first one, or a visitor who asked for less motion: it is simply there.
         expect(wall).toMatch(/const plain = coming && \(!up \|\| up\.id === coming\.id \|\| reduce\);/);
-        expect(scene).toMatch(/const handFree = \(\) => .*pose === 'stand'.*!free && !reduce && !walkPending && !move && !doing && !hero\.speed;/);
+        expect(scene).toMatch(/const handFree = \(\) => .*pose === 'stand'.*!free && !reduce && !walkPending && !move && !doing && !hero\.speed && !wardrobe\.busy;/);
         expect(scene).toMatch(/return touched \? 0 : wind \+ CUT \* \.35;/);
     });
     it('is opened where his fingers are', () => {
@@ -86,7 +86,7 @@ describe('the wall', () => {
     });
     it('throws nothing about on a slow machine', () => {
         expect(scene).toMatch(/place\.mesh\.visible && !budget\.low\) tear\.burst\(/);
-        expect(scene).toMatch(/trail\?\.update\(!hand \|\| atDoor \|\| budget\.low \? null : /);
+        expect(scene).toMatch(/trail\?\.update\(!hand \|\| atDoor \|\| dressing \|\| budget\.low \? null : /);
     });
 });
 

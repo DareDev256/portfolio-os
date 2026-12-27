@@ -876,6 +876,8 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 }
 
 #gl.computer-hover { cursor: pointer; }
+/* Somebody has hold of his hood. */
+#gl.is-pulling { cursor: grabbing; }
 .computer-entry { padding: 0; color: inherit; text-align: left; }
 #window-content .actions:has(> #computer-enter) { margin-top: 10px; }
 .computer-diving :is(#cf, #pitch, #first, #on-screen, #keys, #tabs, .window-pill, .james-hint, #crew-names, .inspiration-frame, #rogue-says) { visibility: hidden; }

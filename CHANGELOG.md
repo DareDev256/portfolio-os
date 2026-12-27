@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.130.1
+version: 4.131.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.131.0 — 2026-12-27 · Pull his hood back
+
+- **James has a new jacket, and it opens.** It starts the way he always stood: hood up, nothing but dark in it. Pull down on him and his own hand puts the hood back, zips the collar down and takes the hood off. Pull up and it closes again. A tap still opens his card, and "Hood back" in that card does the same from a keyboard.
+- **Under it is his own face, with two braids straight back.** The face is the one his figure already had. It comes out of the dark as the hood goes back, looks at the pointer and blinks.
+- He walks, dances, sits and opens the wall as before, with the hood up or off. After 40 seconds alone he pulls the hood up again.
+- His figure is one file of 1.2 MB instead of two of 0.7 MB together. It still loads after the page is there.
 
 ## 4.130.1 — 2026-12-27 · Clear of the horns
 

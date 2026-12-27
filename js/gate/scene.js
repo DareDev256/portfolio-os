@@ -1,4 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+import { makeWardrobe, clothes } from './wardrobe.js';
 import { makeModels } from './models.js';
 import { makeProps } from './props.js';
 import { painted } from './painted.js';
@@ -173,7 +174,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
      * from where his fingers are. Where he has no hand free, or is not in the room, it opens by itself. */
     const act = { kind: KINDS[0], wind: 0, from: -Infinity, cut: Infinity, count: 0, hold: 0, asked: false, was: null, last: null }, fingers = new T.Vector3();
     let trail = null, torn = 1;
-    const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !doing && !hero.speed;
+    // Hood, zip and what he does with them.
+    const wardrobe = makeWardrobe();
+    const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !doing && !hero.speed && !wardrobe.busy;
     const canOpen = () => handFree() && (tab === 'home' || tab === 'contact') && jamesSlot.visible && cast.visible && wall.mesh.visible;
     reel.hand = {
         get takes() { return canOpen() ? WIND.slow + CUT * .35 : 0; },
@@ -201,7 +204,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     function ownAct(time, dt) {
         if (!doing && tab === 'home' && handFree() && !(time - act.from < lasts(act.wind)) && !budget.low) {
             bored -= dt;
-            if (bored < 0) { bored = 34 + 16 * Math.random(); doing = { name: act.count % 2 ? 'palm' : 'hood', from: time, sparked: false, hold: 1 }; }
+            if (bored < 0) { bored = 34 + 16 * Math.random(); doing = { name: act.count % 2 || wardrobe.at ? 'palm' : 'hood', from: time, sparked: false, hold: 1 }; }
         }
         if (!doing || time < doing.from) return null;
         const t = time - doing.from, cutting = doing.name === 'cut', ends = cutting ? lasts(WIND.slow) : OWN[doing.name].ends;
@@ -260,6 +263,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         cursor.set(2 * x / width - 1, 1 - 2 * y / height);
         ray.setFromCamera(cursor, camera);
         return ray.ray.intersectsBox(jamesHit.copy(jamesBounds).applyMatrix4(jamesSlot.matrixWorld));
+    }
+    /** Pulled by a pointer, `by` screen pixels down. A step is a third of a head on the screen, and never less than a thumb. */
+    function pullHood(by) {
+        if (!current) return;
+        const tall = jamesSlot.scale.x * .52 / (2 * (camera.position.z - jamesSlot.position.z) * Math.tan(T.MathUtils.degToRad(FOV / 2))) * height;
+        wardrobe.pull(by / Math.max(54, tall * .42));
     }
     function jamesMarker(y) {
         if (!canTapJames()) return null;
@@ -749,7 +758,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
 
     const load = Promise.allSettled([
-        models.james('james-j4', 1.62, true, true).then((figure) => {
+        models.james('james-j5', 1.62, true, true).then((figure) => {
             current = figure;
             figure.reveal.value = walkPending ? 0 : 1;
             jamesSlot.add(figure.man);
@@ -823,7 +832,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (id === 'work' || id === 'computer') {
             return once(id, async () => {
                 const { makeWork, makeComputer } = await import('./rooms.js');
-                const made = id === 'work' ? await makeWork(T) : makeComputer(T, await models.james('james-j4', 1.62, false, true));
+                const made = id === 'work' ? await makeWork(T) : makeComputer(T, await models.james('james-j5', 1.62, false, true));
                 if (id === 'computer') made.setTheme(gray);
                 stage[id] = made;
                 made.root.position.x = TRAVEL * DESTINATION[id];
@@ -842,7 +851,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }
         if (id === 'on-set') {
             return once(id, async () => {
-                seatedJames = await models.james('james-j4', 1.62, false, true);
+                seatedJames = await models.james('james-j5', 1.62, false, true);
                 const { makeThrone } = await import('./throne.js');
                 const throne = makeThrone(T, models);
                 throneRise = makeRise(T, world, 1.37, seatedJames.reveal, seatedJames.energy);
@@ -989,6 +998,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (reduce || !current?.reach) return;
             if (move) move.end = Math.min(move.end, lastT - move.t + .42);
             setPose('stand');
+            // With his hood down there is no hood to tug: he puts it up.
+            if (id === 'hood' && wardrobe.at) { wardrobe.to(0); return; }
             doing = { name: id, from: move ? move.t + move.end : lastT, sparked: false, hold: 1 };
         } else if (!reduce) {
             const clips = await once('moves', async () => {
@@ -1434,9 +1445,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 current.energy.value = walkPending ? power * (.72 + .22 * Math.sin(time * 39) + .06 * Math.sin(time * 117)) : power * .34;
                 const isStriding = walkPending && walkingAt !== null, strolling = moving > .02 && !walkPending;
                 if (move && time - move.t >= move.end) move = null;
-                const atDoor = doorHand(time, dt, .065 + turned), mine = atDoor ? null : ownAct(time, dt), hand = atDoor ?? mine ?? handAct(time, dt);
+                const atDoor = doorHand(time, dt, .065 + turned), dressing = wardrobe.update(dt, { still: reduce, free: !atDoor && !walkPending && !move && !free && pose === 'stand' && !hero.speed }), fit = clothes(wardrobe.at);
+                current.wear(fit.hood, fit.zip);
+                const mine = atDoor || dressing ? null : ownAct(time, dt), hand = atDoor ?? dressing ?? mine ?? handAct(time, dt);
                 current.hands?.(move ? 'both' : hand?.out ? 'Left' : null);
-                trail?.update(!hand || atDoor || budget.low ? null : mine ? doing?.name === 'cut' ? time - doing.from : null : time - act.from, mine ? 'up' : act.kind, mine ? WIND.slow : act.wind, act.count * 3.7);
+                trail?.update(!hand || atDoor || dressing || budget.low ? null : mine ? doing?.name === 'cut' ? time - doing.from : null : time - act.from, mine ? 'up' : act.kind, mine ? WIND.slow : act.wind, act.count * 3.7);
                 if (isStriding || move || strolling || hand) {
                     // Both solvers use the original rig frame, before responsive cast placement.
                     current.man.removeFromParent();
@@ -1596,7 +1609,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
 
     return {
-        load, resize, select, prepare, action, cinema, rogue, controls, draw, company, greet, roam, walk, walkTo, screenOffset, hitJames, jamesMarker, hitRift, openDoor, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
+        load, resize, select, prepare, action, cinema, rogue, controls, draw, company, greet, roam, walk, walkTo, screenOffset, hitJames, jamesMarker, pullHood, wardrobe, hitRift, openDoor, hitThrone, throneMarker, inspirationMarker, crewMarkers, focusCrew, setTheme, hitComputer, hitStageProp, feature, hitShrine, shrineMarker, swapRogue,
         /** The wall: which piece is on it, where a pointer touches it, and whether it shows anything yet. */
         reel: {
             show: reel.show, fetch: reel.fetch,

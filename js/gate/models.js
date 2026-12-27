@@ -1,8 +1,8 @@
 import { GLTFLoader } from '../studio/vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
 import { bringAlive } from '../studio/alive.js';
-import { dissolve, makeHood, makeOpenHood } from './walk-in.js';
-import { fetchHood, sewHood } from './hood.js';
+import { makeOpenHood } from './walk-in.js';
+import { dress } from './outfit.js';
 import { solver } from './rig.js';
 import { giveEyes, rigStormy } from './dog.js';
 
@@ -26,14 +26,16 @@ export function makeModels(T, { paint = (map) => map } = {}) {
     /** `fine`: two heights in the mesh. Under the first the line is a quarter as wide: small folds, like toes, have no room for it.
      * `calm`: a point in the mesh and how far round it the same goes. In the furrow of a brow the full line reads as a scowl. */
     function inkHull(mesh, width, scale, color, fine = null, calm = null) {
-        const n = (value) => value.toFixed(4);
+        const n = (value) => value.toFixed(4), shaped = !!mesh.geometry.morphAttributes.position;
         const ink = new T.MeshBasicMaterial({ color: gray ? '#25232a' : color, side: T.BackSide });
         outlines.set(ink, color);
         ink.onBeforeCompile = (shader) => {
+            // Cloth that changes shape turns its line with it.
+            if (shaped) shader.vertexShader = shader.vertexShader.replace('#include <skinbase_vertex>', 'vec3 gateFacing = objectNormal;\n#include <skinbase_vertex>');
             shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
-                `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)}${fine ? ` * mix(.25, 1., smoothstep(${n(fine[0])}, ${n(fine[1])}, position.y))` : ''}${calm ? ` * mix(.2, 1., smoothstep(${n(calm[3] * .62)}, ${n(calm[3])}, distance(position, vec3(${calm.slice(0, 3).map(n).join(', ')}))))` : ''};`);
+                `#include <begin_vertex>\n transformed += normalize(${shaped ? 'gateFacing' : 'normal'}) * ${(width / scale).toFixed(6)}${fine ? ` * mix(.25, 1., smoothstep(${n(fine[0])}, ${n(fine[1])}, position.y))` : ''}${calm ? ` * mix(.2, 1., smoothstep(${n(calm[3] * .62)}, ${n(calm[3])}, distance(position, vec3(${calm.slice(0, 3).map(n).join(', ')}))))` : ''};`);
         };
-        ink.customProgramCacheKey = () => `gate-width-${width / scale}-${fine}-${calm}`;
+        ink.customProgramCacheKey = () => `gate-width-${width / scale}-${fine}-${calm}-${shaped}`;
         let hull;
         if (mesh.isSkinnedMesh) {
             hull = new T.SkinnedMesh(mesh.geometry, ink);
@@ -191,16 +193,14 @@ export function makeModels(T, { paint = (map) => map } = {}) {
     // hood: true closes it over his face, 'half' rests it on the back of his head.
     async function james(name, height = 1.62, face = false, hooding = false) {
         const hood = hooding === true;
-        // Asked for now, so it arrives with him and not after him.
-        if (hood) fetchHood(loader).catch(() => {});
         const root = (await loader.loadAsync(`/james-mock/${name}.glb`)).scene;
         const man = new T.Group();
         man.add(root);
-        const B = {};
+        const B = {}, parts = {};
         let skin;
         root.traverse((o) => {
             if (o.name.startsWith('mixamorig')) B[o.name.replace(/^mixamorig:?/, '')] = o;
-            if (o.isSkinnedMesh) skin = o;
+            if (o.isSkinnedMesh) { skin = o; parts[o.material.name] = o; }
         });
         const wp = (n) => B[n].getWorldPosition(v());
         const front = wp('LeftToeBase').sub(wp('LeftFoot'));
@@ -209,7 +209,9 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         root.updateMatrixWorld(true);
         root.position.y -= new T.Box3().setFromObject(root, true).min.y;
         const reveal = { value: 1, floor: { value: -100 } }, energy = { value: 0 };
-        const { ink } = style(skin, { scale: skin.getWorldScale(v()).x, rim: hood ? .80 : hooding ? .64 : .58, energy, black: hood, ...(hooding === 'half' ? { line: '#7a35d6', width: .006 } : hooding ? { line: '#0d0912', width: .006 } : {}) });
+        const outfit = hood ? dress(T, { parts, B, reveal, energy, scale: skin.getWorldScale(v()).x, tools: { style, inkHull, ramp } }) : null;
+        if (outfit) ({ skin } = outfit);
+        const { ink } = outfit ?? style(skin, { scale: skin.getWorldScale(v()).x, rim: hooding ? .64 : .58, energy, ...(hooding === 'half' ? { line: '#7a35d6', width: .006 } : hooding ? { line: '#0d0912', width: .006 } : {}) });
         const rest = Object.values(B).map((bone) => [bone, bone.quaternion.clone(), bone.position.clone()]);
         const reset = () => {
             for (const [bone, q, p] of rest) {
@@ -235,46 +237,10 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         }
         const figure = { man, B, skin, ink, reset, hipY, reveal, energy };
         if (face) figure.alive = bringAlive(T, figure);
-        if (hood) {
-            const neck = skin.worldToLocal(wp('Neck')), cut = neck.y - .008, unit = 1 / skin.getWorldScale(v()).x;
-            // The cloth on his shoulders goes on up under the collar. His neck does not.
-            const shoulder = (i) => attributes.position.getY(i) < cut + .046 * unit && Math.hypot(attributes.position.getX(i) - neck.x, attributes.position.getZ(i) - neck.z) > .098 * unit;
-            const { index, attributes } = skin.geometry;
-            // His hands come last in the list of triangles, the right one at the very end, so a hand in a pocket is not drawn.
-            const body = [], hands = { Left: [], Right: [] };
-            const owner = skin.skeleton.bones.map(({ name }) => /(Left|Right)Hand/.exec(name)?.[1]);
-            const hand = (vertex) => {
-                const weight = { Left: 0, Right: 0 };
-                for (let j = 0; j < 4; j++) {
-                    const side = owner[attributes.skinIndex.getComponent(vertex, j)];
-                    if (side) weight[side] += attributes.skinWeight.getComponent(vertex, j);
-                }
-                return weight.Left > .55 ? 'Left' : weight.Right > .55 ? 'Right' : null;
-            };
-            for (let i = 0; i < index.count; i += 3) {
-                const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2);
-                if ([a, b, c].some((i) => attributes.position.getY(i) >= cut && !shoulder(i))) continue;
-                const [one, two, three] = [a, b, c].map(hand);
-                (hands[one && (one === two || one === three) ? one : two === three ? two : null] ?? body).push(a, b, c);
-            }
-            skin.geometry.setIndex(new T.BufferAttribute(new index.array.constructor([...body, ...hands.Left, ...hands.Right]), 1));
-            /** Which hands are out of his pockets: none, his left, or both. */
-            figure.hands = (shown) => skin.geometry.setDrawRange(0, body.length + (shown ? hands.Left.length : 0) + (shown === 'both' ? hands.Right.length : 0));
+        if (outfit) {
+            outfit.seal();
+            Object.assign(figure, { hands: outfit.hands, wear: outfit.wear, worn: outfit.worn });
             figure.hands(null);
-            dissolve(skin.material, reveal, energy);
-            dissolve(ink, reveal, energy);
-            try {
-                const cap = await sewHood(T, loader, figure);
-                // The plain cloth of his hoodie, read from its own picture, so the two are one garment.
-                cap.material = new T.MeshToonMaterial({ color: '#222021', gradientMap: ramp, emissive: '#222021', emissiveIntensity: .31 });
-                clothe(cap.material, energy, { rim: 1.02, hood: true });
-                const { ink: seam } = inkHull(cap, .005, skin.getWorldScale(v()).x, '#0d0912');
-                dissolve(cap.material, reveal, energy);
-                dissolve(seam, reveal, energy);
-            } catch {
-                // Without the file he still has a hood: the drawn one.
-                makeHood(T, B.Head, reveal, energy, mood.hood);
-            }
         }
         if (hooding === 'half') {
             // Purple ink belongs to the clothes. His face keeps the dark line the rest of the shoot has.
