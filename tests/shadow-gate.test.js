@@ -39,8 +39,9 @@ describe('Shadow Gate navigation', () => {
         expect(PROJECTS.map((project) => project.id)).toEqual([
             'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'filters', 'gold',
         ]);
-        // James, 25 December: these four on the front page with the studio's film first, the games and the music videos on Work only.
-        expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
+        // James, 25 December: these four on the front page with the studio's film first, the games on Work only. The music videos
+        // play after the studio's film, and the line with the views opens them.
+        expect(ON_STAGE).toEqual(['stier', 'films', 'g-wiki', 'g-fcp', 'edson']);
         // "See the work" is the Work tab. It does not open whatever the wall happens to show.
         expect(readFileSync('js/gate/index.js', 'utf8')).not.toMatch(/target\.hash === '#work'/);
         for (const { id } of [...GATES, ...SHIPS]) expect(PROJECTS.some((project) => project.id === id), id).toBe(true);
@@ -113,7 +114,8 @@ describe('Shadow Gate navigation', () => {
     it('lists the same pieces on the first screen as the wall plays, and opens on the first of them', () => {
         const page = readFileSync('gate/index.html', 'utf8');
         const rows = [...page.matchAll(/data-project="([^"]+)"[^>]*><b>([^<]+)<\/b>/g)];
-        expect(rows.map(([, id]) => id)).toEqual(ON_STAGE);
+        expect(rows.map(([, id]) => id)).toEqual(ON_STAGE.filter((id) => id !== 'films'));
+        expect(page).toMatch(/<a class="cf-count" href="#work" data-project="films">\{\{views\}\}\+ music video views<\/a>/);
         for (const [, id, name] of rows) {
             const { short, title } = WORK_PROJECTS.find((project) => project.id === id);
             expect(name).toBe(short ?? title);
@@ -165,8 +167,9 @@ describe('Shadow Gate navigation', () => {
         for (const id of ON_STAGE) {
             const { films, title, short } = WORK_PROJECTS.find((project) => project.id === id);
             expect(films[0][0], id).toBe(0);
-            // The words on it name the same thing as the row that is open. The studio's film shows its clients first and signs at the end.
-            expect(films.at(id === 'stier' ? -1 : 0)[1], id).toBe(short ?? title);
+            // The words on it name the same thing as the row that is open. The studio's film shows its clients first and signs at
+            // the end, and a music video is named after its artist.
+            if (id !== 'films') expect(films.at(id === 'stier' ? -1 : 0)[1], id).toBe(short ?? title);
             for (const [, who, what] of films) expect(who && what, id).toBeTruthy();
         }
         // His film of the game is his. The game studio did not make it, and the fights in it were recorded by the players it names.

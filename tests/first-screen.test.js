@@ -28,11 +28,14 @@ describe('a turn on the first screen', () => {
         expect(first).toBeGreaterThan(4.5);
     });
 
-    it('shows all four of them in the first half minute', () => {
-        expect(onStage.reduce((sum, { stay, first = stay }) => sum + first, 0)).toBeLessThan(30);
+    it('shows a music video in the first ten seconds, and all five pieces once in thirty-five', () => {
+        const upTo = (count) => onStage.slice(0, count).reduce((sum, { stay, first = stay }) => sum + first, 0);
+        expect(onStage[1].id).toBe('films');
+        expect(upTo(1)).toBeLessThan(10);
+        expect(upTo(5)).toBeLessThan(35);
     });
 
-    it.each([...onStage, WORK_PROJECTS.find(({ id }) => id === 'films')].map((piece) => [piece.id, piece]))('%s has a credit from its first second, and none after it ended', (id, { films, stay }) => {
+    it.each(onStage.map((piece) => [piece.id, piece]))('%s has a credit from its first second, and none after it ended', (id, { films, stay }) => {
         expect(films[0][0]).toBe(0);
         for (const [i, [from, who, what]] of films.entries()) {
             expect(from, who).toBeLessThan(stay - .5);

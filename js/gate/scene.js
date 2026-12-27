@@ -191,7 +191,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             const { slant, far: { at, palm } } = ACTS[act.kind];
             ray.ray.origin.copy(camera.position);
             ray.ray.direction.copy(current.man.localToWorld(fingers.set(...at.map((value, i) => value + palm[i] * .10)))).sub(camera.position).normalize();
-            return { from: wall.hit(ray.ray) ?? undefined, slant: slant + (Math.random() - .5) * .08 };
+            // He stands beside it: his fingers take hold of its edge.
+            const [u, v] = wall.hit(ray.ray) ?? [.012, .5];
+            return { from: [Math.max(.012, u), v], slant: slant + (Math.random() - .5) * .08 };
         },
     };
     /* His own acts: he is asked for one on Moves, and on Home he does one when he has stood still for a while. */
@@ -481,9 +483,21 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const lift = { value: 1, velocity: 0 }, burn = { value: walkIn ? 0 : 1, velocity: 0 }, standby = { value: 0, velocity: 0 }, glow = { value: 1, velocity: 0 };
     let homeLift = 0;
     // A phone: everything on the floor is as large as the space between his name and the words under him, in page pixels.
-    const band = { top: 94, bottom: 486, least: .56 }, size = { value: 1, velocity: 0 }, rise = { value: .256, velocity: 0 };
+    const band = { top: 94, bottom: 486, least: .56, clear: true }, size = { value: 1, velocity: 0 }, rise = { value: .256, velocity: 0 };
+    /* On Home nobody stands in the picture. It hangs beside him and over everybody else, on a dark base that carries its label. On
+     * every other tab it is the backdrop again and fills the room behind them. `clear` is how far it is between the two, 0 to 1. */
+    const clear = { value: 1, velocity: 0 }, HE = 1.62 * .47, OVER = .012;
+    const clears = () => tab === 'home' && (!phone || band.clear);
+    const shapeOf = () => (tallPhone(width, height) ? 3 / 4 : 9 / 16);
+    // How tall the picture is on a phone's Home, in page pixels: its whole shape, and on a short phone as much as leaves them room.
+    const pictureTall = () => Math.min(width * shapeOf(), Math.max(width * .42, band.bottom - band.top - 112));
     function bandFit() {
         const feet = .968 / spanAt(.238), head = .511 / spanAt(-1.349);
+        if (clears()) {
+            // The picture has its whole shape, and they are as large as what is left under it.
+            const fits = T.MathUtils.clamp(((band.bottom - band.top - pictureTall()) / height - OVER) * spanAt(.238) / HE, .42, .92);
+            return { size: fits, lift: .5 + feet * fits - band.bottom / height };
+        }
         const most = (band.bottom - band.top) / height / (feet + head), fits = T.MathUtils.clamp(most, band.least, 1.15);
         // With very little space he keeps his head clear and the words cover his shoes.
         return { size: fits, lift: most < fits ? .5 - head * fits - band.top / height : .5 + feet * fits - band.bottom / height };
@@ -491,7 +505,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     function fitStage() {
         if (phone) {
             // Edge to edge, as tall as the film's own shape asks for, and so far back that its upper edge stays under his name.
-            const k = size.value, r = 5.08, foot = .079 * k, shape = tallPhone(width, height) ? 3 / 4 : 9 / 16;
+            const k = size.value, r = 5.08, shape = shapeOf(), c = clear.value;
+            let foot = .079 * k;
             const tan = Math.tan(T.MathUtils.degToRad(FOV / 2)), top = .5 - rise.value - band.top / height, low = .968 * k - foot;
             let z = -1.349, w = 1;
             for (let i = 0; i < 8; i++) {
@@ -500,24 +515,36 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 w = 2 * bend * r;
                 z = T.MathUtils.clamp(DISTANCE - low / (w * shape / spanAt(z) - top) / (2 * tan), -6.4, -1.2);
             }
+            let h = top * spanAt(z) + low;
+            if (c > .001) {
+                const lerp = T.MathUtils.lerp, edge = OVER - (.968 - HE) * k / spanAt(.238), back = lerp(z, -2.35, c);
+                foot = lerp(foot / spanAt(z), .968 * k / spanAt(back) + edge, c) * spanAt(back);
+                h = lerp(h / spanAt(z), top - edge, c) * spanAt(back);
+                z = back;
+                let bend = .2;
+                for (let j = 0; j < 6; j++) bend = Math.asin(Math.min(.6, 1.01 * (DISTANCE - z - r * (1 - Math.cos(bend))) * tan * camera.aspect / r));
+                w = 2 * bend * r;
+            }
             Object.assign(room, { floor: -.968 * k, lift: rise.value, size: k });
-            Object.assign(room.wall, { x: 0, y: room.floor, z, w, h: top * spanAt(z) + low, r, foot });
+            Object.assign(room.wall, { x: 0, y: room.floor, z, w, h, r, foot });
         } else {
             const z = -2.35;
             // From just right of the words to just short of the edge of the screen, and never wider than its picture can
             // fill. Its two edges stand nearer than its middle, so where they land is worked out from the curve.
-            const r = 7.5, left = .264, right = .988, tan = Math.tan(T.MathUtils.degToRad(FOV / 2)) * camera.aspect;
+            const c = clear.value, foot = T.MathUtils.lerp(.1, .435, c), widest = T.MathUtils.lerp(5.95, 5.2, c);
+            const r = 7.5, left = T.MathUtils.lerp(.264, .392, c), right = .988, tan = Math.tan(T.MathUtils.degToRad(FOV / 2)) * camera.aspect;
             let bend = .34, half = 1;
             for (let i = 0; i < 6; i++) {
                 half = (DISTANCE - z - r * (1 - Math.cos(bend))) * tan;
-                bend = Math.min(5.95 / 2 / r, Math.asin(Math.min(.6, (right - left) * half / r)));
+                bend = Math.min(widest / 2 / r, Math.asin(Math.min(.6, (right - left) * half / r)));
             }
             Object.assign(room, { floor: -1.06, lift: .039, size: 1 });
-            Object.assign(room.wall, { x: (2 * left - 1) * half + r * Math.sin(bend), y: -1.06, z, w: 2 * bend * r, h: 2.655, r, foot: .1 });
+            Object.assign(room.wall, { x: (2 * left - 1) * half + r * Math.sin(bend), y: -1.06, z, w: 2 * bend * r, h: 2.755 - foot, r, foot });
         }
         wall.set(room.wall);
         tear.setWall(room.wall);
         reel.size(phone && tallPhone(width, height));
+        room.clear = clear.value;
         const front = spanAt(frames.home[0][2]) * camera.aspect;
         room.mark = ((phone ? .178 : .318) - .5) * front;
         hero.trail = (phone ? .54 : .235) * front;
@@ -532,7 +559,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     };
     const frames = {
         // [across, null = on the floor of the front room, nearer or further, size]
-        home: [[.318, null, .10, 1.02], [.925, null, .34, .70], [.452, null, .36, .88]],
+        home: [[.318, null, .10, 1.02], [.934, null, .52, .585], [.452, null, .36, .88]],
         talk: [[.413, null, 0], [.548, null, -.30], [.318, null, .16]],
         build: [[.528, .854, 0, .94], [.58, .744, -.1, .98], [.368, .854, 0, .86]],
     };
@@ -632,6 +659,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const home = tab === 'home', frame = frames[tab] ?? frames.talk;
         for (let i = 0; i < slots.length; i++) {
             let [x, y, z, scale = 1] = frame[i];
+            // His keyboard ends where the picture ends, on a narrow window too.
+            if (home && i === 1) x = .986 - .083 / camera.aspect;
             if (phone) {
                 // Three small figures at the foot of the wall: the picture behind them is what a visitor came for.
                 if (home) [x, z, scale] = [[.178, .238, .47], [.872, -.08, .38], [.47, .413, .36]][i];
@@ -1168,7 +1197,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         reel.shared.show.value = power;
         reel.shared.idle.value = idle;
         const there = Math.min(1, Math.max(0, viewX / (TRAVEL * DESTINATION.work)));
-        reel.shared.near.value = there * there * (3 - 2 * there);
+        reel.shared.near.value = Math.max(clear.value, there * there * (3 - 2 * there));
         soft.value = Math.max(0, step(focus, budget.low ? 0 : SOFT[tab] ?? 0, 4.4));
         wall.mesh.visible = near && burning;
         workWall.mesh.visible = !!hole && !gliding() && burning && Math.abs(viewX - TRAVEL * DESTINATION.work) < 7.4;
@@ -1270,10 +1299,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         const arrived = walkPending ? 0 : arrivedAt === null ? 1 : T.MathUtils.smoothstep(time - arrivedAt, 0, .30);
         const moveTo = DESTINATION[tab] ?? 0;
         const step = (state, target, rate) => reduce || !viewPlaced ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
-        if (phone) {
-            const want = bandFit();
-            if (step(size, want.size, 7) !== room.size || step(rise, want.lift, 7) !== room.lift) fitStage();
-        }
+        // On the way to Work the wall flies from where it hung on Home.
+        if (!glide.on) step(clear, Number(clears()), 5.5);
+        const want = phone ? bandFit() : room, sized = !phone || step(size, want.size, 7) === room.size, raised = !phone || step(rise, want.lift, 7) === room.lift;
+        if (!sized || !raised || clear.value !== room.clear) fitStage();
         const trip = step(travel, moveTo, 4.6);
         if (glide.on && (free || trip === moveTo)) { glide.on = false; wall.set(room.wall); }
         const inCrew = tab === 'crew';
@@ -1594,7 +1623,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         /** The page's place for the picture on the Work tab: its left, top, width and height, or null for no picture. */
         frame(place) { hole = place; fitRooms(); },
         /** A phone: the part of the screen the front room has, from under his name to above the words. */
-        stand(top, bottom, least = .56) { Object.assign(band, { top, bottom, least }); },
+        stand(top, bottom, least = .56, clear = true) { Object.assign(band, { top, bottom, least, clear }); },
         /** True once, when he has been walked out of the picture. */
         get leaving() { const was = hero.left; hero.left = false; return was; },
         /** True once for every step that tore the room. */

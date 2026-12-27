@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.129.0
+version: 4.130.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.130.0 — 2026-12-27 · Four picks of his
+
+- **Nobody stands in front of the picture on Home.** James is beside the wall, and the credit, the dog and PiKnight are below it. On phones the wall is clear too.
+- **His music videos play second on Home**, after the studio's film and before Nin Online. The line with the views under his name opens them.
+- **The "Under construction" tag is off the front page.**
+- **Both résumés name his work on Nin Online the way the site does**: Creative, Nin Online (Hitspark). His work on its wiki stays named as a community project.
+- On the smallest phones the times and the word LinkedIn stay inside their boxes. In the gray theme the line with the views is underlined, because orange on gray was hard to read.
 
 ## 4.129.0 — 2026-12-27 · Two filters of his own
 

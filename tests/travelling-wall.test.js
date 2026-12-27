@@ -45,7 +45,7 @@ describe('the wall behind people', () => {
 
     it('is told how close he is to Work in every frame, also when nothing moves', () => {
         const light = scene.slice(scene.indexOf('function lightRoom('), scene.indexOf('\n    }', scene.indexOf('function lightRoom(')));
-        expect(light).toMatch(/reel\.shared\.near\.value = there \* there/);
+        expect(light).toMatch(/reel\.shared\.near\.value = Math\.max\(clear\.value, there \* there/);
         expect(scene.match(/shared\.near\.value =/g)).toHaveLength(1);
     });
 

@@ -60,8 +60,6 @@ describe('the rift he throws open', () => {
         expect(statSync('public/assets/gate/rooftop.webp').size).toBeLessThan(90_000);
         // Her page has a menu of its own where ours is: only one of them can be there.
         expect(style).toMatch(/body\[data-tab=passion\] :is\([^)]*\.cf-tabs\) \{[^}]*visibility: hidden/);
-        // On a phone her name fills the left of the top row and the way back the right, so the tag goes under the button.
-        expect(style).toMatch(/max-width: 760px[^{]*\{ body\[data-tab=passion\] \.uc \{ top: calc\([^;]*\+ 52px\); right: [^;]*; left: auto;/);
         // Nobody can press Escape on a phone.
         expect(page).toMatch(/class: 'by-key' \}, ' · Esc'/);
         expect(style).toMatch(/@media \(hover: none\) and \(pointer: coarse\) \{ \.by-key \{ display: none; \} \}/);

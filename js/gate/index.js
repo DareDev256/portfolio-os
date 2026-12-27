@@ -377,8 +377,8 @@ function openProject(id, event) {
 }
 
 // The front room. The pieces take turns on the wall until somebody picks one; from then on the wall waits for them.
-const rows5 = [...pitch.querySelectorAll('[data-project]')], onScreen = $('on-screen'), root = document.documentElement;
-const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+const viewsLine = document.querySelector('.cf-count'), rows5 = [viewsLine, ...pitch.querySelectorAll('[data-project]')], onScreen = $('on-screen'), root = document.documentElement;
+const mouse = matchMedia('(hover: hover) and (pointer: fine)'), rowOf = (id) => rows5.find((row) => row.dataset.project === id);
 /** The first time round every piece is up for a shorter turn, so all four are seen before most people leave. */
 let laps = 0;
 const holdFor = (id) => { const { stay = 6, first = stay } = WORK_PROJECTS.find((piece) => piece.id === id); return laps ? stay : first; };
@@ -393,7 +393,7 @@ const STANDING = ['home', 'contact', 'style', 'moves', 'crew', 'build'];
 function stagePiece(next, { from, picked = false } = {}) {
     // A piece whose row is hidden is skipped.
     const step = next < stageAt ? -1 : 1;
-    for (let i = 0; i < ON_STAGE.length && !rows5[wrapIndex(next, ON_STAGE.length)].offsetParent; i++) next += step;
+    for (let i = 0; i < ON_STAGE.length && !rowOf(ON_STAGE[wrapIndex(next, ON_STAGE.length)]).offsetParent; i++) next += step;
     stageAt = wrapIndex(next, ON_STAGE.length);
     if (picked) auto = false;
     shownAt = null;
@@ -462,7 +462,7 @@ function drawStage() {
 /** The credit stands on the wall's lower edge, just right of him. On a phone it is under the wall, between him and pi.exe. It
  *  steps aside when he walks past it. */
 function placeCredit() {
-    const { x, y } = scene.spot(narrowView() ? .285 : .176, 0), at = `${Math.round(x)} ${Math.round(y)}`;
+    const { x, y } = scene.spot(narrowView() ? .285 : .008, 0), at = `${Math.round(x)} ${Math.round(y)}`;
     if (at !== creditAt) {
         creditAt = at;
         Object.assign(onScreen.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px` });
@@ -481,29 +481,31 @@ const release = () => {
     pitch.classList.toggle('is-auto', auto);
     schedule();
 };
-pitch.addEventListener('pointerover', (event) => {
-    const { project } = event.target.closest('[data-project]')?.dataset ?? {};
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(resting);
-    if (!project) return release();
-    scene?.reel.fetch(project);
-    resting = setTimeout(() => preview(project), 130);
-});
-pitch.addEventListener('pointerleave', release);
-pitch.addEventListener('focusin', ({ target }) => { if (target.matches('[data-project]:focus-visible')) preview(target.dataset.project); });
-pitch.addEventListener('focusout', release);
-pitch.addEventListener('click', (event) => {
-    const target = event.target.closest('a');
-    if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    const { project } = target.dataset;
-    clearTimeout(resting);
-    over = false;
-    if (project) {
-        stageAt = ON_STAGE.indexOf(project);
-        openProject(project, event);
-    } else go(tabId(target.hash), { event, focus: true });
-});
+for (const box of [pitch, viewsLine]) {
+    box.addEventListener('pointerover', (event) => {
+        const { project } = event.target.closest('[data-project]')?.dataset ?? {};
+        if (event.pointerType !== 'mouse' || tab !== 'home') return;
+        clearTimeout(resting);
+        if (!project) return release();
+        scene?.reel.fetch(project);
+        resting = setTimeout(() => preview(project), 130);
+    });
+    box.addEventListener('pointerleave', release);
+    box.addEventListener('focusin', ({ target }) => { if (tab === 'home' && target.matches('[data-project]:focus-visible')) preview(target.dataset.project); });
+    box.addEventListener('focusout', release);
+    box.addEventListener('click', (event) => {
+        const target = event.target.closest('a');
+        if (!target || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        const { project } = target.dataset;
+        clearTimeout(resting);
+        over = false;
+        if (project) {
+            stageAt = ON_STAGE.indexOf(project);
+            openProject(project, event);
+        } else go(tabId(target.hash), { event, focus: true });
+    });
+}
 // On a phone Rogue does not come out unasked: his box would stand on the work. The tour is a button.
 $('tour-ask').addEventListener('click', () => tour(0));
 
@@ -542,8 +544,7 @@ function playKey(event) {
         scene.walk(stepping());
     } else if (['ArrowUp', 'ArrowDown', 'w', 's'].includes(key)) {
         if (!event.repeat) stagePiece(stageAt + (['ArrowDown', 's'].includes(key) ? 1 : -1), { picked: true });
-        const row = rows5[rows5.findIndex((node) => node.dataset.project === ON_STAGE[stageAt])];
-        if (pitch.contains(document.activeElement)) row.focus({ preventScroll: true });
+        if (rows5.includes(document.activeElement)) rowOf(ON_STAGE[stageAt]).focus({ preventScroll: true });
     } else if (key === 'Enter' && loose(event.target)) openProject(ON_STAGE[stageAt], event);
     else if (key === ' ' && loose(event.target) && !reduce) { if (!event.repeat) dance(event); }
     else return false;
@@ -1632,7 +1633,7 @@ function fitRoom() {
     const words = open ? windowTo[1] - windowTo[3] / 2 : tab === 'home' && !homeOpen ? pitch.offsetTop : innerHeight * .63;
     // The ways to reach him fill most of a phone. There the three of them stand on the upper edge of that card, whole.
     const card = open && tab === 'contact';
-    scene.stand(94 + headerRoom(), words - (card || innerHeight < 720 ? 10 : open || homeOpen ? 50 : 20), card ? .36 : .56);
+    scene.stand(94 + headerRoom(), words - (card || innerHeight < 720 ? 10 : open || homeOpen ? 50 : 20), card ? .36 : .56, !homeOpen);
 }
 let alpha = { value: 1, velocity: 0 };
 function drawWindow(dt) {
