@@ -16,12 +16,19 @@
   :root{color-scheme:dark;--bg:#000;--fg:#f5f2fa;--dim:#c9c2d6;--accent:#f5f2fa;--line:#ffffff2e}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif;padding:0 0 56px}
-  .text{max-width:720px;margin:0 auto;padding:0 20px}
+  .text{max-width:1560px;margin:0 auto;padding:0 32px} .text > *{max-width:1176px}
   .opening{padding-bottom:20px}
-  @media (max-width:760px),(max-aspect-ratio:4/5){.text{padding:0 16px}}
-  h2{font:800 20px/1.25 Archivo,sans-serif;margin:34px 0 8px}
-  p,li{color:var(--fg)} .dim{color:var(--dim);font-size:14px}
-  main a{color:var(--accent);text-underline-offset:3px} ul{padding-left:20px}
+  h2{font:800 22px/1.25 Archivo,sans-serif;margin:0 0 14px}
+  p,dd{color:var(--fg)} .dim{color:var(--dim);font-size:14px}
+  main a{color:var(--accent);text-underline-offset:3px}
+  .text section + section{margin-top:44px} .text section > p{margin:0;max-width:70ch}
+  .kept{margin:0;border-bottom:1px solid var(--line)}
+  .kept > div{display:grid;grid-template-columns:220px 210px minmax(0,1fr);gap:4px 28px;padding:15px 0;border-top:1px solid var(--line)}
+  .kept dt{font-weight:600} .kept dd{margin:0;max-width:66ch} .kept .to{color:var(--dim)}
+  .short{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin-top:44px} .short section + section{margin-top:0}
+  @media (max-width:760px),(max-aspect-ratio:4/5){
+    .text{padding:0 16px} .kept > div{grid-template-columns:minmax(0,1fr)} .short{grid-template-columns:minmax(0,1fr);gap:32px}
+  }
   footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
 </style>
 </head>
@@ -37,29 +44,39 @@
   <figure class="opening-wall is-room"><img src="/assets/gate/room-violet.webp" width="1600" height="1074" alt="The front room of this site with the lights low: James in his hood, his dog, and two of the crew." fetchpriority="high" /></figure>
 </div>
 <div class="text">
-  <h2>What is collected</h2>
-  <ul>
-    <li><strong>Usage analytics.</strong> Google Analytics 4 (property G-TG10CNCMJY) records anonymised page views and clicks. IP addresses are truncated by Google before storage, and advertising personalisation is off. This is used only to see which pages are read.</li>
-    <li><strong>The "Ask the System" box.</strong> Free text you type there is sent to an AI model (Anthropic's API) to write a reply, or an email draft if you ask for one. The text is not saved on this site's servers. A per-visitor cap of ten messages is enforced in memory and is discarded when the server restarts; no account and no cookie is created for it.</li>
-    <li><strong>Booking a call.</strong> The name, email address and note you type go onto James's Google Calendar, and Google emails you the invite. James also gets a message in his private Discord with what you typed and the time.</li>
-    <li><strong>The voice assistant.</strong> If you start a call with it, ElevenLabs carries your voice and makes a transcript. James gets a short summary of each call. A call you book by voice is handled like any other booking. Its button loads from unpkg.com and ElevenLabs.</li>
-    <li><strong>WhatsApp and email links.</strong> Tapping one opens WhatsApp or your mail app. Nothing about that tap is stored here.</li>
-    <li><strong>Rogue's memory.</strong> The home page keeps a small note in your own browser: how many times you have visited, when you were last here, and the last thing you opened. Rogue uses it to say hello. It is never sent anywhere, it expires after 180 days, and "Rogue, forget me" in Settings deletes it.</li>
-    <li><strong>Games and demos.</strong> The ones that run inside the computer load from their own sites, under their own privacy terms.</li>
-    <li><strong>Fonts.</strong> Typefaces load from Google Fonts, which sees your IP address as any web request would.</li>
-  </ul>
+  <section>
+  <h2>What is collected, and where it goes</h2>
+  <dl class="kept">
+    <div><dt>Usage analytics</dt><dd class="to">To Google</dd><dd>Google Analytics 4 (property G-TG10CNCMJY) records anonymised page views and clicks. IP addresses are truncated by Google before storage, and advertising personalisation is off. This is used only to see which pages are read.</dd></div>
+    <div><dt>The &ldquo;Ask the System&rdquo; box</dt><dd class="to">To Anthropic</dd><dd>Free text you type there is sent to an AI model (Anthropic&rsquo;s API) to write a reply, or an email draft if you ask for one. The text is not saved on this site&rsquo;s servers. A per-visitor cap of ten messages is enforced in memory and is discarded when the server restarts; no account and no cookie is created for it.</dd></div>
+    <div><dt>Booking a call</dt><dd class="to">To Google and James</dd><dd>The name, email address and note you type go onto James&rsquo;s Google Calendar, and Google emails you the invite. James also gets a message in his private Discord with what you typed and the time.</dd></div>
+    <div><dt>The voice assistant</dt><dd class="to">To ElevenLabs and James</dd><dd>If you start a call with it, ElevenLabs carries your voice and makes a transcript. James gets a short summary of each call. A call you book by voice is handled like any other booking. Its button loads from unpkg.com and ElevenLabs.</dd></div>
+    <div><dt>WhatsApp and email links</dt><dd class="to">Not stored</dd><dd>Tapping one opens WhatsApp or your mail app. Nothing about that tap is stored here.</dd></div>
+    <div><dt>Rogue&rsquo;s memory</dt><dd class="to">Stays in your browser</dd><dd>The home page keeps a small note in your own browser: how many times you have visited, when you were last here, and the last thing you opened. Rogue uses it to say hello. It is never sent anywhere, it expires after 180 days, and &ldquo;Rogue, forget me&rdquo; in Settings deletes it.</dd></div>
+    <div><dt>Games and demos</dt><dd class="to">To their own sites</dd><dd>The ones that run inside the computer load from their own sites, under their own privacy terms.</dd></div>
+    <div><dt>Fonts</dt><dd class="to">To Google</dd><dd>Typefaces load from Google Fonts, which sees your IP address as any web request would.</dd></div>
+  </dl>
+  </section>
 
+  <div class="short">
+  <section>
   <h2>What is not collected</h2>
   <p>No account, no newsletter, no advertising cookies, no third-party trackers beyond the analytics named above. Nothing is sold, and nothing goes to anyone beyond the services named on this page.</p>
+  </section>
 
+  <section>
   <h2>Your rights</h2>
   <p>Personal information is handled under PIPEDA (Canada). If you sent something through the site and want it deleted, or want to know what exists, use the WhatsApp link or the email on the <a href="/#contact">Contact panel</a> and James handles it himself.</p>
+  </section>
 
+  <section>
   <h2>Cookies</h2>
   <p>Google Analytics sets its own first-party cookies to distinguish returning visits. This site sets none of its own.</p>
+  </section>
+  </div>
 
   <footer>
-    <span class="dim">Last updated 2026-12-25 · <a href="/">Back to jamesdare.com</a></span>
+    <span class="dim">Last updated 2026-12-26. <a href="/">Back to jamesdare.com</a></span>
   </footer>
 </div>
 </main>

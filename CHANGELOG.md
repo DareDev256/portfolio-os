@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.127.1
+version: 4.127.2
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.127.2 — 2026-12-26 · One video hands over to the next
+
+- On the front page a finished video no longer starts over just before James tears it away. It plays to its end and waits on its last picture, and his hand is there in time.
+- The privacy page is a list to scan: what is collected, where it goes, and what happens to it.
 
 ## 4.127.1 — 2026-12-26 · The label fades with the words it had
 
