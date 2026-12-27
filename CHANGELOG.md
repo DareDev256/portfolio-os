@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.128.0
+version: 4.128.1
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.128.1 — 2026-12-27 · Views, plays and shares
+
+- The Christmas filter's film ends on all three of Snapchat's counts for its first two days: 502,400 views, 312,400 plays and 14,250 shares. The card says the same.
+- The lines of the chart stop at the curve, so none runs through the numbers.
 
 ## 4.128.0 — 2026-12-27 · The Snapchat filters, with their films
 

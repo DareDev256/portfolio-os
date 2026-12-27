@@ -47,7 +47,7 @@ describe('Shadow Gate navigation', () => {
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
 
-    it('shows every public Snapchat filter with its own film and the way to try it, and calls the count what Snapchat calls it', () => {
+    it('shows every public Snapchat filter with its own film and the way to try it, and calls each count what Snapchat calls it', () => {
         const filters = WORK_PROJECTS.at(-1);
         expect([filters.id, filters.title]).toEqual(['filters', 'Snapchat filters']);
         expect(filters.videos.map(({ title }) => title)).toEqual(['Christmas Glow', 'RATED R Squats', 'Countdown Glow']);
@@ -58,10 +58,9 @@ describe('Shadow Gate navigation', () => {
         }
         // The row of the filter that is on the wall is marked by its name.
         for (const [, , what] of filters.films.slice(1)) expect(filters.videos.some(({ title }) => title === what), what).toBe(true);
-        // 502.4K are views in two days. Plays are a smaller number.
+        // Three different counts, each with its own name.
         const words = filters.detail(null).join(' ');
-        expect(words).toContain('502,400 views in its first two days');
-        expect(words).not.toMatch(/plays/i);
+        expect(words).toContain('502,400 views, 312,400 plays and 14,250 shares');
     });
 
     it('says the same work in plain text for readers that do not run the room', () => {

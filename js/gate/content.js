@@ -171,11 +171,11 @@ const [fcp, wiki, bib] = cleared;
 
 // James, 27 December: the Christmas filter and the squats, with the films made for them, and one that shows every filter that is
 // public. The views are Snapchat's own count for Christmas Glow (My Lenses, Insights): 79,248 on 25 December and 423.1K on the
-// 26th, UTC. They are the first two whole days, so the number never goes out of date. It is views: plays were 312.4K.
+// 26th, UTC. They are the first two whole days, so the numbers never go out of date. Same two days: 312.4K plays, 14,250 shares.
 const LENS = 'https://www.snapchat.com/lens/';
 const FILTERS = {
     id: 'filters', title: 'Snapchat filters', type: 'AR filters for Shortiie Raw',
-    stay: 12.5,
+    stay: 13,
     films: [[0, 'For Shortiie Raw', 'three filters'], [1.83, 'For Shortiie Raw', 'RATED R Squats'], [4.25, 'For Shortiie Raw', 'Countdown Glow'], [6.67, 'For Shortiie Raw', 'Christmas Glow']],
     listed: 'The filters',
     // Each with its own film: the chart, the commercial, the clip from the filter.
@@ -186,7 +186,7 @@ const FILTERS = {
     ],
     verb: 'Try',
     link: { href: 'https://www.snapchat.com/@shortiieraw', text: 'See them on Snapchat' },
-    detail: () => ['Three Snapchat filters I built for Shortiie Raw. All of them are public.', 'Christmas Glow had 502,400 views in its first two days, by Snapchat’s own count.', 'The people in these films are AI-made or stock.'],
+    detail: () => ['Three Snapchat filters I built for Shortiie Raw. All of them are public.', 'Christmas Glow in its first two days: 502,400 views, 312,400 plays and 14,250 shares, by Snapchat’s own count.', 'The people in these films are AI-made or stock.'],
 };
 
 // Shorter than the card on the old set, so a phone shows the button too.
