@@ -415,7 +415,7 @@ function drawStage() {
     // Whose film it is, and his part in it. It changes with the cut. The words on the wall wait until most of it is the new picture.
     const { id = showing, second = scene.reel.second } = (tab === 'home' && scene.reel.told) || {};
     const films = WORK_PROJECTS.find((piece) => piece.id === id)?.films ?? [];
-    const [, who = '', part = ''] = films.filter(([at]) => second >= at).at(-1) ?? films[0] ?? [];
+    const [, who = '', part = '', said = false] = films.filter(([at]) => second >= at).at(-1) ?? films[0] ?? [];
     if (tab === 'work' && part !== videoNow) markVideo(part);
     const onWall = body.querySelector('.on-wall');
     if (onWall && id === WORK_PROJECTS[index].id && onWall.dataset.says !== who + part) {
@@ -423,6 +423,7 @@ function drawStage() {
         onWall.replaceChildren(element('b', {}, who), ...(part ? [`, ${part}`] : []));
     }
     placeCredit();
+    onScreen.classList.toggle('is-said', said);
     if (onScreen.dataset.says !== who + part) {
         const first = !onScreen.dataset.says;
         onScreen.dataset.says = who + part;

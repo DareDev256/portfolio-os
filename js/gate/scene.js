@@ -12,6 +12,7 @@ import { makeBots, makePart } from './bots.js';
 import { makeKnight } from './knight.js';
 import { ACTS, CUT, KINDS, OWN, WIND, lasts, makeTrail, own, reach } from './gestures.js';
 import { HALF, RIPPED, hand as gripping, makeDoor, ready, story } from './rift-door.js';
+import { makeNap } from './dog-bed.js';
 
 const TRAVEL = 10;
 const DESTINATION = { photo: 1, 'on-set': -1, work: 2, computer: -2 };
@@ -50,7 +51,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     rim.position.set(-2, 3, -4);
     const fill = new T.HemisphereLight('#dbc9ef', '#35134f', 1.1);
     world.add(white, rim, fill);
-    const models = makeModels(T, { paint: (map) => painted(T, renderer, map) });
+    const models = makeModels(T, { paint: (map, options) => painted(T, renderer, map, options) });
     const props = makeProps(T);
     const reel = makeReel(T, { reduce, changed, page }), stageFloor = makeFloor(T, reel);
     // Out of focus behind people and words, sharp where the picture is what a visitor came for.
@@ -79,8 +80,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const cast = new T.Group();
     world.add(cast);
 
-    const jamesSlot = new T.Group(), knightSlot = new T.Group(), dogSlot = new T.Group();
+    const jamesSlot = new T.Group(), knightSlot = new T.Group(), dogSlot = new T.Group(), bedSlot = new T.Group();
     const channel = () => ({ value: 0, velocity: 0 });
+    // Her bed is only in the front room, and only where there is floor to spare for it.
+    const nap = makeNap(), bedShow = channel();
+    let bed = null;
     // Three rigged shadowbots share one file. The third one only works Crew and Build.
     const shades = Array.from({ length: 3 }, () => ({
         root: new T.Group(), bot: null, yaw: channel(), look: channel(), nod: channel(), light: channel(), build: channel(), step: 0, from: null,
@@ -162,8 +166,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         else if (hero.speed < -.3 || Math.abs(hero.x) < .1) hero.behind = false;
         const from = hero.dog.value, trot = spring(hero.dog, hero.x - (hero.behind ? hero.trail : 0), dt, 3.4), run = (trot - from) / Math.max(dt, .001);
         const going = Math.abs(run) > .09;
-        dog?.trot(going ? Math.abs(run) / (.42 * dogSlot.scale.x) : 0);
-        spring(hero.dogYaw, going ? (run > 0 ? 1.50 : -1.50) : .96, dt, 8);
+        spring(hero.dogYaw, nap.place.heading ?? (going ? (run > 0 ? 1.50 : -1.50) : .96), dt, nap.asleep ? 5 : 8);
         return { moving, turned };
     }
     /* The wall changes because he opens it. When the next film is here the wall asks for his hand, waits for the cut, and tears
@@ -227,7 +230,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
     const contact = props.blob(floorScan), dogContact = props.blob();
     const knightDesk = new T.Group();
-    cast.add(jamesSlot, knightSlot, dogSlot, contact, dogContact);
+    cast.add(jamesSlot, knightSlot, dogSlot, bedSlot, contact, dogContact);
     const spirit = makeSpirit(T);
     world.add(spirit.object);
     const flight = makeFlight(T);
@@ -665,6 +668,15 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         // Where they stand on Home is their mark. From there he is walked, and the dog keeps to him.
         jamesSlot.position.x += hero.x;
         dogSlot.position.x += hero.dog.value;
+        if (bed) {
+            const k = dogSlot.scale.x, back = -.47;
+            at(bedSlot, .628, .5 - room.floor / spanAt(back), back, frames.home[2][3]);
+            const { x, y, z } = bedSlot.position, roomy = !phone && camera.aspect > 1.24, may = canWalk() && roomy && !budget.low && !hero.speed && hero.to === null && !hero.want && Math.abs(hero.dog.value) < .06;
+            const place = nap.update(reduce ? 0 : dt, { may, from: dogSlot.position, to: { x: x + .11 * k, z: z + .03 * k, yaw: 1.22 }, k });
+            if (nap.away) dogSlot.position.set(place.x, T.MathUtils.lerp(dogSlot.position.y, y, 1 - (1 - place.up) ** 2) + place.up * .10 * k, place.z);
+            const shown = Number(home && roomy && !walkPending);
+            bedSlot.visible = (reduce ? bedShow.value = shown : spring(bedShow, shown, dt, 6)) > .01;
+        }
         contact.position.copy(jamesSlot.position);
         contact.position.z += .13;
         contact.position.y -= .008;
@@ -736,6 +748,13 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         castReady = true;
         const rejected = results.filter((r) => r.status === 'rejected');
         rejected.forEach((r) => console.warn('Gate cast member unavailable', r.reason));
+        // Nobody waits for her bed.
+        models.bed().then((object) => {
+            fadeCompany(object.group, bedShow);
+            bedSlot.add(object.group);
+            bed = object;
+            changed?.();
+        }).catch((reason) => console.warn('No bed for the dog', reason));
         return rejected.length === 0;
     });
 
@@ -985,12 +1004,18 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         ray.setFromCamera(cursor, camera);
         const over = (box, object) => ray.ray.intersectsBox(dogHit.copy(box).applyMatrix4(object.matrixWorld));
         if (dog && dogSlot.visible && over(dog.bounds, dog.group)) return 'dog';
+        if (bed && bedSlot.visible && tab === 'home' && over(bed.bounds, bed.group)) return 'bed';
         return knight && knightSlot.visible && over(knightBounds, knightSlot) ? 'knight' : null;
     }
     function greet(x, y) {
         const who = company(x, y);
-        if (who && !reduce) who === 'dog' ? dog.greet() : knight.ask('salute');
+        if (who && !reduce) ({ dog: callDog, bed: () => nap.send(), knight: () => knight.ask('salute') })[who]();
         return !!who;
+    }
+    function callDog() {
+        // In her bed she shakes herself first. Then she comes and says hello.
+        if (nap.asleep) dog.wake();
+        nap.rise(() => dog.greet(), nap.asleep ? 1.1 : 0);
     }
 
     // One frame of one bot: where it looks, how it steps, how much of it is lit.
@@ -1203,11 +1228,17 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             ...['LeftFoot', 'RightFoot'].map((foot) => leg(current.B[foot], .066 * k, .92 * k, [.035, .03, .045, .93 * there])),
             [x, z - .01, .20 * k, 1.66 * k, .03, .027, .04, .62 * there, .62 * k],
         ] : [];
-        if (dogSlot.visible && dog) {
+        // In her bed she is behind its own picture in the floor.
+        if (dogSlot.visible && dog && nap.place.up < .5) {
             const d = dogSlot.scale.x, floor = stageFloor.uniforms.ground.value, [hips, chest] = dog.trunk.map((bone, i) => bone.getWorldPosition(trunk[i]));
             const low = Math.min(hips.y, chest.y) - floor, high = Math.max(hips.y, chest.y) - floor;
             list.push(...dog.paws.map((paw) => leg(paw, .026 * d, Math.max(.05 * d, low), [.26, .24, .25, .5])),
                 [(hips.x + chest.x) / 2, (hips.z + chest.z) / 2, Math.abs(hips.x - chest.x) / 2 + .055 * d, high + .06 * d, .30, .28, .29, .42, low - .07 * d]);
+        }
+        if (bed && bedSlot.visible) {
+            const { x, z } = bedSlot.position, k = bedSlot.scale.x;
+            // Three beside each other: one that wide would begin far too softly.
+            for (const side of [-.265, 0, .265]) list.push([x + side * k, z + .27 * k, .145 * k, .13 * k, .05, .045, .06, .8 * bedShow.value, -.03]);
         }
         if (knightSlot.visible && knight) {
             const { x: at, z: near } = knightSlot.position, k = knightSlot.scale.x;
@@ -1415,8 +1446,10 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 if (!reduce) keyboard.update(keys.left, keys.right);
             }
             if (dog) {
-                if (!reduce && dogSlot.visible) dog.update(dt);
-                dog.group.rotation.y = reduce ? .96 : hero.dogYaw.value;
+                // She is told where she is and what there is to see: the pointer, or else you. Her feet and the rest are her own business (dog.js).
+                const s = dogSlot.scale.x, yaw = reduce ? .96 : hero.dogYaw.value;
+                if (reduce) dog.group.rotation.y = yaw;
+                else if (dogSlot.visible) dog.update(dt, { bed: nap.place.bed, rest: !nap.away || nap.place.bed, x: dogSlot.position.x / s, z: dogSlot.position.z / s, yaw, see: { yaw: (gazeAt(phone ? .5 : .45) ?? 0) - yaw, up: gazeY === null ? .10 : T.MathUtils.clamp((.42 - gazeY) * .5, -.12, .45) } });
             }
         }
         if (photoVisible && Math.abs(trip - 1) < .12) stage.photo.update(time * 1000, tab === 'photo', photoShot);
@@ -1591,6 +1624,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (tab === 'home' && reel.lit) burn.value = 1;
         },
         point(x, y) {
+            // Whoever moves the pointer is there: she does not go to bed, and if she sleeps she opens her eyes.
+            if (x !== null) { nap.stir(); dog?.stir(); }
             gazeX = x === null ? null : x / width * 2 - 1;
             gazeY = x === null ? null : y / height * 2 - 1;
         },

@@ -108,9 +108,9 @@ const STIER = {
     // One time round, like every `stay`.
     stay: 8.3,
     // What the page says about the film that is on the wall, and from which second: whose it is, and his part in it. The names
-    // are the ones on the studio's own work page.
+    // are the ones on the studio's own work page. `true` at the end: the picture says it itself, so the words on the wall step aside.
     films: [[0, 'Dimes Caribbean', 'restaurant site by my studio'], [1.92, 'Dimes Caribbean', 'order planner by my studio'], [3.46, 'NirvanaDeshaun', 'home builder’s site by my studio'],
-        [5.29, 'Paystub Checker', 'a free Ontario tool I built'], [6.96, STUDIO.name, 'my studio in Toronto']],
+        [5.29, 'Paystub Checker', 'a free Ontario tool I built'], [6.96, STUDIO.name, 'my studio in Toronto', true]],
     link: { href: STUDIO.href, text: 'Watch the full film' },
     links: [{ href: STUDIO.href, text: 'Watch the full film' }, { href: `${STUDIO.href}/work/`, text: 'Case studies' }],
     detail: (data) => [

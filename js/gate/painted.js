@@ -45,6 +45,9 @@ export function painted(T, renderer, map, { brush = 7, steps = 5 } = {}) {
     sheet.geometry.dispose();
     sheet.material.dispose();
     target.texture.channel = map.channel;
+    // A packed file says where in the picture a figure's colours are.
+    target.texture.offset.copy(map.offset);
+    target.texture.repeat.copy(map.repeat);
     map.dispose();
     return target.texture;
 }

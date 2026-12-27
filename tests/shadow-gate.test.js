@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, inColumn, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
 import { ACCENT, CREW_LEAD, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
-import { CLIPS, TALL, lightAt, tallPhone, wallHit } from '../js/gate/wall.js';
+import { CLIPS, TALL, focusOf, lightAt, tallPhone, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -138,6 +138,19 @@ describe('Shadow Gate navigation', () => {
         for (const [w, h] of [[390, 664], [375, 667], [360, 640], [768, 1024], [1440, 900]]) expect(tallPhone(w, h), `${w}x${h}`).toBe(false);
     });
 
+    it('shows the whole logo of the studio and its address in a low, wide window, with no words standing on them', () => {
+        const { films } = WORK_PROJECTS.find(({ id }) => id === 'stier');
+        expect(films.filter(([, , , said]) => said)).toEqual([films.at(-1)]);
+        expect(readFileSync('js/gate/index.js', 'utf8')).toContain("onScreen.classList.toggle('is-said', said)");
+        expect(readFileSync('css/gate.css', 'utf8')).toMatch(/#on-screen:is\(\.is-passed, \.is-said\) \{ opacity: 0; \}/);
+        // In the film the logo starts 8.6 % from the top and the address ends 77 % down. The wall cuts around the focus, as `cover` does.
+        const [, y] = focusOf('stier', 16 / 9);
+        for (const wide of [1.1, 1.2, 1.3]) {
+            const cut = 1 - 1 / wide;
+            expect(.086 - (1 - y) * cut, `above the logo, ${wide}`).toBeGreaterThan(.05);
+            expect(.23 - y * cut, `below the address, ${wide}`).toBeGreaterThan(.02);
+        }
+    });
     it('says whose film is on the wall and his part in it, before the room is up and after', () => {
         const page = readFileSync('gate/index.html', 'utf8'), first = WORK_PROJECTS.find(({ id }) => id === ON_STAGE[0]).films[0];
         expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b><span>${first[2]}</span>`);

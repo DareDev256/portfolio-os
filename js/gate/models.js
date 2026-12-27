@@ -1,10 +1,10 @@
 import { GLTFLoader } from '../studio/vendor/GLTFLoader.js';
 import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
-import { STORMY_URL, TAP_SEQUENCE } from '../studio/stormy.js';
 import { bringAlive } from '../studio/alive.js';
 import { dissolve, makeHood, makeOpenHood } from './walk-in.js';
 import { fetchHood, sewHood } from './hood.js';
 import { solver } from './rig.js';
+import { giveEyes, rigStormy } from './dog.js';
 
 /** `paint` turns a photographed texture into one that sits beside drawn figures. Without it the texture stays as it is. */
 export function makeModels(T, { paint = (map) => map } = {}) {
@@ -23,15 +23,17 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         for (const [ink, color] of outlines) ink.color.set(gray ? '#25232a' : color);
     }
 
-    /** `fine`: two heights in the mesh. Under the first the line is a quarter as wide: small folds, like toes, have no room for it. */
-    function inkHull(mesh, width, scale, color, fine = null) {
+    /** `fine`: two heights in the mesh. Under the first the line is a quarter as wide: small folds, like toes, have no room for it.
+     * `calm`: a point in the mesh and how far round it the same goes. In the furrow of a brow the full line reads as a scowl. */
+    function inkHull(mesh, width, scale, color, fine = null, calm = null) {
+        const n = (value) => value.toFixed(4);
         const ink = new T.MeshBasicMaterial({ color: gray ? '#25232a' : color, side: T.BackSide });
         outlines.set(ink, color);
         ink.onBeforeCompile = (shader) => {
             shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
-                `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)}${fine ? ` * mix(.25, 1., smoothstep(${fine[0].toFixed(3)}, ${fine[1].toFixed(3)}, position.y))` : ''};`);
+                `#include <begin_vertex>\n transformed += normalize(normal) * ${(width / scale).toFixed(6)}${fine ? ` * mix(.25, 1., smoothstep(${n(fine[0])}, ${n(fine[1])}, position.y))` : ''}${calm ? ` * mix(.2, 1., smoothstep(${n(calm[3] * .62)}, ${n(calm[3])}, distance(position, vec3(${calm.slice(0, 3).map(n).join(', ')}))))` : ''};`);
         };
-        ink.customProgramCacheKey = () => `gate-width-${width / scale}-${fine}`;
+        ink.customProgramCacheKey = () => `gate-width-${width / scale}-${fine}-${calm}`;
         let hull;
         if (mesh.isSkinnedMesh) {
             hull = new T.SkinnedMesh(mesh.geometry, ink);
@@ -62,7 +64,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         side *= smoothstep(.14, .52, 1. - abs(dot(plane, normalize(vViewPosition))));
         gl_FragColor.rgb *= mix(1., mix(.60, 1., smoothstep(-.02, .06, key)), black);
         gl_FragColor.rgb += black * (.010 + smoothstep(.74, .79, key) * vec3(.062, .060, .076));`;
-    function clothe(material, energy, { rim, hood = false, plain = false }) {
+    function clothe(material, energy, { rim, hood = false, plain = false, bed = false }) {
         material.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, { gateRim: energy, gateTint: mood.tint, gateBoth: mood.both });
             if (hood) shader.vertexShader = 'attribute vec3 gateCloth; varying vec3 cloth;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cloth = gateCloth;');
@@ -73,6 +75,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 float brown = smoothstep(.20, .45, (diffuseColor.r - diffuseColor.b) / (diffuseColor.r + .0005));
                 gl_FragColor.rgb = mix(gl_FragColor.rgb, dot(gl_FragColor.rgb, vec3(.30, .59, .11)) * vec3(.940, .995, 1.075), (1. - brown) * .92);` : ''}
                 float glow = smoothstep(${hood ? '.50, .86' : '.48, .96'}, edge) * side * (${rim.toFixed(3)} + gateRim * .57);
+                ${bed ? '// Its top is seen from the side, so all of it would count as an edge.\n glow *= 1. - .93 * smoothstep(.55, .90, facing.y);' : ''}
                 ${hood ? `
                 gl_FragColor.rgb *= mix(.50, 1., smoothstep(.10, .75, cloth.r));
                 gl_FragColor.rgb += cloth.b * (.045 + .22 * smoothstep(-.35, .7, facing.y + .5 * -facing.x)) * gateTint;
@@ -80,10 +83,10 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 gl_FragColor.rgb *= outside; glow *= outside * smoothstep(.04, .40, cloth.r);` : ''}
                 gl_FragColor.rgb += glow * gateTint;`);
         };
-        material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}-${plain}`;
+        material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}-${plain}-${bed}`;
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, thin = false, fine, ink = true } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, thin = false, fine, calm, bed = false, ink = true } = {}) {
         const source = mesh.material;
         const map = source.map;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
@@ -93,23 +96,27 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             shader.uniforms.gateRim = energy;
             shader.uniforms.gateTint = mood.tint;
             shader.uniforms.gateBoth = mood.both;
-            shader.fragmentShader = 'uniform float gateRim, gateBoth; uniform vec3 gateTint;\n' + shader.fragmentShader.replace('#include <dithering_fragment>', `
+            // Where on her hide a point is while she stands, whatever she does with it.
+            if (fur) shader.vertexShader = 'varying vec3 gateHide;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n gateHide = position;');
+            shader.fragmentShader = `${fur ? 'varying vec3 gateHide;' : ''} uniform float gateRim, gateBoth; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
                 float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
                 float side = mix(.32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x), 1., gateBoth);
                 ${thin ? `
-                // A small hand that faces us flat is not an outline: it stays dark and only its edge lights up.
+                // Skin that faces us flat is not an outline, a small hand or the fold of a thigh: only its edge lights up.
                 vec3 plane = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
                 side *= smoothstep(.16, .60, 1. - abs(dot(plane, normalize(vViewPosition))));` : ''}
                 ${fur ? `
                 float lamp = dot(normalize(vNormal), normalize(vec3(-.46, .62, .64)));
-                gl_FragColor.rgb *= mix(vec3(.50, .46, .52), vec3(1.), smoothstep(.16, .20, lamp)) * (1. + .20 * smoothstep(.76, .80, lamp));` : ''}
+                gl_FragColor.rgb *= mix(vec3(.50, .46, .52), vec3(1.), smoothstep(.16, .20, lamp)) * (1. + .20 * smoothstep(.76, .80, lamp));
+                // The light of the wall does not get between her legs or under her belly.
+                side *= 1. - .9 * (1. - smoothstep(.060, .090, abs(gateHide.x))) * (1. - smoothstep(.40, .46, gateHide.y)) * (1. - smoothstep(.10, .16, gateHide.z));` : ''}
                 gl_FragColor.rgb += rim * side * gateTint * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
         mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}-${thin}`;
-        if (black) clothe(mesh.material, energy, { rim, plain });
-        return ink ? inkHull(mesh, width, scale, line, fine) : {};
+        if (black) clothe(mesh.material, energy, { rim, plain, bed });
+        return ink ? inkHull(mesh, width, scale, line, fine, calm) : {};
     }
 
     function fit(object, size, byHeight = true) {
@@ -143,92 +150,42 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         return group;
     }
 
+    /** Stormy, James's own dog. Her bones are moved by dog.js. */
     async function dog() {
-        const gl = await loader.loadAsync(STORMY_URL);
-        const root = gl.scene;
-        fit(root, .47);
-        const group = new T.Group();
-        group.add(root);
-        const meshes = [];
+        const { scene: root } = await loader.loadAsync('/assets/gate/stormy.glb');
         root.updateMatrixWorld(true);
+        fit(root, .47);
+        const group = new T.Group(), meshes = [];
+        group.add(root);
+        const stormy = rigStormy(T, group, root), { B, mind } = stormy;
         root.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
         for (const mesh of meshes) {
-            if (mesh.material.map) mesh.material.map = paint(mesh.material.map);
+            if (mesh.material.map) mesh.material.map = paint(mesh.material.map, { brush: 3.4 });
             // Drawn like his clothes: the same lamp, and a hard edge between its lit side and its dark side.
-            style(mesh, { scale: mesh.getWorldScale(v()).x, width: .0070, emission: .30, rim: .5, fur: true, fine: [-.62, -.30] });
+            style(mesh, { scale: mesh.getWorldScale(v()).x, width: .0070, emission: .20, rim: .5, fur: true, thin: true, fine: [.03, .12], calm: [0, .675, .43, .105] });
+            giveEyes(mesh, B, stormy.sight);
         }
-        const mixer = new T.AnimationMixer(root);
-        const actions = new Map(gl.animations.map((clip) => [clip.name, mixer.clipAction(clip)]));
-        const habits = [['lie', 6.5], ['sit', 3.8], ['happy', 0]];
-        let active, queue = [], idleFor = 0, habit = 0, hold = 0;
-        function play(name) {
-            const next = actions.get(name);
-            if (!next) return;
-            next.reset().setLoop(name === 'idle' || name === 'walk' ? T.LoopRepeat : T.LoopOnce, Infinity);
-            next.clampWhenFinished = true;
-            if (active && active !== next) next.crossFadeFrom(active, .24, false);
-            next.play();
-            active = next;
-        }
-        mixer.addEventListener('finished', ({ action }) => {
-            if (action !== active) return;
-            const next = queue.shift();
-            if (next) play(next);
-            else if (!hold) {
-                idleFor = 0;
-                play('idle');
-            }
-        });
-        play('idle');
-        mixer.update(0);
-        root.updateMatrixWorld(true);
-        // The bind pose is standing. Ground and hit-test the evaluated idle pose.
-        const bounds = new T.Box3();
-        for (const mesh of meshes) {
-            if (mesh.isSkinnedMesh) mesh.computeBoundingBox();
-            bounds.union((mesh.boundingBox ?? mesh.geometry.boundingBox).clone().applyMatrix4(mesh.matrixWorld));
-        }
-        root.position.y -= bounds.min.y;
-        bounds.translate(v(0, -bounds.min.y, 0)).expandByScalar(.018);
-        const bone = (name) => root.getObjectByName(name);
+        const bounds = new T.Box3().setFromObject(root).expandByScalar(.018), bone = (name) => B[name];
         return {
-            group, bounds,
+            group, bounds, mind,
             /** What stands on the floor and what it carries: the mirror in the floor follows them. */
-            paws: ['tripo0_Left_Limb_4', 'tripo0_Right_Limb_4', 'tripo1_Left_Limb_3', 'tripo1_Right_Limb_3'].map(bone), trunk: ['tripoSpine_0', 'tripoSpine_3'].map(bone),
-            /** At his heels: how many times its own pace, or nought to stand. */
-            trot(pace) {
-                const walking = active === actions.get('walk');
-                if (pace && !walking) {
-                    hold = idleFor = 0;
-                    queue = [];
-                    play('walk');
-                } else if (!pace && walking) play('idle');
-                if (pace) active.timeScale = Math.min(3, Math.max(.6, pace));
-            },
-            greet() {
-                hold = 0;
-                idleFor = 0;
-                queue = TAP_SEQUENCE.slice(1);
-                play(TAP_SEQUENCE[0]);
-            },
-            update(dt) {
-                mixer.update(dt);
-                if (hold && active.time >= active.getClip().duration) {
-                    hold = Math.max(0, hold - dt);
-                    if (!hold) play('idle');
-                }
-                if (active === actions.get('idle')) {
-                    idleFor += dt;
-                    if (idleFor >= 14 + habit * 3) {
-                        const [clip, pause] = habits[habit];
-                        habit = (habit + 1) % habits.length;
-                        hold = pause;
-                        idleFor = 0;
-                        play(clip);
-                    }
-                }
-            },
+            paws: ['toeL', 'toeR', 'clawL', 'clawR'].map(bone), trunk: ['hips', 'chest'].map(bone),
+            greet: () => mind.greet(), stir: () => mind.stir(), wake: () => mind.ask('stand'),
+            update: (dt, place) => stormy.update(dt, place),
         };
+    }
+
+    /** Her bed. It is black on a black floor, so it is drawn like his clothes: its edges take the light of the wall. */
+    async function bed() {
+        const { scene: root } = await loader.loadAsync('/assets/gate/stormy-bed.glb'), group = new T.Group(), meshes = [];
+        // The side that is open looks at the visitor.
+        root.rotation.y = -Math.PI / 2;
+        root.updateMatrixWorld(true);
+        fit(root, .21);
+        group.add(root);
+        root.traverse((mesh) => { if (mesh.isMesh) meshes.push(mesh); });
+        for (const mesh of meshes) style(mesh, { scale: mesh.getWorldScale(v()).x, width: .006, rim: .62, black: true, bed: true, line: '#0b0810' });
+        return { group, bounds: new T.Box3().setFromObject(root) };
     }
 
     // hood: true closes it over his face, 'half' rests it on the back of his head.
@@ -472,5 +429,5 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             return null;
         }
     }
-    return { james, prop, dog, optional, style, setTheme, mood };
+    return { james, prop, dog, bed, optional, style, setTheme, mood };
 }

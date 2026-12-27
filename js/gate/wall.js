@@ -11,7 +11,7 @@ const REEL_FILES = '/assets/system/reel/film-';
  *  drawn once and then stays. `wide` marks a file that has one shape for every wall. */
 export const CLIPS = {
     films: { file: 'films', still: 0, focus: [.5, .60] },
-    stier: { file: 'stier', still: 0, focus: [.5, .50] },
+    stier: { file: 'stier', still: 0, focus: [.5, .90] },
     edson: { file: 'edson', still: 0, focus: [.5, .50], work: [.14, .14, .86] },
     sites: { file: 'sites', still: 0, focus: [.5, .50] },
     'g-fcp': { file: 'fcp', still: 5.6, focus: [.5, .54], work: [.165, .2, .8] },

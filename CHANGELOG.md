@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.126.1
+version: 4.127.0
 last_updated: 2026-12-26
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-26
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.127.0 — 2026-12-26 · Stormy moves like Stormy
+
+- **Stormy has a new body, made from her photos.** Broad head, blue eyes, the thin white line on her forehead, the freckled white chest, the short curled tail. She walks after James and trots when he hurries, sits, bows, hops, barks, shakes herself, yawns and tilts her head. Her paws stand still on the floor until they step.
+- **Her bed is in the front room.** When nobody moves for a while she walks over, steps in, turns round and lies down, and after that she sleeps. Click her and she shakes herself and comes to say hello. Click the bed and she goes there.
+- The booking page, the privacy page, the "page not found" page and the picture people see when the link is shared show her and PiKnight as they look now.
+- In a low, wide window, like most laptops, the S-Tier logo is whole on the wall, and the label steps aside while the logo is up.
 
 ## 4.126.1 — 2026-12-26 · The same words everywhere
 
