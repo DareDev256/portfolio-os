@@ -37,7 +37,7 @@ describe('Shadow Gate navigation', () => {
     it('opens Work on Nin Online, then Edson Legal, keeps every cleared gate and recent ship, and links each one', () => {
         // James, 26 December: "work should open on Nin then Edson legal my most valuable > least".
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'squats', 'gold',
+            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'filters', 'gold',
         ]);
         // James, 25 December: these four on the front page with the studio's film first, the games and the music videos on Work only.
         expect(ON_STAGE).toEqual(['stier', 'g-wiki', 'g-fcp', 'edson']);
@@ -47,12 +47,21 @@ describe('Shadow Gate navigation', () => {
         for (const { link } of PROJECTS) expect(link.href).toMatch(/^(https:\/\/|\/)/);
     });
 
-    it('shows the Snapchat filter by how it counts: no numbers, because Snapchat gives none, and the way to try it', () => {
-        const filter = WORK_PROJECTS.at(-1);
-        expect([filter.id, filter.type]).toEqual(['squats', 'Snapchat filter']);
-        expect(filter.detail(null).join(' ')).not.toMatch(/\d/);
-        expect(new URL(filter.link.href).hostname).toBe('www.snapchat.com');
-        expect(filter.films[0][2]).toMatch(/drawn/);
+    it('shows every public Snapchat filter with its own film and the way to try it, and calls the count what Snapchat calls it', () => {
+        const filters = WORK_PROJECTS.at(-1);
+        expect([filters.id, filters.title]).toEqual(['filters', 'Snapchat filters']);
+        expect(filters.videos.map(({ title }) => title)).toEqual(['Christmas Glow', 'RATED R Squats', 'Countdown Glow']);
+        for (const { id, href } of filters.videos) {
+            for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-s.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[`video-${id}`].file}${end}`), id + end).toBe(true);
+            expect(Math.max(...[0, 1, 2, 3].map((second) => lightAt(`video-${id}`, second)[3])), id).toBeGreaterThan(.02);
+            expect(href).toMatch(/^https:\/\/www\.snapchat\.com\/lens\/[0-9a-f]{32}$/);
+        }
+        // The row of the filter that is on the wall is marked by its name.
+        for (const [, , what] of filters.films.slice(1)) expect(filters.videos.some(({ title }) => title === what), what).toBe(true);
+        // 502.4K are views in two days. Plays are a smaller number.
+        const words = filters.detail(null).join(' ');
+        expect(words).toContain('502,400 views in its first two days');
+        expect(words).not.toMatch(/plays/i);
     });
 
     it('says the same work in plain text for readers that do not run the room', () => {
@@ -80,7 +89,7 @@ describe('Shadow Gate navigation', () => {
     });
 
     it('has a film, a still, a thumbnail and its light for every piece on the wall', () => {
-        expect(Object.keys(CLIPS).filter((id) => !CLIPS[id].wide).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
+        expect(Object.keys(CLIPS).filter((id) => !CLIPS[id].wide && !CLIPS[id].solo).sort()).toEqual(WORK_PROJECTS.map(({ id }) => id).sort());
         for (const { id, thumb, beside } of WORK_PROJECTS) {
             for (const end of ['.mp4', '-s.mp4', '-av1.mp4', '-s-av1.mp4', '.webp', '-s.webp', '-t.webp']) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}${end}`), id + end).toBe(true);
             expect(existsSync(`public${thumb}`), thumb).toBe(true);

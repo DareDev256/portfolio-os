@@ -614,18 +614,18 @@ function requestFigures() {
 }
 /** Which music video was picked from the list on their card. Null while the reel of all of them plays. */
 let videoUp = null, videoNow = '';
-/** The music videos by name. A row puts its video on the wall, and the button under the list then opens that one. */
-function videoList({ videos }) {
+/** The music videos, or the filters, by name. A row puts its video on the wall, and the button under the list then opens that one. */
+function videoList({ id: piece, videos, listed = 'Six of the videos' }) {
     if (!videos) return [];
-    return [element('ul', { class: 'videos', 'aria-label': 'Six of the videos' }, ...videos.map(({ id, title, artist, part, views, year }) => {
+    return [element('ul', { class: 'videos', 'aria-label': listed }, ...videos.map(({ id, title, artist, part, views, seen, year }) => {
         const row = button('', () => {
             videoUp = videoUp === id ? null : id;
-            scene?.reel.show(videoUp ? `video-${videoUp}` : 'films', null, 500);
+            scene?.reel.show(videoUp ? `video-${videoUp}` : piece, null, 500);
             markVideo();
             schedule();
         }, { class: 'video', 'data-video': id, 'data-name': title });
-        const count = views && figures?.manual?.[views]?.value;
-        row.append(element('b', {}, title), element('span', {}, `${artist.split(',')[0]}${part === 'Camera' ? ', camera' : ''}`), element('small', {}, ...(count ? [count, element('i', {}, ' views')] : [year])));
+        const count = seen ?? (views && figures?.manual?.[views]?.value);
+        row.append(element('b', {}, title), element('span', {}, `${artist.split(',')[0]}${part === 'Camera' ? ', camera' : ''}`), element('small', {}, ...(count ? [count, element('i', {}, ' views')] : year ? [year] : [])));
         return element('li', {}, row);
     }))];
 }
@@ -638,9 +638,9 @@ function markVideo(now = videoNow) {
         row.setAttribute('aria-pressed', String(row.dataset.video === videoUp));
         row.classList.toggle('is-up', videoUp ? row.dataset.video === videoUp : row.dataset.name === now);
     }
-    const { videos, link: reel } = WORK_PROJECTS[index], one = videos?.find(({ id }) => id === videoUp), out = body.querySelector('.project-copy .actions a');
+    const { videos, verb = 'Watch', link: reel } = WORK_PROJECTS[index], one = videos?.find(({ id }) => id === videoUp), out = body.querySelector('.project-copy .actions a');
     out.href = one?.href ?? reel.href;
-    out.textContent = one ? `Watch ${one.title} ↗` : `${reel.text} ↗`;
+    out.textContent = one ? `${verb} ${one.title} ↗` : `${reel.text} ↗`;
 }
 function projectCopy(project) {
     const [what, ...facts] = project.detail(figures);

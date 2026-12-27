@@ -21,7 +21,11 @@ export const CLIPS = {
     onelesson: { file: 'onelesson', still: 5.6, focus: [.5, .50] },
     paystub: { file: 'paystub', still: 0, focus: [.5, .50] },
     stagecheck: { file: 'stagecheck', still: 0, focus: [.5, .50] },
-    squats: { file: 'squats', still: 5, focus: [.5, .50] },
+    filters: { file: 'filters', still: 11, focus: [.5, .50] },
+    // The Snapchat filters one by one, for the list on their card. `solo` marks a film that is no piece of its own.
+    'video-glow': { file: 'glow', still: 7, focus: [.5, .50], solo: true },
+    'video-squatad': { file: 'squatad', still: 19, focus: [.5, .50], solo: true },
+    'video-countdown': { file: 'countdown', still: 5, focus: [.5, .50], solo: true },
     // The music videos one by one, for the list on their card. These are the Monitor's files, each with one shape for every wall.
     'video-fire': { file: 'fire', still: 0, focus: [.5, .50], wide: true },
     'video-check': { file: 'check', still: 0, focus: [.5, .50], wide: true },

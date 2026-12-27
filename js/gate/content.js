@@ -169,13 +169,24 @@ const cleared = GATES.map((gate) => ({
 }));
 const [fcp, wiki, bib] = cleared;
 
-// James, 26 December: "Feel like Snapchat filters should be on my site". The one that is public. Snapchat's page gives no
-// numbers, so there are none here, and the film draws how it counts instead of showing somebody at the gym.
-const SQUATS = {
-    id: 'squats', title: 'RATED R Squats', type: 'Snapchat filter',
-    stay: 9, films: [[0, 'RATED R Squats', 'how my filter counts, drawn']],
-    link: { href: 'https://www.snapchat.com/lens/5a6f740c456d4cd89f139cb3d19abef5', text: 'Try it on Snapchat' },
-    detail: () => ['A Snapchat filter that counts your squats. Only full depth counts: stop short and it tells you to get lower.', 'I built it for Shortiie Raw. It is public.'],
+// James, 27 December: the Christmas filter and the squats, with the films made for them, and one that shows every filter that is
+// public. The views are Snapchat's own count for Christmas Glow (My Lenses, Insights): 79,248 on 25 December and 423.1K on the
+// 26th, UTC. They are the first two whole days, so the number never goes out of date. It is views: plays were 312.4K.
+const LENS = 'https://www.snapchat.com/lens/';
+const FILTERS = {
+    id: 'filters', title: 'Snapchat filters', type: 'AR filters for Shortiie Raw',
+    stay: 12.5,
+    films: [[0, 'For Shortiie Raw', 'three filters'], [1.83, 'For Shortiie Raw', 'RATED R Squats'], [4.25, 'For Shortiie Raw', 'Countdown Glow'], [6.67, 'For Shortiie Raw', 'Christmas Glow']],
+    listed: 'The filters',
+    // Each with its own film: the chart, the commercial, the clip from the filter.
+    videos: [
+        { id: 'glow', title: 'Christmas Glow', artist: 'lights and snow', seen: '502K', href: `${LENS}8fca8e8e91944a258da2374e081d812a` },
+        { id: 'squatad', title: 'RATED R Squats', artist: 'counts full squats', href: `${LENS}5a6f740c456d4cd89f139cb3d19abef5` },
+        { id: 'countdown', title: 'Countdown Glow', artist: 'counts down to 2027', href: `${LENS}316844c2958340b7907d89abd15c3b07` },
+    ],
+    verb: 'Try',
+    link: { href: 'https://www.snapchat.com/@shortiieraw', text: 'See them on Snapchat' },
+    detail: () => ['Three Snapchat filters I built for Shortiie Raw. All of them are public.', 'Christmas Glow had 502,400 views in its first two days, by Snapchat’s own count.', 'The people in these films are AI-made or stock.'],
 };
 
 // Shorter than the card on the old set, so a phone shows the button too.
@@ -198,7 +209,7 @@ export const PROJECTS = [
     })),
     MANY_ROADS,
     bib,
-    SQUATS,
+    FILTERS,
     {
         id: 'gold', title: 'Gold plaque · Dope Boy', type: 'On the wall', art: `${wall}gold-face.webp`,
         detail: () => ['Certified Canadian Gold single · Casper TNG, Dope Boy.'],
@@ -213,7 +224,7 @@ export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
 export const ON_STAGE = ['stier', 'g-wiki', 'g-fcp', 'edson'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
-    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', squats: '#8ec5ff', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', filters: '#fffc00', 'video-glow': '#ffd36b', 'video-squatad': '#fffc00', 'video-countdown': '#ffd36b', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
 };
 
 export const STYLE = [

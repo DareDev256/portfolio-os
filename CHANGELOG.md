@@ -3,14 +3,21 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.127.2
-last_updated: 2026-12-26
+version: 4.128.0
+last_updated: 2026-12-27
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.128.0 — 2026-12-27 · The Snapchat filters, with their films
+
+- **The last piece in Work is now all three public Snapchat filters for Shortiie Raw**: Christmas Glow, RATED R Squats and Countdown Glow. It used to be one filter, explained by a drawn figure.
+- **A new film shows all three and ends on the Christmas filter's count.** The phone rides the end of the line, a string of lights, up to 502,400 views. That is Snapchat's own count for its first two days, 25 and 26 December (UTC). They are views, not plays.
+- Each filter in the list puts its own film on the wall: the chart, the squat commercial, the countdown. The button then opens that filter on Snapchat.
+- The card says that the people in these films are AI-made or stock.
 
 ## 4.127.2 — 2026-12-26 · One video hands over to the next
 
