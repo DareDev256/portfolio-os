@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACTS, CUT, HOME, KINDS, OWN, PULL, WIND, cut, lasts, own, reach } from '../js/gate/gestures.js';
 import { MOVES } from '../js/gate/content.js';
 import { GLIMPSE, PICTURE, RIP, TURN, makeReel } from '../js/gate/wall.js';
+import { makeTurn } from '../js/gate/logic.js';
 
 const read = (path) => readFileSync(path, 'utf8');
 const far = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
@@ -99,7 +100,7 @@ describe('the film the page opens with', () => {
     };
     const film = () => ({
         readyState: 4, currentTime: 0, paused: true, videoWidth: 1600, videoHeight: 900,
-        play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }, addEventListener() {},
+        loop: true, play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }, addEventListener() {},
     });
     const settled = () => new Promise((done) => setTimeout(done, 5));
     it('is named on the wall until most of the wall is the next one', async () => {
@@ -132,15 +133,47 @@ describe('the film the page opens with', () => {
         connection.saveData = true;
         reel.show('g-wiki');
         await settled();
+        // His hand is on its way: the old film plays to its end and waits there. It is not seen to begin again.
+        reel.hand = { takes: .4, lead: () => .4, aim: () => null };
+        reel.update(.6, .05);
+        expect(reel.showing).toBe('stier');
+        expect(video).toMatchObject({ paused: false, loop: false });
         for (let time = 1; time < 1 + TURN + .2; time += .05) reel.update(time, .05);
         expect(reel.showing).toBe('g-wiki');
-        expect(video).toMatchObject({ paused: true, currentTime: 0 });
+        expect(video).toMatchObject({ paused: true, currentTime: 0, loop: true });
         connection.saveData = false;
         reel.show('stier');
         await settled();
         for (let time = 5; time < 5 + TURN + .2; time += .05) reel.update(time, .05);
         expect(reel.showing).toBe('stier');
         expect(video).toMatchObject({ paused: false, currentTime: 0 });
+    });
+});
+
+describe('the turns on the wall', () => {
+    it('end with the film, on the film’s own clock', () => {
+        const turn = makeTurn();
+        // The film began in the page. The room was up after two seconds of it, and its clock lost another second while it loaded.
+        expect(turn.begin(10, 2, 8.3)).toBeCloseTo(6.3);
+        expect(turn.left(14, 7)).toBeCloseTo(1.3);
+        expect(turn.left(14.7, 7.7)).toBeCloseTo(.6);
+    });
+    it('are shorter the first time round', () => expect(makeTurn().begin(0, .5, 6.2, 7.6)).toBeCloseTo(5.7));
+    it('go round once more when the film is nearly over', () => {
+        const turn = makeTurn();
+        expect(turn.begin(0, 7.5, 8.3)).toBeCloseTo(9.1);
+        expect(turn.left(.7, 8.2)).toBe(Infinity);
+        expect(turn.left(.9, .1)).toBeCloseTo(8.2);
+    });
+    it('go by the clock while a still stands in', () => {
+        const turn = makeTurn();
+        expect(turn.begin(20, null, 6)).toBe(6);
+        expect(turn.left(25, null)).toBe(1);
+    });
+    it('are told everything they ask the room for', () => {
+        const page = read('js/gate/index.js'), room = read('js/gate/scene.js').match(/\n {8}reel: \{([\s\S]*?)\n {8}\},/)[1];
+        for (const [, name] of page.matchAll(/scene\??\.reel\.(\w+)/g)) expect(room, name).toMatch(new RegExp(`\\b${name}(\\(|: )`));
+        expect(page).toMatch(/turn\.left\(time, scene\.reel\.at\) < scene\.reel\.takes/);
     });
 });
 

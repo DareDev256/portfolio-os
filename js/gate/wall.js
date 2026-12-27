@@ -182,23 +182,29 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
                 return { id, video, map: raw(new T.VideoTexture(video)) };
             } catch { page = null; }
         }
-        const src = await film(id), video = document.createElement('video'), { hold } = CLIPS[id];
+        const src = await film(id), video = document.createElement('video'), { hold } = CLIPS[id], one = { id, video, map: null, over: false };
         video.muted = video.defaultMuted = video.playsInline = true;
         video.setAttribute('playsinline', '');
         video.loop = !hold;
         video.preload = 'auto';
-        if (hold) video.addEventListener('ended', () => { video.currentTime = hold; video.play().catch(() => {}); });
+        if (hold) video.addEventListener('ended', () => { if (one.over) return; video.currentTime = hold; video.play().catch(() => {}); });
         video.src = src;
         await video.play();
         await loaded(video);
-        return { id, video, map: raw(new T.VideoTexture(video)) };
+        return Object.assign(one, { map: raw(new T.VideoTexture(video)) });
+    }
+    /** Its turn is over: it plays to its end and waits there on its last picture. Nobody sees it start again behind the tear. */
+    function finish(one) {
+        if (!one?.video) return;
+        one.over = true;
+        one.video.loop = false;
     }
     function drop(one) {
         if (!one?.video) return;
         one.video.pause();
         one.map.dispose();
         // The page's own film is kept for the next time its piece is up, and starts from its first scene then.
-        if (one.video === page?.video) { one.video.currentTime = 0; return; }
+        if (one.video === page?.video) { one.video.currentTime = 0; one.video.loop = true; return; }
         one.video.removeAttribute('src');
         one.video.load();
     }
@@ -262,8 +268,11 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         /** What is really on the wall: a piece counts from the moment the rift begins. */
         get showing() { return seen()?.id ?? null; },
         get lit() { return !!up || begun >= 0; },
-        /** How far in that film is. */
-        get second() { return seen()?.video?.currentTime ?? 0; },
+        /** Seconds from asking for the next film until the wall tears: the time his hand needs, when he has one free. */
+        get takes() { return moving() ? .08 + (this.hand?.takes ?? 0) : 0; },
+        /** How far in that film is, and null while its still stands in for it. */
+        get at() { return seen()?.video?.currentTime ?? null; },
+        get second() { return this.at ?? 0; },
         /** Whose words belong on the wall, and how far in that film is: the old one's, until the rift is half open. */
         get told() {
             const one = coming && begun >= 0 && shared.turn.value >= .5 ? coming : up;
@@ -290,7 +299,10 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         update(time, dt) {
             // Nothing was up yet, or it is the same piece, or nothing may move: it is simply there.
             const plain = coming && (!up || up.id === coming.id || reduce);
-            if (coming && begun < 0 && due < 0) due = time + (plain ? 0 : this.hand?.lead(!!touch) ?? 0);
+            if (coming && begun < 0 && due < 0) {
+                due = time + (plain ? 0 : this.hand?.lead(!!touch) ?? 0);
+                if (!plain) finish(up);
+            }
             if (coming && begun < 0 && time >= due) {
                 const { from = [.08, .5], slant = turns % 2 ? -.25 : .27 } = plain ? {} : this.hand?.aim() ?? {};
                 begun = plain ? -Infinity : time;

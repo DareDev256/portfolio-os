@@ -77,6 +77,25 @@ export function frameBudget() {
  *  a talk, a card or a menu. `up` is how long Nin has been on the wall and `since` how long ago he came by, in seconds. */
 export const BETWEEN = 60;
 export const comesBy = ({ piece, tab, up, since, narrow, busy }) => piece === 'g-wiki' && tab === 'home' && !narrow && !busy && since > BETWEEN && up > .35 && up < 3;
+/** The turn of the piece on the wall. It ends where its film ends, so nobody sees the film begin again. `second` is where the
+ *  film is, and null for a still, which goes by the clock. The film is asked itself: while the room loads, the page's clock runs
+ *  behind it. With less than three seconds of it to come it goes round once more. */
+export function makeTurn() {
+    let since = 0, end = 0, was = 0, again = false;
+    return {
+        /** `last` is the second the turn ends at, `stay` the end of the film. Says about how many seconds that is from now. */
+        begin(time, second, last, stay = last) {
+            [since, end, was, again] = [time, last, second ?? 0, second !== null && last - second < 3];
+            return again ? stay - second + last : last - was;
+        },
+        left(time, second) {
+            if (second === null) return since + end - time;
+            if (second < was - 1) again = false;
+            was = second;
+            return again ? Infinity : end - second;
+        },
+    };
+}
 /** On a phone these windows stand at the bottom, with James above them. */
 export const UNDER_HIM = ['home', 'contact', 'style', 'moves'];
 /** The Work tab is the whole room between the buttons on top and the tab bar: words on the left, the wall on the right. */

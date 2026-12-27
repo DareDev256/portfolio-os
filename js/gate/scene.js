@@ -174,9 +174,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const act = { kind: KINDS[0], wind: 0, from: -Infinity, cut: Infinity, count: 0, hold: 0, asked: false, was: null, last: null }, fingers = new T.Vector3();
     let trail = null, torn = 1;
     const handFree = () => !!current?.reach && pose === 'stand' && fromPose === 'stand' && !free && !reduce && !walkPending && !move && !doing && !hero.speed;
+    const canOpen = () => handFree() && (tab === 'home' || tab === 'contact') && jamesSlot.visible && cast.visible && wall.mesh.visible;
     reel.hand = {
+        get takes() { return canOpen() ? WIND.slow + CUT * .35 : 0; },
         lead(touched) {
-            act.asked = handFree() && (tab === 'home' || tab === 'contact') && jamesSlot.visible && cast.visible && wall.mesh.visible;
+            act.asked = canOpen();
             if (!act.asked) return 0;
             const wind = touched ? WIND.quick : WIND.slow;
             // On Contact PiKnight stands where the cut down would end, so there he cuts up.
@@ -1572,6 +1574,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             get showing() { return reel.showing; },
             get lit() { return reel.lit; },
             get second() { return reel.second; },
+            get at() { return reel.at; },
+            get takes() { return reel.takes; },
             get told() { return reel.told; },
             hit(x, y) {
                 cursor.set(2 * x / width - 1, 1 - 2 * y / height);

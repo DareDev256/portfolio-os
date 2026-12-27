@@ -571,7 +571,7 @@ body[data-tab=computer] .window-title h2 { font-size: clamp(27px, 3.3vw, 44px); 
 .pitch-list [aria-current]::after { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--light); transform-origin: 0 50%; }
 /* While the pieces take turns, the line fills as the turn runs out. js/gate/index.js counts the same six seconds. */
 .is-auto .pitch-list [aria-current]::after { transform: scaleX(0); }
-.is-auto.is-counting .pitch-list [aria-current]::after { animation: turn-line var(--stay, 6s) linear both; }
+.is-auto.is-counting .pitch-list [aria-current]::after { animation: turn-line var(--stay, 6s) linear var(--since, 0s) both; }
 @keyframes turn-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .pitch-actions { display: flex; gap: 8px; margin: 0; }
 #tour-ask { display: none; }

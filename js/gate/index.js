@@ -1,6 +1,6 @@
 import { openWindow, closeWindow, windowClosing, fadeOver, minimizable } from './window-motion.js';
 import { systemChime } from './chime.js';
-import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, comesBy, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
+import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, spring, windowPose, inColumn, clearName, comesBy, makeTurn, UNDER_HIM, activityRows, relativeAge, reloadOnce } from './logic.js';
 import { makeMemory, greeting } from './memory.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
@@ -382,6 +382,7 @@ const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 /** The first time round every piece is up for a shorter turn, so all four are seen before most people leave. */
 let laps = 0;
 const holdFor = (id) => { const { stay = 6, first = stay } = WORK_PROJECTS.find((piece) => piece.id === id); return laps ? stay : first; };
+const turn = makeTurn();
 /** Seconds before its turn that the next film is fetched. */
 const AHEAD = 4.5;
 let stageAt = 0, auto = !reduce, over = false, shownAt = null, accentOf = '', creditAt = '', cameBy = -Infinity;
@@ -434,6 +435,8 @@ function drawStage() {
     if (!STANDING.includes(tab) || showing !== ON_STAGE[stageAt]) return;
     if (shownAt === null) {
         shownAt = time;
+        const last = holdFor(showing), left = turn.begin(time, scene.reel.at, last, WORK_PROJECTS.find((piece) => piece.id === showing).stay);
+        pitch.style.setProperty('--since', `${(left - last).toFixed(2)}s`);
         pitch.classList.remove('is-counting');
         void pitch.offsetWidth;
         pitch.classList.add('is-counting');
@@ -443,7 +446,7 @@ function drawStage() {
             if (!auto || !STANDING.includes(tab)) return;
             scene?.reel.fetch(ahead);
             if (ahead === 'g-wiki' && tab === 'home') scene?.fetchRogue();
-        }, Math.max(1, holdFor(showing) - AHEAD) * 1000);
+        }, Math.max(1, left - AHEAD) * 1000);
     }
     if (comesBy({ piece: showing, tab, up: time - shownAt, since: time - cameBy, narrow: narrowView(), busy: !says.hidden || homeOpen || free || tourAt >= 0 || !menu.hidden || settings.open })) {
         const { left, top, width } = tabBar.getBoundingClientRect();
@@ -451,7 +454,7 @@ function drawStage() {
         // He could not come this time. Not every picture asks again.
         else if (time - shownAt > 2.6) cameBy = time - 40;
     }
-    if (auto && !over && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && time - shownAt > holdFor(showing)) {
+    if (auto && !over && !homeOpen && !free && tourAt < 0 && menu.hidden && !settings.open && turn.left(time, scene.reel.at) < scene.reel.takes) {
         if (stageAt === ON_STAGE.length - 1) laps++;
         stagePiece(stageAt + 1);
     }
