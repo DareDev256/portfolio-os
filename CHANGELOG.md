@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.130.0
+version: 4.130.1
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.130.1 — 2026-12-27 · Clear of the horns
+
+- On phones up to 380 px wide the credit ends before PiKnight. In 4.130.0 its last letters still ran into his horns.
 
 ## 4.130.0 — 2026-12-27 · Four picks of his
 

@@ -693,8 +693,8 @@ body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
     body #contact .comm-tile { font-size: 12px; }
 }
 /* The credit ends before PiKnight, who stands at its right. */
-@media (max-width: 374px) { #on-screen { font-size: 13px; } }
-@media (max-width: 340px) { #on-screen { font-size: 12px; } }
+@media (max-width: 380px) { #on-screen { translate: -6px 9px; font-size: 12px; } }
+@media (max-width: 340px) { #on-screen { translate: -19px 9px; } }
 @media (max-width: 374px) { #tour-ask { display: none; } }
 @media (prefers-reduced-motion: reduce) { #pitch, #pitch *, #pitch *::after, #gl { transition: none; animation: none !important; } }
 #home-detail { z-index: 3; width: clamp(212px, 16vw, 255px); height: auto; transform: none; }
