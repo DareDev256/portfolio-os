@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.139.0
+version: 4.140.0
 last_updated: 2026-12-28
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-28
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.140.0 — 2026-12-28 · His powers
+
+- Click or tap him and he does something: a flip or a combination where he stands, or one of the big ones on a full-screen stage. Sixteen in all, and he goes through them before one comes back. Skip, a tap or Escape ends a big one.
+- He is the figure of this site in all of them, in his jacket. In the domain the CN Tower carries the TDots Solutionsz sign, James's pick.
+- His card is on his name now. Pulling his hood works as before. Where less motion is asked for, a tap opens the card as it always did.
 
 ## 4.139.0 — 2026-12-28 · Car films
 

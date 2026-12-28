@@ -43,7 +43,7 @@ describe('the rift he throws open', () => {
     it('leaves the other hand in its pocket on the way there', () => {
         expect(ready(0).out).toBe(false);
         expect(ready(1)).toMatchObject({ out: true, strength: 1, turn: 0 });
-        expect(scene).toMatch(/current\.hands\?\.\(move \? 'both' : hand\?\.out \? 'Left' : null\)/);
+        expect(scene).toMatch(/current\.hands\?\.\(move \|\| there !== null \? 'both' : hand\?\.out \? 'Left' : null\)/);
     });
 
     it('stands well over his head and is only there for somebody who looks around', () => {

@@ -120,9 +120,12 @@ describe('how it is worn', () => {
         expect(models).toMatch(/dress\(T, \{ parts, B, reveal, energy/);
     });
 
-    it('a tap still opens his card, and a pull does not', () => {
+    it('a tap is a power, his card is on his name, and a pull is neither', () => {
         expect(page).toMatch(/computerMode \|\| \(dragged && !free\)\) return;/);
-        expect(page).toMatch(/hitJames\(event\.clientX, event\.clientY\)\) tapJames\(event\)/);
+        expect(page).toMatch(/hitJames\(event\.clientX, event\.clientY\)\) strike\(event\)/);
+        expect(page).toMatch(/hint\.addEventListener\('click', tapJames\)/);
+        // Where less motion is asked for, a tap opens the card as it always did.
+        expect(page).toMatch(/if \(reduce\) \{ tapJames\(event\); return; \}/);
         expect(page).toMatch(/scene\?\.pullHood\(by\)/);
     });
 

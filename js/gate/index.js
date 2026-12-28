@@ -33,7 +33,7 @@ const message = (text) => element('p', { role: 'status' }, text);
 const json = (url) => fetch(url).then((res) => res.ok ? res.json() : null).catch(() => null);
 
 let tab = tabId(location.hash), index = 0, ready = false, scene, figures, rows = [];
-let revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
+let onStage = false, revision = 0, assetError = false, actionVersion = 0, prepared = false, free = false, photoSave;
 let tourAt = -1, tourTimer = 0, tourPaused = false, room = null, roomReady = false;
 let frameId = 0, lastFrame = 0, time = 0, windowFrom, windowTo, dockTop = innerHeight;
 let pendingTab, windowNeedsOpen = false, focusWindow = false;
@@ -255,6 +255,26 @@ function tapJames(event) {
     schedule();
 }
 hint.addEventListener('click', tapJames);
+/* Tap him and he does something: a flip where he stands, or one of the big ones on a stage of its own. All of them come round before one comes
+ * back, and the first is always a flip, because the stage is only fetched once somebody has tapped him. His card is on his name. */
+const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'corkscrew', 'combo'];
+let bag = [], stage = null, staging = null;
+const shuffled = (list) => list.map((name) => [Math.random(), name]).sort(([a], [b]) => a - b).map(([, name]) => name);
+async function strike(event) {
+    if (onStage || scene.powering) return;
+    if (reduce) { tapJames(event); return; }
+    showCharacterMenu(false);
+    if (!lowEffects) staging ??= import('./powers/stage.js').then(async ({ makePowerStage, ON_STAGE: big }) => { stage = await makePowerStage(); bag = shuffled([...bag, ...big]); }).catch((error) => console.warn('His stage did not load', error));
+    if (!bag.length) bag = shuffled([...FLIPS, ...(stage && !lowEffects ? (await import('./powers/stage.js')).ON_STAGE : [])]);
+    const name = bag.pop();
+    if (!FLIPS.includes(name)) {
+        onStage = true;
+        await stage.play(name).catch((error) => console.warn('His stage stopped', error));
+        onStage = false;
+        lastFrame = 0;
+    } else if (!scene.power(name)) bag.push(name);
+    schedule();
+}
 throneEntry.addEventListener('click', (event) => {
     go('on-set', { event, focus: true });
 });
@@ -1623,7 +1643,7 @@ canvas.addEventListener('click', (event) => {
         else if (scene?.hitThrone(event.clientX, event.clientY)) go('on-set', { event });
     } else if (scene?.rogue.hit(event.clientX, event.clientY)) pokeRogue(event);
     else if (scene?.hitShrine(event.clientX, event.clientY)) swapRogue(event);
-    else if (scene?.hitJames(event.clientX, event.clientY)) tapJames(event);
+    else if (scene?.hitJames(event.clientX, event.clientY)) strike(event);
     else {
         showCharacterMenu(false);
         if (scene?.greet(event.clientX, event.clientY) || scene?.hitStageProp(event.clientX, event.clientY)) return;
@@ -1716,7 +1736,7 @@ function drawWindow(dt) {
 }
 
 function schedule() {
-    if (!frameId && !document.hidden && !room && windowFrom) frameId = requestAnimationFrame(frame);
+    if (!frameId && !document.hidden && !onStage && !room && windowFrom) frameId = requestAnimationFrame(frame);
 }
 function frame(ms) {
     frameId = 0;

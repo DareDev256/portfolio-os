@@ -16,7 +16,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
     ramp.needsUpdate = true;
     const outlines = new Map();
     // The light in the room: which colour falls on everybody's edges, and from how many sides. The wall sets it.
-    const mood = { tint: { value: v(.69, .17, 1) }, hood: { value: v(.48, .21, .84) }, both: { value: 0 } };
+    const mood = { tint: { value: v(.69, .17, 1) }, hood: { value: v(.48, .21, .84) }, both: { value: 0 }, under: { value: 0 } };
     let gray = false;
     function setTheme(useGray) {
         gray = useGray;
@@ -68,15 +68,17 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         gl_FragColor.rgb += black * (.010 + smoothstep(.74, .79, key) * vec3(.062, .060, .076));`;
     function clothe(material, energy, { rim, hood = false, plain = false, bed = false }) {
         material.onBeforeCompile = (shader) => {
-            Object.assign(shader.uniforms, { gateRim: energy, gateTint: mood.tint, gateBoth: mood.both });
+            Object.assign(shader.uniforms, { gateRim: energy, gateTint: mood.tint, gateBoth: mood.both, gateUnder: mood.under });
             if (hood) shader.vertexShader = 'attribute vec3 gateCloth; varying vec3 cloth;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n cloth = gateCloth;');
-            shader.fragmentShader = `${hood ? 'varying vec3 cloth;' : ''} uniform float gateRim, gateBoth; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
+            shader.fragmentShader = `${hood ? 'varying vec3 cloth;' : ''} uniform float gateRim, gateBoth, gateUnder; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
                 ${CLOTH}
                 ${plain ? `// Charcoal stays charcoal: the lamps in here are violet, and only the light on his edges may show it.
                 float brown = smoothstep(.20, .45, (diffuseColor.r - diffuseColor.b) / (diffuseColor.r + .0005));
                 gl_FragColor.rgb = mix(gl_FragColor.rgb, dot(gl_FragColor.rgb, vec3(.30, .59, .11)) * vec3(.940, .995, 1.075), (1. - brown) * .92);` : ''}
                 float glow = smoothstep(${hood ? '.50, .86' : '.48, .96'}, edge) * side * (${rim.toFixed(3)} + gateRim * .57);
+                // In a deep crouch the cloth between his legs is all edge. On the stage of his powers what faces down stays dark.
+                glow *= 1. - gateUnder * (1. - smoothstep(-.55, .05, facing.y));
                 ${bed ? '// Its top is seen from the side, so all of it would count as an edge.\n glow *= 1. - .93 * smoothstep(.55, .90, facing.y);' : ''}
                 ${hood ? `
                 gl_FragColor.rgb *= mix(.50, 1., smoothstep(.10, .75, cloth.r));
@@ -235,7 +237,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 arm(side, pocket, v(sign * .93, .06, -.57), v(-sign * .32, -1, -.38));
             }
         }
-        const figure = { man, B, skin, ink, reset, hipY, reveal, energy };
+        const figure = { man, B, skin, ik: { aim, limb }, ink, reset, hipY, reveal, energy };
         if (face) figure.alive = bringAlive(T, figure);
         if (outfit) {
             outfit.seal();
