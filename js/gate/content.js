@@ -84,7 +84,7 @@ export const REEL = [
 const FILMS = {
     id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
     // The first time round three of the four, so Nin Online is up before a quarter of a minute has passed.
-    stay: 8.9, first: 7.7,
+    stay: 8.9,
     // Whose video is on the wall, and from which second. Every shot is one he directed.
     films: [[0, 'Shortiie Raw', 'Fire'], [2.71, 'Street Bud', 'Run My Check Up'], [5.17, 'Casper TNG, with Fresh', 'Dope Boy'], [7.71, 'Street Bud', 'No Cap']],
     // Each of them on the wall by itself.
@@ -237,7 +237,7 @@ export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
     .map((project) => ({ ...project, thumb: `${cuts}wall-${CLIPS[project.id].file}-t.webp` }));
 /** What takes turns on the wall in the front room: the four he works on now, each with a row, and his music videos after the
  *  studio's film. Their row is the line with the views, under his name. */
-export const ON_STAGE = ['stier', 'films', 'g-wiki', 'g-fcp', 'edson'];
+export const ON_STAGE = ['films', 'stier', 'g-wiki', 'g-fcp', 'edson'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
     films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', filters: '#fffc00', 'video-glow': '#ffd36b', 'video-squatad': '#fffc00', 'video-countdown': '#ffd36b', 'video-saidai': '#4dff9a', 'video-holla': '#ffd400', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',

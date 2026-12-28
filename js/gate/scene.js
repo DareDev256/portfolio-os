@@ -721,6 +721,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (nap.away) dogSlot.position.set(place.x, T.MathUtils.lerp(dogSlot.position.y, y, 1 - (1 - place.up) ** 2) + place.up * .10 * k, place.z);
             const shown = Number(home && roomy && !walkPending);
             bedSlot.visible = (reduce ? bedShow.value = shown : spring(bedShow, shown, dt, 6)) > .01;
+            // It grows out of the floor. Drawn in tiles it was a cloud of black dots for a second.
+            bedSlot.scale.multiplyScalar(Math.max(.01, bedShow.value));
         }
         contact.position.copy(jamesSlot.position);
         contact.position.z += .13;
@@ -795,7 +797,6 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         rejected.forEach((r) => console.warn('Gate cast member unavailable', r.reason));
         // Nobody waits for her bed.
         models.bed().then((object) => {
-            fadeCompany(object.group, bedShow);
             bedSlot.add(object.group);
             bed = object;
             changed?.();

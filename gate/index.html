@@ -60,24 +60,24 @@
     <link rel="stylesheet" href="/sitebar.css">
     <link rel="stylesheet" href="/css/gate.css">
     <!-- A phone held upright has a wall of four by three and a cut of every film to fit it. js/gate/wall.js draws the same line. -->
-    <link rel="preload" as="image" href="/assets/gate/work/wall-stier-s.webp" media="(max-aspect-ratio: 10/19)" fetchpriority="high">
-    <link rel="preload" as="image" href="/assets/gate/work/wall-stier.webp" media="not all and (max-aspect-ratio: 10/19)" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-films-s.webp" media="(max-aspect-ratio: 10/19)" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/gate/work/wall-films.webp" media="not all and (max-aspect-ratio: 10/19)" fetchpriority="high">
     <script src="/warp-arrive.js"></script>
 </head>
 <body data-tab="home">
     <!-- The wall before the room is up: the film plays here from the first moment, and the room takes over this same element.
          js/gate/wall.js, makeReel. -->
     <div id="first" aria-hidden="true"><video width="1280" height="720" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback tabindex="-1">
-        <source media="(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 10/19)" src="/assets/gate/work/wall-stier-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
-        <source media="(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 10/19)" src="/assets/gate/work/wall-stier-s.mp4" type="video/mp4">
-        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-stier-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
-        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-stier.mp4" type="video/mp4">
+        <source media="(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 10/19)" src="/assets/gate/work/wall-films-s-av1.mp4" type='video/mp4; codecs="av01.0.04M.08"'>
+        <source media="(prefers-reduced-motion: no-preference) and (max-aspect-ratio: 10/19)" src="/assets/gate/work/wall-films-s.mp4" type="video/mp4">
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-films-av1.mp4" type='video/mp4; codecs="av01.0.05M.08"'>
+        <source media="(prefers-reduced-motion: no-preference)" src="/assets/gate/work/wall-films.mp4" type="video/mp4">
     </video></div>
     <canvas id="gl" aria-hidden="true"></canvas>
     <p class="sr-only">James is a creative technologist and software engineer in Toronto building production AI, open to roles. <a href="/monitor">All projects</a>, <a href="/os">James OS</a>, <a href="/cv">Résumé</a>, <a href="/book">Book a call</a>.</p>
     <header id="cf">
         <h1 class="cf-tag"><a id="gate-name" href="/"><b>James</b></a> <span class="cf-full"><span>James Olusoga</span> <span>Toronto</span></span></h1>
-        <p class="cf-role"><span class="only-wide">Software engineer</span><span class="only-phone">Engineer</span> and video director<i>, </i><a class="cf-count" href="#work" data-project="films">{{views}}+ music video views</a></p>
+        <p class="cf-role">Creative technologist<i>, </i><a class="cf-count" href="#work" data-project="films" aria-current="true">{{views}}+ views directed or shot</a></p>
         <div class="cf-tools">
             <button id="gate-theme" class="only-wide" type="button" aria-pressed="false">Theme</button>
             <button id="gate-settings" type="button" aria-haspopup="dialog" aria-controls="settings-sheet"><span class="only-wide">Settings</span><span class="only-phone">Menu</span></button>
@@ -92,10 +92,10 @@
              nothing is typed here. -->
         <section id="pitch" aria-label="What James makes">
             <!-- Whose work is on the wall, and his part in it. js/gate/index.js changes it with every cut. -->
-            <p id="on-screen" aria-hidden="true"><b>Dimes Caribbean</b><span>restaurant site by my studio</span></p>
-            <p class="pitch-line">Creative technologist</p>
+            <p id="on-screen" aria-hidden="true"><b>Shortiie Raw</b><span>Fire</span></p>
+            <p class="pitch-line">I direct music videos and build software</p>
             <ul class="pitch-list">
-                <li><a href="#work" data-project="stier" aria-current="true"><b>S-Tier Solutions</b><span data-proof="stier">{{stier}}</span></a></li>
+                <li><a href="#work" data-project="stier"><b>S-Tier Solutions</b><span data-proof="stier">{{stier}}</span></a></li>
                 <li><a href="#work" data-project="g-wiki"><b>Nin Online</b><span>Creative direction and films</span></a></li>
                 <li><a href="#work" data-project="g-fcp"><b>Final Cut Pro AI</b><span data-proof="g-fcp">{{g-fcp}}</span></a></li>
                 <li><a href="#work" data-project="edson"><b>Edson Legal</b><span>Law firm site, contract</span></a></li>

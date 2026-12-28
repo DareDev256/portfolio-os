@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.135.0
+version: 4.136.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.136.0 — 2026-12-27 · Music videos first
+
+- The wall on Home opens on the music videos and gives them a whole round. S-Tier Solutions is second.
+- The headline says what he does: "I direct music videos and build software". "Creative technologist" is the line above it.
+- The number of views says "directed or shot": two of the counted videos had another director.
+- The opening film has no black menu any more. The arcade shot of the same video is there instead.
+- The dog's bed grows out of the floor. It came in as a cloud of black dots.
 
 ## 4.135.0 — 2026-12-27 · The rest of the page
 

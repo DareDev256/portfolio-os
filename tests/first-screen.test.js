@@ -28,9 +28,10 @@ describe('a turn on the first screen', () => {
         expect(first).toBeGreaterThan(4.5);
     });
 
-    it('shows a music video in the first ten seconds, and all five pieces once in thirty-five', () => {
+    it('opens on the music videos for a whole round, and shows all five pieces once in thirty-five seconds', () => {
         const upTo = (count) => onStage.slice(0, count).reduce((sum, { stay, first = stay }) => sum + first, 0);
-        expect(onStage[1].id).toBe('films');
+        expect(onStage[0].id).toBe('films');
+        expect(onStage[0].first ?? onStage[0].stay).toBe(onStage[0].stay);
         expect(upTo(1)).toBeLessThan(10);
         expect(upTo(5)).toBeLessThan(35);
     });

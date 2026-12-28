@@ -27,7 +27,7 @@ describe('the record on the first screen', () => {
     });
 
     it('is the counted number, rounded down', () => {
-        expect(build(page, { directedViews: { value: '25,332,774' } })).toMatch(/25M\+ music video views<\/a><\/p>/);
+        expect(build(page, { directedViews: { value: '25,332,774' } })).toMatch(/25M\+ views directed or shot<\/a><\/p>/);
         expect(short('25,999,999')).toBe('25M');
         expect(short('1,000,000')).toBe('1M');
     });
