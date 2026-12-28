@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.141.0
+version: 4.141.1
 last_updated: 2026-12-28
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-28
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.141.1 — 2026-12-28 · His left fingers fold the right way
+
+- The fingers of his left hand bent to the back of the hand in the rift, the hood, the jacket and most powers. They fold into the palm now (`FOLD` in `js/gate/rig.js`).
 
 ## 4.141.0 — 2026-12-28 · Ten more powers
 

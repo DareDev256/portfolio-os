@@ -149,7 +149,7 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2026-12-28, 4.141.0) | Measure it |
+| Figure (measured 2026-12-28, 4.141.1) | Measure it |
 |---|---|
 | 1383 tests in 89 files | `npm test` |
 | 180 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
