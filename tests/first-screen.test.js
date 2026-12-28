@@ -1,7 +1,7 @@
 /* The first screen: who made what is on the wall, for as long as it is there, and where the words stand. */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { ON_STAGE, REEL, WORK_PROJECTS } from '../js/gate/content.js';
+import { existsSync, readFileSync } from 'node:fs';
+import { CLOSER, DID, ON_STAGE, REEL, WORK_PROJECTS } from '../js/gate/content.js';
 import { CLIPS } from '../js/gate/wall.js';
 import { windowPose } from '../js/gate/logic.js';
 
@@ -126,5 +126,25 @@ describe('the robots on the Monitor', () => {
         const places = rest.map((id) => work.indexOf(id)).filter((at) => at >= 0);
         expect(places.length).toBeGreaterThan(7);
         expect(places).toEqual(places.toSorted((a, b) => a - b));
+    });
+});
+
+describe('the grid of every piece on a phone', () => {
+    const figures = JSON.parse(readFileSync('public/data/figures.json', 'utf8')), says = (id, data) => (typeof DID[id] === 'function' ? DID[id](data) : DID[id]);
+
+    it.each(WORK_PROJECTS.map(({ id }) => id))('%s says what he did, with and without the numbers', (id) => {
+        for (const data of [figures, null]) {
+            expect(says(id, data)).toBeTruthy();
+            expect(says(id, data)).not.toMatch(/—|undefined|null/);
+            if (id !== 'films') expect(says(id, data).length).toBeLessThan(32);
+        }
+    });
+
+    it('names only videos he directed beside the word Director', () => {
+        for (const { title, part } of REEL) if (part !== 'Director') expect(says('films', figures)).not.toContain(title);
+    });
+
+    it('has the closer picture of every piece that asks for one', () => {
+        for (const id of CLOSER) expect(existsSync(`public/assets/gate/work/wall-${CLIPS[id].file}-g.webp`), id).toBe(true);
     });
 });

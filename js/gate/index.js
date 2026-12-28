@@ -6,7 +6,7 @@ import { STEPS, LAST } from './wardrobe.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
 import { sideways } from '../sideways.js';
-import { HOME, WORK_PROJECTS, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_LEAD, CREW_ROLES, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
+import { HOME, WORK_PROJECTS, DID, CLOSER, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_LEAD, CREW_ROLES, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
 
 sideways();
 const $ = (id) => document.getElementById(id);
@@ -617,6 +617,7 @@ function requestFigures() {
         if (tab === 'home') home();
         // Only the words change: the picture may be playing.
         if (tab === 'work') { body.querySelector('.project-copy')?.replaceWith(projectCopy(WORK_PROJECTS[index])); markVideo(); }
+        for (const line of body.querySelectorAll('[data-did]')) { const did = DID[line.dataset.did]; if (typeof did === 'function') line.textContent = did(figures); }
     });
 }
 /** Which music video was picked from the list on their card. Null while the reel of all of them plays. */
@@ -709,8 +710,10 @@ const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 function picks(kind) {
     return element('ul', { class: `picks ${kind}`, 'aria-label': 'Every piece' }, ...WORK_PROJECTS.map((project, i) => {
         const pick = button('', () => selectProject(i, true), { class: 'pick', 'data-piece': i });
-        pick.append(element('img', { src: project.thumb, alt: '', width: 400, height: 250, decoding: 'async' }), element('span', {}, project.short ?? project.title));
-        return element('li', {}, pick);
+        const grid = kind === 'is-grid', did = grid && DID[project.id], close = grid && CLOSER.includes(project.id);
+        pick.append(element('img', { src: close ? project.thumb.replace('-t.webp', '-g.webp') : project.thumb, alt: '', width: 400, height: 250, decoding: 'async' }), element('span', {}, project.short ?? project.title));
+        if (did) pick.append(element('small', { 'data-did': project.id }, typeof did === 'function' ? did(figures) : did));
+        return element('li', grid && project.id === 'films' ? { class: 'is-wide' } : {}, pick);
     }));
 }
 let overview = false, strip, wallFrom = null;
@@ -773,6 +776,7 @@ function showAll() {
 function work() {
     if (overview && narrowView()) {
         dropPager();
+        requestFigures();
         const all = picks('is-grid');
         // The last place in the grid is the way to the rest.
         all.append(element('li', { class: 'pick-more' }, link('Everything else, on the Monitor ↗', '/monitor')));

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.133.0
+version: 4.134.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.134.0 — 2026-12-27 · What he did on each
+
+- **On a phone every piece in Work says what he did on it**, in a few words under its name. The numbers in those lines come from the site's own figures.
+- The music videos have the full width, with three of them in the picture.
+- Edson Legal, Final Cut Pro AI, Paystub Checker, StageCheck and One Lesson have a closer picture there.
 
 ## 4.133.0 — 2026-12-27 · One floor for all three
 

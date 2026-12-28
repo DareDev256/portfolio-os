@@ -222,6 +222,16 @@ export const PROJECTS = [
     },
 ];
 
+/** What he did on each piece, in a few words, for the grid on a phone. The long version is the first sentence of its card. */
+export const DID = {
+    'g-wiki': 'Creative direction, films', edson: 'Security, search and forms', stier: 'Founder, design and build', 'g-fcp': 'Built it, open source',
+    // Without its numbers a line says only what he did.
+    films: (data) => `Director and camera${data?.manual?.viewsDope ? `. Dope Boy ${counted(data, 'viewsDope')} views, No Cap ${counted(data, 'viewsNocap')}` : ''}`,
+    sites: (data) => (fig(data?.figures, 'clientSitesUp') === DASH ? 'Built or looked after' : `${fig(data.figures, 'clientSitesUp')} live, built or looked after`), onelesson: 'Hackathon finalist', paystub: 'Free tool I built',
+    stagecheck: 'My guides for demo day', manyroads: 'My game, free alpha', 'g-bib': 'Game for a Savv4x song', filters: 'Five I built',
+};
+/** Pieces whose picture says more when it is cut closer, for that same grid. */
+export const CLOSER = ['edson', 'g-fcp', 'paystub', 'stagecheck', 'onelesson', 'films'];
 /** Everything on the Work tab. */
 export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
     .map((project) => ({ ...project, thumb: `${cuts}wall-${CLIPS[project.id].file}-t.webp` }));
