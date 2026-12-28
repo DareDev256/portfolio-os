@@ -1,15 +1,15 @@
 {
-  "recordedAt": "2026-12-27T14:43:10Z",
-  "task": "Fact-check the three numbers on the jamesdare.com homepage (GitHub stars, forks, PyPI version) against the live GitHub API and PyPI.",
+  "recordedAt": "2026-12-28T14:43:28Z",
+  "task": "Fact-check three numbers jamesdare.com publishes (GitHub stars, forks, PyPI version) against the live GitHub API and PyPI.",
   "model": "Haiku 5.5",
-  "durationSec": 23.6,
-  "playbackSec": 17.6,
+  "durationSec": 21.7,
+  "playbackSec": 17.5,
   "exitCode": 0,
   "drift": [],
   "said": {
     "stars": [
-      "199",
-      "199"
+      "200",
+      "200"
     ],
     "forks": [
       "36",
