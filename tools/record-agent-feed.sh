@@ -9,7 +9,7 @@
 #   public/assets/system/monitor/feed-agent.jpg   poster
 #   public/data/agent-feed.json                   { recordedAt, task, model, durationSec, playbackSec, exitCode, drift, said }
 #
-# The task (public data only, on camera): fact-check the three numbers the homepage prints
+# The task (public data only, on camera): fact-check three numbers the site publishes
 # (stars, forks, PyPI version) against the live GitHub API and PyPI.
 #
 # Everything is written to a temp run dir first; nothing is moved into the repo until EVERY gate
@@ -39,7 +39,7 @@ MODEL="haiku"
 TARGET_PLAYBACK=16                  # seconds the clip should read in
 MAX_BYTES=1000000
 SESSION_CAP=80                      # seconds the tape films after Enter; the tail is trimmed by freezedetect
-TASK="Fact-check the three numbers on the jamesdare.com homepage (GitHub stars, forks, PyPI version) against the live GitHub API and PyPI."
+TASK="Fact-check three numbers jamesdare.com publishes (GitHub stars, forks, PyPI version) against the live GitHub API and PyPI."
 
 mkdir -p "$LOG_DIR" "$RUN_ROOT" "$WORK"
 export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin"

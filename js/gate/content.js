@@ -83,8 +83,8 @@ export const REEL = [
 
 const FILMS = {
     id: 'films', title: 'Music videos', type: 'Director', beside: { plaque: true },
-    // The first time round two of the four, so Nin Online is up before a quarter of a minute has passed.
-    stay: 8.9, first: 4.6,
+    // The first time round three of the four, so Nin Online is up before a quarter of a minute has passed.
+    stay: 8.9, first: 7.7,
     // Whose video is on the wall, and from which second. Every shot is one he directed.
     films: [[0, 'Shortiie Raw', 'Fire'], [2.71, 'Street Bud', 'Run My Check Up'], [5.17, 'Casper TNG, with Fresh', 'Dope Boy'], [7.71, 'Street Bud', 'No Cap']],
     // Each of them on the wall by itself.
@@ -106,8 +106,9 @@ export const STUDIO = { name: 'S-Tier Solutions', href: 'https://stiersolutions.
 const STIER = {
     id: 'stier', title: STUDIO.name, type: 'My studio',
     label: 'My studio · Founder',
-    // One time round, like every `stay`.
-    stay: 8.3,
+    // One time round, like every `stay`. The first time it gives way after its second site, so his music videos are on the
+    // wall five seconds after somebody arrives.
+    stay: 8.3, first: 5.2,
     // What the page says about the film that is on the wall, and from which second: whose it is, and his part in it. The names
     // are the ones on the studio's own work page. `true` at the end: the picture says it itself, so the words on the wall step aside.
     films: [[0, 'Dimes Caribbean', 'restaurant site by my studio'], [1.92, 'Dimes Caribbean', 'order planner by my studio'], [3.46, 'NirvanaDeshaun', 'home builder’s site by my studio'],

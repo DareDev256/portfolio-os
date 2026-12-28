@@ -338,9 +338,10 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
 /** One wall in the room. `set` gives it a place; the picture comes from the reel. `soft` is how far it is out of focus, 0 to 1,
  *  and `copy` the small copy of the picture the floor mirrors: a blur read from that costs almost nothing. */
 export function makeWall(T, reel, { copy, soft }) {
-    const size = { value: new T.Vector2(5, 2.8) }, bend = { value: 7.5 }, foot = { value: .1 };
+    // `lit` is how much of the picture's light falls on the floor under it, where that floor is all the ground they stand on.
+    const size = { value: new T.Vector2(5, 2.8) }, bend = { value: 7.5 }, foot = { value: .1 }, lit = { value: 0 };
     const material = new T.ShaderMaterial({
-        uniforms: { ...reel.shared, size, bend, foot, copy, soft },
+        uniforms: { ...reel.shared, size, bend, foot, copy, soft, lit },
         vertexShader: `
             uniform vec2 size; uniform float bend, foot; varying vec2 spot;
             void main() {
@@ -349,7 +350,7 @@ export function makeWall(T, reel, { copy, soft }) {
                 gl_Position = projectionMatrix * modelViewMatrix * vec4(sin(a) * bend, up, bend - cos(a) * bend, 1.);
             }`,
         fragmentShader: `${PICTURE}
-            uniform sampler2D copy; uniform float soft;
+            uniform sampler2D copy; uniform float soft, lit, foot;
             varying vec2 spot;
             // The way a camera holds the person in front of a screen: every point becomes a disc, and the bright ones win. All the
             // way out nothing of the picture is left but its light: a stage cloth lit from the floor, darker the higher it goes.
@@ -367,7 +368,17 @@ export function makeWall(T, reel, { copy, soft }) {
                 return sum / all * mix(1., (.10 + .74 * low * low) * side, cloth);
             }
             void main() {
-                if (spot.y < 0.) { gl_FragColor = vec4(.020, .016, .027, 1.); return; }
+                if (spot.y < 0.) {
+                    vec3 ground = vec3(.020, .016, .027);
+                    if (lit > 0.) {
+                        float down = -spot.y * size.y / max(foot, .01), wide = 1. - .55 * smoothstep(.2, .62, abs(spot.x - .5));
+                        vec3 light = vec3(0.);
+                        for (int i = -2; i <= 2; i++) light += textureLod(copy, vec2(clamp(spot.x + float(i) * .05, .01, .99), clamp(.06 + down * .6, .01, .99)), 4.2).rgb * .2;
+                        ground += light * lit * wide * mix(.04, .30, smoothstep(.1, 1., down));
+                    }
+                    gl_FragColor = vec4(ground, 1.);
+                    return;
+                }
                 vec2 grid = spot * panels(), edge = min(fract(grid), 1. - fract(grid)) / fwidth(grid);
                 float seam = 1. - smoothstep(.2, 1.3, min(edge.x, edge.y));
                 // The panels show when the wall is resting. Over a film there is no line.
@@ -383,7 +394,7 @@ export function makeWall(T, reel, { copy, soft }) {
     mesh.renderOrder = -6;
     const at = { x: 0, y: 0, z: 0, w: 5, h: 2.8, r: 7.5, foot: .1 };
     return {
-        mesh, at,
+        mesh, at, lit,
         set(place) {
             Object.assign(at, place);
             size.value.set(at.w, at.h); bend.value = at.r; foot.value = at.foot;

@@ -71,7 +71,7 @@ export async function makeRogue(T, models, renderer, world, lamps, { reduce = fa
                 ninja.root.visible = true;
                 if (!seen) { seen = true; dust.burst(here.x, here.y + .46, here.z, 14, 1.1); }
                 const step = Math.floor(run.gone / (RUN * CYCLE) * 2);
-                if (step > foot) { foot = step; if (run.run > .4 && run.hop === 0) dust.burst(here.x - side * .10, here.y + .02, here.z, 2, .42); }
+                if (step > foot) { foot = step; if (run.run > .4 && run.hop === 0) dust.burst(here.x - side * .10, here.y + .10, here.z, 2, .42); }
                 if (run.over) rogue.stop();
             }
             dust.update(dt);

@@ -499,7 +499,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const clears = () => tab === 'home' && (!phone || band.clear);
     const shapeOf = () => (tallPhone(width, height) ? 3 / 4 : 9 / 16);
     // How tall the picture is on a phone's Home, in page pixels: its whole shape, and on a short phone as much as leaves them room.
-    const pictureTall = () => Math.min(width * shapeOf(), Math.max(width * .42, band.bottom - band.top - 112));
+    // ?stage=b: the shorter picture with everybody larger under it, on a lit floor. It waits for his yes (27 Dec 2026).
+    const nearer = new URLSearchParams(location.search).get('stage') === 'b';
+    const pictureTall = () => Math.min(width * (nearer ? .64 : shapeOf()), Math.max(width * .42, band.bottom - band.top - 112));
     function bandFit() {
         const feet = .968 / spanAt(.238), head = .511 / spanAt(-1.349);
         if (clears()) {
@@ -550,6 +552,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             Object.assign(room, { floor: -1.06, lift: .039, size: 1 });
             Object.assign(room.wall, { x: (2 * left - 1) * half + r * Math.sin(bend), y: -1.06, z, w: 2 * bend * r, h: 2.755 - foot, r, foot });
         }
+        wall.lit.value = nearer && phone ? clear.value : 0;
         wall.set(room.wall);
         tear.setWall(room.wall);
         reel.size(phone && tallPhone(width, height));
@@ -672,7 +675,11 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             if (home && i === 1) x = .986 - .083 / camera.aspect;
             if (phone) {
                 // Three small figures at the foot of the wall: the picture behind them is what a visitor came for.
-                if (home) [x, z, scale] = [[.178, .238, .47], [.872, -.08, .38], [.47, .413, .36]][i];
+                if (home) {
+                    // The dog and pi.exe are as large as the room beside the credit allows: on a short phone it comes down to them.
+                    const near = !nearer ? 0 : T.MathUtils.smoothstep(room.size, .52, .78), [small, large] = [[[.178, .238, .47], [.178, .238, .47]], [[.872, -.08, .38], [.80, .12, .46]], [[.47, .413, .36], [.49, .413, .56]]][i];
+                    [x, z, scale] = small.map((from, j) => T.MathUtils.lerp(from, large[j], near));
+                }
                 else {
                     x = [.42, .74, .198][i];
                     y = LIFTED.has(tab) ? null : [.853, .812, .869][i];
@@ -1216,7 +1223,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         stageFloor.mesh.visible = seen.mesh.visible && !budget.low;
         if (stageFloor.mesh.visible) {
             // On a phone the words stand on the floor, so it is dark again before they start.
-            stageFloor.under(seen.at, phone ? .794 * room.size : 1, phone ? .74 : 1);
+            stageFloor.under(mirrored(seen.at, near), phone ? .794 * room.size : 1, phone ? .74 + .26 * wall.lit.value : 1);
             stageFloor.uniforms.power.value = near ? .62 * Math.min(1, power ** 2.2 + idle) : .40 * power ** 2.2;
         }
         // Until the room is open the film plays in the page, where everybody can see it.
@@ -1246,6 +1253,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             models.mood.tint.value.lerp(beyond.set(1, .34, .78), open * .7);
         }
     }
+    /** On a phone's Home the floor starts right under the picture for the light: the dark base between them would leave it black. */
+    const mirrored = (place, front) => (front && wall.lit.value > 0 ? { ...place, foot: place.foot * (1 - .94 * wall.lit.value) } : place);
     /** Both places are measured on the screen, with the picture raised as far as it is right now. */
     function glideWall(viewX, way, step) {
         const t = way * way * (3 - 2 * way), raised = step(glide.lift, Number(LIFTED.has(glide.home)), 7) * room.lift;
@@ -1254,7 +1263,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         place.x += viewX;
         wall.set(place);
         if (!stageFloor.mesh.visible) return;
-        stageFloor.under(place, phone ? .794 * room.size : 1, phone ? .74 : 1);
+        stageFloor.under(mirrored(place, true), phone ? .794 * room.size : 1, phone ? .74 + .26 * wall.lit.value : 1);
         const power = reel.shared.show.value;
         stageFloor.uniforms.power.value = T.MathUtils.lerp(.62 * Math.min(1, power ** 2.2 + reel.shared.idle.value), .40 * power ** 2.2, t);
     }

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.131.0
+version: 4.132.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,15 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.132.0 — 2026-12-27 · Whose site this is
+
+- **His whole name and Toronto stand beside the plate**, on every width. The first screen used to say only James.
+- **His music videos come on after five seconds and stay for three of the four.** They used to start after eight and leave after two. The studio's film still leads; its first turn ends after its second site, and later turns are whole.
+- On a computer the note under the list of music videos is no longer cut off.
+- The dust under the ninja's feet stays above the tab bar.
+- The nightly recording of an agent at work says where its three numbers are: published by the site, not on the front page.
+- A closer front room for phones is behind `?stage=b` until James has seen it.
 
 ## 4.131.0 — 2026-12-27 · Pull his hood back
 
