@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.134.1
+version: 4.135.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,13 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.135.0 — 2026-12-27 · The rest of the page
+
+- **Cold Open and Privacy keep the look of their first screen all the way down**: slanted headings and the whole width.
+- On Cold Open the three hand-built sites play as films, and the colours read from the covers fill the page.
+- On Privacy every row says at a glance whether something goes to somebody or stays with the visitor.
+- The Monitor and the Cold Open page now give the same number of generated sites: one.
 
 ## 4.134.1 — 2026-12-27 · Never half a page
 

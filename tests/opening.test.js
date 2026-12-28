@@ -41,6 +41,32 @@ describe('the first screen of a plain page', () => {
     });
 });
 
+describe('the rest of a plain page', () => {
+    it('keeps the look of its first screen', () => {
+        for (const file of ['coldopen/index.html', 'public/privacy.html']) {
+            const page = open(file);
+            expect(page.querySelector('link[href="/below.css"]'), file).toBeTruthy();
+            expect(page.querySelectorAll('.below h2').length, file).toBeGreaterThan(3);
+        }
+    });
+
+    it('shows the three sites as films, each a picture until it is on the screen', () => {
+        const walls = [...open('coldopen/index.html').querySelectorAll('.below .opening-wall')];
+        expect(walls).toHaveLength(3);
+        for (const wall of walls) {
+            const video = wall.querySelector('video');
+            for (const path of [video.getAttribute('poster'), video.getAttribute('src')]) expect(onDisk(path), path).toBe(true);
+            expect([video.getAttribute('preload'), video.hasAttribute('autoplay'), video.hasAttribute('muted'), wall.querySelector('button').hidden]).toEqual(['none', false, true, true]);
+            expect(wall.getAttribute('style')).toContain(video.getAttribute('poster'));
+        }
+    });
+
+    it('says the same number of generated sites on its own page and on the Monitor', () => {
+        expect(open('coldopen/index.html').querySelector('.co-said').textContent).toContain('generated one artist site so far');
+        expect(open('index.html').querySelector('#take-coldopen .stats').textContent).toContain('Artist sites generated1');
+    });
+});
+
 describe('the film', () => {
     let see;
     const start = (less) => {
