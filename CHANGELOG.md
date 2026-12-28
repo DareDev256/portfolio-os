@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.134.0
+version: 4.134.1
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,10 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.134.1 — 2026-12-27 · Never half a page
+
+- **A visitor who arrives while a new version goes out gets a whole page.** The new files go up first, under the old page, and the new page follows once they answer everywhere. The old scripts and styles stay up for pages that are already open.
 
 ## 4.134.0 — 2026-12-27 · What he did on each
 
