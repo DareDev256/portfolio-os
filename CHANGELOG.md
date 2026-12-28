@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.132.0
+version: 4.133.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.133.0 — 2026-12-27 · One floor for all three
+
+- **On a phone James, his dog and PiKnight are larger and stand on one floor, lit by the picture.** The picture is a little less tall for it. On short phones they stay closer to the size they had, clear of the credit.
+- **The players named on their Nin Online clips are never cropped away on a phone.** The picture moves to their names on the cut to the first clip and back to the logo on the cut after the last.
 
 ## 4.132.0 — 2026-12-27 · Whose site this is
 

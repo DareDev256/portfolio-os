@@ -498,10 +498,8 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const clear = { value: 1, velocity: 0 }, HE = 1.62 * .47, OVER = .012;
     const clears = () => tab === 'home' && (!phone || band.clear);
     const shapeOf = () => (tallPhone(width, height) ? 3 / 4 : 9 / 16);
-    // How tall the picture is on a phone's Home, in page pixels: its whole shape, and on a short phone as much as leaves them room.
-    // ?stage=b: the shorter picture with everybody larger under it, on a lit floor. It waits for his yes (27 Dec 2026).
-    const nearer = new URLSearchParams(location.search).get('stage') === 'b';
-    const pictureTall = () => Math.min(width * (nearer ? .64 : shapeOf()), Math.max(width * .42, band.bottom - band.top - 112));
+    // How tall the picture is on a phone's Home, in page pixels: a little less than its whole shape, so they can stand larger, and on a short phone as much as leaves them room.
+    const pictureTall = () => Math.min(width * (Math.min(.64, shapeOf())), Math.max(width * .42, band.bottom - band.top - 112));
     function bandFit() {
         const feet = .968 / spanAt(.238), head = .511 / spanAt(-1.349);
         if (clears()) {
@@ -552,7 +550,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             Object.assign(room, { floor: -1.06, lift: .039, size: 1 });
             Object.assign(room.wall, { x: (2 * left - 1) * half + r * Math.sin(bend), y: -1.06, z, w: 2 * bend * r, h: 2.755 - foot, r, foot });
         }
-        wall.lit.value = nearer && phone ? clear.value : 0;
+        wall.lit.value = phone ? clear.value : 0;
         wall.set(room.wall);
         tear.setWall(room.wall);
         reel.size(phone && tallPhone(width, height));
@@ -677,7 +675,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 // Three small figures at the foot of the wall: the picture behind them is what a visitor came for.
                 if (home) {
                     // The dog and pi.exe are as large as the room beside the credit allows: on a short phone it comes down to them.
-                    const near = !nearer ? 0 : T.MathUtils.smoothstep(room.size, .52, .78), [small, large] = [[[.178, .238, .47], [.178, .238, .47]], [[.872, -.08, .38], [.80, .12, .46]], [[.47, .413, .36], [.49, .413, .56]]][i];
+                    const near = T.MathUtils.smoothstep(room.size, .52, .78), [small, large] = [[[.178, .238, .47], [.178, .238, .47]], [[.872, -.08, .38], [.80, .12, .46]], [[.47, .413, .36], [.49, .413, .56]]][i];
                     [x, z, scale] = small.map((from, j) => T.MathUtils.lerp(from, large[j], near));
                 }
                 else {

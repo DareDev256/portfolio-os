@@ -15,7 +15,7 @@ export const CLIPS = {
     edson: { file: 'edson', still: 0, focus: [.5, .50], work: [.14, .14, .86] },
     sites: { file: 'sites', still: 0, focus: [.5, .50] },
     'g-fcp': { file: 'fcp', still: 5.6, focus: [.5, .54], work: [.165, .2, .8] },
-    'g-wiki': { file: 'nin', still: 1.6, focus: [.5, .60], tall: [.5, 1], hold: 1.4 },
+    'g-wiki': { file: 'nin', still: 1.6, focus: [.5, .60], tall: [.5, 1], low: [2.29, 5.04], hold: 1.4 },
     manyroads: { file: 'roads', still: 2, focus: [.5, .50] },
     'g-bib': { file: 'bib', still: 1, focus: [.5, .50] },
     onelesson: { file: 'onelesson', still: 5.6, focus: [.5, .50] },
@@ -44,7 +44,12 @@ export const tallPhone = (width, height) => width / height <= TALL;
 export const TURN = 1.05, RIP = .30;
 const PLACE = ['x', 'y', 'z', 'w', 'h', 'r', 'foot'];
 /** The point of a film that stays in view on a cut of this shape. */
-export const focusOf = (id, shape) => (shape < 1.5 && CLIPS[id].tall) || CLIPS[id].focus;
+export const focusOf = (id, shape, second = 0) => {
+    const { tall, focus, low } = CLIPS[id];
+    if (shape >= 1.5 || !tall) return focus;
+    // Between these two cuts of the film the names of the players stand at its foot, and they are never cropped away.
+    return low && second >= low[0] - .02 && second < low[1] - .02 ? [tall[0], 0] : tall;
+};
 /** The same wall on its way from one place to another, 0 to 1. */
 export const between = (from, to, t) => Object.fromEntries(PLACE.map((key) => [key, from[key] + (to[key] - from[key]) * t]));
 const readings = Object.fromEntries(Object.entries(LIGHT).map(([id, line]) => [id, Uint8Array.from(line.match(/../g), (pair) => parseInt(pair, 16))]));
@@ -197,6 +202,11 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         video.src = src;
         await video.play();
         await loaded(video);
+        // Which picture of the film is up, to the frame: the crop of some changes on a cut.
+        if (CLIPS[one.id]?.low && video.requestVideoFrameCallback) {
+            const mark = (_, { mediaTime }) => { one.frame = mediaTime; if (video.src) video.requestVideoFrameCallback(mark); };
+            video.requestVideoFrameCallback(mark);
+        }
         return Object.assign(one, { map: raw(new T.VideoTexture(video)) });
     }
     /** Its turn is over: it plays to its end and waits there on its last picture. Nobody sees it start again behind the tear. */
@@ -214,11 +224,11 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
         one.video.removeAttribute('src');
         one.video.load();
     }
-    const crop = ({ id, map, video }) => {
+    const crop = ({ id, map, video, frame }, spot = shared.cropB, work = shared.workB) => {
         const { width, height } = video ? { width: video.videoWidth, height: video.videoHeight } : map.image, shape = width / height || 16 / 9;
-        shared.cropB.value.set(...focusOf(id, shape), shape);
+        spot.value.set(...focusOf(id, shape, frame ?? video?.currentTime ?? CLIPS[id].still), shape);
         // Only the wide cut leaves room for him.
-        shared.workB.value.set(...(shape > 1.5 && CLIPS[id].work || [0, 0, 1]));
+        work.value.set(...(shape > 1.5 && CLIPS[id].work || [0, 0, 1]));
     };
     function bring(next, mine) {
         if (mine !== ticket) { drop(next); return; }
@@ -324,6 +334,8 @@ export function makeReel(T, { reduce = false, changed = () => {}, page = null } 
                 shared.turn.value = Math.min(1, (time - begun) / TURN);
                 if (shared.turn.value >= 1) { swap(); begun = -1; }
             }
+            if (up && CLIPS[up.id].low) { crop(up, shared.cropA, shared.workA); if (!coming || begun === -1) crop(up); }
+            if (coming && begun !== -1 && CLIPS[coming.id].low) crop(coming);
             const now = coming ?? up;
             // A browser may stop a film on its own, say after a while in the background.
             if (now?.video?.paused && !resting && time - nudged > 1) { nudged = time; now.video.play().catch(() => {}); }

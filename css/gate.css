@@ -34,7 +34,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 }
 /* Its first picture is the ground it stands on, so each shape of window has its own. */
 #first video { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .9; background: #000 url(/assets/gate/work/wall-stier.webp) center / cover; }
-@media (max-aspect-ratio: 10/19) { #first video { background-image: url(/assets/gate/work/wall-stier-s.webp); } #first#first { height: min(76.6vw, calc(100% - 468px)); } }
+@media (max-aspect-ratio: 10/19) { #first video { background-image: url(/assets/gate/work/wall-stier-s.webp); } #first#first { height: min(65.4vw, calc(100% - 468px)); } }
 #first video::-webkit-media-controls-start-playback-button { display: none; }
 .room-up #first { opacity: 0; transition: opacity 0s 420ms; }
 .to-tab #first, body[data-tab]:not([data-tab=home]) #first { opacity: 0; transition: none; }
@@ -687,7 +687,7 @@ body:has(#rogue-says:not([hidden])) #keys { visibility: hidden; }
     #tour-ask { display: inline-flex; flex: none; padding: 0 13px; }
     #on-screen { left: 28.5vw; top: calc(92px + env(safe-area-inset-top) + min(57.6vw, 100% - 442px)); translate: 0 9px; padding: 6px 12px 7px 10px; gap: 2px; font-size: 13px; }
     #on-screen b { font-size: 19px; }
-    @media (max-aspect-ratio: 10/19) { #on-screen { top: calc(92px + env(safe-area-inset-top) + min(76.6vw, 100% - 468px)); } }
+    @media (max-aspect-ratio: 10/19) { #on-screen { top: calc(92px + env(safe-area-inset-top) + min(65.4vw, 100% - 468px)); } }
     #tour-ask { display: none; }
     .running { gap: 5px; }
     .running .action { min-height: 44px; padding-block: 4px; }

@@ -65,6 +65,11 @@ describe('the point of a film that stays in view', () => {
         expect(focusOf('g-wiki', 4 / 3)[1]).toBe(1);
     });
 
+    it('keeps the names of the players whose clips these are, on a phone too', () => {
+        for (const second of [2.3, 3, 3.7, 4.4, 5]) expect(focusOf('g-wiki', 4 / 3, second)[1], second).toBe(0);
+        for (const second of [0, 2.2, 5.1, 7]) expect(focusOf('g-wiki', 4 / 3, second)[1], second).toBe(1);
+    });
+
     it('is the film\'s own everywhere else', () => {
         for (const id of Object.keys(CLIPS)) if (!CLIPS[id].tall) expect(focusOf(id, 4 / 3), id).toEqual(CLIPS[id].focus);
     });
