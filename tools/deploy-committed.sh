@@ -42,7 +42,8 @@ if [ -n "${DRY_RUN:-}" ]; then
     (cd "$TMP/wt" && npm run -s build) >"$TMP/build.log" 2>&1 || { tail -15 "$TMP/build.log"; say "FAIL: build of $SHA"; exit 1; }
     say "DRY RUN: $SHA builds; nothing deployed"; exit 0
 fi
-(cd "$TMP/wt" && bash scripts/cf-deploy.sh) >"$TMP/deploy.log" 2>&1 || { tail -20 "$TMP/deploy.log"; say "FAIL: deploy of $SHA"; exit 1; }
+mkdir -p "$TMP/step"
+(cd "$TMP/wt" && JD_STEP="$TMP/step" bash scripts/cf-deploy.sh) >"$TMP/deploy.log" 2>&1 || { tail -20 "$TMP/deploy.log"; say "FAIL: deploy of $SHA"; exit 1; }
 grep -E 'Current Version ID' "$TMP/deploy.log" | head -1
 
 # Proof: the live bytes equal the bytes built from HEAD.
