@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.137.0
+version: 4.138.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.138.0 — 2026-12-28 · What he builds
+
+- The headline is James's own line: "I build software, AI tools, workflow and pipeline solutions". The one about music videos lasted a night: he does more than that, and has not made one in a while.
+- S-Tier Solutions opens the wall again and the music videos are second, with who directed them. The line for search engines says the same.
 
 ## 4.137.0 — 2026-12-28 · His part, in words
 

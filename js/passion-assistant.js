@@ -48,7 +48,7 @@ const INTENTS = [
 // Response generators
 const RESPONSES = {
     greeting: () => pickRandom([
-        `Hey, I'm Passion, James's AI assistant. He builds AI tools, games and client sites, and he directs music videos. I can show you the work or help you book a call. What brings you here?`,
+        `Hey, I'm Passion, James's AI assistant. He builds software, AI tools, workflow and pipeline solutions, and he has directed music videos. I can show you the work or help you book a call. What brings you here?`,
         `Welcome, I'm Passion. Are you looking for web design, branding, AI, or something else?`,
         `Hey there. Want to see what James can build for you?`,
     ]),
