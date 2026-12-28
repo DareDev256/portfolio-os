@@ -1,23 +1,31 @@
 {
-  "generatedAt": "2026-12-27T14:40:14.167Z",
+  "generatedAt": "2026-12-28T14:40:13.441Z",
   "windowHours": 36,
-  "ranInWindow": 4,
+  "ranInWindow": 6,
   "jobsWatched": 6,
   "onTime": 6,
   "events": [
     {
+      "id": "portfolio-traffic-radar",
+      "label": "Read the week’s visits to his sites",
+      "source": "portfolio-traffic-radar",
+      "at": "2026-12-28T14:15:05.047Z",
+      "time": "09:15",
+      "ageMinutes": 25
+    },
+    {
       "id": "branch-shepherd",
       "label": "Looked for finished work that was never merged",
       "source": "branch-shepherd",
-      "at": "2026-12-27T14:17:01.396Z",
-      "time": "09:17",
-      "ageMinutes": 23
+      "at": "2026-12-28T14:13:48.398Z",
+      "time": "09:13",
+      "ageMinutes": 26
     },
     {
       "id": "check-daily-rollup",
       "label": "Summed up what the agents did",
       "source": "check-daily-rollup",
-      "at": "2026-12-27T13:00:06.048Z",
+      "at": "2026-12-28T13:00:06.790Z",
       "time": "08:00",
       "ageMinutes": 100
     },
@@ -25,29 +33,20 @@
       "id": "daily-brief",
       "label": "Wrote and sent the morning brief",
       "source": "daily-brief · Discord",
-      "at": "2026-12-27T11:46:19.154Z",
-      "time": "06:46",
+      "at": "2026-12-28T11:45:54.353Z",
+      "time": "06:45",
       "ageMinutes": 174
     },
     {
-      "id": "life-rhythm",
-      "label": "Sent the day’s reminders",
-      "source": "life-rhythm",
-      "at": "2026-12-26T17:42:31.242Z",
-      "time": "12:42",
-      "ageMinutes": 1258
-    }
-  ],
-  "skipped": [
-    {
-      "id": "portfolio-traffic-radar",
-      "why": "last ran 144h ago"
-    },
-    {
       "id": "drift-check",
-      "why": "last ran 160h ago"
+      "label": "Checked the setup against its own notes",
+      "source": "drift-check",
+      "at": "2026-12-27T22:30:07.042Z",
+      "time": "17:30",
+      "ageMinutes": 970
     }
   ],
+  "skipped": [],
   "definitions": {
     "ranInWindow": "launchd jobs that wrote to their own log in the last 36 hours",
     "onTime": "watched jobs whose log is younger than one and a half times their period: 36 hours for a daily job, ten and a half days for a weekly one",
