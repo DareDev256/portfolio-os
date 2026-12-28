@@ -18,6 +18,7 @@ export const OS_LINES = {
         'g-wiki': 'That’s where I’m from.',
         'g-fcp': 'He taught an AI to edit in Final Cut.',
         edson: 'Move over the lens on their front page.',
+        cars: 'He got close to that one.',
         sites: 'Everybody he builds for.',
         manyroads: 'He made that one. It runs right here.',
         'g-bib': 'Survive the whole song. I dare you.',

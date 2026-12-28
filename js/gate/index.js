@@ -705,7 +705,7 @@ function glyph(name) {
     svg.append(path);
     return svg;
 }
-const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
+const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'][WORK_PROJECTS.length] ?? WORK_PROJECTS.length;
 /** Every piece with its picture and its name. A row under the wall, or a grid of all of them on a phone. */
 function picks(kind) {
     return element('ul', { class: `picks ${kind}`, 'aria-label': 'Every piece' }, ...WORK_PROJECTS.map((project, i) => {

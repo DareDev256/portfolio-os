@@ -3,14 +3,19 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.138.0
-last_updated: 2026-12-27
+version: 4.139.0
+last_updated: 2026-12-28
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.139.0 — 2026-12-28 · Car films
+
+- New on Work, after the music videos: "Car films". James directed, shot and edited both: the TT RS for Audi Downtown Toronto, for a manager's course, and paint protection and ceramic coating for Le Mans Detailing, which played in the showroom at Audi Midtown. Both clients are fine with it here.
+- The loop is 14 seconds of the cars, without sound, faces or licence plates. The line under the wall names the film that is on.
 
 ## 4.138.0 — 2026-12-28 · What he builds
 

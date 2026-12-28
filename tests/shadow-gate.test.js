@@ -37,7 +37,7 @@ describe('Shadow Gate navigation', () => {
     it('opens Work on Nin Online, then Edson Legal, keeps every cleared gate and recent ship, and links each one', () => {
         // James, 26 December: "work should open on Nin then Edson legal my most valuable > least".
         expect(PROJECTS.map((project) => project.id)).toEqual([
-            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'filters', 'gold',
+            'g-wiki', 'edson', 'stier', 'g-fcp', 'films', 'cars', 'sites', 'onelesson', 'paystub', 'stagecheck', 'manyroads', 'g-bib', 'filters', 'gold',
         ]);
         // James, 25 December: these four on the front page, the games on Work only. 28 December: the studio's film opens the wall
         // again, he has not made a music video in a while. They are second, and the line with the views opens them.

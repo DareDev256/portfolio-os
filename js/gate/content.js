@@ -134,6 +134,20 @@ const EDSON = {
     ],
 };
 
+// His words, 28 December 2026. Audi: he directed, shot and edited it, it was for a manager's course, and Audi is fine with it here.
+// Le Mans: he directed, shot and edited it too, and Mina is fine with it here. Paint protection film and ceramic coating; it played in the showroom at Audi Midtown. Not their website.
+// The loop keeps to the cars: nobody's face, no licence plate.
+const CARS = {
+    id: 'cars', title: 'Car films', type: 'Clients', label: 'Clients · Cars',
+    stay: 14.2,
+    films: [[0, 'Audi Downtown Toronto', 'my film'], [6.46, 'Le Mans Detailing', 'my film']],
+    link: { href: '/book', text: 'Book a call' },
+    detail: () => [
+        'Two films I directed, shot and edited.',
+        'The TT RS for Audi Downtown Toronto, for a manager’s course. Paint protection and ceramic coating for Le Mans Detailing, played in Audi Midtown’s showroom.',
+    ],
+};
+
 // Every client site he built, rebuilt or looks after, on one card (James 2026-12-25). The list is the file the daily check writes, so a
 // site that did not answer this morning is not offered, and no client is named here by hand. On the film every site carries
 // its own address.
@@ -207,6 +221,7 @@ export const PROJECTS = [
     STIER,
     fcp,
     FILMS,
+    CARS,
     SITES,
     ...SHIPS.map((ship) => ({
         ...ship, title: ship.short ?? ship.title, type: 'Just shipped', beside: { figure: ship.id },
@@ -226,6 +241,7 @@ export const creditOf = (who, what) => REEL.some(({ artist, title, part }) => ar
 
 /** What he did on each piece, in a few words, for the grid on a phone. The long version is the first sentence of its card. */
 export const DID = {
+    cars: 'Directed, shot and edited',
     'g-wiki': 'Creative direction, films', edson: 'Security, search and forms', stier: 'Founder, design and build', 'g-fcp': 'Built it, open source',
     // Without its numbers a line says only what he did.
     films: (data) => `Director and camera${data?.manual?.viewsDope ? `. Dope Boy ${counted(data, 'viewsDope')} views, No Cap ${counted(data, 'viewsNocap')}` : ''}`,
@@ -242,7 +258,7 @@ export const WORK_PROJECTS = PROJECTS.filter(({ id }) => id !== 'gold')
 export const ON_STAGE = ['stier', 'films', 'g-wiki', 'g-fcp', 'edson'];
 /** The colour each piece gives the page: the line under the open row, the tab you are on. */
 export const ACCENT = {
-    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', filters: '#fffc00', 'video-glow': '#ffd36b', 'video-squatad': '#fffc00', 'video-countdown': '#ffd36b', 'video-saidai': '#4dff9a', 'video-holla': '#ffd400', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
+    films: '#ff7a45', stier: '#ff5638', edson: '#f2bf45', sites: '#5be3a0', cars: '#ff3b30', 'g-wiki': '#7ccdf6', manyroads: '#ffb27a', 'g-bib': '#ff4668', 'g-fcp': '#35dfe6', filters: '#fffc00', 'video-glow': '#ffd36b', 'video-squatad': '#fffc00', 'video-countdown': '#ffd36b', 'video-saidai': '#4dff9a', 'video-holla': '#ffd400', onelesson: '#ff5a5a', paystub: '#ffe500', stagecheck: '#ffd21f',
 };
 
 export const STYLE = [
