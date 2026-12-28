@@ -6,5 +6,18 @@
   "playbackSec": 17.6,
   "exitCode": 0,
   "drift": [],
-  "said": {}
+  "said": {
+    "stars": [
+      "199",
+      "199"
+    ],
+    "forks": [
+      "36",
+      "36"
+    ],
+    "pypiVersion": [
+      "0.53.0",
+      "0.53.0"
+    ]
+  }
 }

@@ -1,7 +1,7 @@
 /* The first screen: who made what is on the wall, for as long as it is there, and where the words stand. */
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { CLOSER, DID, ON_STAGE, REEL, WORK_PROJECTS } from '../js/gate/content.js';
+import { CLOSER, creditOf, DID, ON_STAGE, REEL, WORK_PROJECTS } from '../js/gate/content.js';
 import { CLIPS } from '../js/gate/wall.js';
 import { windowPose } from '../js/gate/logic.js';
 
@@ -43,6 +43,12 @@ describe('a turn on the first screen', () => {
             if (i) expect(from - films[i - 1][0], who).toBeGreaterThan(1);
             expect(`${who} ${what}`.length, who).toBeLessThan(60);
         }
+    });
+
+    it('says who directed a music video, and never on the two he only filmed', () => {
+        expect(creditOf('Street Bud', 'Run My Check Up')).toBe('Run My Check Up, directed by James');
+        for (const { artist, title, part } of REEL) expect(creditOf(artist, title).includes('directed'), title).toBe(part === 'Director');
+        expect(creditOf('Dimes Caribbean', 'order planner by my studio')).toBe('order planner by my studio');
     });
 
     it('names the music videos as the list beside them does', () => {

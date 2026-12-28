@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.136.0
+version: 4.137.0
 last_updated: 2026-12-27
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2026-12-27
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.137.0 — 2026-12-28 · His part, in words
+
+- The line under a music video on the wall says "directed by James" on the ones he directed, and not on the two he filmed.
+- The ninja is smaller on the front page and comes up right of the dog: he never runs across her, him or the words.
+- Passion's page shows what her filmed run found in words at every size. The film is one press away.
+- The morning film reads her verdicts however she words them (tools/read-verdicts.mjs). On 27 December they were lost, and a number that was behind would have read "All three matched". Without three verdicts the old film stays.
+- Both résumés carry today's numbers.
 
 ## 4.136.0 — 2026-12-27 · Music videos first
 

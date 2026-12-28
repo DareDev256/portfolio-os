@@ -910,17 +910,17 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     /** `tabs` is their box on the page. False if he cannot come now. */
     function cross({ left, top, width: wide, count }) {
         if (!runner || reduce || budget.low || free || phone || tab !== 'home' || Math.abs(travel.value) > .02 || runner.crossing) return false;
-        Object.assign(bar, { x: left, y: top, size: height * .155 });
+        Object.assign(bar, { x: left, y: top, size: height * .085 });
         pinBar();
         // The picture is far behind the tabs: he gets smaller on his way there, and shows his back.
         const { x, y } = spotOn(.80, .16), one = wide / count / bar.size;
         runner.root.worldToLocal(onPlane(x, y, room.wall.z + .5, inside));
-        // He comes up rolling, and turns over once more on his way along them.
-        const stops = [[one * .30, 0, 0, 'hop', .42, -1]];
-        for (let i = 1; i < count - 1; i += 2) stops.push([one * i - .10, 0, 0, 'run'], [one * (i + 1) + .10, 0, 0, 'hop', ...(i === 1 ? [.42, -1] : [])]);
+        // He comes up rolling, right of the dog and lower than her feet: he never runs across her or him.
+        const first = Math.min(count - 2, Math.ceil(count / 2)), stops = [[one * (first + .06), 0, 0, 'hop', .42, -1]];
+        for (let i = first + 1; i < count; i++) stops.push([one * i - .10, 0, 0, 'run'], [one * i + .10, 0, 0, 'hop']);
         // From the last tab he runs a few steps and goes.
         stops.push([one * (count - .62), 0, 0, 'run'], [inside.x, inside.y, inside.z, 'dive', .42]);
-        return runner.cross([-.62, -(height - top) / bar.size - 1.1, 0], stops, lastT);
+        return runner.cross([one * first - .62, -(height - top) / bar.size - 1.1, 0], stops, lastT);
     }
     /** The tabs are part of the page and the camera drifts with the pointer: his ground is found again for every frame. */
     function pinBar() {

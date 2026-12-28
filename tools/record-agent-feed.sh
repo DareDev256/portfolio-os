@@ -262,13 +262,11 @@ grep -qiE 'API Error|rate limit|credit balance|please run /login|Invalid API key
 grep -qE '[^ ]+ for [0-9]+(s|m)' "$RUN/session.clean.txt" || die 4 "session never reached its completion line"
 [ "${TOOLCALLS:-0}" -ge 3 ] || die 4 "only $TOOLCALLS distinct tool calls on camera (need 3)"
 grep -qE 'MATCH|DRIFT' "$RUN/session.clean.txt" || die 4 "no MATCH/DRIFT verdict in the session"
-# Which of the three numbers the run found behind, as a JSON list: the page says so under the film.
-DRIFTED="$(grep -oE '(stars|forks|pypiVersion):DRIFT' "$NOSP" | cut -d: -f1 | sort -u | jq -Rcn '[inputs]')"
-# What it said about each of them, [on the page, at the source]: a phone shows these words, the film is too small there.
-SAID="$(grep -oE '(stars|forks|pypiVersion):(MATCH|DRIFT)\.jamesdare\.comsays[^,]+,(GitHub|PyPI)says[0-9.]+' "$NOSP" | sort -u \
-  | sed -E 's/^([A-Za-z]+):[A-Z]+\.jamesdare\.comsays([^,]+),[A-Za-z]+says([0-9.]*[0-9])\.?$/\1 \2 \3/' \
-  | jq -Rcn '[inputs | split(" ") | select(length == 3) | {(.[0]): .[1:]}] | add // {}')"
-[ -n "$SAID" ] || SAID='{}'
+# Which of the three numbers the run found behind, and what it said about each of them, [on the page, at the source]: the page
+# shows these words. Without all three the old film stays.
+VERDICTS="$(node "$(dirname "${BASH_SOURCE[0]}")/read-verdicts.mjs" "$NOSP" 2>&1)" || die 4 "$VERDICTS"
+DRIFTED="$(jq -c .drift <<<"$VERDICTS")"
+SAID="$(jq -c .said <<<"$VERDICTS")"
 MODEL_NAME="$(grep -oE '(Haiku|Sonnet|Opus|Fable) ?[0-9][0-9.]*' "$RUN/session.clean.txt" | head -1 | sed -E 's/([A-Za-z]) ?([0-9])/\1 \2/')"
 [ -n "$MODEL_NAME" ] || MODEL_NAME="$MODEL"
 

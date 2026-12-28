@@ -121,7 +121,7 @@ describe('the board', () => {
         // A film from before 4.115.0 has no list, and a name nobody knows is not printed.
         expect(foundText(undefined)).toBe('');
         expect(checked(['forks'])).toEqual([['Stars', true, 'On GitHub'], ['Forks', false, 'On GitHub'], ['Version', true, 'On PyPI']]);
-        // On a phone the film is too small to read, so what she said about each of them stands there in words.
+        // The film is too small to read on this page, so what she said about each of them stands there in words.
         expect(checked(['forks'], { stars: ['198', '198'], forks: ['35', '36'] }).map(([, , words]) => words)).toEqual(['198 here, 198 on GitHub', '35 here, 36 on GitHub', 'On PyPI']);
         expect(checked(undefined)).toEqual([]);
         expect(foundText(['somethingElse'])).toBe('All three matched.');

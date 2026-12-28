@@ -6,7 +6,7 @@ import { STEPS, LAST } from './wardrobe.js';
 import { asOfLabel } from '../studio/slates.js';
 import { contactCard } from './contact-card.js';
 import { sideways } from '../sideways.js';
-import { HOME, WORK_PROJECTS, DID, CLOSER, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_LEAD, CREW_ROLES, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
+import { HOME, WORK_PROJECTS, DID, creditOf, CLOSER, COMPUTER, STYLE, MOVES, PHOTO_SHOTS, ROOF, THRONE, INSPIRATION, CREW_LEAD, CREW_ROLES, ROGUE_LINES, rogueTour, proof, running, ON_STAGE, ACCENT } from './content.js';
 
 sideways();
 const $ = (id) => document.getElementById(id);
@@ -427,7 +427,7 @@ function drawStage() {
     const onWall = body.querySelector('.on-wall');
     if (onWall && id === WORK_PROJECTS[index].id && onWall.dataset.says !== who + part) {
         onWall.dataset.says = who + part;
-        onWall.replaceChildren(element('b', {}, who), ...(part ? [`, ${part}`] : []));
+        onWall.replaceChildren(element('b', {}, who), ...(part ? [`, ${creditOf(who, part)}`] : []));
     }
     placeCredit();
     onScreen.classList.toggle('is-said', said);
@@ -435,7 +435,7 @@ function drawStage() {
     if (!said && onScreen.dataset.says !== who + part) {
         const first = !onScreen.dataset.says;
         onScreen.dataset.says = who + part;
-        onScreen.replaceChildren(element('b', {}, who), element('span', {}, part));
+        onScreen.replaceChildren(element('b', {}, who), element('span', {}, creditOf(who, part)));
         if (!first && !reduce && tab === 'home') onScreen.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 260, easing: 'cubic-bezier(.23, 1, .32, 1)' });
     }
     if (!STANDING.includes(tab) || showing !== ON_STAGE[stageAt]) return;

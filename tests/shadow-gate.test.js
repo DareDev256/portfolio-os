@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TABS, HIS_SCENES, tabId, wrapIndex, swipeDirection, windowPose, inColumn, clearName, UNDER_HIM, spring, frameBudget, activityRows, relativeAge, reloadOnce } from '../js/gate/logic.js';
-import { ACCENT, CREW_LEAD, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
+import { ACCENT, creditOf, CREW_LEAD, CREW_ROLES, INSPIRATION, ON_STAGE, PROJECTS, STUDIO, WORK_PROJECTS, ROGUE_LINES, rogueTour } from '../js/gate/content.js';
 import { CLIPS, TALL, focusOf, lightAt, tallPhone, wallHit } from '../js/gate/wall.js';
 import { GATES } from '../js/studio/slates.js';
 import { SHIPS } from '../js/studio/ships.js';
@@ -163,7 +163,7 @@ describe('Shadow Gate navigation', () => {
     });
     it('says whose film is on the wall and his part in it, before the room is up and after', () => {
         const page = readFileSync('gate/index.html', 'utf8'), first = WORK_PROJECTS.find(({ id }) => id === ON_STAGE[0]).films[0];
-        expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b><span>${first[2]}</span>`);
+        expect(page.match(/<p id="on-screen"[^>]*>(.*?)<\/p>/)[1]).toBe(`<b>${first[1]}</b><span>${creditOf(first[1], first[2])}</span>`);
         for (const id of ON_STAGE) {
             const { films, title, short } = WORK_PROJECTS.find((project) => project.id === id);
             expect(films[0][0], id).toBe(0);

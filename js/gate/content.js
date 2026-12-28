@@ -221,6 +221,8 @@ export const PROJECTS = [
         link: { href: `${wall}gold-face.webp`, text: 'View the plaque' },
     },
 ];
+/** The line under a film on the wall. A music video he directed says so. On the two he only filmed somebody else did. */
+export const creditOf = (who, what) => REEL.some(({ artist, title, part }) => artist === who && title === what && part === 'Director') ? `${what}, directed by James` : what;
 
 /** What he did on each piece, in a few words, for the grid on a phone. The long version is the first sentence of its card. */
 export const DID = {

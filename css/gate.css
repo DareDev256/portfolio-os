@@ -962,3 +962,5 @@ body.computer-live { background: none; isolation: isolate; }
 @media (max-width: 374px) { .project-nav output, .project .actions .has-shot img { display: none; } }
 /* A small laptop: both links of a piece stay on one line. */
 @media (min-width: 761px) and (max-width: 1399px) and (min-aspect-ratio: 4/5) { .project .actions .has-shot img { display: none; } }
+/* The narrowest phones: who directed it ends before pi.exe begins. */
+@media (max-width: 374px) { #on-screen span { font-size: 11.5px; letter-spacing: -.02em; white-space: nowrap; } #on-screen b { font-size: 16px; white-space: nowrap; } }
