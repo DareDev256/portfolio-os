@@ -8,8 +8,14 @@ const gate = resolve(process.cwd(), 'js/gate'), read = (file) => readFileSync(re
 const list = (source, name) => [...source.match(new RegExp(`${name} = \\[([^\\]]*)\\]`))[1].matchAll(/'(\w+)'/g)].map(([, id]) => id);
 
 describe('his powers', () => {
-    it('every move is done in one place: in the room or on the stage', () => {
-        expect([...IN_ROOM, ...list(read('powers/stage.js'), 'ON_STAGE')].sort()).toEqual([...ORDER].sort());
+    it('every move he has here is a real one, and is done in one place: in the room or on the stage', () => {
+        const stage = read('powers/stage.js'), all = [...IN_ROOM, ...list(stage, 'ON_STAGE'), ...list(stage, 'WITH_PICTURES')];
+        expect(new Set(all).size).toBe(all.length);
+        expect(all.filter((name) => !ORDER.includes(name))).toEqual([]);
+        expect(all).toHaveLength(26);
+    });
+    it('shows no film he left out', () => {
+        expect(read('powers/powers.js')).not.toContain('Drip');
     });
     it('a tap knows the moves the room can do', () => {
         expect(list(read('index.js'), 'FLIPS')).toEqual(IN_ROOM);

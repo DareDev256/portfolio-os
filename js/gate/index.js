@@ -258,14 +258,24 @@ hint.addEventListener('click', tapJames);
 /* Tap him and he does something: a flip where he stands, or one of the big ones on a stage of its own. All of them come round before one comes
  * back, and the first is always a flip, because the stage is only fetched once somebody has tapped him. His card is on his name. */
 const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'corkscrew', 'combo'];
-let bag = [], stage = null, staging = null;
+let bag = [], stage = null, staging = null, big = [];
 const shuffled = (list) => list.map((name) => [Math.random(), name]).sort(([a], [b]) => a - b).map(([, name]) => name);
+/* Making the stage holds the page up for a moment. That may not happen in the middle of a flip. */
+const standing = () => new Promise((ok) => { const look = () => (onStage || scene.powering ? setTimeout(look, 120) : ok()); setTimeout(look, 120); });
 async function strike(event) {
     if (onStage || scene.powering) return;
     if (reduce) { tapJames(event); return; }
     showCharacterMenu(false);
-    if (!lowEffects) staging ??= import('./powers/stage.js').then(async ({ makePowerStage, ON_STAGE: big }) => { stage = await makePowerStage(); bag = shuffled([...bag, ...big]); }).catch((error) => console.warn('His stage did not load', error));
-    if (!bag.length) bag = shuffled([...FLIPS, ...(stage && !lowEffects ? (await import('./powers/stage.js')).ON_STAGE : [])]);
+    if (!lowEffects) staging ??= import('./powers/stage.js').then(async ({ makePowerStage, ON_STAGE: all }) => {
+        await standing();
+        stage = await makePowerStage();
+        const join = (names) => { big.push(...names); bag = shuffled([...bag, ...names]); };
+        join(all);
+        await stage.pictures;
+        await standing();
+        join(await stage.unpack());
+    }).catch((error) => console.warn('His stage did not load', error));
+    if (!bag.length) bag = shuffled([...FLIPS, ...(lowEffects ? [] : big)]);
     const name = bag.pop();
     if (!FLIPS.includes(name)) {
         onStage = true;

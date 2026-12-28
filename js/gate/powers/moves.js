@@ -188,4 +188,76 @@ export const MOVES = {
         hits: [[.60, .5, 'sign'], [2.68, 1.2, 'closed'], [7.81, 1.5, 'cuts'], [11.6, 1, 'close']] },
 };
 function LOADED() { return but(LOAD, { hip: [0, -.12, .06], gL: JAB.gL, hL: [-.02, -.05, .26] }); }
-export const ORDER = ['frontFlip', 'backFlip', 'doubleFlip', 'sideFlip', 'corkscrew', 'combo', 'phaseRush', 'dropIn', 'echoes', 'screenPunch', 'stoppedMoment', 'oneCut', 'shadows', 'blackPull', 'everywhere', 'domain'];
+
+// --- Bending space (space.js does the world's half).
+const DRAW_IT = but(STAND, { hip: [.02, -.02, 0], bend: [0, .16, 0], head: [-.06, -.18, 0], hR: [-.16, .30, .24], eR: [-.9, -.5, .2], pR: [-.2, 1, .2], cR: 1.35, point: 1 });
+const DRAW_END = but(DRAW_IT, { bend: [.02, -.10, 0], hR: [-.28, .12, .32] });
+const TWO = but(READY, { hip: [0, -.09, 0], head: [-.04, 0, 0], hL: [.24, .06, .28], hR: [-.24, .06, .28], eL: [.8, -.8, 0], eR: [-.8, -.8, 0], pL: [.25, .95, .2], pR: [-.25, .95, .2], cL: -.05, cR: -.05 });
+const LIFT_UP = but(READY, { hip: [0, -.10, 0], bend: [.12, 0, 0], head: [.10, 0, 0], hR: [-.10, -.30, .30], eR: [-.9, -.1, -.4], pR: [0, .1, 1], cR: .1, hL: [.06, -.42, .02], cL: .7 });
+const LIFTED = but(LIFT_UP, { hip: [0, -.02, 0], bend: [-.05, 0, 0], spine: [-.06, 0, 0], head: [-.22, 0, 0], hR: [-.14, .34, .22], eR: [-.9, -.3, .1], pR: [-.1, .9, .3] });
+const PRESS = but(READY, { hip: [0, -.12, 0], bend: [.16, 0, 0], head: [.14, 0, 0], hL: [.18, -.26, .24], hR: [-.18, -.26, .24], eL: [.9, .2, -.4], eR: [-.9, .2, -.4], pL: [.1, .05, 1], pR: [-.1, .05, 1], cL: -.15, cR: -.15 });
+const CLAP_OPEN = but(READY, { head: [.02, 0, 0], hL: [.10, -.10, .34], hR: [-.10, -.10, .34], eL: [1, -.3, 0], eR: [-1, -.3, 0], pL: [0, .8, .6], pR: [0, .8, .6], cL: -.1, cR: -.1 }), CLAP = but(CLAP_OPEN, { hL: [-.115, -.10, .35], hR: [.115, -.10, .35] });
+const PALM = but(STAND, { hip: [0, -.02, 0], bend: [0, .24, 0], head: [-.02, -.22, 0], hR: [-.04, .02, .42], eR: [-.8, -.7, 0], pR: [0, 1, .15], cR: -.05 });
+const FLICK = but(PALM, { bend: [0, .10, 0], hR: [-.22, .02, .36], pR: [-.8, .5, .3] });
+const FLOATS = but(HANG, { hip: [0, .02, 0], bend: [-.08, .10, .05], spine: [-.10, 0, 0], head: [-.12, 0, .06], hL: [.34, -.12, .06], hR: [-.32, -.06, .10] });
+// A walk, at one speed: he is always over the foot he stands on.
+const WALK = (() => { const L = 1.75, n = 5, step = L / n, rows = [], swing = (k) => ({ hL: [.03, -.42, .04 + .15 * k], hR: [-.03, -.42, .04 - .15 * k], bend: [.03, .08 * k, 0] }); let l = .02, r = .02; for (let i = 0; i < n; i++) { const left = i % 2 === 0; if (left) l = Math.min(L + .02, .02 + (i + 1.5) * step); else r = Math.min(L + .02, .02 + (i + 1.5) * step); rows.push([.35 + i * .44, .435, but(STAND, { hip: [0, -.022, (i + 1) * step], gL: [.10, l, .10, left ? 0 : .30], gR: [-.10, r, -.10, left ? .30 : 0], ...swing(left ? -1 : 1) }), 'flow']); } rows.push([2.62, .34, home(L, 0, L), 'ease']); return rows; })();
+const J = (p, z) => but(p, { hip: [p.hip[0], p.hip[1], p.hip[2] + z] });
+Object.assign(MOVES, {
+    golden: { say: 'Golden ratio', ends: 6.6, side: .06, marks: [[0, .36, DRAW_IT, 'ease'], [.50, 1.2, DRAW_END, 'ease'], [5.8, .5, STAND, 'ease']], air: [], go: [], hits: [] },
+    madeOfPi: { say: 'Made of pi', ends: 4.6, side: .12, marks: [[0, .30, SNAP_UP, 'ease'], [.50, .06, but(SNAP_UP, { cL: 1.25, hL: [.12, .01, .30] }), 'snap'], [1.2, .5, STAND, 'ease']], air: [], go: [], hits: [[.54, .5, 'stop']] },
+    threeOneFour: { say: '3 . 1 . 4', ends: 4.1, side: .95,
+        marks: [[0, .24, GUARD, 'ease'], [.32, .07, JAB, 'snap'], [.50, .06, LOADED(), 'ease'], [.58, .07, CROSS, 'snap'], [.78, .07, but(JAB, { gR: CROSS.gR, hip: [.02, -.12, .24] }), 'snap'], [1.12, .14, CHAMBER, 'ease'], [1.40, .10, KICK, 'snap'], [1.86, .24, PLANT, 'ease'],
+            [2.16, .20, but(SHEATH, { hip: [.02, -.18, .46], gL: PLANT.gL, gR: PLANT.gR }), 'ease'], [2.44, .07, but(DRAWN, { hip: [-.02, -.15, .54], gL: PLANT.gL, gR: PLANT.gR }), 'snap'], [3.26, .36, over(SETTLE, .52), 'ease'], [3.66, .38, home(.52, 0, .52), 'ease']],
+        air: [], go: [], hits: [[.38, .5, 'hit', 'LeftHand'], [.64, .6, 'hit', 'RightHand'], [.84, .6, 'hit', 'LeftHand'], [1.48, 1.1, 'hit', 'RightFoot'], [2.50, 1, 'cut4']], trails: [['RightFoot', 1.41, 1.58]] },
+    bendCity: { say: 'Folds the city', ends: 5.6, side: .05, marks: [[0, .40, LIFT_UP, 'ease'], [.95, 1.7, LIFTED, 'ease'], [4.10, .9, LIFT_UP, 'ease'], [5.05, .45, STAND, 'ease']], air: [], go: [], hits: [] },
+    smallWorld: { say: 'Small world', ends: 5.4, side: .30, marks: [[0, .36, TWO, 'ease'], [.80, .8, PRESS, 'ease'], [3.9, .8, TWO, 'ease'], [4.8, .5, STAND, 'ease']], air: [], go: [], hits: [] },
+    mirrors: { say: 'Mirrors', ends: 4.5, side: .04, marks: [[0, .40, CLAP, 'ease'], [.55, .60, TWO, 'ease'], [3.30, .60, CLAP, 'ease'], [4.0, .42, STAND, 'ease']], air: [], go: [], hits: [] },
+    noGravity: { say: 'Gravity off', ends: 4.9, side: .35, marks: [[0, .36, LIFT_UP, 'ease'], [.70, .9, FLOATS, 'ease'], [2.92, .20, SPOT, 'ease'], [3.28, .02, on(TOUCH, 0)], [3.32, .10, on(HERO, 0), 'snap'], [3.95, .40, on(SETTLE, 0), 'ease'], [4.42, .40, STAND, 'ease']], air: [], go: [], hits: [[3.33, 2, 'slam', 'RightHand']] },
+    rewind: { say: 'Takes it back', ends: 3.9, side: 1.15, marks: [[0, .1, STAND]], air: [], go: [], hits: [] },
+    door: { say: 'Out behind himself', ends: 3.8, side: .95, back: -1.75, marks: WALK, air: [], go: [], hits: [] },
+    flat: { say: 'Turns flat', ends: 3.7, side: .42, marks: [[0, .22, READY, 'ease'], [.36, .10, but(STAND, { hL: [.16, -.38, .02], hR: [-.16, -.38, .02] }), 'snap'], [3.2, .40, STAND, 'ease']], air: [], go: [], hits: [] },
+    goldenAngle: { say: 'Golden angle', ends: 5.4, side: .30, marks: [[0, .34, but(SINK, { head: [.05, 0, 0] }), 'ease'], [.46, .16, LIFTED, 'snap'], [4.5, .6, STAND, 'ease']], air: [], go: [], hits: [[.55, .8, 'rise']] },
+    giant: { say: 'The giant', ends: 4.9, side: .10, marks: [[0, .30, GUARD, 'ease'], [1.75, .36, PUNCH_LOAD, 'ease'], [2.30, .10, PUNCH, 'snap'], [3.60, .40, over(SETTLE, .2), 'ease'], [4.35, .44, home(.2, 0, .2), 'ease']], air: [], go: [], hits: [[2.38, 2.2, 'boom', 'RightHand']] },
+    swap: { say: 'Swaps places', ends: 3.4, side: .42, marks: [[0, .26, CLAP_OPEN, 'ease'], [.52, .08, CLAP, 'snap'], [.80, .30, CLAP_OPEN, 'ease'], [1.37, .08, CLAP, 'snap'], [1.65, .30, CLAP_OPEN, 'ease'], [2.22, .08, CLAP, 'snap'], [2.65, .50, STAND, 'ease']], air: [], go: [], hits: [] },
+    neverArrives: { say: 'Nothing reaches him', ends: 4.2, side: .30, marks: [[0, .5, STAND], [.72, .22, PALM, 'ease'], [2.95, .12, FLICK, 'snap'], [3.60, .45, STAND, 'ease']], air: [], go: [], hits: [] },
+    insideHood: { say: 'Inside his hood', ends: 3.2, side: .04, marks: [[0, .5, but(STAND, { head: [-.03, 0, 0] }), 'ease']], air: [], go: [], hits: [] },
+});
+
+// --- Bending time (timeline.js draws it). The playhead goes wherever his right hand is.
+const TL = but(STAND, { hip: [0, -.02, 0], head: [.04, -.06, 0], hR: [-.16, -.10, .40], eR: [-.9, -.4, .1], pR: [0, -.3, 1], cR: 1.35, point: 1 });
+const TL_AT = (x, turn = 0, more = {}) => but(TL, { bend: [0, turn, 0], hR: [x, -.10, .40 - Math.abs(x + .05) * .25], ...more });
+const T0 = TL_AT(-.22, -.14), T1 = TL_AT(.26, .22, { head: [.02, -.10, 0] }), SWIPE_A = { hL: [.32, .16, .30], eL: [.9, -.4, .1], pL: [-.6, .3, .7], cL: -.05 }, SWIPE_B = { hL: [.04, .10, .40], eL: [.9, -.4, .1], pL: [-.9, .2, .3], cL: -.05 };
+const CHOP_UP = but(TL, { hip: [0, .0, 0], bend: [-.05, .10, 0], head: [-.05, -.05, 0], hR: [-.06, .40, .22], eR: [-.9, -.1, .2], pR: [1, .1, .1], cR: -.1, point: 0 }), CHOP = but(CHOP_UP, { hip: [0, -.09, .02], bend: [.20, .02, 0], head: [.05, 0, 0], hR: [-.05, -.30, .38] });
+const PINCH = but(STAND, { bend: [-.04, .10, 0], spine: [-.05, 0, 0], head: [-.20, -.10, 0], hR: [-.16, .24, .30], eR: [-.9, -.5, .1], pR: [-.2, .6, .7], cR: .7 }), Z = -.42;
+const BACK_FOOT = (p) => but(p, { gL: [p.gL[0], p.gL[1] + Z, p.gL[2], p.gL[3]], gR: [p.gR[0], p.gR[1] + Z, p.gR[2], p.gR[3]] });
+Object.assign(MOVES, {
+    timeline: { say: 'Timeline', ends: 8.3, side: .16, marks: [[0, .46, T0, 'ease'], [1.15, 1.55, T1, 'ease'], [2.85, .95, TL_AT(-.10, -.04), 'ease'], [3.95, .28, TL_AT(-.10, -.04, SWIPE_A), 'ease'], [4.28, .16, TL_AT(-.12, -.10, SWIPE_B), 'snap'], [4.66, .32, T0, 'ease'], [5.0, 1.05, TL_AT(.10, .10), 'ease'], [6.06, .32, CHOP_UP, 'ease'], [6.44, .08, CHOP, 'snap'], [7.42, .55, STAND, 'ease']], air: [], go: [], hits: [[6.51, .9, 'cut4']] },
+    everyTimeline: { say: 'Every timeline', ends: T + 5.9, side: .16,
+        marks: [...start(T, PUSH_BACK), [T, .22, TUCK_BACK, 'decel'], [T + .48, .20, SPOT_BACK, 'ease'], [T + .70, .02, on(TOUCH, Z)], [T + .76, .14, on(SETTLE, Z), 'ease'], [T + 1.20, .45, on(PINCH, Z), 'ease'], [T + 2.75, .30, BACK_FOOT(SHEATH), 'ease'], [T + 3.20, .08, BACK_FOOT(DRAWN), 'snap'], [T + 5.0, .60, home(Z), 'ease']],
+        air: [{ at: T, to: T + .74, turns: -1, axis: 'x' }], lean: [[T - .15, .15, -.16, 'accel'], [T + .02, .3, .12], [T + .74, .22, 0, 'decel']], go: [[T, .74, [0, Z]]], slow: [[T + .22, T + .50, .30]], hits: [[T, .4, 'jump'], [T + .74, 1, 'land'], [T + 3.26, 1.6, 'cut4']] },
+});
+// Held open for somebody else to scrub: between 1.1 and 2.1 his hand goes from one end to the other, and after that he cuts it.
+const FAR0 = TL_AT(-.40, -.42, { head: [.04, .10, 0] }), FAR1 = TL_AT(.30, .52, { head: [.02, -.24, 0] });
+MOVES.browse = { say: 'Your turn', ends: 3.9, side: .10, marks: [[0, .46, T0, 'ease'], [.60, .45, FAR0, 'ease'], [1.1, 1, FAR1, 'flow'], [2.15, .32, CHOP_UP, 'ease'], [2.52, .08, CHOP, 'snap'], [3.2, .55, STAND, 'ease']], air: [], go: [], hits: [[2.58, .9, 'cut4']] };
+// --- Moving things without touching them, and what he does when nobody asks.
+const CLICK_UP = but(STAND, { bend: [-.02, .06, 0], head: [-.04, .06, 0], hR: [-.14, .26, .28], eR: [-.9, -.5, .1], pR: [-.2, .9, .3], cR: .75 }), SNAPPED = but(CLICK_UP, { hip: [0, -.02, 0], head: [.06, .06, 0], hR: [-.17, .19, .31], pR: [-.5, .6, .6], cR: 1.25, point: 1 }), WAIT = but(LOUNGE, { bend: [0, .12, .03], head: [-.02, -.10, .06] });
+const MIND = but(STAND, { bend: [.04, -.10, 0], spine: [.03, 0, 0], head: [.10, .06, -.05], hL: [.02, .20, .19], eL: [.9, -.5, .2], pL: [-.5, .8, -.1], cL: .8, hR: [-.10, -.02, .42], eR: [-.9, -.4, .1], pR: [-.05, .5, .9], cR: -.05 });
+const MIND_PULL = but(MIND, { bend: [-.03, -.20, 0], head: [.04, .10, -.04], hR: [-.16, .02, .26], pR: [-.1, .95, .2], cR: .5 }), MIND_FIST = but(MIND_PULL, { bend: [.06, -.10, 0], hR: [-.14, .06, .32], cR: 1.35 }), LET_GO = but(STAND, { bend: [.04, 0, 0], head: [.08, 0, 0], hR: [-.12, -.24, .26], eR: [-.9, -.1, -.4], pR: [0, -.7, .7], cR: -.1 });
+const LOTUS = but(STAND, { hip: [0, 0, 0], bend: [.06, 0, 0], spine: [.06, 0, 0], neck: [.04, 0, 0], head: [.14, 0, 0], gL: null, gR: null, aL: [-.10, -.17, .25], aR: [.10, -.13, .30], tL: [-.8, -.1, .5], tR: [.8, -.1, .5], kL: [1, .10, .55], kR: [-1, .10, .55], hL: [.13, -.37, .26], hR: [-.13, -.37, .26], eL: [.9, .1, -.4], eR: [-.9, .1, -.4], pL: [.2, .2, 1], pR: [-.2, .2, 1], cL: .15, cR: .15 });
+const M_PALM = but(HOLD, { hip: [0, -.01, 0], gL: STAND.gL, gR: STAND.gR, kL: STAND.kL, kR: STAND.kR, bend: [.02, -.10, 0], head: [.16, .22, 0], hR: [-.27, -.13, .30] }), TOSS = but(M_PALM, { hR: [-.24, .02, .32], head: [-.10, .16, 0] }), WAG = but(M_PALM, { hR: [-.14, .02, .38], eR: [-.9, -.4, .1], pR: [.3, .7, .6], cR: 1.35, point: 1, head: [-.10, .10, 0] });
+Object.assign(MOVES, {
+    snap: { say: 'Snaps his fingers', ends: 6.0, side: .10, marks: [[0, .55, CLICK_UP, 'ease'], [.86, .07, SNAPPED, 'snap'], [1.35, .55, WAIT, 'ease'], [4.0, .45, CLICK_UP, 'ease'], [4.70, .07, SNAPPED, 'snap'], [5.35, .55, STAND, 'ease']], air: [], go: [], hits: [] },
+    mind: { say: 'Moves photos', ends: 7.2, side: .16, marks: [[.15, .50, CALL, 'ease'], [.85, .85, ARISE, 'ease'], [2.05, .50, MIND, 'ease'], [3.05, .30, MIND_PULL, 'ease'], [4.25, .10, MIND_FIST, 'snap'], [5.55, .35, LET_GO, 'ease'], [6.55, .55, STAND, 'ease']], air: [], go: [], hits: [] },
+    seam: { say: 'Two timelines', ends: 6.4, side: .10, marks: [[.10, .45, but(CHOP_UP, { hip: [0, 0, 0] }), 'ease'], [.62, .09, CHOP, 'snap'], [1.30, .55, LOUNGE, 'ease'], [2.45, .60, but(LOUNGE, { bend: [0, -.35, -.04], head: [0, .42, -.08] }), 'ease'], [4.05, .45, CLICK_UP, 'ease'], [4.85, .16, MIND_FIST, 'ease'], [5.75, .55, STAND, 'ease']], air: [], go: [], hits: [[.70, .7, 'cut4']] },
+    futures: { say: 'Every future', ends: 6.0, side: .16, marks: [[.10, .50, but(MIND, { hR: STAND.hR, eR: STAND.eR, pR: undefined, cR: .4, head: [.18, .06, -.04] }), 'ease'], [3.10, .35, SHEATH, 'ease'], [3.68, .08, DRAWN, 'snap'], [5.20, .65, STAND, 'ease']], air: [], go: [], hits: [[3.74, 1, 'cut4']] },
+    floats: { say: 'Sits on the air', ends: 9.0, side: .30, marks: [[.10, 1.10, LOTUS, 'ease'], [2.6, 1.2, but(LOTUS, { head: [.02, .20, .05] }), 'ease'], [4.9, 1.2, but(LOTUS, { head: [.16, -.14, 0] }), 'ease'], [7.4, 1.10, STAND, 'ease']], air: [], go: [], hits: [] },
+    matter: { say: 'Reshapes matter', ends: 8.0, side: .20, marks: [[0, .60, M_PALM, 'ease'], [2.0, .60, but(M_PALM, { hR: [-.31, -.08, .28], cR: -.1, head: [.08, .20, .06] }), 'ease'], [5.2, .60, M_PALM, 'ease'], [6.5, .22, CRUSH, 'ease'], [7.2, .60, STAND, 'ease']], air: [], go: [], hits: [] },
+    coin: { say: 'Plays with time', ends: 7.6, side: .20, marks: [[0, .50, M_PALM, 'ease'], [.62, .16, TOSS, 'snap'], [1.05, .35, WAG, 'ease'], [2.0, .40, but(WAG, { hR: [-.30, .02, .32] }), 'ease'], [3.0, .40, WAG, 'ease'], [4.1, .40, but(WAG, { hR: [-.30, .02, .32] }), 'ease'], [5.0, .35, TOSS, 'ease'], [5.55, .25, M_PALM, 'ease'], [5.95, .12, but(M_PALM, { hR: [-.27, -.17, .29], cR: 1.2 }), 'snap'], [6.8, .60, STAND, 'ease']], air: [], go: [], hits: [] },
+    ahead: { say: 'A second ahead', ends: 8.0, side: .30, marks: [[.20, .70, LOUNGE, 'ease'], [1.9, .55, but(LOUNGE, { bend: [0, -.30, -.05], head: [.05, .36, -.10] }), 'ease'], [3.5, .60, CLICK_UP, 'ease'], [5.0, .55, but(WAIT, { head: [-.16, .10, .14] }), 'ease'], [7.0, .70, STAND, 'ease']], air: [], go: [], hits: [] },
+});
+export const MIND_ = ['snap', 'mind', 'seam', 'futures'], AFK = ['floats', 'matter', 'coin', 'ahead'], SNAPS = [.90, 4.74];
+export const EVERY = T, HELD = [1.1, 2.1, 2.58];
+export const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'sideFlip', 'corkscrew', 'combo', 'threeOneFour'], TIME = ['timeline', 'everyTimeline', 'stoppedMoment', 'rewind'], SPACE = ['golden', 'madeOfPi', 'goldenAngle', 'bendCity', 'smallWorld', 'mirrors', 'door', 'insideHood', 'neverArrives', 'noGravity', 'flat', 'swap', 'giant'];
+export const POWERS = ['phaseRush', 'dropIn', 'echoes', 'screenPunch', 'oneCut', 'shadows', 'blackPull', 'everywhere'];
+export const ORDER = [...FLIPS, ...POWERS, ...TIME, ...SPACE, ...MIND_, ...AFK, 'domain'];

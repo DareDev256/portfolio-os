@@ -11,24 +11,32 @@
 // jacket (James, the same day). The TDots mark is only on the tower in the domain, whose T it is.
 import { makeModels } from '../models.js';
 import { makeMotion } from './motion.js';
-import { MOVES, ORDER } from './moves.js';
+import { AFK, FLIPS, MIND_ as MIND, MOVES, ORDER, POWERS, SPACE, TIME } from './moves.js';
+import { makeSpace } from './space.js';
 import { clamp, dice, makeBlocks, makeCrack, makeGhosts, makeGround, makePicture, makeRain, makeShell, makeSlashes, makeToronto, makeTrail, makeTwin, mirrorMaterial, out, shadowMaterial, sm } from './world.js';
-export { MOVES, ORDER };
+export { AFK, FLIPS, MIND, MOVES, ORDER, POWERS, SPACE, TIME };
+export { makeHands, makeTimeline, makeWall } from './timeline.js';
 
+/** What is on the reel and on the panels, in order. */
+export const FILMS = ['Dope Boy', 'Masicka', 'Made Drill', 'Where Is The Love', 'Don\'t Believe The Hype', '96 Days', 'No Cap', 'Malis Off A Molly', '10 Toes'], SITES = ['100BandPlan', 'Bali Whisper', 'BetMetrics', 'Bodies In Boxes', 'Dancehall Princess', 'Must Have Frenchies', 'K Money', 'Lodiie', 'Nirvana', 'SAVV4X', 'Shair', 'ShopBayHQ', 'Shortiie Raw', 'Spoiled Kass', 'Street Bud', 'Syren'];
 export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate/powers/', logo = true, ground = '#e8391d', shade = '#a31a08', ownStage = true, calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false } = {}) {
     const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), models = makeModels(T), figure = await models.james('james-j5', 1.62, true, true), { man, B } = figure;
     scene.add(man); figure.hands('both'); const motion = makeMotion(T, figure);
     const mark = logo ? await new T.TextureLoader().loadAsync(base + 'tdots-logo.png') : null; if (mark) { mark.anisotropy = 8; mark.colorSpace = T.SRGBColorSpace; }
+    // His films and websites are over a megabyte. He does not wait for them: `him.pictures` says when they are there.
+    const got = [], [films, more, sites] = ['films.webp', 'films-more.webp', 'sites.webp'].map((f) => { let map; got.push(new Promise((ok, no) => { map = new T.TextureLoader().load(base + f, ok, undefined, no); })); return map; }), pictures = Promise.all(got); pictures.catch(() => {}); more.colorSpace = sites.colorSpace = T.SRGBColorSpace;
     // His light. Without lamps of its own a page would show him black on black.
     const lamp = new T.HemisphereLight('#ffffff', '#8a8a96', 2.3); scene.add(lamp); models.mood.tint.value.set(1, .92, .88); models.mood.both.value = .5; models.mood.under.value = 1;
     const stage = ownStage ? new T.Color(ground) : null; if (stage) scene.background = stage;
     const shadow = makeTwin(T, figure, shadowMaterial(T, shade)), wet = makeTwin(T, figure, mirrorMaterial(T)); wet.forEach((m) => { m.visible = false; m.renderOrder = -2; });
     const ghosts = makeGhosts(T, figure, scene), crack = makeCrack(T, renderer), floor = makeGround(T, scene), trails = [makeTrail(T, scene), makeTrail(T, scene)], slashes = makeSlashes(T, scene), rain = makeRain(T, scene), shell = makeShell(T, scene), picture = makePicture(T, renderer); slashes.clear();
+    // Any part of him can be cut away along a plane: his own materials get one more line for it.
+    const cutAt = { value: new T.Vector4(0, 0, 0, 1) }, sliced = new Set(); man.traverse((o) => { const m = o.material; if (!o.isMesh || m.isShaderMaterial || sliced.has(m)) return; sliced.add(m); const before = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m)(); m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.uniforms.cutAt = cutAt; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 cutW;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\ncutW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 cutW;uniform vec4 cutAt;\nvoid main() {\nif(dot(cutW,cutAt.xyz)>cutAt.w)discard;'); }; m.customProgramCacheKey = () => `${key}-cut`; m.needsUpdate = true; });
     // He alone, on a layer of his own, so he can be drawn again in front of a picture that is being cut or swallowed.
     man.traverse((o) => o.layers.enable(1)); lamp.layers.enable(1);
     let toronto = null, posts = null, pillars = null;
-    const him = { T, figure, motion, camera, scene, moves: MOVES, order: ORDER, at: v(), heading: 0, time: 0, now: null, calm, hold: 0 };
-    let done = null, idle = 0, zoom = 1; const still = motion.bake('stoppedMoment'), eye = v(), look = v(), P = v(), Q_ = v(), red = new T.Color(ground), dark = new T.Color('#0a0a12'), WHITE = '#ffffff', BLUE = '#2438ff';
+    const him = { T, figure, motion, camera, scene, moves: MOVES, order: ORDER, at: v(), heading: 0, time: 0, now: null, calm, hold: 0, films: FILMS, sites: SITES, pictures, /** Seconds he waits before he amuses himself; 0 is never. */ afk: 0 }; let bored = 0;
+    let space = null, done = null, idle = 0, zoom = 1; const still = motion.bake('stoppedMoment'), eye = v(), look = v(), P = v(), Q_ = v(), red = new T.Color(ground), dark = new T.Color('#0a0a12'), WHITE = '#ffffff', BLUE = '#2438ff';
     const point = (t, name) => motion.point(him.now.made, t, name, him.now.from, him.now.heading), onScreen = (p) => { P.copy(p).project(camera); return [clamp(P.x * .5 + .5), clamp(P.y * .5 + .5)]; };
     const snapAt = (made, t, from, heading, keep) => { motion.show(made, t, from, heading); ghosts.keep(keep); };
     const turned = (x, z) => v(x, 0, z).applyAxisAngle(v(0, 1, 0), him.now.heading).add(him.now.from);
@@ -41,9 +49,13 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
         if (name === 'blackPull' || name === 'oneCut') pillars ??= makeBlocks(T, scene, Array.from({ length: 17 }, (_, i) => { const x = (i - 8) * .62 + (dice(i + 3) - .5) * .3; return { x, z: -1.9 - dice(i + 5) * 2.2, w: .26 + dice(i + 7) * .26, d: .3, h: .8 + dice(i + 9) * 2.3, up: .10 + Math.abs(x) * .06, turn: (dice(i + 11) - .5) * .5 }; }), { body: '#8d1503', shade: '#6d0d01' });
         return new Promise((ok) => { done = ok; });
     };
+    /** Open the timeline and leave it to a visitor, who scrubs on `element` (see makeHands). `him.now.browse.close()` makes him cut it; the promise ends after that. `hands.pick(0 or 1)` changes the film. */
+    him.browse = (element, options = {}) => { const over = him.play('browse', options); him.now.browse = space.browse(element, options); return over; };
+    /** He snaps, his websites come up, and they stay: a visitor taps one (`onPick(number)`, -1 when it goes back). `him.now.open.close()` makes him snap them away. */
+    him.open = (element, options = {}) => { const over = him.play('snap'); him.now.open = space.open(element, options); return over; };
     /** Cut whatever he is doing and stand there. */
-    him.stop = () => { if (him.now) { him.at.copy(motion.after(him.now.made, him.now.from, him.now.heading)); him.now = null; } ghosts.clear(); ghosts.letGo(); crack.stop(); slashes.clear(); trails.forEach((l) => { l.mesh.visible = false; }); posts?.forEach(({ set }) => { set.mesh.visible = false; }); rain.mesh.visible = false; plain(); done?.(); done = null; };
-    function plain() { toronto?.off(); shell.off(); picture.on = false; if (pillars) pillars.mesh.visible = false; rain.mesh.visible = false; rain.u.tint.value.set('#fff'); man.visible = true; wet.forEach((m) => { m.visible = false; }); shadow.forEach((m) => { m.visible = true; }); if (stage) stage.copy(red); figure.reveal.value = 1; figure.energy.value = 0; lamp.intensity = 2.3; models.mood.tint.value.set(1, .92, .88); }
+    him.stop = () => { him.now?.browse?.hands.off(); him.now?.open?.off(); if (him.now) { him.at.copy(motion.after(him.now.made, him.now.from, him.now.heading)); him.now = null; } ghosts.clear(); ghosts.letGo(); crack.stop(); slashes.clear(); trails.forEach((l) => { l.mesh.visible = false; }); posts?.forEach(({ set }) => { set.mesh.visible = false; }); rain.mesh.visible = false; plain(); done?.(); done = null; };
+    function plain() { toronto?.off(); space?.off(); shell.off(); picture.on = false; if (pillars) pillars.mesh.visible = false; rain.mesh.visible = false; rain.u.tint.value.set('#fff'); man.visible = true; wet.forEach((m) => { m.visible = false; }); shadow.forEach((m) => { m.visible = true; }); if (stage) stage.copy(red); figure.reveal.value = 1; figure.energy.value = 0; lamp.intensity = 2.3; models.mood.tint.value.set(1, .92, .88); }
 
     // What goes with each move besides his own body. `t` is the time in the move.
     const once = (key, when, t, f) => { if (t >= when && !him.now.did[key]) { him.now.did[key] = 1; f(); } };
@@ -111,6 +123,7 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
             once('shut', shut, t, () => { const [x, y] = onScreen(P2.copy(from).setY(1.3)); if (!him.calm) { crack.from(x, y, him.time, .62); him.now.after = true; } else plain(); });
         },
     }, Q2 = new T.Color(), P2 = v();
+    space = makeSpace(T, { scene, renderer, him, man, motion, ghosts, slashes, turned, point, onScreen, once, shadow, floor, ground, shade, stage, films, more, sites }); space.reel().add(more, { cols: 16, rows: 12, films: Array.from({ length: 7 }, (_, i) => [i * 24, 24]) }); Object.assign(WITH, space.acts);
 
     /** Move everything on by `dt` seconds. */
     him.update = (dt) => {
@@ -118,19 +131,25 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
         if (now) {
             // A blow that lands holds everything for a moment.
             let run = dt; if (him.hold > 0) { him.hold -= dt; run = dt * .04; } for (const [a, b, slow] of now.made.slow ?? []) if (now.t > a && now.t < b) run *= slow;
-            now.t += run; now.dt = run; const { made, from, heading, t } = now; motion.show(made, t, from, heading); man.updateMatrixWorld(true);
+            now.t += run; if (now.browse) now.t = now.browse.time(now.t, dt); if (now.open) now.t = now.open.time(now.t); now.dt = run; const { made, from, heading, t } = now; motion.show(made, t, from, heading); man.updateMatrixWorld(true);
             while (now.beat < made.hits.length && t >= made.hits[now.beat][0]) { const [when, hard, what, limb] = made.hits[now.beat++], h = limb ? point(when, limb) : point(when, 'Hips'); if (what === 'jump') floor.dust(h, hard * .9, him.time, 7); if (what === 'land') { floor.dust(point(when, 'LeftToeBase').lerp(point(when, 'RightToeBase'), .5), hard, him.time, 12); if (hard > 1.4) floor.crack(h, .9, him.time); } if (what === 'slam') { floor.dust(h, hard * .85, him.time, 16); floor.crack(h, .75 * hard, him.time); } if (['hit', 'slam'].includes(what) && !him.calm) him.hold = what === 'slam' ? .10 : .055 + hard * .02; now.shake = [him.time, what === 'jump' ? 0 : what === 'land' ? hard * .5 : what === 'closed' || what === 'cuts' ? 1.2 : hard * .8]; }
             WITH[now.name]?.(t); trails.forEach((l) => { l.mesh.visible = false; }); let k = 0; for (const [limb, a, b] of made.trails ?? []) if (t > a && t < b && k < 2) trails[k++].draw((s, to) => to.copy(motion.point(made, Math.max(a, Math.min(s, b)), limb, from, heading)), t, .11, limb.includes('Foot') ? .15 : .075, camera);
-            if (t >= made.ends) { const ok = done; done = null; him.at.copy(motion.after(made, from, heading)); him.now = null; idle = 0; ghosts.letGo(); posts?.forEach(({ set }) => { set.mesh.visible = false; }); rain.mesh.visible = false; plain(); ok?.(); }
+            if (t >= made.ends) { now.browse?.hands.off(); now.open?.off(); const ok = done; done = null; him.at.copy(motion.after(made, from, heading)); him.now = null; idle = 0; ghosts.letGo(); posts?.forEach(({ set }) => { set.mesh.visible = false; }); rain.mesh.visible = false; plain(); ok?.(); }
         }
+        if (!him.now && him.afk && !him.calm && idle > him.afk) { him.play(AFK[bored++ % AFK.length]); him.now.afk = true; }
         if (!him.now) { idle += dt; motion.show(still, 0, him.at, him.heading); const w = him.calm ? 0 : sm(idle / 1.2), s = him.time; B.Spine1.rotateX(Math.sin(s * 1.55) * .016 * w); B.Spine2.rotateZ(Math.sin(s * .94) * .010 * w); B.Head.rotateY(Math.sin(s * .62) * .10 * w); B.Head.rotateX(Math.sin(s * .81) * .035 * w); man.updateMatrixWorld(true); }
         if (him.now?.after) { him.now.after = false; him.now.closing = true; } else if (him.now?.closing) { him.now.closing = false; plain(); }
         ghosts.update(him.time); floor.update(him.time); slashes.update(him.time);
     };
     /** Draw it. The crack is a picture of the frame before, so it has to come last. */
     him.render = () => { renderer.setRenderTarget(null); 
-        if (!picture.on) renderer.render(scene, camera);
-        else { const seen = man.visible, sky = scene.background, auto = renderer.autoClear, mask = camera.layers.mask; man.visible = false; renderer.render(scene, camera); picture.draw(); man.visible = seen; scene.background = null; renderer.autoClear = false; camera.layers.set(1); renderer.clearDepth(); renderer.render(scene, camera); camera.layers.mask = mask; scene.background = sky; renderer.autoClear = auto; }
+        const lens = picture.on ? picture : space.lens.on ? space.lens : null, pass = him.pass;
+        if (pass) { // One of him on this side of a door, the rest of him coming out of the other.
+            const clip = (plane) => { if (plane) cutAt.value.copy(plane); else cutAt.value.set(0, 0, 0, 1); }, sky = scene.background, auto = renderer.autoClear, mask = camera.layers.mask;
+            clip(pass.here); renderer.render(scene, camera); clip(pass.there); const lit = shadow.map((m) => m.visible); shadow.forEach((m) => { m.visible = false; }); man.position.add(pass.by); man.updateMatrixWorld(true); scene.background = null; renderer.autoClear = false; camera.layers.set(1); renderer.render(scene, camera); camera.layers.mask = mask; scene.background = sky; renderer.autoClear = auto; man.position.sub(pass.by); man.updateMatrixWorld(true); shadow.forEach((m, i) => { m.visible = lit[i]; }); clip(null);
+        } else if (!lens) renderer.render(scene, camera);
+        else if (lens.inside && !lens.front) { renderer.render(scene, camera); lens.draw(); }
+        else { const seen = man.visible, sky = scene.background, auto = renderer.autoClear, mask = camera.layers.mask; if (!lens.inside) man.visible = false; renderer.render(scene, camera); lens.draw(); man.visible = seen; scene.background = null; renderer.autoClear = false; camera.layers.set(1); renderer.clearDepth(); renderer.render(scene, camera); camera.layers.mask = mask; scene.background = sky; renderer.autoClear = auto; }
         crack.draw(him.time); };
 
     /** A camera that knows what each move needs. Leave it out and use your own if the page has one. */
@@ -141,22 +160,26 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
             for (let i = -8; i <= 8; i++) { const w = 1 - Math.abs(i) / 9; p.addScaledVector(spot(t + i * .045), w); n += w; } p.multiplyScalar(1 / n); yaw = him.heading + .42 + (side - .42) * u; const high = Math.max(0, p.y - .80); aimY = .86 + high * .72; h = 1.05 - .35 * u + high * .25; dist = (4.3 + .55 * u + high * .9) * far;
             if (now.name === 'doubleFlip') dist += .8 * u; if (now.name === 'phaseRush') { dist += 1.9 * u; p.copy(from).lerp(motion.after(made, from, heading), .15 + .70 * sm((t - .3) / .9)); if (t > 1.9) p.lerp(motion.after(made, from, heading), sm((t - 1.9) / .6)); } if (now.name === 'echoes') dist += (tall ? 3.3 : .7) * u; if (now.name === 'dropIn') { p.copy(from); aimY = .86 + 1.0 * sm((t - .30) / .24) * (1 - sm((t - .86) / .24)); dist += .7 * u; h = .45 + .6 * (1 - u); }
             if (now.name === 'screenPunch') { dist -= 1.5 * sm((t - .2) / .5) * (1 - sm((t - 1.6) / .6)); aimY += .12 * u; } if (now.name === 'stoppedMoment') { yaw += him.calm ? 0 : sm((t - .6) / 2.9) * Math.PI * 2; dist -= .6 * u; }
-            if (now.name === 'echoes' && tall) dist += 2.6 * u; if (now.name === 'shadows') { dist += (tall ? 1.9 : .9) * u; h += .55 * u; aimY += .10 * u; } if (now.name === 'blackPull') dist += (tall ? .9 : .3) * u; if (now.name === 'everywhere') p.copy(from);
+            if (now.name === 'shadows') { dist += (tall ? 1.9 : .9) * u; h += .55 * u; aimY += .10 * u; } if (now.name === 'blackPull') dist += (tall ? .9 : .3) * u; if (now.name === 'everywhere') p.copy(from);
             if (now.name === 'domain') { // [when, round him, how far, how high, looks at, lens, looks to the side]
                 p.copy(from); const w = (a, b) => (tall ? a : b), V = [[0, .42, 4.3 * far, 1.05, .86, 32, 0], [.9, .10, w(2.35, 2), 1.22, 1.06, 32, 0], [1.25, .10, w(2.35, 2), 1.22, 1.06, 32, 0], [1.85, .20, w(16.4, 11), 1.7, 1.25, 32, 0], [2.78, .16, w(15.8, 10.5), 1.6, 1.25, 32, 0], [3.20, .04, 2.75, .95, 1.1, 40, 0], [3.75, -.05, w(4.3, 4.6), .30, w(2.14, 1.85), w(62, 54), 0], [5.6, .02, w(4.2, 4.5), .30, w(2.2, 1.9), w(62, 54), 0], [6.3, .0, w(4.6, 4.6), .30, w(2.02, 1.85), w(73, 56), w(1.62, 1.84), w(.95, 1.14)], [6.95, .0, w(4.6, 4.6), .30, w(2.02, 1.85), w(73, 56), w(1.62, 1.84), w(.95, 1.14)], [7.6, .04, w(4.3, 4.6), .30, w(2.14, 1.85), w(62, 54), 0], [9.0, .06, w(4.3, 4.6), .30, w(2.14, 1.85), w(62, 54), 0], [11.5, .0, w(3.0, 3.2), .42, w(1.95, 1.75), w(60, 54), 0]];
                 if (t < 11.602) { let i = 0; while (i < V.length - 2 && t >= V[i + 1][0]) i++; const a = V[i], b = V[i + 1], k = i === 5 - 0 ? out((t - a[0]) / (b[0] - a[0])) : i === 4 ? clamp((t - a[0]) / (b[0] - a[0])) ** 2 : sm((t - a[0]) / (b[0] - a[0])), m = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => (a[q] ?? 0) + ((b[q] ?? 0) - (a[q] ?? 0)) * k); yaw = him.heading + m[1]; [, , dist, h, aimY, fov] = m; p.x += Math.cos(yaw) * m[6]; p.z -= Math.sin(yaw) * m[6]; now.look = m[6] - m[7]; } }
         } else p.copy(him.at).setY(.8);
+        const bent = now && space.cam[now.name]?.(now.t, Math.max(sm(now.t / .45) * (1 - sm((now.t - now.made.ends + .55) / .55)), 0));
+        if (bent) { if (bent.still) p.copy(now.from); dist += (bent.far ?? 0) * (camera.aspect < 1.1 ? 1.35 : 1); h += bent.high ?? 0; aimY += bent.aim ?? 0; fov = bent.lens ?? fov; yaw += bent.yaw ?? 0; if (bent.near) dist += (.30 - dist) * bent.near, h += (1.33 - h) * Math.min(1, bent.near * 1.3); if (bent.side) { p.x += Math.cos(yaw) * bent.side; p.z -= Math.sin(yaw) * bent.side; } }
         // The city is only on one side of him: however far round somebody has dragged, the domain is seen from the front.
         if (now?.name === 'domain' && now.t < 11.602) orbit = Math.atan2(Math.sin(orbit), Math.cos(orbit)) * (1 - sm(now.t / .9));
+        // A stage as narrow as a whole phone: what is wide steps back until it fits, and the domain opens its lens instead.
+        const narrow = Math.max(1, .71 / camera.aspect) - 1; if (now && narrow) { dist *= 1 + narrow * ({ snap: .95, mind: .8, futures: .7, seam: .2, timeline: 1, browse: 1, everyTimeline: .3, echoes: 1, shadows: 1, swap: .9, everywhere: .6, door: .8, phaseRush: .8, threeOneFour: .7, smallWorld: .9, goldenAngle: .4, giant: .3, neverArrives: .5 }[now.name] ?? 0) * sm(now.t / .45) * (1 - sm((now.t - now.made.ends + .55) / .55)); if (now.name === 'domain' && now.t < 11.602) { if (now.t < 3.2) dist *= 1 + narrow * sm((now.t - 1.25) / .6) * (1 - sm((now.t - 2.78) / .42)); else fov = 2 * Math.atan(Math.tan(fov * Math.PI / 360) * (1 + narrow * .85 * sm((now.t - 3.2) / .5))) * 180 / Math.PI; } }
         dist *= back; yaw += orbit; look.set(p.x, aimY, p.z); const aside = now?.name === 'domain' && now.t < 11.602 ? now.look ?? 0 : 0; eye.set(p.x - Math.cos(yaw) * aside + Math.sin(yaw) * dist, h, p.z + Math.sin(yaw) * aside + Math.cos(yaw) * dist); camera.position.copy(eye); camera.lookAt(look); camera.fov = fov;
         if (now?.shake && !him.calm) { const [when, hard] = now.shake, s = him.time - when, k = Math.exp(-s * 9) * hard; camera.position.y += Math.sin(s * 62) * .030 * k; camera.rotateZ(Math.sin(s * 47) * .010 * k); } camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
     };
     /** Work every move out and build the shaders now, so nothing stutters the first time. */
-    him.ready = async () => { for (const name of ORDER) { motion.bake(name); await new Promise((ok) => setTimeout(ok)); } toronto ??= makeToronto(T, scene, mark); const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); renderer.compile(scene, camera); hidden.forEach((o) => { o.visible = false; }); him.update(0); };
+    him.ready = async (names = ORDER) => { for (const name of names) { motion.bake(name); await new Promise((ok) => setTimeout(ok)); } toronto ??= makeToronto(T, scene, mark); space.warm(); motion.bake('browse'); const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); renderer.compile(scene, camera); hidden.forEach((o) => { o.visible = false; }); him.update(0); };
     him.update(0); return him;
 }
 
 // One function per move, for a page that wants to say what it means.
 const move = (name) => (him, options) => him.play(name, options);
-export const frontFlip = move('frontFlip'), backFlip = move('backFlip'), doubleFlip = move('doubleFlip'), sideFlip = move('sideFlip'), corkscrew = move('corkscrew'), combo = move('combo'),
-    phaseRush = move('phaseRush'), dropIn = move('dropIn'), echoes = move('echoes'), screenPunch = move('screenPunch'), stoppedMoment = move('stoppedMoment'), oneCut = move('oneCut'), shadows = move('shadows'), blackPull = move('blackPull'), everywhere = move('everywhere'), domain = move('domain');
+export const snap = move('snap'), mind = move('mind'), seam = move('seam'), futures = move('futures'), floats = move('floats'), matter = move('matter'), coin = move('coin'), ahead = move('ahead'), frontFlip = move('frontFlip'), backFlip = move('backFlip'), doubleFlip = move('doubleFlip'), sideFlip = move('sideFlip'), corkscrew = move('corkscrew'), combo = move('combo'),
+    phaseRush = move('phaseRush'), dropIn = move('dropIn'), echoes = move('echoes'), screenPunch = move('screenPunch'), stoppedMoment = move('stoppedMoment'), oneCut = move('oneCut'), shadows = move('shadows'), blackPull = move('blackPull'), everywhere = move('everywhere'), timeline = move('timeline'), everyTimeline = move('everyTimeline'), golden = move('golden'), madeOfPi = move('madeOfPi'), threeOneFour = move('threeOneFour'), goldenAngle = move('goldenAngle'), bendCity = move('bendCity'), smallWorld = move('smallWorld'), mirrors = move('mirrors'), door = move('door'), insideHood = move('insideHood'), neverArrives = move('neverArrives'), noGravity = move('noGravity'), rewind = move('rewind'), flat = move('flat'), swap = move('swap'), giant = move('giant'), domain = move('domain');

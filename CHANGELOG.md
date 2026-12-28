@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.140.0
+version: 4.141.0
 last_updated: 2026-12-28
 
 ---
@@ -11,6 +11,11 @@ last_updated: 2026-12-28
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.141.0 — 2026-12-28 · Ten more powers
+
+- Twenty-six in all now. Three show his work: he opens an editing timeline and cuts it, stands inside all of his timelines, and snaps up the websites he made. The others: 3.14, made of pi, he folds the city, a small world, inside the hood, no gravity, every future.
+- The pictures of his films and websites load after his other powers are ready, so the first tap waits for nothing.
 
 ## 4.140.0 — 2026-12-28 · His powers
 

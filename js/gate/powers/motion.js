@@ -4,7 +4,7 @@ import { MOVES, STAND } from './moves.js';
 export const RATE = 60, G = 9.8;
 const clamp01 = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, u) => a + (b - a) * u;
 const EASE = {
-    snap: (u) => 1 - (1 - u) ** 4, ease: (u) => u * u * (3 - 2 * u), accel: (u) => u * u, decel: (u) => 1 - (1 - u) ** 2,
+    snap: (u) => 1 - (1 - u) ** 4, ease: (u) => u * u * (3 - 2 * u), flow: (u) => u, accel: (u) => u * u, decel: (u) => 1 - (1 - u) ** 2,
 };
 // What is far from his middle follows a moment later.
 const LATE = { spine: .010, neck: .024, head: .034, hL: .016, hR: .022 };
@@ -124,7 +124,7 @@ export function makeMotion(T, figure) {
     /** Any point of him at a moment, without moving him. */
     const point = (made, t, name, from = v(), heading = 0) => { const k = Math.min(made.frames.length - 1.001, Math.max(0, t * RATE)), i = Math.floor(k); return made.frames[i].points[name].clone().lerp(made.frames[i + 1].points[name], k - i).applyAxisAngle(Y, heading).add(from); };
     /** Where he stands when it is over. */
-    const after = (made, from = v(), heading = 0) => { const m = made.marks.at(-1)[2]; return v((m.gL[0] + m.gR[0]) / 2, 0, (m.gL[1] + m.gR[1]) / 2 - .02).applyAxisAngle(Y, heading).add(from); };
+    const after = (made, from = v(), heading = 0) => { const m = made.marks.at(-1)[2]; return v((m.gL[0] + m.gR[0]) / 2, 0, (m.gL[1] + m.gR[1]) / 2 - .02 + (made.back ?? 0)).applyAxisAngle(Y, heading).add(from); };
     /** The move as an ordinary three.js clip, for a game or a GLB. */
     function clip(name) {
         const made = bake(name), times = made.frames.map((_, i) => i / RATE), flat = (f) => made.frames.flatMap(f);

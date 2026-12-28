@@ -3,7 +3,10 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeHim } from './powers.js';
 
-export const ON_STAGE = ['screenPunch', 'stoppedMoment', 'oneCut', 'shadows', 'blackPull', 'everywhere', 'domain', 'echoes', 'phaseRush', 'dropIn', 'sideFlip'];
+export const ON_STAGE = ['screenPunch', 'stoppedMoment', 'oneCut', 'shadows', 'blackPull', 'everywhere', 'domain', 'echoes', 'phaseRush', 'dropIn', 'sideFlip',
+    'threeOneFour', 'madeOfPi', 'bendCity', 'smallWorld', 'insideHood', 'noGravity', 'futures'];
+/** The ones with his films and websites in them. They join in when those pictures have loaded. */
+export const WITH_PICTURES = ['timeline', 'everyTimeline', 'snap'];
 const FADE = 180;
 
 export async function makePowerStage() {
@@ -34,8 +37,11 @@ export async function makePowerStage() {
     const end = () => leave?.(), key = (event) => { if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); end(); } };
     box.addEventListener('click', end);
     fit();
-    await him.ready();
+    await him.ready([...ON_STAGE, ...WITH_PICTURES]);
     return {
+        pictures: him.pictures,
+        /** Hands the loaded pictures to the graphics card, which takes a moment. Gives the moves that needed them. */
+        async unpack() { (await him.pictures).forEach((map) => renderer.initTexture(map)); return WITH_PICTURES; },
         /** Resolves when the room has the screen again. */
         async play(name) {
             const before = document.activeElement;
