@@ -1,5 +1,6 @@
 // Puts a row of marks on his bones and gives it weight. A move is worked out once, sixty times a second, and then only played back.
 import { MOVES, STAND } from './moves.js';
+import { FOLD } from '../rig.js';
 
 export const RATE = 60, G = 9.8;
 const clamp01 = (x) => Math.min(1, Math.max(0, x)), mix = (a, b, u) => a + (b - a) * u;
@@ -69,7 +70,7 @@ export function makeMotion(T, figure) {
             limb(side, v(...get('h' + s)).applyQuaternion(whole).add(at(side + 'Arm')), v(...get('e' + s)).applyQuaternion(whole), null);
             if (palm[0] || palm[1]) { const straight = at(side + 'Hand').sub(at(side + 'ForeArm')).normalize(), [m, n] = palm.map((to) => to ? v(...to).normalize().applyQuaternion(whole) : straight.clone()); aim(B[side + 'Hand'], B[side + 'HandMiddle1'], m.lerp(n, w)); }
             const curl = mix(a['c' + s], b['c' + s], w), point = s === 'R' ? mix(a.point ?? 0, b.point ?? 0, w) : 0;
-            for (const f of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) for (const i of [1, 2, 3]) B[side + 'Hand' + f + i]?.rotateX((f === 'Thumb' ? .45 : i === 1 ? .8 : 1.15) * ((f === 'Index' ? mix(curl, .02, point) : curl) - .43));
+            for (const f of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky']) for (const i of [1, 2, 3]) B[side + 'Hand' + f + i]?.rotateX((f === 'Thumb' ? .45 : i === 1 ? .8 : 1.15) * ((f === 'Index' ? mix(curl, .02, point) : curl) - .43) * FOLD[side]);
         }
         return hip;
     }

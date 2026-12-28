@@ -26,3 +26,6 @@ export function solver(T, B) {
     }
     return { aim, reach, limb };
 }
+
+/** Which way his fingers fold. The bones of his left hand are turned over, so there it is the other way round. */
+export const FOLD = { Left: -1, Right: 1 };

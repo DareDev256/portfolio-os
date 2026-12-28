@@ -3,7 +3,7 @@ import { MeshoptDecoder } from '../studio/vendor/meshopt_decoder.module.js';
 import { bringAlive } from '../studio/alive.js';
 import { makeOpenHood } from './walk-in.js';
 import { dress } from './outfit.js';
-import { solver } from './rig.js';
+import { FOLD, solver } from './rig.js';
 import { giveEyes, rigStormy } from './dog.js';
 
 /** `paint` turns a photographed texture into one that sits beside drawn figures. Without it the texture stays as it is. */
@@ -307,7 +307,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 arm('Right', chest.clone().add(v(.055, -.11, .14)), v(-1, -.55, .15), v(.55, .05, -1));
             }
             for (const side of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) {
-                for (const i of [1, 2, 3]) B[side + 'Hand' + f + i]?.rotateX(.43);
+                for (const i of [1, 2, 3]) B[side + 'Hand' + f + i]?.rotateX(.43 * FOLD[side]);
             }
             poses[name] = snap();
         }
@@ -376,7 +376,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             const left = flat(wp('LeftHandThumb1').sub(wp('LeftHand')));
             spin(B.LeftHand, along.clone(), Math.atan2(along.dot(v().crossVectors(left, to)), left.dot(to)) * strength);
             for (const [finger, wide] of [['Thumb', 1.5], ['Index', 1], ['Middle', .15], ['Ring', -.7], ['Pinky', -1.5]]) {
-                for (const i of [1, 2, 3]) B[`LeftHand${finger}${i}`]?.rotateX((finger === 'Thumb' ? .45 : i === 1 ? .8 : 1.15) * (curl - .43) * strength);
+                for (const i of [1, 2, 3]) B[`LeftHand${finger}${i}`]?.rotateX((finger === 'Thumb' ? .45 : i === 1 ? .8 : 1.15) * (curl - .43) * strength * FOLD.Left);
                 B[`LeftHand${finger}1`]?.rotateZ(wide * fan * strength);
             }
         };
