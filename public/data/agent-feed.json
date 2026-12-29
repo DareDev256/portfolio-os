@@ -1,15 +1,18 @@
 {
-  "recordedAt": "2026-12-28T14:43:28Z",
+  "recordedAt": "2026-12-29T14:42:51Z",
   "task": "Fact-check three numbers jamesdare.com publishes (GitHub stars, forks, PyPI version) against the live GitHub API and PyPI.",
   "model": "Haiku 5.5",
-  "durationSec": 21.7,
-  "playbackSec": 17.5,
+  "durationSec": 27.3,
+  "playbackSec": 17.8,
   "exitCode": 0,
-  "drift": [],
+  "drift": [
+    "stars",
+    "pypiVersion"
+  ],
   "said": {
     "stars": [
       "200",
-      "200"
+      "202"
     ],
     "forks": [
       "36",
@@ -17,7 +20,7 @@
     ],
     "pypiVersion": [
       "0.53.0",
-      "0.53.0"
+      "0.53.1"
     ]
   }
 }
