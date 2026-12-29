@@ -1,31 +1,23 @@
 {
-  "generatedAt": "2026-12-28T14:40:13.441Z",
+  "generatedAt": "2026-12-29T14:40:13.209Z",
   "windowHours": 36,
-  "ranInWindow": 6,
+  "ranInWindow": 5,
   "jobsWatched": 6,
   "onTime": 6,
   "events": [
     {
-      "id": "portfolio-traffic-radar",
-      "label": "Read the week’s visits to his sites",
-      "source": "portfolio-traffic-radar",
-      "at": "2026-12-28T14:15:05.047Z",
-      "time": "09:15",
-      "ageMinutes": 25
-    },
-    {
       "id": "branch-shepherd",
       "label": "Looked for finished work that was never merged",
       "source": "branch-shepherd",
-      "at": "2026-12-28T14:13:48.398Z",
+      "at": "2026-12-29T14:13:18.416Z",
       "time": "09:13",
-      "ageMinutes": 26
+      "ageMinutes": 27
     },
     {
       "id": "check-daily-rollup",
       "label": "Summed up what the agents did",
       "source": "check-daily-rollup",
-      "at": "2026-12-28T13:00:06.790Z",
+      "at": "2026-12-29T13:00:05.688Z",
       "time": "08:00",
       "ageMinutes": 100
     },
@@ -33,20 +25,33 @@
       "id": "daily-brief",
       "label": "Wrote and sent the morning brief",
       "source": "daily-brief · Discord",
-      "at": "2026-12-28T11:45:54.353Z",
+      "at": "2026-12-29T11:45:53.522Z",
       "time": "06:45",
       "ageMinutes": 174
     },
     {
-      "id": "drift-check",
-      "label": "Checked the setup against its own notes",
-      "source": "drift-check",
-      "at": "2026-12-27T22:30:07.042Z",
-      "time": "17:30",
-      "ageMinutes": 970
+      "id": "life-rhythm",
+      "label": "Sent the day’s reminders",
+      "source": "life-rhythm",
+      "at": "2026-12-29T04:00:55.695Z",
+      "time": "23:00",
+      "ageMinutes": 639
+    },
+    {
+      "id": "portfolio-traffic-radar",
+      "label": "Read the week’s visits to his sites",
+      "source": "portfolio-traffic-radar",
+      "at": "2026-12-28T14:15:05.047Z",
+      "time": "09:15",
+      "ageMinutes": 1465
     }
   ],
-  "skipped": [],
+  "skipped": [
+    {
+      "id": "drift-check",
+      "why": "last ran 40h ago"
+    }
+  ],
   "definitions": {
     "ranInWindow": "launchd jobs that wrote to their own log in the last 36 hours",
     "onTime": "watched jobs whose log is younger than one and a half times their period: 36 hours for a daily job, ten and a half days for a weekly one",
