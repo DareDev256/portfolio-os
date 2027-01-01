@@ -76,41 +76,55 @@ export function makeDeep(T, points) {
     return { wall, hyper, u, v };
 }
 
-/** The edge of his domain. Until he opens it there is only the dark, and what is in the dark goes to his hand. */
-export function makeEdge(T) {
-    const u = { ar: { value: 1 }, time: { value: 0 }, open: { value: 0 }, pull: { value: 0 }, at: { value: new T.Vector2() } };
-    const one = sheet(T, u, `varying vec2 page;uniform float ar,time,open,pull;uniform vec2 at;
-        float dice(float n){return fract(sin(n*91.345)*47453.5453);}
-        float jag(float x,float s){float i=floor(x),f=fract(x);return mix(dice(i+s),dice(i+1.+s),f);}
-        float round_(float a,float n,float s){float x=(a/6.2831853+.5)*n,i=floor(x),f=fract(x);return mix(dice(mod(i,n)+s),dice(mod(i+1.,n)+s),f);}
+/** The world he comes from: a picture of his first site. He cuts it, and the halves move apart with the void between them; one of them turns
+ *  out to be only lines. When he clicks his fingers it comes off in squares. */
+export function makeBefore(T) {
+    const u = { map: { value: null }, pic: { value: 1.6 }, ar: { value: 1 }, born: { value: 0 }, gap: { value: 0 }, fall: { value: 0 }, near: { value: 1 }, at: { value: new T.Vector2() } };
+    const one = sheet(T, u, `varying vec2 page;uniform sampler2D map;uniform float pic,ar,born,gap,fall,near;uniform vec2 at;
+        float dice(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+        vec2 on(vec2 p){vec2 k=ar>pic?vec2(1.,pic/ar):vec2(ar/pic,1.);return p/near*k*.5+.5;}
+        float grey(vec2 p){return dot(texture2D(map,on(p)).rgb,vec3(.3,.59,.11));}
         void main(){
-            vec2 p=vec2((page.x-at.x)*ar,page.y-at.y);float r=length(p),a=atan(p.y,p.x);
-            float tear=(round_(a,22.,3.)*.6+round_(a,57.,8.)*.3+round_(a,140.,5.)*.1-.5)*min(.42,open*.55);
-            float e=r-open-tear;
-            vec3 c=vec3(0.);
-            // Threads of light on their way in.
-            float n=150.,x=(a/6.2831853+.5)*n,i=floor(x),run=fract(dice(i)+time*(.55+dice(i+7.)*.8)),spot=(1.-run)*(1.-run)*2.1+.05,len=.06+.34*(1.-run);
-            float thread=step(.52,dice(i+3.))*smoothstep(.5,.0,abs(fract(x)-.5)*max(1.,r*3.))*smoothstep(spot,spot+.01,r)*smoothstep(spot+len,spot+.01,r);
-            c+=vec3(.46,.18,1.)*thread*pull;
-            float solid=1.;
-            if(open>0.){solid=smoothstep(-.004,.004,e);c=mix(vec3(.9,.80,1.),c,smoothstep(.0,.022,abs(e)-.002));c+=vec3(.42,.12,1.)*exp(-max(e,0.)*9.)*.55*step(0.,e);solid=max(solid,1.-smoothstep(.0,.022,abs(e)-.002));}
-            gl_FragColor=vec4(c,solid);
-            #include <colorspace_fragment>
-        }`, { transparent: true });
+            float lean=.10,x=(page.x-at.x)*ar-(page.y-at.y)*lean,side=x<0.?-1.:1.,off=abs(x)-gap;
+            vec2 p=vec2(page.x-side*gap/ar,page.y);
+            // It comes on from the small pi outwards.
+            float ring=born*2.4-length(vec2(page.x*ar,page.y));
+            if(ring<0.)discard;
+            vec3 c=texture2D(map,on(p)).rgb;
+            float e=.0032,lines=smoothstep(.02,.16,length(vec2(grey(p+vec2(e,0.))-grey(p-vec2(e,0.)),grey(p+vec2(0.,e*ar))-grey(p-vec2(0.,e*ar)))));
+            float turned=step(0.,side)*smoothstep(.0,.16,gap-off*.05);
+            c=mix(c,mix(vec3(.012,.003,.035),vec3(.52,.22,1.),lines),turned);
+            if(gap>0.){if(off<-.006)discard;c=mix(vec3(1.),c,smoothstep(.0,.006,abs(off)));}
+            c=mix(vec3(.85,.7,1.),c,smoothstep(0.,.05,ring));
+            if(fall>0.){
+                vec2 cell=vec2(floor(9.*ar),9.),q=(page*.5+.5)*cell,id=floor(q),f=abs(fract(q)-.5)*2.;
+                float t=clamp(fall*2.3-dice(id)*.55-length((id/cell-.5)*vec2(ar,1.))*.55,0.,1.),open=1.-t*t;
+                if(max(f.x/max(.001,1.-t*1.3),f.y)>1.||t>=1.)discard;
+                c=mix(c,vec3(.50,.20,1.),smoothstep(.0,.35,t));
+            }
+            gl_FragColor=vec4(c,1.);
+        }`, { transparent: false });
     const scene = new T.Scene(), camera = new T.Camera();
     scene.add(one);
-    return { u, draw: (renderer) => renderer.render(scene, camera) };
+    const loader = new T.TextureLoader();
+    return {
+        u,
+        load: (file) => loader.loadAsync(file).then((map) => { map.minFilter = T.LinearFilter; map.generateMipmaps = false; u.map.value = map; u.pic.value = map.image.width / map.image.height; }, () => {}),
+        draw: (renderer) => { if (u.map.value && u.born.value > 0) renderer.render(scene, camera); },
+        free() { u.map.value?.dispose(); u.map.value = null; },
+    };
 }
 
 /** Space gives way: a ring runs out from a point and the picture bends where it passes. It costs nothing while nothing bends. */
 export function makeLens(T) {
-    const u = { map: { value: null }, ar: { value: 1 }, rings: { value: [new T.Vector4(), new T.Vector4(), new T.Vector4()] } }, live = [], size = new T.Vector2();
+    const u = { map: { value: null }, ar: { value: 1 }, rings: { value: [new T.Vector4(), new T.Vector4(), new T.Vector4()] }, split: { value: 0 }, along: { value: 0 } }, live = [], size = new T.Vector2();
     let still = null, next = 0;
-    const one = sheet(T, u, `varying vec2 page;uniform sampler2D map;uniform float ar;uniform vec4 rings[3];
+    const one = sheet(T, u, `varying vec2 page;uniform sampler2D map;uniform float ar,split,along;uniform vec4 rings[3];
         void main(){
             vec2 go=vec2(0.);
             for(int i=0;i<3;i++){vec4 k=rings[i];if(k.w<=0.)continue;vec2 p=vec2((page.x-k.x)*ar,page.y-k.y);float r=length(p)+1e-4,d=(r-k.z)/(.10+k.z*.16);go-=p/r*vec2(1./ar,1.)*k.w*d*exp(-d*d)*1.6;}
-            vec2 at=page*.5+.5;vec3 c=vec3(texture2D(map,clamp(at+go*.5*1.12,.001,.999)).r,texture2D(map,clamp(at+go*.5,.001,.999)).g,texture2D(map,clamp(at+go*.5*.88,.001,.999)).b);
+            float x=(page.x-along)*ar-page.y*.35;vec2 at=page*.5+.5;if(split>0.)at-=sign(x)*split*vec2(.5/ar,.17);vec3 c=vec3(texture2D(map,clamp(at+go*.5*1.12,.001,.999)).r,texture2D(map,clamp(at+go*.5,.001,.999)).g,texture2D(map,clamp(at+go*.5*.88,.001,.999)).b);
+            if(split>0.){float d=abs(x)-split;c=mix(vec3(0.),c,step(0.,d));c=mix(vec3(1.),c,smoothstep(.0,.008,abs(d)));}
             gl_FragColor=vec4(c,1.);
         }`);
     const scene = new T.Scene(), camera = new T.Camera();
@@ -126,7 +140,7 @@ export function makeLens(T) {
             }
         },
         draw(renderer) {
-            if (!live.some(Boolean)) return;
+            if (!live.some(Boolean) && u.split.value <= 0) return;
             renderer.getDrawingBufferSize(size);
             if (!still || still.image.width !== size.x || still.image.height !== size.y) { still?.dispose(); still = new T.FramebufferTexture(size.x, size.y); still.minFilter = still.magFilter = T.LinearFilter; }
             renderer.copyFramebufferToTexture(still);

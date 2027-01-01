@@ -74,15 +74,13 @@ describe('how it opens', () => {
 });
 
 describe('his system', () => {
-    it('opens windows, three at once if it must, and every one is thrown away by his hand', async () => {
+    it('opens windows, three at once if it must, and one finger is enough for all of them', async () => {
         const { makeSystem } = await import('../js/void/system.js'), { DEALS } = await import('../js/gate/powers/moves.js');
-        const holder = document.createElement('div'), system = makeSystem(holder);
-        for (let n = 0; n < system.says.length; n++) {
-            const does = system.next(), count = system.open;
-            expect(DEALS[does].hits.filter(([, , what]) => what === 'flick').length).toBe(count);
-            for (let i = 0; i < count; i++) system.flick();
-            expect(system.open).toBe(0);
-        }
+        const { deal } = DEALS, holder = document.createElement('div'), system = makeSystem(holder);
+        expect(deal.hits).toEqual([[deal.touch, 0, 'touch']]);
+        // His arm is out by then, and has not started to come back.
+        expect(deal.marks.some(([when, long], i) => when + long <= deal.touch && deal.marks[i + 1]?.[0] > deal.touch)).toBe(true);
+        for (let n = 0; n < system.says.length; n++) { system.next(); expect(system.open).toBeGreaterThan(0); system.touch(10, 10); expect(system.open).toBe(0); }
     });
 
     it('does what somebody answers for him, and asks only for moves he has', async () => {
@@ -95,9 +93,19 @@ describe('his system', () => {
 });
 
 describe('who is out there', () => {
-    it('gives Rogue a pi of his own, in another stone than the big one', () => {
-        expect(scene).toMatch(/pale = makeStone\(T, '#a99bcb'/);
-        expect(scene).toMatch(/own\.localToWorld\(spot/);
+    it('has only James and PiKnight on a pi, and everybody else in open space', () => {
+        expect([...scene.matchAll(/settle\('(\w+)'/g)].map(([, who]) => who)).toEqual(['him', 'knight']);
+        expect(scene).toMatch(/runners\.begin\(i\)/);
+        expect(scene).not.toMatch(/own\.localToWorld/);
+    });
+
+    it('never has two of them doing the same thing', async () => {
+        const T = { Vector3: class {}, Matrix4: class {}, Quaternion: class {} }, { makeRunners } = await import('../js/void/runners.js');
+        const all = [0, 1, 2].map((n) => makeRunners(T, {}).begin(n).way);
+        expect(new Set(all).size).toBe(3);
+        expect(new Set(all.map(({ speed }) => speed)).size).toBe(3);
+        // The bots have no flips at all: those are his.
+        expect(readFileSync('js/void/runners.js', 'utf8')).not.toMatch(/Flip|echo\./);
     });
 
     it('has his hood all the way up, and the first shadow bots', () => {

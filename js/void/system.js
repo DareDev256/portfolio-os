@@ -1,26 +1,26 @@
-/* The system he has to live with. It opens windows beside his head; he reads them and throws them off the page. Whoever is looking may
- * answer for him. Nothing here is needed to use the page, so none of it is read out. */
+/* The system he has to live with. It opens a window where his hand can reach it; he reads it and puts a finger on it, and it comes apart from
+ * there. Whoever is looking may answer for him. Nothing here is needed to use the page, so none of it is read out. */
 const SAYS = [
     { says: 'You have a visitor.', then: 'Act natural.', answers: ['OK'] },
-    { says: 'Three shadows are copying everything you do.', answers: ['Allow', 'Allow'] },
-    { says: 'The ninja wants to fight.', answers: ['Yes', 'Also yes'], asks: 'combo' },
-    { says: 'Quest: find out which way is up.', then: 'Failed. There is no up.', answers: ['Fine'] },
-    { many: [{ says: 'Reality needs to restart.' }, { says: 'Reality needs to restart.' }, { says: 'Are you still there?' }] },
+    { says: 'Your shadows stopped copying you.', then: 'They have hobbies now.', answers: ['Good'] },
+    { says: 'The ninja wants to fight.', answers: ['Accept'], asks: 'combo' },
+    { kind: 'Quest', says: 'Find out which way is up.', then: 'Failed. There is no up.', answers: ['Fine'] },
+    { many: [{ kind: 'Warning', says: 'Reality needs to restart.' }, { kind: 'Warning', says: 'Reality needs to restart.' }, { says: 'Are you still there?', answers: ['Yes'] }] },
     { says: 'Rogue has his own pi now.', then: 'He will not shut up about it.', answers: ['Good for him'] },
     { says: 'You are in four dimensions.', then: 'Your visitor is looking at two of them.', answers: ['Wave'], asks: 'frontFlip' },
     { says: 'PiKnight is on guard.', then: 'Nobody asked him to be.', answers: ['Let him'] },
 ];
+const ACROSS = 9, DOWN = 5;
+/** Moves something once and takes it away after. */
+const once = (part, frames, how) => { const run = part.animate?.(frames, how); if (run) run.onfinish = () => part.remove(); else part.remove(); };
 
 export function makeSystem(holder, { ask = () => {} } = {}) {
-    let turn = 0, open = [];
-    const line = document.createElement('i');
-    line.className = 'thread';
-    holder.append(line);
-    function put({ says, then, answers = [], asks }, nth) {
+    let turn = 0, open = [], reach = null;
+    function put({ kind = 'Notification', says, then, answers = [], asks }, nth) {
         const one = document.createElement('div'), add = (tag, text, name = '') => { const part = document.createElement(tag); part.textContent = text; part.className = name; one.append(part); return part; };
         one.className = 'window';
         one.style.setProperty('--nth', nth);
-        add('b', 'System');
+        add('b', kind);
         add('p', says);
         if (then) add('p', then, 'then');
         if (answers.length) {
@@ -28,42 +28,58 @@ export function makeSystem(holder, { ask = () => {} } = {}) {
             for (const answer of answers) {
                 const button = document.createElement('button');
                 button.type = 'button'; button.tabIndex = -1; button.textContent = answer;
-                button.addEventListener('click', () => { away(one); if (asks) ask(asks); });
+                button.addEventListener('click', ({ clientX, clientY }) => { touch(clientX, clientY); if (asks) ask(asks); });
                 row.append(button);
             }
         }
         holder.append(one);
         open.push(one);
     }
-    function away(one) {
+    /** It comes apart in squares, from where it was touched (in dots on the page) or all at once. */
+    function away(one, x, y, wait = 0) {
         if (!open.includes(one)) return;
         open = open.filter((other) => other !== one);
-        one.classList.add('is-gone');
-        setTimeout(() => one.remove(), 420);
         if (!open.length) holder.classList.remove('is-on');
+        const box = one.getBoundingClientRect(), w = box.width / ACROSS, h = box.height / DOWN, from = [x ?? box.left + box.width / 2, y ?? box.top + box.height / 2], at = holder.getBoundingClientRect();
+        one.classList.add('is-gone');
+        one.style.animationDelay = `${wait}ms`;
+        setTimeout(() => one.remove(), wait + 260);
+        for (let i = 0; i < ACROSS * DOWN; i++) {
+            const bit = document.createElement('i'), px = box.left + (i % ACROSS) * w, py = box.top + Math.floor(i / ACROSS) * h, far = Math.hypot(px + w / 2 - from[0], py + h / 2 - from[1]), rise = 30 + (i * 37 % 11) * 7, drift = ((i * 53 % 13) - 6) * 3;
+            bit.className = 'bit';
+            bit.style.cssText = `left:${px - at.left}px;top:${py - at.top}px;width:${w + .5}px;height:${h + .5}px`;
+            holder.append(bit);
+            once(bit, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0, transform: `translate(${drift}px, ${-rise}px) scale(.1)` }], { duration: 620, delay: wait + far * 1.5, easing: 'cubic-bezier(.3, 0, .7, 1)', fill: 'both' });
+        }
+    }
+    /** A finger on it: a ring from there, and everything that is open goes, the one in front first. */
+    function touch(x = reach?.[0], y = reach?.[1]) {
+        if (!open.length) return;
+        const at = holder.getBoundingClientRect(), ring = document.createElement('i');
+        if (x !== undefined) {
+            ring.className = 'ring';
+            ring.style.cssText = `left:${x - at.left}px;top:${y - at.top}px`;
+            holder.append(ring);
+            once(ring, [{ transform: 'translate(-50%, -50%) scale(.1)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(1)', opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.1, .7, .3, 1)' });
+        }
+        [...open].reverse().forEach((one, i) => away(one, x, y, i * 130));
     }
     return {
-        /** The next thing it has to say. It answers with what he has to do about it. */
-        next() {
-            const now = SAYS[turn++ % SAYS.length];
-            (now.many ?? [now]).forEach(put);
-            holder.classList.add('is-on');
-            return now.many ? 'swarm' : 'deal';
-        },
-        /** His hand went past: the one in front goes. */
-        flick() { if (open.length) away(open.at(-1)); },
-        clear() { [...open].forEach(away); },
-        /** Beside his head (in dots from the top left), on the side away from the middle, and never over the words. */
+        /** Something it says while he is busy. It goes by itself. */
+        say(what, stays = 4200) { [...open].forEach((one) => away(one)); put(what, 0); holder.classList.add('is-on'); const one = open.at(-1); setTimeout(() => away(one), stays); },
+        /** The next thing it has to say. */
+        next() { const now = SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
+        touch,
+        clear() { [...open].forEach((one) => away(one)); },
+        /** Its answer is where his finger will be (in dots from the top left); the window hangs from there, away from him. */
         follow(x, y) {
-            if (!open.length || innerWidth <= 640) return;
-            const { offsetWidth: w, offsetHeight: h } = open[0], left = x < innerWidth * .52, gap = 54;
-            let to = left ? x - gap - w : x + gap, top = y - h * .5;
-            to = Math.max(24, Math.min(innerWidth - w - 24, to));
-            top = Math.max(to < 250 ? 150 : 20, Math.min(innerHeight - h - 90, top));
-            holder.style.transform = `translate(${to}px, ${top}px)`;
-            holder.style.setProperty('--way', left ? -1 : 1);
-            const from = left ? w : 0, dx = x - to - from, dy = y - top - 22;
-            line.style.transform = `translate(${from}px, 22px) rotate(${Math.atan2(dy, dx)}rad) scaleX(${Math.max(0, Math.hypot(dx, dy) - 26)})`;
+            if (!open.length || document.body.dataset.play) return;
+            reach = [x, y];
+            const front = open.at(-1), { offsetWidth: w, offsetHeight: h } = front, button = front.querySelector('.answers button'), bw = button?.offsetWidth ?? 60, edge = innerWidth <= 640 ? 14 : 24;
+            // Beside him where there is room for it, over him where there is not.
+            const left = Math.max(edge, Math.min(innerWidth - w - edge, innerWidth <= 640 ? x - w * .5 : x - w + 30)), in_ = Math.max(bw / 2 + 12, Math.min(w - bw / 2 - 12, x - left)), top = Math.max(10, y - h + (innerWidth <= 640 ? 12 : 34));
+            holder.style.transform = `translate(${left}px, ${top}px)`;
+            front.style.setProperty('--answer', `${in_ - bw / 2}px`);
         },
         get open() { return open.length; },
         says: SAYS,

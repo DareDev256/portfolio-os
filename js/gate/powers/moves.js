@@ -262,13 +262,35 @@ export const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'sideFlip', 'corksc
 export const POWERS = ['phaseRush', 'dropIn', 'echoes', 'screenPunch', 'oneCut', 'shadows', 'blackPull', 'everywhere'];
 export const ORDER = [...FLIPS, ...POWERS, ...TIME, ...SPACE, ...MIND_, ...AFK, 'domain'];
 
-/** How he opens a world of his own (the front page, js/void): the sign of his domain, a breath in, and then his arms throw it open. Not one of the moves on the list. */
-export const OPENING = { say: 'Opens the void', ends: 4.9, side: 0, sign: .86, burst: 1.95,
-    marks: [[.10, .42, GROUND, 'ease'], [.70, .16, TOWER, 'snap'], [1.15, .55, PLANTED, 'ease'], [1.93, .12, SPREAD, 'snap'], [3.7, .95, STAND, 'ease']], air: [], go: [], hits: [] };
+/** How he gets into the void (the front page, js/void). It is his "two timelines": he cuts the world he is in, stands between the halves, and
+ *  clicks his fingers at it. `sign` is the cut, `burst` the click. Not one of the moves on the list. */
+export const OPENING = { say: 'Steps between two worlds', ends: 5.1, side: 0, sign: 1.04, burst: 3.42,
+    marks: [[.38, .44, but(CHOP_UP, { hip: [0, 0, 0] }), 'ease'], [.98, .09, CHOP, 'snap'], [1.50, .50, LOUNGE, 'ease'], [2.16, .46, but(LOUNGE, { bend: [0, -.35, -.04], head: [0, .42, -.08] }), 'ease'], [2.84, .38, CLICK_UP, 'ease'], [3.36, .07, SNAPPED, 'snap'], [4.15, .80, STAND, 'ease']], air: [], go: [], hits: [] };
 
-// The system opens windows beside him (js/void/system.js). He reads, lifts a hand and throws them off the page; three at once take three.
-const READS = but(STAND, { bend: [0, -.10, 0], neck: [.02, -.16, 0], head: [-.02, -.34, .05] }), TAKES = but(PALM, { bend: [0, .18, 0], head: [-.02, -.30, .03], hR: [.02, .06, .38] }), THROWS = but(FLICK, { bend: [0, -.34, 0], head: [-.02, -.36, .04], hR: [-.42, .08, .20], pR: [-1, .3, .2] });
+// The system opens windows beside him (js/void/system.js). He reads, and puts a finger on the answer; three at once take one.
+const READS = but(STAND, { bend: [0, -.10, 0], neck: [.02, -.16, 0], head: [-.02, -.34, .05] });
+/** A hand out to the side at the height of his eyes, where the window has its answer; over his head where the page is narrow. */
+const TOUCHES = but(FLICK, { bend: [.03, .10, -.06], head: [-.06, -.52, .04], hR: [-.58, .20, .16], eR: [-.3, -.9, -.3], pR: [-1, .12, .15] });
+const RAISES = but(FLICK, { bend: [-.06, -.04, -.04], head: [-.42, -.10, .03], hR: [-.16, .66, .20], eR: [-.8, -.2, .3], pR: [-.1, 1, .15] });
+const deal = (out, back) => ({ say: 'Touches it', ends: 4.3, side: 0, touch: 2.62, marks: [[.15, .45, READS, 'ease'], [2.02, .34, back, 'ease'], [2.50, .12, out, 'snap'], [3.40, .70, STAND, 'ease']], air: [], go: [], hits: [[2.62, 0, 'touch']] });
+
 export const DEALS = {
-    deal: { say: 'Waves it away', ends: 4.1, side: 0, marks: [[.15, .40, READS, 'ease'], [2.10, .30, TAKES, 'ease'], [2.55, .12, THROWS, 'snap'], [3.20, .70, STAND, 'ease']], air: [], go: [], hits: [[2.60, 0, 'flick']] },
-    swarm: { say: 'Waves them all away', ends: 4.9, side: 0, marks: [[.15, .40, READS, 'ease'], [1.60, .28, TAKES, 'ease'], [2.00, .11, THROWS, 'snap'], [2.35, .22, TAKES, 'ease'], [2.66, .11, THROWS, 'snap'], [3.00, .22, TAKES, 'ease'], [3.31, .11, THROWS, 'snap'], [3.95, .70, STAND, 'ease']], air: [], go: [], hits: [[2.05, 0, 'flick'], [2.71, 0, 'flick'], [3.36, 0, 'flick']] },
+    deal: deal(TOUCHES, but(TOUCHES, { hR: [-.34, .06, .26], pR: [-.6, .5, .6] })),
+    raise: deal(RAISES, but(RAISES, { hR: [-.20, .30, .30], pR: [-.2, .9, .4] })),
+};
+
+// How he moves while somebody else decides where (js/void/play.js). The height he is at comes from the game, so nothing here leaves the ground by itself.
+const flip = (p) => { const m = (v) => v && [-v[0], ...v.slice(1)], t = (v) => [v[0], -v[1], -v[2]], g = (v) => v && [-v[0], v[1], -v[2], v[3]]; return { ...p, hip: m(p.hip), bend: t(p.bend), spine: t(p.spine), neck: t(p.neck), head: t(p.head), gL: g(p.gR), gR: g(p.gL), aL: m(p.aR), aR: m(p.aL), tL: m(p.tR), tR: m(p.tL), kL: m(p.kR), kR: m(p.kL), hL: m(p.hR), hR: m(p.hL), eL: m(p.eR), eR: m(p.eL), pL: m(p.pR), pR: m(p.pL), cL: p.cR, cR: p.cL }; };
+const STRIDE = but(STAND, { hip: [0, -.05, 0], bend: [.34, .22, 0], spine: [.12, .12, 0], neck: [-.14, -.14, 0], head: [-.20, -.18, 0], gL: null, gR: null, aL: [.08, -.58, .40], tL: [0, .05, 1], aR: [-.08, -.40, -.46], tR: [0, -.95, -.35], kL: [.1, .2, 1], kR: [-.1, -.2, 1], hL: [.12, -.22, -.30], eL: [.5, .3, -1], hR: [-.02, -.12, .30], eR: [-.8, -.5, -.1], cL: 1.1, cR: 1.1 });
+const PASSES = but(STRIDE, { hip: [0, -.01, 0], bend: [.30, 0, 0], spine: [.12, 0, 0], neck: [-.14, 0, 0], head: [-.20, 0, 0], aL: [.08, -.66, -.08], tL: [0, -.10, 1], aR: [-.08, -.34, .10], tR: [0, -.9, .1], kR: [-.1, .5, 1], hL: [.10, -.30, -.04], hR: [-.10, -.28, .06] });
+const LEAPS = but(HANG, { bend: [.16, .10, 0], spine: [.08, 0, 0], aL: [.12, -.28, .26], aR: [-.10, -.56, -.22], hL: [.26, .10, .16], hR: [-.28, -.06, -.16], cL: .9, cR: .9 });
+const DIVES = but(AXE, { bend: [.10, 0, 0], aL: [.10, -.30, .16], aR: [-.08, -.66, .10], tR: [0, -.9, .5], hL: [.28, .22, -.08], hR: [-.30, .18, -.06] });
+const HURTS = but(READY, { hip: [0, -.06, -.10], bend: [-.34, .10, .08], spine: [-.16, 0, 0], neck: [.10, 0, 0], head: [.16, .16, .10], hL: [.24, -.06, .22], hR: [-.24, -.10, .20], cL: .2, cR: .2 });
+const still = (pose) => ({ marks: [[0, .01, pose]], ends: .5, air: [], go: [], hits: [] }), onto = (pose) => but(pose, { hip: [0, pose.hip[1], 0], gL: GUARD.gL, gR: GUARD.gR });
+export const PLAYS = {
+    guard: still(GUARD), leap: still(LEAPS), tuck: still(TUCK), dive: still(DIVES), ouch: still(HURTS), rush: still(but(RUSH, { hip: [0, -.20, 0] })), landed: still(HERO),
+    jab: { ...still(GUARD), marks: [[0, .05, onto(JAB), 'snap'], [.15, .11, GUARD, 'ease']], ends: .30, trails: [['LeftHand', .01, .12]] },
+    cross: { ...still(GUARD), marks: [[0, .06, onto(CROSS), 'snap'], [.16, .12, GUARD, 'ease']], ends: .32, trails: [['RightHand', .01, .13]] },
+    kick: { ...still(GUARD), marks: [[0, .09, but(KICK, { hip: [.13, .01, 0], gL: [.10, .06, 1.45, .45] }), 'snap'], [.24, .18, GUARD, 'ease']], ends: .46, trails: [['RightFoot', .01, .17]] },
+    run: { ...still(STRIDE), marks: [STRIDE, PASSES, flip(STRIDE), flip(PASSES), STRIDE, PASSES, flip(STRIDE), flip(PASSES), STRIDE].map((pose, i) => [i * .1, .1, pose, 'flow']), ends: .9 },
 };

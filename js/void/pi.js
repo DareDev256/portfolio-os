@@ -107,3 +107,18 @@ export function makeStone(T, face, edge, [near, far]) {
             }`,
     });
 }
+
+/** The way he runs: a string pulled tight round the sign. Between the sign's own corners it leaves the stone, and there is a bridge. Same
+ *  form as `outline`, and the way up turns slowly, so nobody is tipped over at a corner. */
+export function ringOf(points, n = 420, soft = 16) {
+    const all = points.map(([x, y]) => [x, y]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (list) => { const out = []; for (const p of list) { while (out.length > 1 && cross(out.at(-2), out.at(-1), p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
+    const hull = [...half(all), ...half([...all].reverse())], along = [0];
+    hull.forEach((p, i) => { const q = hull[(i + 1) % hull.length]; along.push(along[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); });
+    const whole = along.at(-1), even = Array.from({ length: n }, (_, k) => { const s = k / n * whole; let i = 0; while (along[i + 1] < s) i++; const p = hull[i], q = hull[(i + 1) % hull.length], u = (s - along[i]) / (along[i + 1] - along[i]); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; });
+    const out = even.map((_, i) => { const a = even[(i + n - 1) % n], b = even[(i + 1) % n], long = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[1] - a[1]) / long, (a[0] - b[0]) / long]; });
+    const ring = even.map(([x, y], i) => { let a = 0, b = 0; for (let k = -soft; k <= soft; k++) { const w = 1 - Math.abs(k) / (soft + 1), q = out[(i + k + n) % n]; a += q[0] * w; b += q[1] * w; } const long = Math.hypot(a, b); return [x, y, a / long, b / long]; });
+    // It starts where the outline starts, in the middle of the top.
+    let first = 0, least = 1; ring.forEach(([x, y], i) => { const d = Math.hypot(x - points[0][0], y - points[0][1]); if (d < least) { least = d; first = i; } });
+    return [...ring.slice(first), ...ring.slice(0, first)];
+}

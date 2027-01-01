@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 5.2.0
+version: 6.0.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,17 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 6.0.0 — 2027-01-01 · Somebody can play it
+
+### Added
+- A game. Press Play (or an arrow key) and James is yours: run all the way round the pi, jump twice, dash, and beat the digits of pi, which come in their real order without end. What is beaten is written down, and that is the score. Each of the ten digits fights in its own way (`js/void/rules.js`). Shadows, the ninja, a cut through the world and a stopped moment are learned on the way, and the world changes every fifty digits. Touch buttons on a phone. Where somebody got to is kept in their own browser.
+- The shadow bots run through open space, and where a foot comes down there is light (`js/void/runners.js`).
+
+### Changed
+- He comes in another way: the old front page is on the screen, he cuts it in two, stands between the worlds, and clicks his fingers at it.
+- Only James and PiKnight stand on a pi. Each bot has a way and a rhythm of its own, and none of them copies him any more. Rogue goes wherever he likes. The ninja leaps from place to place.
+- The windows of his system are panes of light. He puts a finger on the answer and they come apart in squares from there.
 
 ## 5.2.0 — 2027-01-01 · He has a system to deal with
 
