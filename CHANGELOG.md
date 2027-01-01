@@ -1053,6 +1053,11 @@ This changelog documents the evolutionary development of Passion OS from initial
 
 ---
 
+## [6.3.1] - 2027-01-01
+
+### Changed
+- James is Creative Director at Nin Online, on the void and on the Monitor.
+
 ## [6.3.0] - 2027-01-01
 
 ### Added

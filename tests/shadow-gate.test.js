@@ -73,7 +73,7 @@ describe('Shadow Gate navigation', () => {
 
     it('words the Nin role as he picked it: no dates, no announcement, nothing unreleased', () => {
         const nin = WORK_PROJECTS.find(({ id }) => id === 'g-wiki');
-        expect([nin.title, nin.type, nin.role]).toEqual(['Creative, Nin Online', 'Hitspark', 'Creative direction and films for the ninja MMORPG.']);
+        expect([nin.title, nin.type, nin.role]).toEqual(['Creative Director, Nin Online', 'Hitspark', 'Creative direction and films for the ninja MMORPG.']);
         const pages = [JSON.stringify(nin), readFileSync('gate/index.html', 'utf8'), readFileSync('index.html', 'utf8')]
             .map((text) => text.toLowerCase());
         for (const text of pages) {

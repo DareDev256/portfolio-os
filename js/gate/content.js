@@ -42,7 +42,7 @@ export const running = (data) => data ? [
  * wiki for Keldo, Leno and the boomerang, James and the artist for the rest. The pictures are the ones the
  * public wiki already shows. */
 export const NIN = {
-    title: 'Creative, Nin Online', type: 'Hitspark',
+    title: 'Creative Director, Nin Online', type: 'Hitspark',
     // One time round: the studio's own logo, the fights, then the game on a Mac. All but the logo is from his film, which is on
     // its channel.
     stay: 6.4,
