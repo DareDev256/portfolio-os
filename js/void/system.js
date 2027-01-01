@@ -19,6 +19,23 @@ const ACROSS = 9, DOWN = 5;
 /** Moves something once and takes it away after. */
 const once = (part, frames, how) => { const run = part.animate?.(frames, how); if (run) run.onfinish = () => part.remove(); else part.remove(); };
 
+/** A window comes apart in squares from a spot (in dots on the page), or goes into it. */
+export function apart(holder, one, { x, y, wait = 0, into = false } = {}) {
+    const box = one.getBoundingClientRect(), w = box.width / ACROSS, h = box.height / DOWN, from = [x ?? box.left + box.width / 2, y ?? box.top + box.height / 2], at = holder.getBoundingClientRect();
+    one.classList.add('is-gone');
+    one.style.animationDelay = `${wait}ms`;
+    setTimeout(() => one.remove(), wait + 260);
+    for (let i = 0; i < ACROSS * DOWN; i++) {
+        const bit = document.createElement('i'), px = box.left + (i % ACROSS) * w, py = box.top + Math.floor(i / ACROSS) * h, far = Math.hypot(px + w / 2 - from[0], py + h / 2 - from[1]), rise = 30 + (i * 37 % 11) * 7, drift = ((i * 53 % 13) - 6) * 3;
+        bit.className = 'bit';
+        bit.style.cssText = `left:${px - at.left}px;top:${py - at.top}px;width:${w + .5}px;height:${h + .5}px`;
+        holder.append(bit);
+        // Eaten, it goes to where he is instead, the nearest first.
+        if (into) { once(bit, [{ opacity: 0 }, { opacity: .8, offset: .18 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: `translate(${from[0] - px - w / 2}px, ${from[1] - py - h / 2}px) rotate(${drift * 9}deg) scale(.15)` }], { duration: 340, delay: wait + far * 1.3, easing: 'cubic-bezier(.6, 0, .9, .5)', fill: 'both' }); continue; }
+        once(bit, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0, transform: `translate(${drift}px, ${-rise}px) scale(.1)` }], { duration: 620, delay: wait + far * 1.5, easing: 'cubic-bezier(.3, 0, .7, 1)', fill: 'both' });
+    }
+}
+
 export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
     let turn = again ? -1 : 0, open = [], reach = null, ate = false;
     function put({ kind = 'Notification', says, then, answers = [], asks }, nth) {
@@ -45,19 +62,7 @@ export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
         if (!open.includes(one)) return;
         open = open.filter((other) => other !== one);
         if (!open.length) holder.classList.remove('is-on');
-        const box = one.getBoundingClientRect(), w = box.width / ACROSS, h = box.height / DOWN, from = [x ?? box.left + box.width / 2, y ?? box.top + box.height / 2], at = holder.getBoundingClientRect();
-        one.classList.add('is-gone');
-        one.style.animationDelay = `${wait}ms`;
-        setTimeout(() => one.remove(), wait + 260);
-        for (let i = 0; i < ACROSS * DOWN; i++) {
-            const bit = document.createElement('i'), px = box.left + (i % ACROSS) * w, py = box.top + Math.floor(i / ACROSS) * h, far = Math.hypot(px + w / 2 - from[0], py + h / 2 - from[1]), rise = 30 + (i * 37 % 11) * 7, drift = ((i * 53 % 13) - 6) * 3;
-            bit.className = 'bit';
-            bit.style.cssText = `left:${px - at.left}px;top:${py - at.top}px;width:${w + .5}px;height:${h + .5}px`;
-            holder.append(bit);
-            // Eaten, it goes to where he is instead, the nearest first.
-            if (into) { once(bit, [{ opacity: 0 }, { opacity: .8, offset: .18 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: `translate(${from[0] - px - w / 2}px, ${from[1] - py - h / 2}px) rotate(${drift * 9}deg) scale(.15)` }], { duration: 340, delay: wait + far * 1.3, easing: 'cubic-bezier(.6, 0, .9, .5)', fill: 'both' }); continue; }
-            once(bit, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0, transform: `translate(${drift}px, ${-rise}px) scale(.1)` }], { duration: 620, delay: wait + far * 1.5, easing: 'cubic-bezier(.3, 0, .7, 1)', fill: 'both' });
-        }
+        apart(holder, one, { x, y, wait, into });
     }
     /** It breaks, by his look or by a finger on the page: a ring from there, and everything that is open goes, the one in front first. */
     function touch(x = reach?.[0], y = reach?.[1]) {

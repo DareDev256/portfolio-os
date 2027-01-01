@@ -82,7 +82,7 @@ export function makeBody(T, points, scale, deep) {
 export function makeStone(T, face, edge, [near, far]) {
     return new T.ShaderMaterial({
         side: T.DoubleSide,
-        uniforms: { face: { value: new T.Color(face) }, edge: { value: new T.Color(edge) }, near: { value: near }, far: { value: far }, glows: { value: Array.from({ length: 4 }, () => new T.Vector4()) } },
+        uniforms: { face: { value: new T.Color(face) }, edge: { value: new T.Color(edge) }, near: { value: near }, far: { value: far }, glows: { value: Array.from({ length: 4 }, () => new T.Vector4()) }, taps: { value: Array.from({ length: 3 }, () => ({ at: new T.Vector3(), age: 9, hard: 1 })) } },
         vertexShader: `varying vec3 facing, seen, spot, way; varying float away;
             void main() {
                 facing = normal; seen = normalMatrix * normal;
@@ -91,7 +91,8 @@ export function makeStone(T, face, edge, [near, far]) {
                 away = -place.z;
                 gl_Position = projectionMatrix * place;
             }`,
-        fragmentShader: `uniform vec3 face, edge; uniform float near, far; uniform vec4 glows[4]; varying vec3 facing, seen, spot, way; varying float away;
+        fragmentShader: `struct Tap { vec3 at; float age; float hard; }; uniform Tap taps[3];
+            uniform vec3 face, edge; uniform float near, far; uniform vec4 glows[4]; varying vec3 facing, seen, spot, way; varying float away;
             void main() {
                 float lamp = .5 + .5 * dot(normalize(seen), normalize(vec3(-.45, .70, .50)));
                 vec3 side = edge * (.24 + 1.15 * pow(lamp, 1.7));
@@ -102,7 +103,13 @@ export function makeStone(T, face, edge, [near, far]) {
                     vec3 to = glows[i].xyz - spot; float d = dot(to, to);
                     lit += glows[i].w * vec3(.42, .13, 1.) * max(0., .2 + .8 * dot(normalize(way), to / sqrt(d + .001))) * 4. / (2. + d * d * .3);
                 }
-                gl_FragColor = vec4((mix(side, flat_, smoothstep(.55, .98, abs(facing.z))) + lit * .5) * (1. - smoothstep(near, far, away)), 1.);
+                // Where somebody nearly touched it: a ring that leaves from there, and a second one after it.
+                vec3 rings = vec3(0.);
+                for (int i = 0; i < 3; i++) if (taps[i].age < 1.3) {
+                    float d = distance(taps[i].at, spot), age = taps[i].age, left = (1. - age / 1.3) * taps[i].hard, r = .25 + 3.4 * (1. - exp(-age * 1.5));
+                    rings += vec3(.50, .17, 1.15) * left * (smoothstep(.16, 0., abs(d - r)) + .45 * smoothstep(.10, 0., abs(d - r * .62)) + .5 * exp(-d * d * 2.2) * exp(-age * 5.));
+                }
+                gl_FragColor = vec4(rings + (mix(side, flat_, smoothstep(.55, .98, abs(facing.z))) + lit * .5) * (1. - smoothstep(near, far, away)), 1.);
                 #include <colorspace_fragment>
             }`,
     });

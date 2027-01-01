@@ -16,8 +16,8 @@ export function spots(wide) {
 export const comes = (i, many = MANY) => GO + .22 + (ALL - GO - .22) * (i / (many - 1)) ** .6;
 const POSES = [['surges', .6], ['rises', 2.6], ['rises', .5], ['frontFlip', 1.0], ['surges', 1.3], ['corkscrew', 1.15], ['doubleFlip', 1.0], ['backFlip', .9], ['rises', 1.4], ['doubleFlip', 1.2]];
 
-export function makeStorm(T, { scene, camera, him, motion, home, pageAt, hit = () => {}, step = () => {} }) {
-    const holder = new T.Group(), to = new T.Vector3(), way = new T.Vector3(1.5, 0, 0);
+export function makeStorm(T, { scene, camera, him, motion, home, pageAt, clear = () => null, hit = () => {}, step = () => {} }) {
+    const holder = new T.Group(), to = new T.Vector3(), head = new T.Vector3(), was = new T.Vector3(), way = new T.Vector3(1.5, 0, 0);
     let crowd = null, all = null, t = 0, did = 0, done = null, struck = false;
     scene.add(holder);
     const make = () => crowd ??= makeGhosts(T, him(), scene, MANY, { dark: true });
@@ -26,6 +26,8 @@ export function makeStorm(T, { scene, camera, him, motion, home, pageAt, hit = (
         const { man } = him(), { parent } = man, [name, at] = POSES[i % POSES.length];
         pageAt(holder.position, spot.x, spot.y, spot.z);
         const reach = Math.tan(camera.fov * Math.PI / 360) * (camera.position.z - spot.z);
+        // None of them stands in the stone: head, middle and feet all have room.
+        for (const part of [0, .55, -.55]) { const tall = spot.h * reach * part; head.copy(holder.position); head.x -= Math.sin(spot.roll) * tall; head.y += Math.cos(spot.roll) * tall; was.copy(head); if (clear(head, spot.h * reach * .28)) holder.position.add(head.sub(was)); }
         holder.scale.setScalar(spot.h * reach / TALL); holder.rotation.set(0, 0, spot.roll);
         holder.add(man);
         motion().show(motion().bake(name), at, undefined, spot.face);

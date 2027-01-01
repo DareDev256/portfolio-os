@@ -6,6 +6,8 @@ import { makeModels } from '../gate/models.js';
 import { makeKnight } from '../gate/knight.js';
 import { makeSpirit } from '../gate/spirit.js';
 import { makeFlames, makeTricks } from './rogue.js';
+import { makeSolids } from './solid.js';
+import { makeWander } from './wander.js';
 import { makeNinja } from '../gate/ninja.js';
 import { MOVES as FORMS, round as tumble } from '../gate/ninja-moves.js';
 import { makeMotion } from '../gate/powers/motion.js';
@@ -35,7 +37,7 @@ const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 *
 const pop = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.4 * x ** 3 + 1.4 * x * x; };
 const ease = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
 
-export function makeVoid(canvas, { reduce = false, system = null, tell = () => {} } = {}) {
+export function makeVoid(canvas, { reduce = false, system = null, desk = null, tell = () => {} } = {}) {
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setClearColor('#000000', 1);
     renderer.autoClear = false;
@@ -46,7 +48,8 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
 
     const points = outline(), ground = makeGround(points, SIZE), deep = [16, 36], ring = makeGround(ringOf(points), SIZE);
     const stone = makeStone(T, '#290784', '#b06cff', [60, 90]), glows = stone.uniforms.glows.value;
-    world.add(new T.Mesh(makeBody(T, points, SIZE, DEEP), stone));
+    const big = new T.Mesh(makeBody(T, points, SIZE, DEEP), stone);
+    world.add(big);
     // Behind it all, and round it. He himself is on a layer of his own, so the dark can close behind him and not over him.
     const deep4 = makeDeep(T, points), before = makeBefore(T, deep4.u), lens = makeLens(T);
     scene.add(deep4.wall);
@@ -65,6 +68,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const own = new T.Group(), pale = makeStone(T, '#a99bcb', '#ffffff', [60, 90]);
     own.add(new T.Mesh(makeBody(T, points, 29, .014), pale));
     scene.add(own);
+    const solids = makeSolids(T, [{ object: big, size: SIZE, deep: DEEP, stone }, { object: own, size: 29, deep: .014, stone: pale }, ...others.map((object) => ({ object, size: 16, deep: DEEP, stone: object.material }))]);
     const dust = new T.BufferGeometry(), grains = new Float32Array(1100 * 3);
     for (let i = 0; i < grains.length; i++) grains[i] = (Math.random() - .5) * [40, 34, 36][i % 3];
     dust.setAttribute('position', new T.BufferAttribute(grains, 3));
@@ -97,7 +101,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const signStone = makeStone(T, '#d9cdf2', '#ffffff', [60, 90]), sign = makeSign(T, signStone), gold = makeGold(T), slab = makeSlab(T), aura = makeAura(T);
     scene.add(sign, gold, slab.object);
     let surge = 0, hips = null, signAt = null, lit = 0, warm = false;
-    const steps = makeSteps(T, scene), runners = makeRunners(T, { steps, pageAt });
+    const steps = makeSteps(T, scene), runners = makeRunners(T, { steps, pageAt, clear: solids.clear, near: (one, at) => solids.touch(one, at, .8) });
     const air = new T.Group();
     scene.add(air);
     const load = (async () => {
@@ -166,12 +170,11 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     /** Measured here, on the machine of whoever is looking. */
     const figures = () => [['Triangles', drawn.toLocaleString('en-CA')], ['Drawn a second', String(Math.round(1 / beat))], ['Gravity', 'Optional']];
     function service() {
-        if (!knight || !xray(4.2)) return false;
-        calmed();
+        if (!knight) return false;
+        if (desk?.open) { desk.clear(); return true; }
+        calmed(); system?.clear(); xray(3.2);
         knight.ask('salute', true); nextAct = 7;
-        const [tri, rate] = figures();
-        setTimeout(() => { if (!hall.on && !select.on) system?.show([{ kind: 'Maintenance', says: 'Gravity: optional.' }, { kind: 'Maintenance', says: `${rate[1]} pictures a second.` }, { kind: 'Maintenance', says: `${tri[1]} triangles.`, then: 'All of them holding.', answers: ['Close it'] }]); }, 700);
-        setTimeout(() => system?.touch(), 4300);
+        setTimeout(() => { if (!hall.on && !select.on && !trip && !storm.on) { desk?.show(); fed = false; } }, 500);
         return true;
     }
     /** Only what is a solid has lines to show: light, dust and sparks are left out. */
@@ -221,7 +224,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const skills = makeSkills(T, { renderer, scene: select.scene, camera: select.camera, him: () => him, motion: () => motion, aside: alone });
     /** All over the void. From the select he comes out for it and goes back in when it is over (`back`). */
     let back_ = false;
-    const storm = makeStorm(T, { scene, camera, him: () => him, motion: () => motion, pageAt, home: (out) => cast[0].slot.localToWorld(out.set(0, .84, 0)),
+    const storm = makeStorm(T, { scene, camera, him: () => him, motion: () => motion, pageAt, clear: solids.clear, home: (out) => cast[0].slot.localToWorld(out.set(0, .84, 0)),
         step(i, { x, y, h }) { if (h > .9 || i % 5 === 0) lens.ring(x, y, .03 + h * .03, .7, .5 + h); bend += .10; },
         hit() { const [x, y] = mid(); surge = 3.4; bend += 1.4; lens.ring(x, y, .18, 1.3, 2.8); marks.dust(moment.set(0, .02, 0), 1.6, clock, 20); arise(3.0); knight?.ask('salute'); } });
     const mid = () => { cast[0].slot.localToWorld(spot.set(0, .84, 0)).project(camera); return [spot.x, spot.y]; };
@@ -231,7 +234,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const waits = () => !reduce && ready && quiet > WAIT && !film.on;
     function watch(dt) {
         quiet += dt;
-        if (waits() && !opening && !trip && !storm.on && !cast[0].act && !cast[0].walk && !held.on && !tricks.name && !flames.on && held.idle > 4.5 && opened.t > opened.long + .5 && quarter % 4 === 0 && up.set(0, 1, 0).applyQuaternion(world.quaternion).y > .95) { system?.clear(); nextAct = 99; film.begin(); }
+        if (waits() && !opening && !trip && !storm.on && !cast[0].act && !cast[0].walk && !held.on && !tricks.name && !flames.on && held.idle > 4.5 && opened.t > opened.long + .5 && quarter % 4 === 0 && up.set(0, 1, 0).applyQuaternion(world.quaternion).y > .95) { system?.clear(); desk?.clear(); nextAct = 99; film.begin(); }
         if (film.update(dt, { far: hold * back || far, wide, gold: gold.position.toArray(), head: cast[0].slot.localToWorld(face.set(0, 1.34, .1)).toArray() })) { if (!everywhere()) film.stop(); }
         // In the dark the eye goes back to where it can see all of it.
         if (film.on && storm.gone) { film.stop(true); quiet = 0; if (ALONE[order % ALONE.length] === 'everywhere') order++; }
@@ -375,10 +378,12 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     /** The ninja never stays. He leaps from one place to the next and does something of his own where he lands; there is light under him while he
      *  is there, and the sign of the studio will do as well. */
-    const FORM = ['signs', 'blows', 'perch'], hop = { at: 1, to: null, t: 0, long: 1, wait: 2.2, n: 0, over: false, act: null, land: 9, yaw: 0, from: new T.Vector3(), here: new T.Vector3(), goal: new T.Vector3(), sign: null, beat: 0 };
+    const FORM = ['signs', 'blows', 'perch'], hop = { at: 1, to: null, t: 0, long: 1, wait: 2.2, n: 0, over: false, act: null, land: 9, yaw: 0, from: new T.Vector3(), here: new T.Vector3(), goal: new T.Vector3(), foe: new T.Vector3(), sign: null, beat: 0 };
     const AIR = { wide: [null, [-.60, .46], [.40, .70], [.90, .02], [.54, -.66], [-.30, -.72]], tall: [null, [-.72, .42], [.70, .30], [.74, -.16], [-.74, -.24], [.10, -.62]] }, flat = new T.Quaternion();
     let form = 0;
+    const nape = new T.Vector3();
     function perch(i, out) {
+        if (i === 'rogue') return out.copy(hop.foe);
         if (i === 'him') return cast[0].slot.parent.localToWorld(out.copy(cast[0].slot.position).add(up.set(1.5, 0, .1)));
         // One of his places is the top of the gold record.
         if (i === 1 && wide && gold.visible) { out.copy(gold.position).y += .74 * gold.scale.y; return out; }
@@ -397,6 +402,9 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             const u = Math.min(1, Math.max(0, hop.t / hop.long)), far = hop.goal.x - hop.from.x, over = hop.over ? Math.sin(Math.PI * u) ** .5 : 0;
             hop.here.lerpVectors(hop.from, hop.goal, u);
             hop.here.y += 4 * u * (1 - u) * (1.1 + Math.abs(far) * .12);
+            // Round the signs and not through them, until he is about to land.
+            if (u > 0 && u < 1) { nape.copy(hop.here); nape.y += .6 * size; const was = nape.y, x = nape.x, z = nape.z; if (solids.clear(nape, .7 * size * Math.min(1, 4 * u, 4 * (1 - u)))) hop.here.add(nape.sub(up.set(x, was, z))); }
+            if (hop.to === 'rogue' && u > .8 && tricks.cut()) { const [x, y] = onPage(rogue.position); flames.burst(rogue.position); lens.ring(x, y, .08, .6, .9); }
             hop.yaw = ease(hop.yaw, Math.sign(far) * 1.25, 12, dt);
             stealth.set({ x: hop.here.x / size, y: hop.here.y / size, z: hop.here.z / size, yaw: hop.yaw, crouch: hop.t < 0 ? 1 : 0, leap: u > 0 ? 1 - over : 0, tuck: over, pitch: hop.over ? -Math.PI * 2 * tumble(u) : 0, speed: u > 0 ? Math.abs(far) / hop.long / size : 0 }, { time, dt, look, floor: -99 });
             if (u >= 1) { steps.put(hop.goal, flat, .95 * size, 1.5); hop.beat = .5; hop.at = hop.to; hop.to = null; hop.land = 0; hop.wait = hop.at === 'him' ? 4 : 1.2 + Math.random() * 1.6; if (hop.at === 'him') train('blows'); else if (Math.random() < .55) hop.todo = true; }
@@ -444,19 +452,44 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const tricks = makeTricks({
         aspect: () => camera.aspect, grip: () => grip(),
         things: () => [gold, slab.object].map((one) => { box.setFromObject(one); const z = one.position.z, [x, y] = onPage(one.position), part = 1 / (span * (camera.position.z - z) * camera.aspect); return { x, y, z, half: (box.max.x - box.min.x) / 2 * part, head: rogue.radius() * part }; }),
-        food() { const at = system?.box(); if (!at) return null; const [x, y] = wide ? dots(at.left - 34, at.bottom - 6) : dots(at.left + 22, at.bottom + 30); return { x, y }; },
-        on(what) {
+        food() { const at = system?.box() ?? desk?.box(); if (!at) return null; const [x, y] = wide ? dots(at.left - 34, at.bottom - 6) : dots(at.left + 22, at.bottom + 30); return { x, y }; },
+        /** Where the ninja's shoulders are, while he stands somewhere by himself. */
+        ninja() { if (!ninja || hop.to !== null || hop.at === 'him' || !air.visible) return null; aimAt.copy(hop.here).y += .85 * air.scale.x; const [x, y] = onPage(aimAt), { z } = aimAt; return { x, y: y, z }; },
+        bot(i) { const one = cast.find(({ nth }) => nth === i % 3); if (!one) return null; one.slot.localToWorld(aimAt.set(0, 1.45 + .30, 0)); const [x, y] = onPage(aimAt), { z } = aimAt; return Math.abs(x) < .95 && Math.abs(y) < .95 ? { x, y, z } : null; },
+        on(what, who_) {
+            if (what === 'ride' || what === 'off') { const { run } = cast.find(({ nth }) => nth === who_); if (what === 'off') runners.jump(run); else { run.still = 0; run.rush = 2.6; run.rest = 9; if (!run.h) run.vh = 3; rogue.pulse(); } return; }
+            if (what === 'boo') { const [x, y] = onPage(rogue.position); rogue.pulse(); lens.ring(x, y, .07, .6, .9); let to; do to = 2 + Math.floor(Math.random() * 4); while (to === hop.at); leap(to); hop.over = true; return; }
+            if (what === 'strike') { hop.foe.copy(rogue.position).add(seen.set(0, -.75 * air.scale.x, .35)); leap('rogue'); hop.over = false; return; }
             if (what === 'bolt') { rogue.twirl(); hurry = Math.max(hurry, 1.2); return; }
-            if (what === 'gulp') { const [x, y] = onPage(rogue.position); if (system?.eat((x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight)) { rogue.pulse(); lens.ring(x, y, .05, .5, .5); } return; }
+            if (what === 'gulp') { const [x, y] = onPage(rogue.position); const at = [(x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight]; if (system?.eat(...at) || desk?.eat(...at)) { rogue.pulse(); lens.ring(x, y, .05, .5, .5); } return; }
             tell(what);
         },
     });
+    let fed = false;
+    /** What each of them is doing, this moment. */
+    function people() {
+        const me = cast[0], runs = cast.filter(({ bot }) => bot), { rides } = tricks;
+        return [
+            ['James', storm.on ? 'Everywhere' : me?.act ? 'Showing off' : me?.walk ? 'Walking' : 'Hands in pockets'],
+            ['PiKnight', 'Running all of this'],
+            ['Rogue', flames.on ? `In ${flames.many} pieces` : dive > 0 ? 'Going through the pi' : { peek: 'Hiding', eat: 'Eating a window', steal: tricks.holds ? 'Stealing a button' : 'Planning something', ride: rides === null ? 'Chasing a shadow' : 'Riding a shadow', boo: 'Bothering the ninja' }[tricks.name] ?? { orbit: 'Circling the pi', weave: 'Between the legs', dash: 'In a hurry', spiral: 'Going in circles', wave: 'Passing through', leaf: 'Falling slowly', james: 'Visiting James' }[wander.kind] ?? 'Out'],
+            ['Ninja', hop.to === 'rogue' ? 'Getting even' : hop.to !== null ? 'In the air' : hop.act ? 'Training' : 'Waiting'],
+            ...runs.map((one, i) => [`Shadow ${i + 1}`, rides === one.nth ? 'Panicking' : one.run.h > 0 ? 'Jumping' : one.run.still > 0 ? 'Looking around' : one.run.by ? 'Dodging the pi' : one.run.way.inside ? 'Running up a wall' : 'Running']),
+            ['You', 'Watching'],
+        ];
+    }
+    /** Where they are, seen from above. */
+    function where() {
+        const at = (name, { x, z }) => ({ name, x, z }), dots = cast.map((one) => { one.slot.getWorldPosition(seen); return at({ him: 'James', knight: 'PiKnight' }[one.kind] ?? '', seen); });
+        return { dots: [...dots, at('Rogue', rogue.position), ...(ninja ? [at('Ninja', hop.here)] : [])], wide: wide ? 11 : 6, sign: .112 * SIZE / 2 };
+    }
     /** Something larger is happening: he lets go of everything. */
-    function calmed() { tricks.stop(); flames.stop(); going = 0; }
+    function calmed() { desk?.clear(); if (tricks.name === 'eat') system?.touch(); tricks.stop(); flames.stop(); going = 0; }
     /** Touched, he is many; touched again while he is, he is more. Left alone he is himself, and then he goes, and the eye after him. */
     let going = 0;
     function scatter() {
         if (reduce) return visit(PLACES[0].id);
+        if (tricks.name === 'eat') system?.touch();
         tricks.stop();
         const times = flames.burst(rogue.position), [x, y] = onPage(rogue.position);
         lens.ring(x, y, .04 + .03 * times, .6, .5 + .3 * times); going = .35; nextAct = 8;
@@ -587,7 +620,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const spot = new T.Vector3(), aimAt = new T.Vector3(), look = new T.Vector3(0, 0, 8);
 
     // He walks in. The world before this one is the same one in white: everything that is black here is light there.
-    let opening = null, bend = 0, lap = 0;
+    let opening = null, bend = 0;
     /** His two portals stand at an angle, both open to us: he goes in at the right and comes out at the left. `pace` is how long his steps are. */
     const SLANT = .82, doors = [0, 1].map((i) => ({ at: new T.Vector3(), side: new T.Vector3(), plane: new T.Plane(), face: new T.Vector3(i ? Math.sin(SLANT) : -Math.sin(SLANT), 0, Math.cos(SLANT)) }));
     let gait = OPENING;
@@ -681,12 +714,16 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         }
         trails?.forEach(({ mesh }) => { mesh.visible = false; });
         if (him) {
+            // A joke is told to its end.
+            if (tricks.name === 'boo' || tricks.name === 'ride') nextAct = Math.max(nextAct, .6);
+            // While his desk is open nothing else wants anything, except Rogue, who wants a window.
+            if (desk?.open) { nextAct = Math.max(nextAct, 1.5); if (!fed && desk.box() && !tricks.name && !flames.on && !going && !waits()) { fed = true; tricks.eat(); } }
             if (!reduce && ready && !opening && !trip && !waits() && (nextAct -= dt) < 0) {
                 // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
                 if (cast[0].act) nextAct = .1;
                 else if (wish) { if (wish === 'surges') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
                     // Every other time something wants him, and in between he does something of his own. A storm says itself when it is over.
-                    if (++rounds % 2 && (rounds % 6 === 3 ? feed() : bother())) nextAct = 5.6;
+                    if (++rounds % 2 && (rounds % 6 === 3 && !tricks.name ? feed() : bother())) nextAct = 5.6;
                     else { nextAct = 6.5 + Math.random() * 2; if (ALONE[order % ALONE.length] === 'rises' && Math.random() < .5) { order++; stroll(); } else perform(); }
                 }
             }
@@ -722,6 +759,9 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         if (trip) follow(dt);
     }
     let hurry = 0, past = 0;
+    /** How long he has been up against the stone, how long he may still go through it, and the one he is in. */
+    let leans = 0, dive = 0, within = null;
+    const wander = makeWander(), goal_ = new T.Vector3(), seen_ = new T.Vector3();
     const up = new T.Vector3();
     /** A place on the page (-1 to 1) at some depth, wherever the eye is. */
     function pageAt(out, x, y, depth) { const mid = opening || trip ? out.set(0, 0, hold * back || far) : out.copy(camera.position), reach = span * (mid.z - depth); return out.set(mid.x + x * reach * camera.aspect, mid.y + y * reach, depth); }
@@ -739,15 +779,31 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         own.rotation.set((.12 + Math.sin(t * .31) * .12) * calm, (-.34 + Math.sin(t * .23) * .22) * calm, (.10 + Math.sin(t * .19) * .10) * calm);
         own.updateMatrixWorld(true);
         hurry = ease(hurry, 0, .9, dt);
-        // Rogue has all of it to himself: round, behind and through the big one. He slows down to look at things.
-        if (!reduce) lap += dt * (.55 + .45 * Math.sin(t * .5) + hurry);
-        const size = (wide ? 1.53 : 1.56) * near * Math.max(.01, k), deep = -3.5 + 5.5 * Math.sin(lap * .61);
-        pageAt(spot, (wide ? .46 : .55) * Math.sin(lap * .47 + .9) + .20 * Math.sin(lap * 1.13), .10 + (wide ? .38 : .34) * Math.sin(lap * .71 + 1.2) + .05 * Math.sin(lap * 2.3), deep);
+        solids.update(dt);
+        // Rogue has all of it to himself, and no two of his ways are the same (wander.js). He slows down to look at things.
+        const size = (wide ? 1.53 : 1.56) * near * Math.max(.01, k), fly = wander.update(reduce ? 0 : dt, .85 + .25 * Math.sin(t * .5) + hurry);
+        if (fly.pi) big.localToWorld(spot.set(fly.x, fly.y, fly.z).multiplyScalar(SIZE));
+        else if (fly.near && cast[0]) { cast[0].slot.localToWorld(aimAt.set(0, 1.35, 0)); const [x, y] = onPage(aimAt); pageAt(spot, x + fly.x * (wide ? 1 : 2), y + fly.y + (wide ? 0 : .19), aimAt.z + fly.z); } else pageAt(spot, fly.x, fly.y + .06, fly.z);
         if (trip?.way > 0) { own.localToWorld(aimAt.set(-.004 * 29, -.021 * 29 + Math.sin(Math.min(1, trip.t / IN) * Math.PI) * 1.2, 0)); spot.copy(aimAt).z -= 3 * smooth(trip.t / IN); }
         const want = reduce ? null : tricks.update(dt, { eye: gaze, me: onPage(aimAt.copy(rogue.position)), free: ready && !opening && !trip && !storm.on && !film.on && !flames.on && !going && !waits() && !held.on }), full = tricks.full;
         look.set(0, 0, 12);
         if (want && !trip) { const low = wide ? 0 : .19; pageAt(spot, want.x, want.y + low, want.z); if (want.looks && gaze) pageAt(look, gaze[0], gaze[1] + low, 9); } else if (flames.on || going) { spot.copy(rogue.position); }
-        rogue.update({ target: spot, look, rate: trip ? 7 : want?.rate ?? 5, most: trip ? 26 : want?.most ?? 7, excite: want?.excite ?? .35 + .6 * full, still: !want, turns: want?.turns ?? 1, size: flames.on ? size * .35 : size * (1 + .42 * full), visible: k > .3, flaring: hurry > .4 || full > 0, time: clock, dt, reduce });
+        // The stone is in his way: he goes round it. When that is not where he wants to be he goes through, and it lights up where he goes in and out.
+        const body = rogue.radius() * (fly.pi && !want ? .8 : 1.05);
+        if (reduce || opening || trip || !(k > .99)) dive = 0; else {
+            goal_.copy(spot);
+            if (dive > 0) dive = Math.max(solids.inside(rogue.position) ? .05 : 0, dive - dt); else if (!want?.loose) {
+                solids.clear(spot, body);
+                const hit = solids.clear(seen_.copy(rogue.position), body);
+                if (hit) { rogue.position.copy(seen_); if (!leans) solids.touch(hit, seen_, .9); leans += dt; if (leans > .55 && goal_.distanceTo(rogue.position) > 1.7 * body + .9) { dive = .9; leans = 0; } } else leans = Math.max(0, leans - dt * 2);
+            }
+            if (dive > 0) spot.copy(goal_);
+            const stone_ = solids.inside(rogue.position);
+            if (!!stone_ !== !!within) { const at = stone_ ?? within, [x, y] = onPage(rogue.position); solids.touch(at, rogue.position, 1.6); lens.ring(x, y, .05, .6, .7); rogue.pulse(); }
+            within = stone_;
+        }
+        if (tricks.name === 'boo' && hop.to === null) hop.wait = Math.max(hop.wait, .8);
+        rogue.update({ target: spot, look, rate: trip ? 7 : want?.rate ?? (fly.fast ? 6 : 5), most: trip ? 26 : want?.most ?? (dive > 0 ? 14 : fly.fast ? 15 : 9), excite: want?.excite ?? .35 + .6 * full, still: !want, turns: want?.turns ?? .55, size: flames.on ? size * .35 : size * (1 + .42 * full), visible: k > .3, flaring: hurry > .4 || full > 0, time: clock, dt, reduce });
         if (flames.update(dt, rogue.position, size, clock)) { rogue.pulse(); lens.ring(...onPage(rogue.position), .05, .5, .5); }
         if (flames.on) rogue.object.visible = false; else if (going && (going -= dt) <= 0) { going = 0; visit(PLACES[0].id); }
         pale.uniforms.glows.value[0].set(rogue.position.x, rogue.position.y, rogue.position.z + .3, 1.5);
@@ -811,7 +867,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     const compile = () => { camera.layers.enableAll(); hall.places[0].screen.ready(); return Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(hall.scene, hall.camera), renderer.compileAsync(select.scene, select.camera)]); };
     return {
-        film, tricks, flames, feed, touch, load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
+        film, tricks, people, where, flames, solids, wander, cast, rogue, feed, touch, load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
         open, stage, bother,
         /** Somebody answered for him. */
         ask(name) { if (name === 'rogue') { visit(PLACES[0].id); return; } wish = name; nextAct = .2; },
@@ -880,6 +936,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             return one.bot ? runners.jump(one.run) : pick();
         },
         /** Who is there, by name: for the page's own checks. */
+        project: onPage,
         at: (x, y) => { const one = who(x, y); return one?.kind ?? one; },
         over: (x, y) => (select.on ? Math.abs(x) < .3 : hall.on ? hall.rogue(x, y) : !!who(x, y)),
         get ready() { return ready; },

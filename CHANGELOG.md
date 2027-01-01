@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.6.0
+version: 6.7.0
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,23 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.7.0] - 2027-01-01
+
+Everybody in the void has to live with everybody else, and with the stone.
+
+### Added
+- PiKnight's desk. Touch him and windows open round him: who is here and what each of them is doing right now, a map of it from above, and pi counted digit by digit in the browser. A fourth one is private, and he shuts it. Rogue comes for the one with pi in it.
+- Rogue jumps on a shadow bot's head and rides it while it runs for its life. He sneaks up behind the ninja and scares him, and the ninja comes back and cuts him into flames.
+- The signs are solid (`js/void/solid.js`): runners see them coming and go round, the ninja leaps over, nobody of the many stands in one, and the stone answers with a ring of light where it was nearly touched. Rogue goes round too, or right through when what he wants is on the other side, and it lights up where he goes in and comes out.
+- Seven kinds of flight for Rogue (`js/void/wander.js`), each thrown anew every time: round the pi, between its legs, three corners in a hurry, in circles, in waves, down like a leaf, and once round James.
+
+### Changed
+- He shows his face more while he flies.
+- PiKnight's maintenance windows are gone: the desk says what is going on instead. Touch him again or press Escape and it closes.
+
+### Fixed
+- A window Rogue was about to eat stayed open when somebody touched him first.
 
 ## [6.6.0] - 2027-01-01
 

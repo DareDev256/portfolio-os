@@ -1,15 +1,18 @@
 /* What Rogue does when he has had enough of flying round. He eats what the system says to James, hides behind things and looks at whoever is
  * looking, and walks off with the button that has his name on it. Touch him and he is many small flames, and then himself again.
  * This file says where he wants to be and what he is doing; scene.js flies him there. One thing at a time, and any of it can be broken off. */
-export const TURNS = ['peek', 'steal'], GULP = 2.3, FULL = 3.2, CARRY = 5.5, APART = 1.15, MOST = 18, WAITS = 9;
+export const TURNS = ['peek', 'ride', 'steal', 'boo'], GULP = 2.3, FULL = 3.2, CARRY = 5.5, APART = 1.15, MOST = 18, WAITS = 6, RIDE = 4.6;
 const SHY = .30, DUCKS = 3, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), smooth = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
 
 /** `eye` is the finger or the mouse on the page (-1 to 1), or null. `things` are what he can hide behind: { x, y, half } on the page. */
-export function makeTricks({ things, food, grip, aspect = () => 1, on = () => {}, chance = Math.random }) {
+export function makeTricks({ things, food, grip, ninja = () => null, bot = () => null, aspect = () => 1, on = () => {}, chance = Math.random }) {
     let now = null, wait = 2.5, nth = 0, hid = 0, full = 0;
     const end = (rest = WAITS) => { const was = now; now = null; wait = rest + chance() * 4; if (was?.held) on('drop'); };
     const begin = (name, more = {}) => { now = { name, t: 0, ...more }; return true; };
+    let back = 0;
     const START = {
+        ride: () => !!bot(back) && begin('ride', { who: back++ % 3, on: false }),
+        boo: () => !!ninja() && begin('boo', { side: chance() < .5 ? -1 : 1, step: 'sneaks' }),
         peek: () => begin('peek', { behind: hid++ % things().length, side: 0, out: 0, ducks: 0, shown: 0 }),
         steal: () => !!grip() && begin('steal', { held: false }),
     };
@@ -33,6 +36,28 @@ export function makeTricks({ things, food, grip, aspect = () => 1, on = () => {}
             if (k.t > GULP) { on('gulp'); full = FULL; return (k.fed = { x: at.x, y: at.y, z: 5, rate: 5, most: 15, excite: 1, turns: .1 }); }
             const near = smooth((k.t - GULP + .5) / .4) * .05;
             return { x: at.x + near, y: at.y + near, z: 5, rate: 5, most: 15, excite: .9, turns: .4 };
+        },
+        /** Onto the head of one of the shadow bots, who did not ask for it, and runs. */
+        ride(k, dt, eye, me) {
+            const at = bot(k.who);
+            if (!at || (!k.on && k.t > 4)) { end(3); return null; }
+            if (!k.on && Math.hypot((at.x - me[0]) * aspect(), at.y - me[1]) < .07) { k.on = true; k.t = 0; on('ride', k.who); }
+            if (k.on && k.t > RIDE) { on('off', k.who); on('bolt'); end(); return null; }
+            return { x: at.x, y: at.y + (k.on ? .012 * Math.abs(Math.sin(k.t * 9)) : .03), z: at.z, rate: k.on ? 13 : 6, most: k.on ? 40 : 18, excite: k.on ? .9 : .5, turns: .25, loose: true };
+        },
+        /** Behind the ninja on quiet feet. Then not quiet. The ninja does not let that go. */
+        boo(k, dt, eye, me) {
+            const at = ninja();
+            if (k.step === 'sneaks') {
+                if (!at || k.t > 5) { end(3); return null; }
+                k.at = at;
+                if (k.t > 2 && Math.hypot((at.x + k.side * .05 - me[0]) * aspect(), at.y + .03 - me[1]) < .06) { k.step = 'boo'; k.t = 0; on('boo'); }
+                return { x: at.x + k.side * (.05 + .10 * (1 - smooth((k.t - .9) / .9))), y: at.y + .03, z: at.z - 1.4, rate: 4, most: 12, excite: .1, turns: .2, loose: true };
+            }
+            if (k.step === 'boo' && k.t > 1.5 && at) { k.step = 'pays'; k.t = 0; on('strike'); }
+            if (k.t > 4) { end(3); return null; }
+            // He finds it very funny, until he sees what is coming.
+            return { x: k.at.x, y: k.at.y + .03 + (k.step === 'boo' ? .016 * Math.abs(Math.sin(k.t * 11)) : 0), z: k.at.z + .6, rate: 9, most: 16, excite: 1, turns: .1, loose: true };
         },
         /** Only when nobody is about to press it. It hangs under him, and he lets it fall. */
         steal(k, dt, eye, me) {
@@ -58,7 +83,11 @@ export function makeTricks({ things, food, grip, aspect = () => 1, on = () => {}
         },
         eat: () => { if (now?.held) return false; return begin('eat'); },
         stop: () => { if (now) end(4); },
+        /** The ninja has reached him. True when he was there to be reached. */
+        cut: () => { if (now?.step !== 'pays') return false; end(); return true; },
         get name() { return now?.name ?? ''; },
+        /** Whose head he is on, or null. */
+        get rides() { return now?.name === 'ride' && now.on ? now.who : null; },
         get holds() { return !!now?.held; },
         /** How full he is, from 1 to 0. */
         get full() { return Math.min(1, full / .6); },

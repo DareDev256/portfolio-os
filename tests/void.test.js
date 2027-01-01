@@ -341,7 +341,7 @@ describe('the other side', () => {
         one = run(); one.tricks.start('steal'); one.go(2); one.tricks.stop(); expect(one.said).toEqual(['take', 'drop']);
         one = run({ grip: () => null }); expect(one.tricks.start('steal')).toBe(false);
         one = run({ free: false }); one.go(WAITS * 3); expect(one.tricks.name).toBe('');
-        expect(TURNS).toEqual(['peek', 'steal']);
+        expect(new Set(TURNS)).toEqual(new Set(['peek', 'ride', 'steal', 'boo']));
     });
 
     it('gives the button back, and says what became of the window', async () => {
@@ -363,5 +363,55 @@ describe('the other side', () => {
         // Nobody loses the button from under a hand, and not while the page films itself.
         expect(read('js/void/index.js')).toContain("follow.matches(':hover, :focus')");
         expect(scene).toContain('!held.on && !tricks.name && !flames.on');
+    });
+
+    it('has a Rogue the others have to live with: he rides the bots, scares the ninja, and pays for it', async () => {
+        const { makeTricks, RIDE } = await import('../js/void/rogue.js');
+        const run = (over) => { const said = [], tricks = makeTricks({ things: () => [], food: () => null, grip: () => null, on: (what) => said.push(what), chance: () => 0, ...over }); let me = [0, 0]; return { said, tricks, go(time) { let want = null; for (let t = 0; t < time; t += 1 / 60) { want = tricks.update(1 / 60, { me, free: false }); if (want) me = [me[0] + (want.x - me[0]) * .2, me[1] + (want.y - me[1]) * .2]; } return want; } }; };
+        let one = run({ bot: () => ({ x: .4, y: -.2, z: -4 }) }); one.tricks.start('ride'); one.go(1); expect(one.said).toEqual(['ride']); expect(one.tricks.rides).toBe(0);
+        one.go(RIDE); expect(one.said).toEqual(['ride', 'off', 'bolt']); expect(one.tricks.rides).toBe(null);
+        let here = true; one = run({ ninja: () => (here ? { x: .5, y: .3, z: -5 } : null) });
+        expect(one.tricks.start('boo')).toBe(true); const sneaks = one.go(1); expect(sneaks.z).toBeLessThan(-5); expect(one.tricks.cut()).toBe(false);
+        one.go(1.5); expect(one.said).toEqual(['boo']); here = false; one.go(1.6); expect(one.said).toEqual(['boo']); here = true; one.go(.1); expect(one.said).toEqual(['boo', 'strike']);
+        expect(one.tricks.cut()).toBe(true); expect(one.tricks.name).toBe(''); expect(run({}).tricks.start('boo')).toBe(false);
+    });
+
+    it('has ways for Rogue that do not repeat, and all of them stay near the page', async () => {
+        const { makeWander, KINDS, GAP } = await import('../js/void/wander.js'), { distance } = await import('../js/void/pi.js');
+        let n = 7; const dice = () => (n = n * 16807 % 2147483647) / 2147483647, one = makeWander({ chance: dice }), seen = []; let was = '';
+        for (let i = 0; i < 60 * 400; i++) { const at = one.update(1 / 60); if (one.kind !== was) { expect(seen.slice(-2)).not.toContain(one.kind); seen.push(was = one.kind); } if (!at.pi) { expect(Math.abs(at.x)).toBeLessThan(.85); expect(Math.abs(at.y)).toBeLessThan(.85); expect(at.z).toBeLessThan(7.5); } }
+        expect(new Set(seen)).toEqual(new Set(KINDS)); expect(KINDS.length).toBeGreaterThan(5);
+        // The gap is a gap.
+        expect(distance(...GAP)).toBeGreaterThan(.011);
+    });
+
+    it('is solid: whoever comes near the pi is put beside it, by its own shape', async () => {
+        // Enough of a vector for it: the sign stands at the middle and is not turned.
+        class V { constructor(x = 0, y = 0, z = 0) { this.set(x, y, z); } set(x, y, z) { Object.assign(this, { x, y, z }); return this; } copy(o) { return this.set(o.x, o.y, o.z); } divideScalar(k) { return this.set(this.x / k, this.y / k, this.z / k); } multiplyScalar(k) { return this.divideScalar(1 / k); } applyMatrix4() { return this; } transformDirection() { return this; } setFromMatrixPosition() { return this.set(0, 0, 0); } addScaledVector(o, k) { return this.set(this.x + o.x * k, this.y + o.y * k, this.z + o.z * k); } distanceTo(o) { return Math.hypot(this.x - o.x, this.y - o.y, this.z - o.z); } }
+        class M { copy() { return this; } invert() { return this; } getMaxScaleOnAxis() { return 1; } }
+        const T = { Vector3: V, Matrix4: M }, { makeSolids } = await import('../js/void/solid.js'), { distance } = await import('../js/void/pi.js'), object = { matrixWorld: new M() };
+        const taps = { value: [0, 1, 2].map(() => ({ at: new T.Vector3(), age: 9, hard: 0 })) }, one = { object, size: 52, deep: .0115, stone: { uniforms: { taps } } }, solids = makeSolids(T, [one]);
+        let hits = 0; for (let i = 0; i < 400; i++) {
+            const p = new T.Vector3((i * .618 % 1 - .5) * .11, (i * .414 % 1 - .5) * .1, (i * .732 % 1 - .5) * .03).multiplyScalar(52).applyMatrix4(object.matrixWorld), before = solids.from(one, p);
+            if (solids.clear(p, .5)) { hits++; expect(before).toBeLessThan(.5); expect(solids.from(one, p)).toBeGreaterThan(.3); } else expect(before).toBeGreaterThan(.498);
+            expect(solids.inside(p)).toBe(null);
+        }
+        expect(hits).toBeGreaterThan(100); expect(distance(0, .035)).toBeLessThan(0);
+        expect(solids.clear(new T.Vector3(40, 0, 0), .5)).toBe(null);
+        solids.touch(one, new T.Vector3(1, 1, 1)); expect(taps.value.filter(({ age }) => age === 0).length).toBe(1); solids.update(.5); expect(Math.min(...taps.value.map(({ age }) => age))).toBe(.5);
+    });
+
+    it('opens PiKnight’s desk: who is here, a map, pi as it is counted, and one window nobody gets to read', async () => {
+        const { makeDesk, SHUTS, HUNGRY, ENOUGH } = await import('../js/void/desk.js'), holder = document.createElement('div'); let shut = 0, doing = 'Running';
+        const desk = makeDesk(holder, { shuts: () => shut++ }), feed = { who: () => [['James', 'Hands in pockets'], ['Shadow 1', doing]], where: () => ({ dots: [], wide: 11, sign: 3 }) }, go = (time) => { for (let t = 0; t < time; t += 1 / 60) desk.update(1 / 60, feed); }, texts = () => [...holder.querySelectorAll('.pane:not(.is-gone)')].map((one) => one.textContent).join(' ');
+        desk.update(1, feed); expect(desk.open).toBe(0);
+        desk.show(); go(.5); expect(desk.open).toBe(4); expect(texts()).toContain('Why everyone is here'); go(SHUTS); expect(shut).toBe(1); expect(desk.open).toBe(3); expect(texts()).not.toContain('Why everyone is here');
+        doing = 'Jumping'; go(.4); expect(texts()).toContain('Jumping');
+        expect(desk.box()).toBe(null); go(HUNGRY); expect(desk.box()).not.toBe(null);
+        expect('1415926535897932384626433832795028841971').toContain(desk.found.slice(0, 40)); expect(desk.found.length).toBeGreaterThan(40); expect(ENOUGH).toBe(3141);
+        expect(desk.eat(1, 1)).toBe(true); expect(desk.open).toBe(2); holder.querySelector('.pane:not(.is-gone) .shut').click(); expect(desk.open).toBe(1); desk.clear(); expect(desk.open).toBe(0);
+        // What it says is asked of the void, and it is open for him alone.
+        expect(read('js/void/scene.js')).toContain("if (one.kind === 'knight') return reduce ? pick('knight') : service();");
+        expect(read('js/void/scene.js')).not.toContain('Maintenance');
     });
 });

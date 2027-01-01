@@ -45,8 +45,8 @@ const WAYS = [
     { at: (a, wide) => wide ? [.16 + .72 * Math.sin(a), .47 + .13 * Math.sin(2 * a), -9 + 2.5 * Math.cos(a)] : [.80 * Math.sin(a), .48 + .10 * Math.sin(2 * a), -8 + 2 * Math.cos(a)], speed: 2.5, hops: 8, rests: 4.5 },
 ];
 
-export function makeRunners(T, { steps, pageAt, tall = 1.45 }) {
-    const here = new T.Vector3(), then = new T.Vector3(), ahead = new T.Vector3(), up = new T.Vector3(), side = new T.Vector3(), mid = new T.Vector3(), foot = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion();
+export function makeRunners(T, { steps, pageAt, tall = 1.45, clear = () => null, near = () => {} }) {
+    const here = new T.Vector3(), then = new T.Vector3(), ahead = new T.Vector3(), up = new T.Vector3(), side = new T.Vector3(), mid = new T.Vector3(), foot = new T.Vector3(), chest = new T.Vector3(), push = new T.Vector3(), best = new T.Vector3(), M = new T.Matrix4(), Q = new T.Quaternion();
     return {
         /** Gives somebody a way to go. */
         begin: (nth) => ({ way: WAYS[nth % WAYS.length], a: [2.6, .4, 4.4][nth % 3], v: 0, phase: 0, foot: 0, h: 0, vh: 0, hop: 1.5 + nth, rest: [0, 3, 2][nth % 3], still: 0, turn: new T.Quaternion(), fresh: true, seed: nth * 2.3 }),
@@ -64,6 +64,19 @@ export function makeRunners(T, { steps, pageAt, tall = 1.45 }) {
             side.crossVectors(up, ahead).normalize(); up.crossVectors(ahead, side).normalize();
             Q.setFromRotationMatrix(M.makeBasis(side, up, ahead));
             if (run.fresh) { run.turn.copy(Q); run.fresh = false; } else run.turn.slerp(Q, 1 - Math.exp(-12 * dt));
+            // The signs are in the way sometimes. They see it coming, here and half a second on, and go round.
+            run.off ??= new T.Vector3(); best.set(0, 0, 0);
+            let hit = null;
+            for (const on of reduce ? [0] : [0, .35, .7]) {
+                put(run.a + on * run.v * size / Math.max(.01, long), chest).addScaledVector(up, .75 * size); push.copy(chest);
+                const one = clear(chest, .95 * size); if (!one) continue;
+                if (push.subVectors(chest, push).lengthSq() > best.lengthSq()) best.copy(push); hit ??= one;
+            }
+            if (reduce) run.off.copy(best); else run.off.lerp(best, 1 - Math.exp(-dt * 6));
+            here.add(run.off);
+            // However late he was: not into it.
+            push.copy(chest.copy(here).addScaledVector(up, .75 * size)); if (clear(chest, .6 * size)) here.add(chest.sub(push));
+            if (hit && !run.by && run.off.length() > .12 * size) { run.by = true; near(hit, chest.copy(here).addScaledVector(up, .75 * size)); } else if (!hit) run.by = false;
             // How fast, and when to stand still for a moment: only where the right way up is the right way up.
             run.still = Math.max(0, run.still - dt);
             if (way.rests && !run.still && (run.rest -= dt) < 0 && up.y > .93 && !run.h) { run.still = 1.3 + Math.random() * 1.8; run.rest = way.rests * (.7 + Math.random() * .7); }

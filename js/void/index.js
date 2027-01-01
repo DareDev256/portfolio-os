@@ -1,5 +1,6 @@
 /* The front page: a canvas of the void behind three ways to reach him. The words and links are in the page itself and need none of this. */
 
+import { makeDesk } from './desk.js';
 import { makeGuide } from './guide.js';
 import { makePick } from './pick.js';
 import { makeLoot } from './rogue.js';
@@ -13,7 +14,8 @@ let space = null, tell = () => {};
 // Whether somebody has been here before. It stays in their own browser and says nothing else.
 const again = (() => { try { const was = localStorage.getItem('void'); localStorage.setItem('void', '1'); return !!was; } catch { return false; } })();
 const system = reduce ? null : makeSystem(document.getElementById('system'), { again, ask: (name) => space.ask(name) });
-try { space = (await import('./scene.js')).makeVoid(canvas, { reduce, system, tell: (...all) => tell(...all) }); } catch { /* No 3D here: the picture takes its place. */ }
+const desk = reduce ? null : makeDesk(document.getElementById('desk'));
+try { space = (await import('./scene.js')).makeVoid(canvas, { reduce, system, desk, tell: (...all) => tell(...all) }); } catch { /* No 3D here: the picture takes its place. */ }
 if (!space || reduce) document.body.dataset.void = 'still';
 
 if (space) {
@@ -44,6 +46,7 @@ if (space) {
         space.update(dt);
         say();
         if (loot.state !== 'home') { const [x, y] = space.under(); loot.update(dt, [(x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight + 20], innerWidth); }
+        if (desk?.open) desk.update(dt, { who: space.people, where: space.where });
         space.draw();
         requestAnimationFrame(frame);
     }
@@ -121,6 +124,7 @@ if (space) {
             if (event.key === 'Escape') guide.out(); else if (event.key === 'ArrowRight') guide.step(1); else if (event.key === 'ArrowLeft') guide.step(-1);
             return;
         }
+        if (event.key === 'Escape' && desk?.open) { desk.clear(); return; }
         if (event.key !== ' ' || reduce || event.target.closest?.('a, button')) return;
         event.preventDefault();
         space.perform();
