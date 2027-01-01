@@ -87,7 +87,7 @@ export const POSES = {
 
 /** A figure from the file, with the site's own ink and light on it, `height` tall with its horns. */
 export function makeKnight(T, object, height, style) {
-    const actor = makeActor(T, object, height), face = { gateOpen: { value: 1 }, gateGlance: { value: new T.Vector2() }, gateCore: { value: 1 } };
+    const actor = makeActor(T, object, height), face = { gateOpen: { value: 1 }, gateGlance: { value: new T.Vector2() }, gateCore: { value: 1 }, gateSign: { value: 1 } };
     const n = (value) => value.toFixed(5), pair = (p) => `vec2(${n(p[0])}, ${n(p[1])})`;
     for (const mesh of actor.skins.slice()) {
         const { ink } = style(mesh, { scale: mesh.getWorldScale(new T.Vector3()).x, rim: .76, emission: .44, thin: true });
@@ -106,7 +106,7 @@ export function makeKnight(T, object, height, style) {
                 `);
                 if (!own) return;
                 shader.fragmentShader = `
-                    uniform float gateOpen, gateCore; uniform vec2 gateGlance;
+                    uniform float gateOpen, gateCore, gateSign; uniform vec2 gateGlance;
                     float gateStroke(vec2 p, vec2 a, vec2 b, float r, float s) { vec2 q = p - a, w = b - a; float h = clamp(dot(q, w) / dot(w, w), 0., 1.); return length(q - w * h) - mix(r, s, h); }
                     float gatePi(vec2 p) { float d = 1.; ${lines(PI.strokes).map(([a, b, r, s]) => `d = min(d, gateStroke(p, ${pair(a)}, ${pair(b)}, ${n(r)}, ${n(s)}));`).join(' ')} return d; }
                     float gateEye(vec2 p) {
@@ -126,7 +126,7 @@ export function makeKnight(T, object, height, style) {
                             totalEmissiveRadiance += vec3(1.) * (1. - smoothstep(-gateDot, gateDot, d)) * gateDark;
                         } else if (gateKnight.y < .47 && gateKnight.y > .30) {
                             float d = gatePi(gateKnight.xy - ${pair(PI.at)});
-                            totalEmissiveRadiance += (vec3(.50, .23, 1.) * (1. - smoothstep(-gateDot, gateDot, d)) * (.55 + .45 * gateCore) + vec3(.30, .08, .78) * exp(-max(d, 0.) * 62.) * .52 * gateCore) * gateFront;
+                            totalEmissiveRadiance += (vec3(.50, .23, 1.) * (1. - smoothstep(-gateDot, gateDot, d)) * (.55 + .45 * gateCore) + vec3(.30, .08, .78) * exp(-max(d, 0.) * 62.) * .52 * gateCore) * gateFront * gateSign;
                         }
                     }
                 `);

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.7.1
+version: 6.8.0
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,12 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.8.0] - 2027-01-01
+
+### Added
+- About once an hour the light goes out (`js/void/dark.js`), in the same second for everybody who is here, and never at the same minute as the hour before. Only eyes are left. They follow whoever is looking and shut when somebody reaches for them. Any click or key brings the light back. `/#dark` shows it right away. Nobody who asked for less motion gets it.
+- Rogue steals the pi off PiKnight's chest. He runs with it until PiKnight pulls him back, or he swallows it and has to cough it up. While it is gone PiKnight cannot hold the void together and it shows its bare lines for a moment. PiKnight's desk says what is going on.
 
 ## [6.7.1] - 2027-01-01
 

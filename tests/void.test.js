@@ -341,7 +341,7 @@ describe('the other side', () => {
         one = run(); one.tricks.start('steal'); one.go(2); one.tricks.stop(); expect(one.said).toEqual(['take', 'drop']);
         one = run({ grip: () => null }); expect(one.tricks.start('steal')).toBe(false);
         one = run({ free: false }); one.go(WAITS * 3); expect(one.tricks.name).toBe('');
-        expect(new Set(TURNS)).toEqual(new Set(['peek', 'ride', 'steal', 'boo']));
+        expect(new Set(TURNS)).toEqual(new Set(['peek', 'ride', 'rob', 'steal', 'boo']));
     });
 
     it('gives the button back, and says what became of the window', async () => {
@@ -418,5 +418,26 @@ describe('the other side', () => {
     it('keeps a shadow bot out of the stone after his jump, not before it', () => {
         const code = read('js/void/runners.js'), jump = code.indexOf('run.h * size'), kept = code.indexOf('if (clear(chest, .6 * size))');
         expect(jump).toBeGreaterThan(0); expect(kept).toBeGreaterThan(jump); expect(code.slice(kept, kept + 120)).toContain('slot.position.add');
+    });
+
+    it('lets Rogue take PiKnight’s pi, run with it or swallow it, and always has it given back', async () => {
+        const { makeTricks } = await import('../js/void/rogue.js'), said = []; let me = [0, 0];
+        const tricks = makeTricks({ things: () => [], food: () => null, grip: () => null, chest: () => ({ x: .2, y: .3, z: 1 }), on: (what) => said.push(what), chance: () => .5 });
+        const play = () => { said.length = 0; expect(tricks.start('rob')).toBe(true); for (let i = 0; i < 60 * 14 && tricks.name; i++) { const want = tricks.update(1 / 60, { me, free: false }); if (want) me = [me[0] + (want.x - me[0]) * .12, me[1] + (want.y - me[1]) * .12]; } expect(tricks.name).toBe(''); expect(tricks.robs).toBe(''); return said.join(' '); };
+        expect(play()).toBe('rob runs pull caught'); expect(play()).toMatch(/^rob swallow (hic )+cough bolt$/); expect(play()).toBe('rob runs pull caught');
+        // Broken off half way: he has not got it any more, so it goes home (scene.js, pinch).
+        tricks.start('rob'); tricks.stop(); expect(tricks.robs).toBe('');
+        expect(read('js/void/scene.js')).toContain("if (k.state !== 'home' && !tricks.robs)");
+        expect(read('js/gate/knight.js')).toContain('gateFront * gateSign');
+    });
+    it('puts the light out once an hour, in the same second for everybody', async () => {
+        const { moment, gloom, TIMES, GRACE } = await import('../js/void/dark.js'), all = Array.from({ length: 2000 }, (_, i) => moment(499000 + i));
+        for (const at of all) { expect(at).toBeGreaterThanOrEqual(120); expect(at + GRACE).toBeLessThan(3600); }
+        expect(new Set(all).size).toBeGreaterThan(1200); expect(moment(499001)).toBe(moment(499001));
+        expect(gloom(-1)).toBe(0); expect(gloom(TIMES.known)).toBe(1); expect(gloom(TIMES.alone)).toBe(1); expect(gloom(TIMES.end)).toBe(0);
+        // It fails once before it goes. More than that in a second is not good for everybody's eyes.
+        let dips = 0, was = 0; for (let t = 0; t < TIMES.end; t += 1 / 120) { const now = gloom(t); if (now > .6 && was <= .6) dips++; was = now; } expect(dips).toBe(2);
+        // Nobody is kept in the dark, and nobody who asked for less motion is put there.
+        expect(read('js/void/index.js')).toContain('space.dark.stop()'); expect(read('js/void/scene.js')).toContain('if (reduce || !ready) return;');
     });
 });

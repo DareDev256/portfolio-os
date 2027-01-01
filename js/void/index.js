@@ -57,6 +57,7 @@ if (space) {
     const pick = makePick(document.getElementById('pick'), { go: (i) => { space.select.go(i); still(); }, step: (by) => { space.select.step(by); still(); }, act: (name) => { space.select.act(name); still(); }, leave: () => { space.unselect(); still(); } });
     tell = (what, stop) => {
         if (what === 'pick' || what === 'act' || what === 'rest') { pick.event(what, stop); return true; }
+        if (what === 'dark') { if (stop) document.body.dataset.dark = 'on'; else delete document.body.dataset.dark; return true; }
         if (what === 'film') { if (stop) document.body.dataset.film = 'on'; else delete document.body.dataset.film; return true; }
         if (what === 'take') { loot.take(); return true; } if (what === 'drop') { loot.drop(); return true; }
         if (what === 'unpick') { pick.event('home'); return true; }
@@ -80,6 +81,8 @@ if (space) {
         space.draw();
         go();
         document.body.dataset.moves = 'ready';
+        // Whoever knows the word does not have to wait for it.
+        const word = () => { if (location.hash === '#dark') space.lightsOut(); }; word(); addEventListener('hashchange', word);
     }).catch((error) => { document.body.dataset.void = 'still'; console.warn('The void stays a picture', error); });
 
     let from = null;
@@ -87,6 +90,8 @@ if (space) {
     const here = (event) => {
         if (event.type === 'pointermove' || event.type === 'pointerdown') space.eye(...at(event));
         if (event.type === 'pointermove') { const was = mouse; mouse = [event.clientX, event.clientY]; if (!was || Math.hypot(was[0] - mouse[0], was[1] - mouse[1]) < 3) return; }
+        // In the dark they only look. Anything else, and the light comes back.
+        if (space.dark.on) { if (event.type !== 'pointermove' && space.dark.out) { space.dark.stop(); event.stopPropagation(); if (event.key !== 'Tab') event.preventDefault(); } return; }
         if (space.touch() && event.type !== 'pointermove') { event.stopPropagation(); if (event.key !== 'Tab') event.preventDefault(); }
     };
     for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin']) addEventListener(type, here, { capture: true, passive: false });
