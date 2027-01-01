@@ -278,19 +278,3 @@ export const DEALS = {
     deal: deal(TOUCHES, but(TOUCHES, { hR: [-.34, .06, .26], pR: [-.6, .5, .6] })),
     raise: deal(RAISES, but(RAISES, { hR: [-.20, .30, .30], pR: [-.2, .9, .4] })),
 };
-
-// How he moves while somebody else decides where (js/void/play.js). The height he is at comes from the game, so nothing here leaves the ground by itself.
-const flip = (p) => { const m = (v) => v && [-v[0], ...v.slice(1)], t = (v) => [v[0], -v[1], -v[2]], g = (v) => v && [-v[0], v[1], -v[2], v[3]]; return { ...p, hip: m(p.hip), bend: t(p.bend), spine: t(p.spine), neck: t(p.neck), head: t(p.head), gL: g(p.gR), gR: g(p.gL), aL: m(p.aR), aR: m(p.aL), tL: m(p.tR), tR: m(p.tL), kL: m(p.kR), kR: m(p.kL), hL: m(p.hR), hR: m(p.hL), eL: m(p.eR), eR: m(p.eL), pL: m(p.pR), pR: m(p.pL), cL: p.cR, cR: p.cL }; };
-const STRIDE = but(STAND, { hip: [0, -.05, 0], bend: [.34, .22, 0], spine: [.12, .12, 0], neck: [-.14, -.14, 0], head: [-.20, -.18, 0], gL: null, gR: null, aL: [.08, -.58, .40], tL: [0, .05, 1], aR: [-.08, -.40, -.46], tR: [0, -.95, -.35], kL: [.1, .2, 1], kR: [-.1, -.2, 1], hL: [.12, -.22, -.30], eL: [.5, .3, -1], hR: [-.02, -.12, .30], eR: [-.8, -.5, -.1], cL: 1.1, cR: 1.1 });
-const PASSES = but(STRIDE, { hip: [0, -.01, 0], bend: [.30, 0, 0], spine: [.12, 0, 0], neck: [-.14, 0, 0], head: [-.20, 0, 0], aL: [.08, -.66, -.08], tL: [0, -.10, 1], aR: [-.08, -.34, .10], tR: [0, -.9, .1], kR: [-.1, .5, 1], hL: [.10, -.30, -.04], hR: [-.10, -.28, .06] });
-const LEAPS = but(HANG, { bend: [.16, .10, 0], spine: [.08, 0, 0], aL: [.12, -.28, .26], aR: [-.10, -.56, -.22], hL: [.26, .10, .16], hR: [-.28, -.06, -.16], cL: .9, cR: .9 });
-const DIVES = but(AXE, { bend: [.10, 0, 0], aL: [.10, -.30, .16], aR: [-.08, -.66, .10], tR: [0, -.9, .5], hL: [.28, .22, -.08], hR: [-.30, .18, -.06] });
-const HURTS = but(READY, { hip: [0, -.06, -.10], bend: [-.34, .10, .08], spine: [-.16, 0, 0], neck: [.10, 0, 0], head: [.16, .16, .10], hL: [.24, -.06, .22], hR: [-.24, -.10, .20], cL: .2, cR: .2 });
-const still = (pose) => ({ marks: [[0, .01, pose]], ends: .5, air: [], go: [], hits: [] }), onto = (pose) => but(pose, { hip: [0, pose.hip[1], 0], gL: GUARD.gL, gR: GUARD.gR });
-export const PLAYS = {
-    guard: still(GUARD), leap: still(LEAPS), tuck: still(TUCK), dive: still(DIVES), ouch: still(HURTS), rush: still(but(RUSH, { hip: [0, -.20, 0] })), landed: still(HERO),
-    jab: { ...still(GUARD), marks: [[0, .05, onto(JAB), 'snap'], [.15, .11, GUARD, 'ease']], ends: .30, trails: [['LeftHand', .01, .12]] },
-    cross: { ...still(GUARD), marks: [[0, .06, onto(CROSS), 'snap'], [.16, .12, GUARD, 'ease']], ends: .32, trails: [['RightHand', .01, .13]] },
-    kick: { ...still(GUARD), marks: [[0, .09, but(KICK, { hip: [.13, .01, 0], gL: [.10, .06, 1.45, .45] }), 'snap'], [.24, .18, GUARD, 'ease']], ends: .46, trails: [['RightFoot', .01, .17]] },
-    run: { ...still(STRIDE), marks: [STRIDE, PASSES, flip(STRIDE), flip(PASSES), STRIDE, PASSES, flip(STRIDE), flip(PASSES), STRIDE].map((pose, i) => [i * .1, .1, pose, 'flow']), ends: .9 },
-};

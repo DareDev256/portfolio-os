@@ -3,10 +3,11 @@
 const SAYS = [
     { says: 'You have a visitor.', then: 'Act natural.', answers: ['OK'] },
     { says: 'Your shadows stopped copying you.', then: 'They have hobbies now.', answers: ['Good'] },
+    { kind: 'Quest', says: 'Fit in.', then: 'Declined.', answers: ['Delete'] },
     { says: 'The ninja wants to fight.', answers: ['Accept'], asks: 'combo' },
     { kind: 'Quest', says: 'Find out which way is up.', then: 'Failed. There is no up.', answers: ['Fine'] },
     { many: [{ kind: 'Warning', says: 'Reality needs to restart.' }, { kind: 'Warning', says: 'Reality needs to restart.' }, { says: 'Are you still there?', answers: ['Yes'] }] },
-    { says: 'Rogue has his own pi now.', then: 'He will not shut up about it.', answers: ['Good for him'] },
+    { says: 'Rogue found a way out.', then: 'It leads further in.', answers: ['Follow him'], asks: 'rogue' },
     { says: 'You are in four dimensions.', then: 'Your visitor is looking at two of them.', answers: ['Wave'], asks: 'frontFlip' },
     { says: 'PiKnight is on guard.', then: 'Nobody asked him to be.', answers: ['Let him'] },
 ];
@@ -65,15 +66,13 @@ export function makeSystem(holder, { ask = () => {} } = {}) {
         [...open].reverse().forEach((one, i) => away(one, x, y, i * 130));
     }
     return {
-        /** Something it says while he is busy. It goes by itself. */
-        say(what, stays = 4200) { [...open].forEach((one) => away(one)); put(what, 0); holder.classList.add('is-on'); const one = open.at(-1); setTimeout(() => away(one), stays); },
         /** The next thing it has to say. */
         next() { const now = SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
         touch,
         clear() { [...open].forEach((one) => away(one)); },
         /** Its answer is where his finger will be (in dots from the top left); the window hangs from there, away from him. */
         follow(x, y) {
-            if (!open.length || document.body.dataset.play) return;
+            if (!open.length) return;
             reach = [x, y];
             const front = open.at(-1), { offsetWidth: w, offsetHeight: h } = front, button = front.querySelector('.answers button'), bw = button?.offsetWidth ?? 60, edge = innerWidth <= 640 ? 14 : 24;
             // Beside him where there is room for it, over him where there is not.

@@ -65,14 +65,17 @@
         </ul>
     </main>
     <p class="how" aria-hidden="true">Tap anyone. Drag to turn space.</p>
-    <button id="play" type="button">Play</button>
-    <section id="game" aria-label="The game" hidden>
-        <p class="wrote"><span class="done"></span><span class="next" aria-hidden="true"></span></p>
-        <p class="life" role="img" aria-label="Life"></p>
-        <p class="power" role="img" aria-label="Power"><i></i></p>
-        <div class="calls"></div>
-        <button id="leave" type="button">Leave</button>
-        <div class="pad"><button type="button" data-way="-1" aria-label="Left"></button><button type="button" data-way="1" aria-label="Right"></button><button type="button" data-do="dash">Dash</button><button type="button" data-do="strike">Hit</button><button type="button" data-do="jump">Jump</button></div>
+    <button id="follow" type="button">Follow Rogue</button>
+    <section id="there" aria-live="polite" inert>
+        <h2></h2>
+        <div class="says"></div>
+        <div class="links"></div>
+        <nav aria-label="On the other side">
+            <button class="before" type="button">Before</button>
+            <button class="on" type="button">Next</button>
+            <span class="count"></span>
+        </nav>
+        <button class="back" type="button">Back to the void</button>
     </section>
     <script type="module" src="/js/void/index.js"></script>
 </body>

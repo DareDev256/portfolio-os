@@ -202,7 +202,7 @@ export function makeSpirit(T) {
         setTheme(useGray) { gray.value = useGray ? 1 : 0; },
         // Where the name tag goes, just under the braid ends.
         labelPoint(target) { return target.copy(head.position).add(delta.set(0, -.55 * scale - .06, 0)); },
-        update({ target, look, rate = 3.4, excite = 0, still = true, size, visible, flaring, time, dt, reduce, low, scan, cameraX = 0 }) {
+        update({ target, look, rate = 3.4, most = 7, excite = 0, still = true, size, visible, flaring, time, dt, reduce, low, scan, cameraX = 0 }) {
             dt = Math.min(dt || .016, .05);
             show += ((visible ? 1 : 0) - show) * (reduce ? 1 : 1 - Math.exp(-dt * 3.2));
             if (show < .01 && !visible) { holder.visible = false; placed = false; ring.visible = false; return; }
@@ -219,7 +219,7 @@ export function makeSpirit(T) {
                 for (let pass = 0; pass < 2; pass++) {
                     const h = dt / 2;
                     delta.copy(goal).sub(head.position).multiplyScalar(rate * rate).addScaledVector(speed, -2 * .74 * rate);
-                    speed.addScaledVector(delta, h).clampLength(0, 7);
+                    speed.addScaledVector(delta, h).clampLength(0, most);
                     head.position.addScaledVector(speed, h);
                 }
             }

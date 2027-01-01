@@ -1,6 +1,6 @@
 /* The void. One pi in the dark with ground all the way round it: James is on it, hood up, with PiKnight beside him, and nobody else stands on a
  * pi. The shadow bots run through space on light (runners.js), Rogue goes wherever he likes, and the ninja of Nin Online leaps from one place to
- * the next. James cuts his way in himself (`opening`), and whoever is looking can take over from there (play.js). */
+ * the next. James cuts his way in himself (`opening`). */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeModels } from '../gate/models.js';
 import { makeKnight } from '../gate/knight.js';
@@ -10,13 +10,12 @@ import { MOVES as FORMS, round as tumble } from '../gate/ninja-moves.js';
 import { makeMotion } from '../gate/powers/motion.js';
 import { makeGround as makeMarks, makeTrail } from '../gate/powers/world.js';
 import { makeShadowBots } from './shadow-bots.js';
-import { makeEcho } from './echo.js';
-import { DEALS, OPENING, PLAYS } from '../gate/powers/moves.js';
+import { DEALS, OPENING } from '../gate/powers/moves.js';
 import { makeBefore, makeDeep, makeLens } from './deep.js';
 import { makeBody, makeGround, makeStone, outline, ringOf } from './pi.js';
-import { makePlay } from './play.js';
-import { BLOWS } from './rules.js';
 import { makeRunners, makeSteps } from './runners.js';
+import { makeHall, PLACES } from './hall.js';
+import { makeAura, makeGold, makeSign, makeSlab } from './things.js';
 
 const LENS = 32, SIZE = 52, DEEP = .0115, TALL = 1.62, BIG = 1.5;
 /** Every move, and which way along its own line it carries him. */
@@ -26,7 +25,7 @@ const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 *
 const pop = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.4 * x ** 3 + 1.4 * x * x; };
 const ease = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
 
-export function makeVoid(canvas, { reduce = false, system = null, save = () => {} } = {}) {
+export function makeVoid(canvas, { reduce = false, system = null, tell = () => {} } = {}) {
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setClearColor('#000000', 1);
     renderer.autoClear = false;
@@ -63,8 +62,7 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
 
     const models = makeModels(T), rogue = makeSpirit(T), stealth = makeNinja(T, models, { reduce });
     scene.add(rogue.object);
-    let play = null, shaking = 0, under = 0;
-    let him = null, motion = null, echo = null, marks = null, trails = null, knight = null, ninja = false, bots = [], ready = false;
+    let him = null, motion = null, marks = null, trails = null, knight = null, ninja = false, bots = [], ready = false;
     const cast = [];
 
     /** Somebody with a place on the line: `s` is where, `reach` how far to either side is theirs. */
@@ -83,6 +81,11 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         one.slot.scale.setScalar(one.scale * Math.max(.001, one.grow));
     }
 
+    // The studio's sign, the gold record and a dark screen hang out there too. Where on the page, and how deep.
+    const HANGS = { wide: { gold: [-.60, .26, -5], back: [.33, -.70, -6] }, tall: { gold: [.06, -.43, -5], back: [-.80, .16, -6] } };
+    const signStone = makeStone(T, '#d9cdf2', '#ffffff', [60, 90]), sign = makeSign(T, signStone), gold = makeGold(T), slab = makeSlab(T), aura = makeAura(T);
+    scene.add(sign, gold, slab.object);
+    let hips = null, signAt = null, lit = 0, warm = false;
     const steps = makeSteps(T, scene), runners = makeRunners(T, { steps, pageAt });
     const air = new T.Group();
     scene.add(air);
@@ -94,7 +97,8 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         him.energy.value = 1.5;
         const me = settle('him', -.012, .06, .5, BIG, { way: ring });
         me.stride = .45;
-        me.body.add(him.man);
+        me.body.add(him.man); me.slot.add(aura.object);
+        him.man.traverse((part) => { if (/Hips$/.test(part.name) && part.isBone) hips = part; });
         him.man.traverse((part) => part.layers.set(1));
         if (botFile) {
             bots = makeShadowBots(T, botFile.scene, 3, 1.45);
@@ -121,20 +125,72 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         cast.forEach((one) => { if (!one.bot) place(one); });
     })();
 
+    /** Behind the pale pi there is more (hall.js). Rogue goes first and the eye goes after him; `trip` is how far along the way in or out. */
+    const IN = 1.15, OUT = 1.1;
+    let trip = null;
+    const hall = makeHall(T, { points, wall: deep4.wall, rogue, lens, reduce, tell, people: {
+        him: () => him,
+        bots: () => bots.map((bot, i) => Object.assign(bot, { slot: cast.find(({ nth }) => nth === i).slot })),
+        ninja(parent, { x, y, size, time, dt }) {
+            if (!ninja) return;
+            if (air.parent !== parent) { parent.add(air); hop.act = null; }
+            air.visible = true; air.scale.setScalar(size);
+            // Without motion he keeps to his own middle, so it is moved for him.
+            if (reduce) { air.position.set(x, y, .15); x = y = 0; }
+            if (hop.act && (hop.act.t += dt) >= FORMS[hop.act.name].ends) hop.act = null;
+            if (!reduce && !hop.act && Math.floor(time / 6) !== hop.turn) { hop.turn = Math.floor(time / 6); hop.act = { name: FORM[hop.turn % FORM.length], t: 0 }; }
+            stealth.set({ x: x / size, y: y / size, z: .12, yaw: -.3, crouch: 0, act: hop.act }, { time, dt, look: [Math.sin(time * .4) * .3, -.1], floor: y / size + .02 });
+        },
+    } });
+    function visit(id) {
+        const i = PLACES.findIndex((one) => one.id === id);
+        if (i < 0 || opening || trip) return false;
+        if (hall.on) return hall.go(i);
+        if (!him) return false;
+        system?.clear();
+        if (reduce) { hall.enter(i); return true; }
+        trip = { t: 0, to: i, way: 1 };
+        rogue.twirl();
+        tell('go', PLACES[i]);
+        return true;
+    }
+    function through() {
+        const me = cast[0];
+        me.act = me.walk = null; him.hands(null);
+        trip = null; camera.fov = LENS; camera.rotation.set(0, 0, 0); camera.updateProjectionMatrix();
+    }
+    function home() {
+        hall.exit();
+        scene.add(deep4.wall, rogue.object, air);
+        air.position.set(0, 0, 0);
+        for (const one of cast) if (one.bot) { scene.add(one.slot); one.run.fresh = true; }
+        hop.act = null; hop.at = 1; hop.to = null; hop.wait = 1.5;
+        rogue.position.copy(own.position);
+        if (!reduce) trip = { t: 0, way: -1 };
+        nextAct = 2.5; held.idle = 99;
+        tell('home');
+    }
+    /** The eye on its way into the pale pi or out of it. */
+    function follow(dt) {
+        const k = Math.min(1, (trip.t += dt) / (trip.way > 0 ? IN : OUT)), u = trip.way > 0 ? smooth(k) ** 1.5 : (1 - k) ** 3;
+        own.localToWorld(aimAt.set(-.004 * 29, -.021 * 29, .7));
+        camera.fov = LENS + 34 * Math.sin(Math.PI * Math.min(1, u * 1.02)) ** 2; camera.updateProjectionMatrix();
+        camera.position.set(aimAt.x * u, aimAt.y * u, hold * back + (aimAt.z - hold * back) * u);
+        camera.rotation.set(0, 0, trip.way * 1.2 * u * u);
+        bend += dt * 2.2 * u;
+        if (k < 1) return;
+        if (trip.way > 0) { const { to } = trip; lens.ring(0, 0, .16, .7, 2.2); through(); hall.enter(to); } else { trip = null; camera.fov = LENS; camera.rotation.set(0, 0, 0); camera.updateProjectionMatrix(); }
+    }
+
     /** One move at a time, between frames, so the page never stands still while it learns them. */
     async function learn() {
         if (reduce || !him) return;
         const aside = (work) => { const { parent } = him.man; him.man.removeFromParent(); him.man.position.set(0, 0, 0); him.man.quaternion.identity(); try { work(); } finally { parent.add(him.man); } };
-        const bot = bots[0], park = (work) => { if (!bot) { work(); return; } const { parent } = bot.root; bot.root.removeFromParent(); bot.root.position.set(0, 0, 0); bot.root.quaternion.identity(); try { work(); } finally { parent.add(bot.root); } };
-        aside(() => { motion = makeMotion(T, him); if (bot) park(() => { echo = makeEcho(T, him, bot); }); });
+        aside(() => { motion = makeMotion(T, him); });
         motion.moves.opening = OPENING;
         aside(() => motion.bake('opening'));
         Object.assign(motion.moves, DEALS);
-        Object.assign(motion.moves, PLAYS);
         for (const name of Object.keys(DEALS)) aside(() => motion.bake(name));
-        for (const name of Object.keys(PLAYS)) aside(() => { motion.bake(name); if (bot && BLOWS.includes(name)) park(() => echo.learn(name, motion)); });
-        play = makePlay(T, { world, ring, points, size: SIZE, me: cast[0], him, motion, trails, lens, camera, system, knight, save, shake: (hard) => { shaking = Math.max(shaking, hard); },
-            bots: { come() { for (const one of cast) if (one.bot) raid(one); } }, ninja: { come() { hop.raid = { t: 0 }; } } });
         for (const name of NAMES) {
             await new Promise((done) => setTimeout(done, 30));
             aside(() => motion.bake(name));
@@ -153,31 +209,21 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
     }
     /** The ninja never stays. He leaps from one place to the next and does something of his own where he lands; there is light under him while he
      *  is there, and the sign of the studio will do as well. */
-    const FORM = ['signs', 'blows', 'perch'], hop = { at: 1, to: null, t: 0, long: 1, wait: 2.2, n: 0, over: false, act: null, land: 9, raid: null, yaw: 0, from: new T.Vector3(), here: new T.Vector3(), goal: new T.Vector3(), sign: null, beat: 0 };
-    const AIR = { wide: [null, [-.56, .30], [.40, .70], [.90, .02], [.54, -.66], [-.30, -.72]], tall: [null, [-.72, .42], [.70, .30], [.74, -.16], [-.74, -.24], [.10, -.62]] }, flat = new T.Quaternion();
+    const FORM = ['signs', 'blows', 'perch'], hop = { at: 1, to: null, t: 0, long: 1, wait: 2.2, n: 0, over: false, act: null, land: 9, yaw: 0, from: new T.Vector3(), here: new T.Vector3(), goal: new T.Vector3(), sign: null, beat: 0 };
+    const AIR = { wide: [null, [-.60, .46], [.40, .70], [.90, .02], [.54, -.66], [-.30, -.72]], tall: [null, [-.72, .42], [.70, .30], [.74, -.16], [-.74, -.24], [.10, -.62]] }, flat = new T.Quaternion();
     let form = 0;
     function perch(i, out) {
         if (i === 'him') return cast[0].slot.parent.localToWorld(out.copy(cast[0].slot.position).add(up.set(1.5, 0, .1)));
+        // One of his places is the top of the gold record.
+        if (i === 1 && wide && gold.visible) { out.copy(gold.position).y += .74 * gold.scale.y; return out; }
         const [x, y] = i ? AIR[wide ? 'wide' : 'tall'][i] : hop.sign;
         return pageAt(out, x, y, -5);
     }
     function train(name = FORM[form++ % FORM.length]) { if (reduce || !ninja || hop.act || hop.to !== null) return false; hop.act = { name, t: 0 }; hop.wait = FORMS[name].ends + .5; return true; }
-    function leap(to) { if (hop.to !== null || hop.raid) return false; Object.assign(hop, { to, t: -.16, act: null, n: hop.n + 1 }); hop.over = hop.n % 4 === 0 && !cast[0].act; hop.from.copy(hop.here); hop.long = .62 + .05 * hop.from.distanceTo(perch(to, hop.goal)); return true; }
+    function leap(to) { if (hop.to !== null) return false; Object.assign(hop, { to, t: -.16, act: null, n: hop.n + 1 }); hop.over = hop.n % 4 === 0 && !cast[0].act; hop.from.copy(hop.here); hop.long = .62 + .05 * hop.from.distanceTo(perch(to, hop.goal)); return true; }
     function roam(dt, time, size) {
         const look = [Math.sin(time * .41) * .2, Math.sin(time * .29) * .06];
         hop.land += dt;
-        if (hop.raid) {
-            // Called: he comes down beside somebody and goes from one to the next.
-            const ally = play.game?.allies.find(({ who }) => who === 'ninja'), k = hop.raid;
-            k.t += dt;
-            if (!ally) { air.getWorldPosition(hop.here); scene.attach(air); hop.raid = null; air.rotation.set(0, 0, 0); hop.to = null; leap(1); return; }
-            if (air.parent !== world) world.add(air);
-            const at = ring.at(-ally.x), runs = Math.min(1, Math.abs(ally.speed) / 3);
-            air.position.set(at.x, at.y, .30); air.rotation.set(0, 0, at.turn); air.scale.setScalar(1.35);
-            k.phase = (k.phase ?? 0) + Math.abs(ally.speed) * dt * .9;
-            stealth.set({ y: Math.max(0, 3.4 - k.t * 14), yaw: ally.way * 1.35, run: runs, leap: k.t < .24 ? 1 : 0, phase: k.phase, speed: Math.abs(ally.speed), act: runs < .2 && k.t > .3 ? { name: 'blows', t: .35 + (k.t * 1.5) % .68 } : null }, { time, dt, look, fresh: k.t === dt });
-            return;
-        }
         air.scale.setScalar(size);
         if (hop.to !== null) {
             hop.t += dt;
@@ -205,20 +251,6 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         if (!me || !start(me, name, 0, name === 'combo' ? -1 : undefined)) return false;
         knight?.ask(order % 3 ? 'cheer' : 'salute');
         return true;
-    }
-    /** A bot leaves what it was doing and comes down on the big pi, while it is needed there. */
-    function raid(one) { one.act = one.walk = null; one.raid = { t: -.16 * one.nth }; world.add(one.slot); }
-    function fight(one, dt) {
-        const ally = play.game?.allies.find(({ who, n }) => who === 'bot' && n === one.nth), { bot, raid: k } = one;
-        if (!ally) { one.raid = null; one.run.fresh = true; scene.add(one.slot); return; }
-        k.t += dt;
-        const at = ring.at(-ally.x), high = Math.max(0, 4.5 - Math.max(0, k.t) * 13);
-        one.slot.position.set(at.x - Math.sin(at.turn) * high, at.y + Math.cos(at.turn) * high, .30); one.slot.rotation.set(0, 0, at.turn); one.slot.scale.setScalar(.86);
-        one.face = ease(one.face, ally.way * QUARTER * .85, 14, dt);
-        bot.root.position.set(0, 0, 0); bot.root.quaternion.identity();
-        if (ally.blow > 0) echo.show(bot, BLOWS[ally.n2 % 3], .3 - ally.blow); else { one.step += Math.abs(ally.speed) * dt; bot.begin(); bot.stand(clock, one.seed, .3); bot.walk(one.step / 1.5, Math.min(1, Math.abs(ally.speed) / 1.5)); }
-        bot.root.position.x = 0;
-        bot.root.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(moment.set(0, 1, 0), one.face));
     }
     /** The system wants something from him. He sees to it, facing us; nobody copies that. */
     let wish = null, rounds = 0;
@@ -318,15 +350,6 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
     const held = { on: false, x: 0, y: 0, idle: 99 }, rest = new T.Quaternion(), turn = new T.Quaternion(), tilt = new T.Euler();
     let quarter = 0, since = 0, far = 17, back = 1, hold = 0, span = 1, clock = 0, nextAct = 2.2, wide = true;
     function orient(dt) {
-        if (play?.on) {
-            // Wherever he runs, that is the top of the world. In one part of it, the bottom.
-            const { him: h } = play.game;
-            under = play.game.realm() === 'under' ? Math.PI : 0;
-            rest.setFromEuler(tilt.set(.05, -.12 + Math.sin(clock * .3) * .05, -ring.at(-h.x).turn + under, 'XYZ'));
-            world.quaternion.slerp(rest, 1 - Math.exp(-dt * 6.5));
-            held.idle = 99; since = 0; quarter = 0;
-            return;
-        }
         if (held.on || held.idle < 4.5) {
             held.idle += held.on ? 0 : dt;
             if (!held.on) { held.x *= Math.exp(-dt * 1.5); held.y *= Math.exp(-dt * 1.5); }
@@ -342,7 +365,7 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         world.quaternion.slerp(rest, reduce ? 1 : 1 - Math.exp(-dt * 1.35));
     }
 
-    const spot = new T.Vector3(), look = new T.Vector3(0, 0, 8);
+    const spot = new T.Vector3(), aimAt = new T.Vector3(), look = new T.Vector3(0, 0, 8);
 
     // He cuts his way in. The world before this one is a picture of his first site, and he stands in it, then between it and here.
     let opening = null, bend = 0, lap = 0;
@@ -403,6 +426,13 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
     const stage = () => (!opening ? '' : opening.t < OPENING.burst ? 'sign' : 'open');
     function update(dt) {
         clock += dt;
+        if (hall.on) {
+            const done = hall.update(dt, clock), { u } = deep4;
+            past += dt * (1 + hall.speed * 9); u.time.value = past; u.roll.value = -hall.roll; u.shift.value.set(0, 0); u.bend.value = hall.speed * .5;
+            lens.update(dt);
+            if (done) home();
+            return;
+        }
         if (!opening) orient(dt);
         for (const one of others) {
             one.rotation.x += dt * .06; one.rotation.y += dt * .09;
@@ -412,8 +442,7 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         }
         trails?.forEach(({ mesh }) => { mesh.visible = false; });
         if (him) {
-            play?.update(dt);
-            if (!reduce && ready && !opening && !play?.on && (nextAct -= dt) < 0) {
+            if (!reduce && ready && !opening && !trip && (nextAct -= dt) < 0) {
                 // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
                 if (cast[0].act) nextAct = .1;
                 else if (wish) { if (wish === 'combo') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
@@ -422,10 +451,8 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
                 }
             }
             for (const one of cast) {
-                if (one.kind === 'knight') { one.scale = ease(one.scale, play?.on ? BIG * .66 : BIG * 1.45, 5, dt); one.z = ease(one.z, play?.on ? -.06 : .34, 5, dt); if (!opening) place(one); knight.root.rotation.y = .1; knight.update(dt, { time: clock, wait: 1, reduce }); continue; }
-                if (one.kind === 'him' && play?.on) continue;
-                if (one.raid) { fight(one, dt); one.bot.blink(1); continue; }
-                if (one.bot) runners.move(one.run, one.bot, one.slot, { dt, time: clock, wide, near: front, size: (wide ? 1.15 : 1.25) * same(), grow: one.grow, reduce });
+                if (one.kind === 'knight') { knight.root.rotation.y = .1; knight.update(dt, { time: clock, wait: 1, reduce }); continue; }
+                if (one.bot) runners.move(one.run, one.bot, one.slot, { dt, time: clock, wide, size: (wide ? 1.15 : 1.25) * same(), grow: one.grow, reduce });
                 else if (!one.act || !act(one, dt, clock)) stand(one, dt, clock);
                 if (one.bot) {
                     const beat = ((clock + one.seed) % 5.6) / .17;
@@ -445,46 +472,38 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
                 need = Math.max(need, spot.z + Math.max((Math.abs(spot.x) + .75) / span / camera.aspect, (Math.abs(spot.y) + .45) / span));
             }
             hold = ease(hold || need, need, 3.2, dt);
-            if (!opening) {
-                // Playing, the eye goes with him. Otherwise it is where all of the sign can be seen.
-                shaking *= Math.exp(-7 * dt);
-                const on = play?.on, k = 1 - Math.exp(-dt * (on ? 5 : 3));
-                if (on) cast[0].slot.localToWorld(aim.set(0, .7, 0)); else aim.set(0, 0, 0);
-                if (on) { aim.y += wide ? .75 : -.55; aim.z = wide ? 9.4 : 11.2; } else aim.z = hold * back;
-                if (on || eyeAt.on) { camera.position.lerp(aim, k); eyeAt.on = on || Math.abs(camera.position.z - aim.z) > .05; } else camera.position.copy(aim);
-                if (shaking > .01) { camera.position.x += Math.sin(clock * 91) * shaking * .16; camera.position.y += Math.sin(clock * 77) * shaking * .16; }
-            }
+            if (!opening && !trip) camera.position.set(0, 0, hold * back);
         }
         if (opening) expand(dt);
         bend = ease(bend, 0, .8, dt);
         beyond(dt);
         lamps();
+        if (trip) follow(dt);
     }
-    let hurry = 0, past = 0, aside = 1, front = 1;
+    let hurry = 0, past = 0;
     const up = new T.Vector3();
     /** A place on the page (-1 to 1) at some depth, wherever the eye is. */
-    function pageAt(out, x, y, depth) { const mid = opening ? out.set(0, 0, hold * back || far) : out.copy(camera.position), reach = span * (mid.z - depth); return out.set(mid.x + x * reach * camera.aspect, mid.y + y * reach, depth); }
+    function pageAt(out, x, y, depth) { const mid = opening || trip ? out.set(0, 0, hold * back || far) : out.copy(camera.position), reach = span * (mid.z - depth); return out.set(mid.x + x * reach * camera.aspect, mid.y + y * reach, depth); }
     /** How much larger something at the back has to be to look the same while the eye comes and goes. */
-    const same = () => (((opening ? hold * back || far : camera.position.z) + 5) / (far + 5)) * far / (wide ? 19.9 : 27.5);
+    const same = () => (((opening || trip ? hold * back || far : camera.position.z) + 5) / (far + 5)) * far / (wide ? 19.9 : 27.5);
     function beyond(dt) {
         const t = clock, k = opening ? pop((opening.t - OPENING.burst - .8) / .6) : 1;
-        // Where the page is narrow there is only room for one thing at a time.
-        aside = ease(aside, play?.on && !wide ? 0 : 1, 5, dt);
-        own.visible = k * aside > .01;
+        own.visible = k > .01;
         // Where he is on the page, whatever the distance: to the right of the sign, or over it where the page is narrow.
         const depth = -5, near = same();
-        front = ease(front, play?.on ? 0 : 1, 3, dt);
-        own.scale.setScalar(Math.max(.001, k * aside) * (wide ? .8 : .8) * near);
+        own.scale.setScalar(Math.max(.001, k) * (wide ? .8 : .8) * near);
         pageAt(own.position, wide ? .775 : .56, (wide ? .30 : .735), depth).y += Math.sin(t * .5) * .12 * near;
-        if (ninja) { air.visible = (hop.raid || aside > .3) && (!opening || opening.t > OPENING.burst + .5); roam(dt, t, (wide ? 1.5 : 1.35) * near); }
-        own.rotation.set(.12 + Math.sin(t * .31) * .12, -.34 + Math.sin(t * .23) * .22, .10 + Math.sin(t * .19) * .10);
+        if (ninja) { air.visible = !opening || opening.t > OPENING.burst + .5; roam(dt, t, (wide ? 1.5 : 1.35) * near); }
+        const calm = trip ? 1 - smooth(trip.way > 0 ? trip.t / .5 : 1 - trip.t / OUT) : 1;
+        own.rotation.set((.12 + Math.sin(t * .31) * .12) * calm, (-.34 + Math.sin(t * .23) * .22) * calm, (.10 + Math.sin(t * .19) * .10) * calm);
         own.updateMatrixWorld(true);
         hurry = ease(hurry, 0, .9, dt);
         // Rogue has all of it to himself: round, behind and through the big one. He slows down to look at things.
         if (!reduce) lap += dt * (.55 + .45 * Math.sin(t * .5) + hurry);
         const size = (wide ? 1.53 : 1.56) * near * Math.max(.01, k), deep = -3.5 + 5.5 * Math.sin(lap * .61);
-        pageAt(spot, (wide ? .46 : .55) * Math.sin(lap * .47 + .9) + .20 * Math.sin(lap * 1.13), .10 + (wide ? .38 : .34) * Math.sin(lap * .71 + 1.2) + .05 * Math.sin(lap * 2.3), deep > -5 ? -5 + (deep + 5) * front : deep);
-        rogue.update({ target: spot, look: look.set(0, 0, 12), rate: 5, excite: .35, size, visible: k > .3, flaring: hurry > .4, time: clock, dt, reduce });
+        pageAt(spot, (wide ? .46 : .55) * Math.sin(lap * .47 + .9) + .20 * Math.sin(lap * 1.13), .10 + (wide ? .38 : .34) * Math.sin(lap * .71 + 1.2) + .05 * Math.sin(lap * 2.3), deep);
+        if (trip?.way > 0) { own.localToWorld(aimAt.set(-.004 * 29, -.021 * 29 + Math.sin(Math.min(1, trip.t / IN) * Math.PI) * 1.2, 0)); spot.copy(aimAt).z -= 3 * smooth(trip.t / IN); }
+        rogue.update({ target: spot, look: look.set(0, 0, 12), rate: trip ? 7 : 5, most: trip ? 26 : 7, excite: .35, size, visible: k > .3, flaring: hurry > .4, time: clock, dt, reduce });
         pale.uniforms.glows.value[0].set(rogue.position.x, rogue.position.y, rogue.position.z + .3, 1.5);
         // The wall turns as space turns, and runs when it is bent.
         up.set(0, 1, 0).applyQuaternion(world.quaternion);
@@ -494,15 +513,22 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         past += dt * (1 + bend * 1.5);
         u.time.value = past;
         v.one.value = past * .17; v.two.value = past * .11 + .6;
-        v.show.value = ease(v.show.value, play?.on ? .25 : 1, 2, dt);
+        v.show.value = 1;
+        // What hangs there. Each drifts a little, and turns enough to show that it is solid.
+        const hangs = HANGS[wide ? 'wide' : 'tall'], drift = (one, [x, y, z], size, n) => { pageAt(one.position, x, y, z).y += Math.sin(t * .43 + n * 2) * .10 * near; one.scale.setScalar(Math.max(.001, size * near * k)); one.rotation.set(Math.sin(t * .31 + n) * .14, Math.sin(t * .37 + n * 1.7) * (n === 3 ? .26 : .5), Math.sin(t * .23 + n * 3) * .07); one.rotation.y -= Math.atan2(one.position.x, (hold * back || far) - one.position.z); one.visible = k > .01; };
+        drift(gold, hangs.gold, wide ? 1.15 : .82, 1); drift(slab.object, hangs.back, wide ? 1.15 : 1.0, 2);
+        slab.time.value = t;
+        if (signAt) { drift(sign, [signAt.x, signAt.y, -5], signAt.w * 2 * span * ((hold * back || far) + 5) * camera.aspect / near, 3); lit = ease(lit, warm ? 1 : 0, 9, dt); signStone.uniforms.face.value.setRGB(.70 - .25 * lit, .62 - .46 * lit, .90 + .1 * lit); signStone.uniforms.edge.value.setRGB(1, 1 - .35 * lit, 1); sign.scale.multiplyScalar(1 + .07 * lit); }
+        // It stays behind him, whichever way space has turned.
+        if (hips) { hips.getWorldPosition(aura.object.position); cast[0].slot.worldToLocal(aura.object.position).y += .62; cast[0].slot.localToWorld(aura.object.position).z -= .55; cast[0].slot.worldToLocal(aura.object.position); }
+        aura.u.time.value = t; aura.u.power.value = opening ? 0 : ease(aura.u.power.value, cast[0]?.act ? 1.25 : .92, 1.6, dt);
         steps.update(clock);
         lens.update(dt);
     }
     /** Rogue and the bots' eyes are lamps: the stone beside them takes their light. */
     function lamps() {
         glows[0].set(rogue.position.x, rogue.position.y, rogue.position.z + .3, 1.1);
-        if (play?.on) { cast[0].slot.localToWorld(spot.set(0, .8, .9)); glows[0].set(spot.x, spot.y, spot.z, .55); }
-        cast.filter(({ bot }) => bot).forEach((one, i) => { one.slot.localToWorld(spot.set(0, .9, .5)); glows[i + 1].set(spot.x, spot.y, spot.z, one.raid ? .8 : .5); });
+        cast.filter(({ bot }) => bot).forEach((one, i) => { one.slot.localToWorld(spot.set(0, .9, .5)); glows[i + 1].set(spot.x, spot.y, spot.z, one.grow * .5); });
     }
     function resize(width, height, ratio) {
         renderer.setPixelRatio(ratio);
@@ -522,6 +548,7 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         deep4.u.ar.value = before.u.ar.value = lens.u.ar.value = camera.aspect;
         deep4.u.tall.value = height * ratio;
         deep4.u.wide.value = wide ? 1 : 0;
+        hall.resize(camera.aspect);
     }
     /** Who is under a point of the page, in parts of it from -1 to 1. */
     function who(x, y) {
@@ -529,29 +556,29 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
         const near = (at, name) => { const p = at.project(camera), d = Math.hypot((p.x - x) * camera.aspect, p.y - y) / 2; if (d < least) { least = d; best = name; } };
         for (const one of cast) near(one.slot.localToWorld(new T.Vector3(0, one.kind === 'knight' ? .5 : .85, 0)), one);
         near(rogue.position.clone(), 'rogue');
-        if (ninja && !hop.raid) near(hop.here.clone().add(new T.Vector3(0, .6, 0)), 'ninja');
+        near(gold.position.clone(), 'gold'); near(slab.object.position.clone(), 'back');
+        if (ninja) near(hop.here.clone().add(new T.Vector3(0, .6, 0)), 'ninja');
         return best;
     }
     return {
         load, learn, update, resize, perform,
         open, stage, bother,
         /** Somebody answered for him. */
-        ask(name) { wish = name; nextAct = .2; },
+        ask(name) { if (name === 'rogue') { visit(PLACES[0].id); return; } wish = name; nextAct = .2; },
         /** Where his head is on the page, -1 to 1. */
         head() { cast[0].slot.localToWorld(spot.set(0, 1.36, .1)).project(camera); return [spot.x, spot.y]; },
         /** Where the window has to be for him to reach it. */
         reached,
         /** Where the sign of his studio hangs on the page, so the ninja can land on it. */
-        sign(x, y) { hop.sign = [x, y]; },
-        /** Somebody takes over, from this many digits on. */
-        begin(count, tells) { if (!ready || opening || play.on) return false; cast[0].act = cast[0].walk = null; system?.clear(); play.begin(count, tells); return true; },
-        leave() { if (!play?.on) return; for (const one of cast) if (one.raid) fight(one, 0); play.end(); const me = cast[0]; me.s = me.home; me.face = 0; me.act = null; place(me); nextAct = 3; under = 0; },
-        get input() { return play.input; },
-        get game() { return play?.game ?? null; },
-        get under() { return under > 0; },
+        sign({ x, y, w, perch: on }) { const low = wide ? 0 : .19; hop.sign = [on[0], on[1] + low]; signAt = { x, y: y + low, w }; },
+        /** Somebody points at it. */
+        warm(on) { warm = on; },
+        visit, hall, places: PLACES,
+        leave: () => hall.leave() && reduce ? (home(), true) : hall.on,
         skip() { if (opening) { opening.t = DONE; cast[0].act = null; him.hands(null); shut(); } },
         draw() {
             renderer.clear();
+            if (hall.on) { renderer.render(hall.scene, hall.camera); lens.draw(renderer); return; }
             const now = stage();
             camera.layers.enableAll(); if (now) camera.layers.disable(1);
             renderer.render(scene, camera);
@@ -562,21 +589,26 @@ export function makeVoid(canvas, { reduce = false, system = null, save = () => {
             }
             lens.draw(renderer);
         },
-        compile: () => { camera.layers.enableAll(); return renderer.compileAsync(scene, camera); },
-        grab() { held.on = true; held.x = held.y = 0; },
-        drag(x, y) { held.x = held.x * .4 + x * .6; held.y = held.y * .4 + y * .6; },
-        drop() { held.on = false; held.idle = 0; },
+        compile: () => { camera.layers.enableAll(); hall.places[0].screen.ready(); return Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(hall.scene, hall.camera)]); },
+        grab() { if (hall.on) { hall.grab(); return; } held.on = true; held.x = held.y = 0; },
+        drag(x, y, dx, dy) { if (hall.on) { hall.drag(dx * 6, dy * 6); return; } held.x = held.x * .4 + x * .6; held.y = held.y * .4 + y * .6; },
+        drop() { if (hall.on) { hall.drop(); return; } held.on = false; held.idle = 0; },
         get away() { return held.idle < 4.5 || held.on; },
         tap(x, y) {
+            if (trip) return false;
+            if (hall.on) return hall.rogue(x, y) && tell('next');
             const one = who(x, y);
             if (!one) return false;
             nextAct = 8;
-            if (one === 'rogue') { rogue.twirl(); hurry = 4; return true; }
+            if (one === 'rogue') return visit(PLACES[0].id);
+            if (one === 'gold' || one === 'back') return visit(one);
             if (one === 'ninja') return leap(hop.at === 'him' ? 2 : 'him');
             if (one.kind === 'knight') return knight.ask('salute', true);
-            return one.bot ? !one.raid && runners.jump(one.run) : perform();
+            return one.bot ? runners.jump(one.run) : perform();
         },
-        over: (x, y) => !!who(x, y),
+        /** Who is there, by name: for the page's own checks. */
+        at: (x, y) => { const one = who(x, y); return one?.kind ?? one; },
+        over: (x, y) => (hall.on ? hall.rogue(x, y) : !!who(x, y)),
         get ready() { return ready; },
     };
 }

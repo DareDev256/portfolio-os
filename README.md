@@ -35,7 +35,7 @@ One Vite config builds seven pages (`grep -c "resolve(import.meta.dirname" vite.
 
 | Route | Entry | What it is |
 |---|---|---|
-| `/` | `void/index.html` + `css/void.css` + `js/void/` | **THE VOID**, the home page since 5.0.0 and a game since 6.0.0. One huge pi in the dark with ground all the way round it. James and PiKnight stand on it, the first shadow bots run through space on light, the ninja of Nin Online leaps about and Rogue goes wherever he likes. Tap anyone, drag to turn space, or press Play and write pi digit by digit. Words on it: who he is, Email, WhatsApp, GitHub |
+| `/` | `void/index.html` + `css/void.css` + `js/void/` | **THE VOID**, the home page since 5.0.0. One huge pi in the dark. James and PiKnight stand on it, the first shadow bots run through space on light, the ninja of Nin Online leaps about and Rogue goes wherever he likes. Tap anyone, drag to turn space, or follow Rogue through the pale pi to what James has made. Words on it: who he is, Email, WhatsApp, GitHub |
 | `/room` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page from 4.97 to 4.144. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
 | `/os` | `os/index.html` + `css/os.css` + `js/os/` | **JAMES OS**, the home screen of a console since 4.112.0. Each cover plays its film behind the page, and the second press opens it. The apps run in windows: résumé, videos, code, a terminal, the games, a way to reach James. |
 | `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its views are Projects, Numbers, Reel and Call. Every figure and link is plain HTML. Older addresses (`/about`, `/work`, `/resume`...) land here. |
@@ -54,8 +54,8 @@ One Vite config builds seven pages (`grep -c "resolve(import.meta.dirname" vite.
 ![The void: a huge violet pi in the dark with a hooded figure and a horned knight on top, and small robots running through space on rings of light](docs/pictures/void.jpg)
 
 - **The ground is a line.** `js/void/pi.js` grows the pi on PiKnight's chest into a solid and walks once round its edge. Everybody has a place along that line, and their down is straight into it.
-- **Nobody copies him.** James plays the moves of the room (`js/gate/powers/`). Each bot has its own route in `js/void/runners.js`, and every footfall leaves a plate of light. `js/void/echo.js` carries only his three blows over to them, for when they are called into the game.
-- **The game is two files.** `js/void/rules.js` is the whole of it without a picture, so tests can play it; `js/void/play.js` is what it looks like, and `js/void/table.js` the keys, the buttons and what is remembered.
+- **Nobody copies him.** James plays the moves of the room (`js/gate/powers/`). Each bot has its own route in `js/void/runners.js`, and every footfall leaves a plate of light.
+- **The other side is one list.** `js/void/stops.js` says what Rogue shows and in which order; `js/void/hall.js` is the way there. Add a stop to the list and it has a place.
 - The bots are the first ones, of 15 December 2026: their model and their light are kept in `public/assets/void/shadowbot.glb` and `js/void/shadow-bots.js`.
 - With less motion asked for, or with no 3D, the page is a still picture and the three links.
 
@@ -159,10 +159,10 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2027-01-01, 6.0.0) | Measure it |
+| Figure (measured 2027-01-01, 6.1.0) | Measure it |
 |---|---|
-| 1412 tests in 92 files | `npm test` |
-| 201 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
+| 1408 tests in 91 files | `npm test` |
+| 202 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
 | 60 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 
 ```bash

@@ -87,7 +87,9 @@ describe('his system', () => {
         const { makeSystem } = await import('../js/void/system.js'), asked = [], holder = document.createElement('div'), system = makeSystem(holder, { ask: (name) => asked.push(name) });
         for (let n = 0; n < system.says.length; n++) { system.next(); [...holder.querySelectorAll('.window:not(.is-gone) button')].at(0)?.click(); system.clear(); }
         expect(asked.length).toBe(system.says.filter(({ asks }) => asks).length);
-        for (const name of asked) expect(scene.match(/export const MOVES = \{([^}]*)\}/)[1]).toContain(`${name}:`);
+        // Following Rogue is the one answer that is a way and not a move.
+        expect(asked).toContain('rogue');
+        for (const name of asked.filter((one) => one !== 'rogue')) expect(scene.match(/export const MOVES = \{([^}]*)\}/)[1]).toContain(`${name}:`);
         expect(JSON.stringify(system.says)).not.toMatch(/—|streak|job|hire/i);
     });
 });
@@ -96,7 +98,7 @@ describe('who is out there', () => {
     it('has only James and PiKnight on a pi, and everybody else in open space', () => {
         expect([...scene.matchAll(/settle\('(\w+)'/g)].map(([, who]) => who)).toEqual(['him', 'knight']);
         expect(scene).toMatch(/runners\.begin\(i\)/);
-        expect(scene).not.toMatch(/own\.localToWorld/);
+        expect(scene).not.toMatch(/settle\([^)]*on: own/);
     });
 
     it('never has two of them doing the same thing', async () => {
@@ -121,5 +123,46 @@ describe('who is out there', () => {
         expect(names.length).toBe(5);
         for (const name of names) expect(MOVES[name], name).toBeDefined();
         expect(read('js/void/index.js')).toMatch(/prefers-reduced-motion/);
+    });
+});
+
+describe('the other side', () => {
+    it('shows work that is there: every film and picture exists, and every link goes somewhere', async () => {
+        const { STOPS, SECRET } = await import('../js/void/stops.js');
+        expect(STOPS[0].id).toBe('nin');
+        for (const { film, links, title, says } of [...STOPS, SECRET]) {
+            if (film) for (const kind of ['.webp', '.mp4']) expect(existsSync(`public${film.file}${kind}`), film.file + kind).toBe(true);
+            expect(links.length).toBeGreaterThan(0);
+            for (const [text, href] of links) { expect(text.length).toBeGreaterThan(3); expect(href).toMatch(/^(https:\/\/|\/monitor)/); }
+            // A showcase: it offers nothing and asks for nothing.
+            expect([title, ...says].join(' ')).not.toMatch(/—|hire|book|quote|services|Olusoga/i);
+        }
+        for (const name of ['gold-face', 'gold-disc']) expect(existsSync(`public/assets/studio/wall/${name}.webp`)).toBe(true);
+    });
+
+    it('goes round with Next, back with Before, and the back room is on no list', async () => {
+        const { makeGuide } = await import('../js/void/guide.js'), { STOPS, SECRET } = await import('../js/void/stops.js'), been = [], box = page.querySelector('#there');
+        document.body.append(document.importNode(box, true));
+        const guide = makeGuide(document.getElementById('there'), { visit: (id) => been.push(id), leave: () => been.push('out') }), press = (name) => document.querySelector(`#there .${name}`).click();
+        await guide.event('go', STOPS[0]);
+        press('on'); press('before');
+        expect(been).toEqual([STOPS[1].id, STOPS.at(-1).id]);
+        expect(document.querySelector('#there h2').textContent).toBe('Nin Online');
+        await guide.event('home');
+        expect(document.body.dataset.there).toBeUndefined();
+        expect(STOPS).not.toContain(SECRET);
+        global.fetch = async () => { throw new Error('offline'); };
+        await guide.event('go', SECRET);
+        expect(document.querySelector('#there .on').hidden).toBe(true);
+    });
+
+    it('is a place to look at, not a game', () => {
+        for (const gone of ['play', 'rules', 'table']) expect(existsSync(`js/void/${gone}.js`), gone).toBe(false);
+        expect(html).not.toMatch(/id="(play|game|pad)"/);
+    });
+
+    it('writes pi as it is', async () => {
+        const { digits } = await import('../js/void/pi.js'), one = digits();
+        expect(Array.from({ length: 50 }, () => one.next().value).join('')).toBe('14159265358979323846264338327950288419716939937510');
     });
 });

@@ -50,9 +50,9 @@ export function makeRunners(T, { steps, pageAt, tall = 1.45 }) {
     return {
         /** Gives somebody a way to go. */
         begin: (nth) => ({ way: WAYS[nth % WAYS.length], a: [2.6, .4, 4.4][nth % 3], v: 0, phase: 0, foot: 0, h: 0, vh: 0, hop: 1.5 + nth, rest: [0, 3, 2][nth % 3], still: 0, turn: new T.Quaternion(), fresh: true, seed: nth * 2.3 }),
-        /** One step on. `near` brings them in front of the sign, `size` is how large they are for how far off we look from. */
-        move(run, bot, slot, { dt, time, wide, near = 1, size = 1, grow = 1, reduce = false }) {
-            const { way } = run, put = (a, out) => { const [x, y, z] = way.at(a, wide); return pageAt(out, x, y, z > -5 ? -5 + (z + 5) * near : z); };
+        /** One step on. `size` is how large they are for how far off we look from. */
+        move(run, bot, slot, { dt, time, wide, size = 1, grow = 1, reduce = false }) {
+            const { way } = run, put = (a, out) => { const [x, y, z] = way.at(a, wide); return pageAt(out, x, y, z); };
             put(run.a, here); put(run.a + .01, then);
             const long = then.distanceTo(here) / .01;
             ahead.subVectors(then, here).normalize();

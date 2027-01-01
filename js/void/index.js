@@ -1,27 +1,26 @@
 /* The front page: a canvas of the void behind three ways to reach him. The words and links are in the page itself and need none of this. */
 
+import { makeGuide } from './guide.js';
 import { makeSystem } from './system.js';
-import { makeTable } from './table.js';
 
 // Links people still have to the tabs of the page before this one (/#play, /#work) open them where they live now.
 if (/^#(home|work|crew|build|play|computer|powers|moves)\b/.test(location.hash)) location.replace(`/room${location.hash}`);
 
 const canvas = document.getElementById('void'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let space = null, table = null;
+let space = null, tell = () => {};
 const system = reduce ? null : makeSystem(document.getElementById('system'), { ask: (name) => space.ask(name) });
-try { space = (await import('./scene.js')).makeVoid(canvas, { reduce, system, save: (count) => table?.save(count) }); } catch { /* No 3D here: the picture takes its place. */ }
+try { space = (await import('./scene.js')).makeVoid(canvas, { reduce, system, tell: (...all) => tell(...all) }); } catch { /* No 3D here: the picture takes its place. */ }
 if (!space || reduce) document.body.dataset.void = 'still';
 
 if (space) {
     let old = 0, running = false, slow = 0, sharp = Math.min(devicePixelRatio || 1, 2);
-    const sign = document.querySelector('.tdots'), fit = () => { const { left, top, width } = sign.getBoundingClientRect(); space.sign((left + width * .24) / innerWidth * 2 - 1, 1 - (top + width * .30) / innerHeight * 2); space.resize(innerWidth, innerHeight, sharp); if (!running) space.draw(); };
+    const sign = document.querySelector('.tdots'), page = (x, y) => [x / innerWidth * 2 - 1, 1 - y / innerHeight * 2], fit = () => { const { left, top, width, height } = sign.getBoundingClientRect(), [x, y] = page(left + width / 2, top + height / 2);  space.resize(innerWidth, innerHeight, sharp); space.sign({ x, y, w: width / innerWidth, perch: page(left + width * .24, top + width * .30) }); if (!running) space.draw(); };
     const at = ({ clientX, clientY }) => [clientX / innerWidth * 2 - 1, 1 - clientY / innerHeight * 2];
     /** The page follows him: dark, his sign, and open. The words come once there is somewhere for them to be. */
     const say = () => {
         const now = space.stage() || 'open';
         if (document.body.dataset.void !== now) document.body.dataset.void = now;
         if (now === 'open' && system?.open) { const [x, y] = space.reached(); system.follow((x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight); }
-        table?.frame();
     };
     function frame(now) {
         if (!running) return;
@@ -36,7 +35,14 @@ if (space) {
         requestAnimationFrame(frame);
     }
     const go = () => { if (running || reduce || document.hidden) return; running = true; old = performance.now(); requestAnimationFrame(frame); };
+    // The other side, and the words that go with it.
+    const guide = makeGuide(document.getElementById('there'), { visit: (id) => { space.visit(id); still(); }, leave: () => { space.leave(); still(); }, tell: (all) => { space.hall.facts(all); still(); } });
+    const still = () => { if (reduce) { for (let i = 0; i < 40; i++) space.update(.05); space.draw(); } };
+    tell = (what, stop) => { if (what === 'next') { guide.step(1); return true; } if (what === 'draw') { still(); return true; } guide.event(what, stop); return true; };
+    document.getElementById('follow').addEventListener('click', () => { if (space.stage()) space.skip(); space.visit(space.places[0].id); still(); });
+    for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) sign.addEventListener(type, () => space.warm(on));
     fit();
+    document.body.dataset.sign = 'solid';
     addEventListener('resize', fit);
     document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else go(); });
     space.load.then(async () => {
@@ -51,44 +57,44 @@ if (space) {
         space.draw();
         go();
         document.body.dataset.moves = 'ready';
-        if (!reduce) table = makeTable(space, system);
     }).catch((error) => { document.body.dataset.void = 'still'; console.warn('The void stays a picture', error); });
 
     let from = null;
     canvas.addEventListener('pointerdown', (event) => {
         // Somebody in a hurry goes straight in.
         if (space.stage()) { space.skip(); return; }
-        if (space.game) { table.strike(...at(event)); return; }
         from = { x: event.clientX, y: event.clientY, time: event.timeStamp, far: 0 };
         canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', (event) => {
-        if (space.game) return;
         if (!from) { if (event.pointerType === 'mouse') canvas.classList.toggle('is-on', space.over(...at(event))); return; }
         const dx = event.clientX - from.x, dy = event.clientY - from.y, took = Math.max(8, event.timeStamp - from.time) / 1000;
         if (!from.far && Math.hypot(dx, dy) < 6) return;
         if (!from.far) space.grab();
         from.far += Math.hypot(dx, dy);
         const turn = 3.4 / Math.min(innerWidth, innerHeight);
-        space.drag(dx * turn / took, dy * turn / took);
+        space.drag(dx * turn / took, dy * turn / took, dx * turn, dy * turn);
         Object.assign(from, { x: event.clientX, y: event.clientY, time: event.timeStamp });
         if (reduce) { space.update(.016); space.draw(); }
     });
     const end = (event) => {
         if (!from) return;
-        if (from.far) space.drop(); else if (event.type === 'pointerup' && !reduce) space.tap(...at(event));
+        if (from.far) space.drop(); else if (event.type === 'pointerup' && (!reduce || space.hall.on)) space.tap(...at(event));
         from = null;
     };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     addEventListener('keydown', (event) => {
         if (space.stage() && (event.key === ' ' || event.key === 'Escape')) { event.preventDefault(); space.skip(); return; }
-        if (table?.key(event)) return;
+        if (guide.here) {
+            if (event.key === 'Escape') guide.out(); else if (event.key === 'ArrowRight') guide.step(1); else if (event.key === 'ArrowLeft') guide.step(-1);
+            return;
+        }
         if (event.key !== ' ' || reduce || event.target.closest?.('a, button')) return;
         event.preventDefault();
         space.perform();
     });
-    addEventListener('keyup', (event) => table?.key(event));
+    console.log('%cπ', 'font-size:64px;color:#8b4dff', '\nYou look behind things. So do I. There is a dark screen drifting out there. Touch it.');
     // For the page's own checks.
     window.__void = Object.assign(space, { say });
 }

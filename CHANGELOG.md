@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.0.0
+version: 6.1.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,17 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 6.1.0 — 2027-01-01 · Follow Rogue
+
+### Added
+- The other side (`js/void/hall.js`, `stops.js`, `guide.js`). Tap Rogue or press Follow Rogue: he goes through the pale pi and on through one pi after the next, each a quarter turn further, and brings whoever follows to what James has made. Nin Online with James sitting in front of it, the gold plaque of Dope Boy, music videos, Bodies In Boxes, Many Roads and hackathons. Next, Before, arrow keys, and the browser's own way back. Whatever is there can be turned by hand.
+- A dark screen drifts through the void. It leads to a back room that no list mentions, where pi turns into the latest TermCut Pro and Final Cut Pro MCP server, read from GitHub, with one light for every star.
+- The sign of TdotsSolutionsz is a solid thing now, and the gold record hangs out there too (`js/void/things.js`).
+- His own darkness rises off him.
+
+### Removed
+- The game of 6.0.0, before it was ever live. This is a place to look at and click around in (James, 1 January 2027). It is in the history at 365dffc.
 
 ## 6.0.0 — 2027-01-01 · Somebody can play it
 

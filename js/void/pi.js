@@ -122,3 +122,18 @@ export function ringOf(points, n = 420, soft = 16) {
     let first = 0, least = 1; ring.forEach(([x, y], i) => { const d = Math.hypot(x - points[0][0], y - points[0][1]); if (d < least) { least = d; first = i; } });
     return [...ring.slice(first), ...ring.slice(0, first)];
 }
+
+/** What comes after the 3, one at a time and for as long as somebody asks (the spigot of Gibbons). */
+export function* digits() {
+    let q = 1n, r = 0n, t = 1n, k = 1n, n = 3n, l = 3n, first = true;
+    for (;;) {
+        if (4n * q + r - t < n * t) {
+            if (first) first = false; else yield Number(n);
+            const next = 10n * (r - n * t);
+            n = 10n * (3n * q + r) / t - 10n * n; q *= 10n; r = next;
+        } else {
+            const next = (2n * q + r) * l;
+            n = (q * (7n * k) + 2n + r * l) / (t * l); q *= k; t *= l; l += 2n; k += 1n; r = next;
+        }
+    }
+}
