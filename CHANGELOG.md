@@ -3,14 +3,20 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.141.1
-last_updated: 2026-12-28
+version: 4.142.0
+last_updated: 2027-01-01
 
 ---
 
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.142.0 — 2027-01-01 · New robot, crew and throne
+
+- The robot on Build is a full model now, in five pieces that still fly together. Its ink, edges and facing are painted from the full model of 743,000 triangles into a light one (`public/assets/gate/proto.glb`).
+- The three bots have armour, a stance each and a calmer walk. At work one carries a power cell in place of a plain plate.
+- The throne is carved stone. He sits in it with both soles flat on the step.
 
 ## 4.141.1 — 2026-12-28 · His left fingers fold the right way
 
