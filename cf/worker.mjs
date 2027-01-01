@@ -19,6 +19,8 @@ const REWRITES = [
   [/^\/os(\/.*)?$/, '/os/'],
   [/^\/coldopen(\/.*)?$/, '/coldopen/'],
   [/^\/passion\/?$/, '/passion/'],
+  [/^\/room\/?$/, '/room/'],
+  [/^\/old\/?$/, '/old/'],
   [/^\/monitor(\/.*)?$/, '/monitor/'],
   [/^\/(about|work|media|connect|contact|settings|resume|terminal|services)\/?$/, '/monitor/'],
 ];
@@ -72,10 +74,9 @@ export default {
     }
 
     // vercel.json redirects
-    if (p === '/studio' || p.startsWith('/studio/')) return Response.redirect(new URL('/', url), 308);
-    if (p === '/gate' || p.startsWith('/gate/')) return Response.redirect(new URL('/', url), 307);
-    // The front page of 4.69 to 4.96. Its source stays in studio/; its visitors go to the current one (James, 25 Dec 2026).
-    if (p === '/old' || p.startsWith('/old/')) return Response.redirect(new URL('/', url), 307);
+    // Every front page keeps an address of its own (James, 1 January 2027): the room of 4.88 to 4.144 is /room, the studio before it /old.
+    if (p === '/studio' || p.startsWith('/studio/')) return Response.redirect(new URL('/old', url), 307);
+    if (p === '/gate' || p.startsWith('/gate/')) return Response.redirect(new URL('/room', url), 307);
     if (p === '/cv') return Response.redirect(new URL('/resume/JamesOlusoga-AI-Engineer.pdf', url), 307);
 
     // Until 4.113.0 /passion was the agent's dashboard, passed on from a Worker of its own. Its other pages lead to the one page now.

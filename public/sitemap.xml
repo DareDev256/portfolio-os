@@ -6,12 +6,11 @@
 
        Every <loc> is www, the same host as each page's canonical. Both hosts
        answer 200 since the Cloudflare move, so the canonical does the pooling. -->
-  <!-- 4.69.0: / is the studio, a 3D set whose crew are the projects; the
-       Monitor, the same crew as a switcher with every figure and link in HTML,
-       moved to /monitor and stays a real page with its own canonical. -->
+  <!-- 5.0.0: / is the void. The front pages before it, /room and /old, are kept
+       and marked noindex, so they are not listed. The Monitor is /monitor. -->
   <url>
     <loc>https://www.jamesdare.com/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>

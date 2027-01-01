@@ -31,16 +31,17 @@ Node.js 20.19 or newer. License: MIT, see [LICENSE](LICENSE).
 
 ## The pages
 
-One Vite config builds six pages (`grep -c "resolve(import.meta.dirname" vite.config.js`). The room, the Monitor, James OS and Passion's board share one look: black, white type, one-pixel lines, and light that comes from whatever is playing.
+One Vite config builds seven pages (`grep -c "resolve(import.meta.dirname" vite.config.js`). The room, the Monitor, James OS and Passion's board share one look: black, white type, one-pixel lines, and light that comes from whatever is playing.
 
 | Route | Entry | What it is |
 |---|---|---|
-| `/` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page since 4.97.0. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
+| `/` | `void/index.html` + `css/void.css` + `js/void/` | **THE VOID**, the home page since 5.0.0. One huge pi in the dark with ground all the way round it. James, the ninja of Nin Online, the first shadow bots and PiKnight stand all the way round it, and Rogue floats by. Tap anyone for a move, drag to turn space. Links: email, WhatsApp, GitHub, and Nin Online. |
+| `/room` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page from 4.97 to 4.144. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
 | `/os` | `os/index.html` + `css/os.css` + `js/os/` | **JAMES OS**, the home screen of a console since 4.112.0. Each cover plays its film behind the page, and the second press opens it. The apps run in windows: résumé, videos, code, a terminal, the games, a way to reach James. |
 | `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its views are Projects, Numbers, Reel and Call. Every figure and link is plain HTML. Older addresses (`/about`, `/work`, `/resume`...) land here. |
 | `/passion` | `passion/index.html` + `css/board.css` + `js/passion/` | **PASSION**, the board of my own AI agent since 4.113.0: what needs me, what ran, and how old every number is. The rows are samples; the film of the morning's run is real. |
 | `/coldopen` | `coldopen/index.html` | **COLD OPEN**, how the artist-site engine at [github.com/DareDev256/musician-website-builder](https://github.com/DareDev256/musician-website-builder) works. |
-| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96. Its source stays; since 4.105.0 the address sends visitors to `/`. |
+| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96, open again since 5.0.0. |
 
 **Served paths are not source paths.** The Monitor's source stays `index.html`, because the nightly data job edits it there, and it is served at `/monitor`. `tools/promote-studio.mjs` renames the pages in the bundle and gives `npm run dev` and `preview` the same paths.
 
@@ -48,15 +49,24 @@ One Vite config builds six pages (`grep -c "resolve(import.meta.dirname" vite.co
 
 **A phone held sideways** gets the layout for a low, wide window (`js/sideways.js` and the blocks with that name in the stylesheets).
 
+### The void
+
+![The void: a huge violet pi in the dark with a hooded figure on top and shadow bots on its sides](docs/pictures/void.jpg)
+
+- **The ground is a line.** `js/void/pi.js` grows the pi on PiKnight's chest into a solid and walks once round its edge. Everybody has a place along that line, and their down is straight into it.
+- **What he does, they do.** James plays the moves of the room (`js/gate/powers/`). `js/void/echo.js` carries each one over to the bots, bone by bone, and they follow a moment later.
+- The bots are the first ones, of 15 December 2026: their model and their light are kept in `public/assets/void/shadowbot.glb` and `js/void/shadow-bots.js`.
+- With less motion asked for, or with no 3D, the page is a still picture and the three links.
+
 ### The room
 
 ![The room: James in front of a curved wall of screens that plays his work, with Rogue and the dog](docs/pictures/room.jpg)
 
 - **The wall plays what he works on now** (`ON_STAGE` in `js/gate/content.js`). `js/gate/wall.js` holds the wall, the reel all three pages share and the floor that mirrors it. The light on the people is read from the clips by `tools/wall-light.py`, which writes `js/gate/wall-light.js`: run it again when a clip changes. Clips are `public/assets/gate/work/wall-<name>.mp4` (`-s.mp4` is the 4:3 cut for tall phones, `-av1.mp4` plays where the browser can, `.webp` is the still, `-t.webp` the cover, and `-full` the whole picture for the Monitor where the room shows a closer one). `tools/wall-film.sh` makes all of them from one finished film, and says where on the picture people will stand. The credit on the wall comes from `films` beside each piece: the second it starts, whose it is, what James did.
 - **The wall travels.** Between Work and the other tabs one wall goes with the camera (`glideWall` in `js/gate/scene.js`), so the film never leaves the screen. On a wide screen the words of every tab stand in one column under his name (`inColumn` and `windowPose` in `js/gate/logic.js`, and the block with the same sizes in `css/gate.css`). Behind people it goes out of focus (`SOFT` in `js/gate/scene.js`), and on Work it comes closer where a clip names a part (`work` in `CLIPS`).
-- **Fast first.** Before the room loads, `/` paints the first film, two lines, the rows and two buttons (`#first` and `#pitch` in `gate/index.html`).
+- **Fast first.** Before the room loads, `/room` paints the first film, two lines, the rows and two buttons (`#first` and `#pitch` in `gate/index.html`).
 - **Arrow keys, WASD or a controller walk James** and change the wall. His steps tear the room open (`js/gate/tear.js`).
-- **The Computer tab** brings the monitor up until James OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). `/#play` goes straight there.
+- **The Computer tab** brings the monitor up until James OS runs live inside it, and Rogue can drive it for the visitor (`js/gate/os-guide.js`). `/room#play` goes straight there, and `/#play` still leads to it.
 - What Rogue remembers about a visitor is `js/gate/memory.js`, in their browser only.
 
 ### The Monitor
@@ -85,11 +95,10 @@ The rows, the run and the ages stand in `passion/index.html`, so they read witho
 
 **The old desktop.** Until 4.111.0 `/os` was Passion OS, a desktop with icons and a dock. The tag [`passion-os-classic`](https://github.com/DareDev256/portfolio-os/tree/passion-os-classic) is its last version and [its description](docs/archive/passion-os-classic.md) is kept. Its files are still in `js/` and `css/`, and no page loads them (`tests/old-desktop.test.js`).
 
-### The studio, not served
+### The studio
 
-The studio is not served since 4.105.0. It read its crew from the Monitor of that time, which is kept in
-`tests/fixtures/studio-crew.html`. To bring it back: serve that file, point `MONITOR_URL` in `js/studio.js` at it, and take
-the `/old` redirect out of `cf/worker.mjs`, `cf/wrangler.jsonc` and `vercel.json`.
+The studio reads its crew from the Monitor of its own time, kept in `tests/fixtures/studio-crew.html` and served as
+`public/assets/studio/crew.html` (a test keeps the two the same).
 
 Its room is baked, not hand-placed. When that crew gains or loses a
 source, the set must be rebaked (the page refuses a set baked for another crew size,
@@ -149,11 +158,11 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2027-01-01, 4.144.0) | Measure it |
+| Figure (measured 2027-01-01, 5.0.0) | Measure it |
 |---|---|
-| 1391 tests in 90 files | `npm test` |
-| 190 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
-| 59 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
+| 1399 tests in 91 files | `npm test` |
+| 195 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
+| 60 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 
 ```bash
 npm run dev       # Vite dev server on localhost:5173

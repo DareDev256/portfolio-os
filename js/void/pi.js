@@ -1,0 +1,109 @@
+/* The pi, as a place. The same pen strokes PiKnight wears on his chest (js/gate/knight.js), grown into a solid with round edges, and the
+ * line around it as ground: for any distance along that line, where the surface is and which way is up there. */
+import { PI, lines } from '../gate/knight.js';
+
+const FAT = 1.45, ROUND = .0028, STEP = .0009;
+const pens = lines(PI.strokes, 30).map(([a, b, from, to]) => [a, b, from * FAT, to * FAT]);
+
+/** How far a point is from the edge of the sign. Inside it is negative. In parts of the sign, which is about a tenth wide. */
+export function distance(x, y) {
+    let least = 1;
+    for (const [a, b, from, to] of pens) {
+        const qx = x - a[0], qy = y - a[1], wx = b[0] - a[0], wy = b[1] - a[1];
+        const h = Math.min(1, Math.max(0, (qx * wx + qy * wy) / (wx * wx + wy * wy)));
+        least = Math.min(least, Math.hypot(qx - wx * h, qy - wy * h) - (from + (to - from) * h));
+    }
+    return least;
+}
+function away(x, y) {
+    const e = 2e-4, gx = distance(x + e, y) - distance(x - e, y), gy = distance(x, y + e) - distance(x, y - e), long = Math.hypot(gx, gy) || 1;
+    return [gx / long, gy / long];
+}
+/** Once round the sign against the clock, from the middle of its top: [x, y, and which way is out]. */
+export function outline() {
+    const onto = (x, y, times) => { for (let i = 0; i < times; i++) { const d = distance(x, y), [a, b] = away(x, y); x -= a * d * .9; y -= b * d * .9; } return [x, y]; };
+    let [x, y] = onto(.011, .06, 60);
+    const points = [], start = [x, y];
+    for (let i = 0; i < 1200; i++) {
+        const [a, b] = away(x, y);
+        points.push([x, y, a, b]);
+        [x, y] = onto(x - b * STEP, y + a * STEP, 3);
+        if (i > 40 && Math.hypot(x - start[0], y - start[1]) < STEP * .8) break;
+    }
+    return points;
+}
+
+/** The ground of a sign `scale` times as large: `at(s)` for s along its line, and `find(x, y)` for the s nearest to a point. */
+export function makeGround(points, scale) {
+    const n = points.length, along = [0];
+    for (let i = 1; i <= n; i++) along.push(along[i - 1] + Math.hypot(points[i % n][0] - points[i - 1][0], points[i % n][1] - points[i - 1][1]) * scale);
+    const whole = along[n];
+    return {
+        whole,
+        at(s) {
+            s = ((s % whole) + whole) % whole;
+            let low = 0, high = n - 1;
+            while (low < high) { const mid = (low + high + 1) >> 1; if (along[mid] <= s) low = mid; else high = mid - 1; }
+            const u = (s - along[low]) / (along[low + 1] - along[low]), a = points[low], b = points[(low + 1) % n], mix = (k) => a[k] + (b[k] - a[k]) * u;
+            return { x: mix(0) * scale, y: mix(1) * scale, turn: Math.atan2(mix(3), mix(2)) - Math.PI / 2 };
+        },
+        find(x, y) {
+            let best = 0, least = Infinity;
+            points.forEach(([a, b], i) => { const d = Math.hypot(a * scale - x, b * scale - y); if (d < least) { least = d; best = along[i]; } });
+            return best;
+        },
+    };
+}
+
+/** The solid itself. Its flat side and its turned edge are told apart by where the surface looks, so one shader can light them differently. */
+export function makeBody(T, points, scale, deep) {
+    const rings = Array.from({ length: 6 }, (_, i) => { const a = i / 5 * Math.PI / 2; return [(1 - Math.sin(a)) * ROUND, deep - ROUND + Math.cos(a) * ROUND, Math.sin(a), Math.cos(a)]; });
+    const all = [...rings, ...rings.slice().reverse().map(([inset, z, side, face]) => [inset, -z, side, -face])], n = points.length;
+    const position = [], normal = [], index = [];
+    for (const [inset, z, side, face] of all) for (const [x, y, a, b] of points) {
+        position.push((x - a * inset) * scale, (y - b * inset) * scale, z * scale);
+        normal.push(a * side, b * side, face);
+    }
+    for (let j = 0; j < all.length - 1; j++) for (let i = 0; i < n; i++) {
+        const a = j * n + i, b = j * n + (i + 1) % n;
+        index.push(a, a + n, b, b, a + n, b + n);
+    }
+    const flat = points.map(([x, y, a, b]) => new T.Vector2(x - a * ROUND, y - b * ROUND)), top = position.length / 3;
+    for (const z of [1, -1]) for (const { x, y } of flat) { position.push(x * scale, y * scale, z * deep * scale); normal.push(0, 0, z); }
+    for (const [a, b, c] of T.ShapeUtils.triangulateShape(flat, [])) index.push(top + a, top + b, top + c, top + n + a, top + n + c, top + n + b);
+    const shape = new T.BufferGeometry();
+    shape.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+    shape.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
+    shape.setIndex(index);
+    return shape;
+}
+
+/** Violet stone: a plain face, and light along every edge that turns to the lamp. It goes dark with distance. */
+export function makeStone(T, face, edge, [near, far]) {
+    return new T.ShaderMaterial({
+        side: T.DoubleSide,
+        uniforms: { face: { value: new T.Color(face) }, edge: { value: new T.Color(edge) }, near: { value: near }, far: { value: far }, glows: { value: Array.from({ length: 4 }, () => new T.Vector4()) } },
+        vertexShader: `varying vec3 facing, seen, spot, way; varying float away;
+            void main() {
+                facing = normal; seen = normalMatrix * normal;
+                spot = (modelMatrix * vec4(position, 1.)).xyz; way = mat3(modelMatrix) * normal;
+                vec4 place = modelViewMatrix * vec4(position, 1.);
+                away = -place.z;
+                gl_Position = projectionMatrix * place;
+            }`,
+        fragmentShader: `uniform vec3 face, edge; uniform float near, far; uniform vec4 glows[4]; varying vec3 facing, seen, spot, way; varying float away;
+            void main() {
+                float lamp = .5 + .5 * dot(normalize(seen), normalize(vec3(-.45, .70, .50)));
+                vec3 side = edge * (.24 + 1.15 * pow(lamp, 1.7));
+                vec3 flat_ = face * (.30 + .62 * lamp);
+                // What glows close by lights the stone.
+                vec3 lit = vec3(0.);
+                for (int i = 0; i < 4; i++) {
+                    vec3 to = glows[i].xyz - spot; float d = dot(to, to);
+                    lit += glows[i].w * vec3(.42, .13, 1.) * max(0., .2 + .8 * dot(normalize(way), to / sqrt(d + .001))) * 4. / (2. + d * d * .3);
+                }
+                gl_FragColor = vec4((mix(side, flat_, smoothstep(.55, .98, abs(facing.z))) + lit * .5) * (1. - smoothstep(near, far, away)), 1.);
+                #include <colorspace_fragment>
+            }`,
+    });
+}

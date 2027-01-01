@@ -7,8 +7,8 @@ import { wikiCount } from './tools/wiki-count.mjs';
 
 // Explicit entries keep each surface in Vite's multi-page build.
 //
-// Served paths are not source paths since 4.69.0: the studio is /, the Monitor
-// /monitor. The why, and the swap itself, live in tools/promote-studio.mjs.
+// Served paths are not source paths since 4.69.0: the void is /, the room before it
+// /room, the Monitor /monitor. The why, and the swap itself, live in tools/promote-studio.mjs.
 export default defineConfig({
     appType: 'mpa',
     plugins: [clientRoster(import.meta.dirname), pageRecord(import.meta.dirname), promoteStudio(), wikiCount(import.meta.dirname)],
@@ -20,6 +20,7 @@ export default defineConfig({
                 coldopen: resolve(import.meta.dirname, 'coldopen/index.html'),
                 passion: resolve(import.meta.dirname, 'passion/index.html'),
                 studio: resolve(import.meta.dirname, 'studio/index.html'),
+                void: resolve(import.meta.dirname, 'void/index.html'),
                 gate: resolve(import.meta.dirname, 'gate/index.html'),
             },
         },

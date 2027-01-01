@@ -2,33 +2,23 @@
   "redirects": [
     {
       "source": "/gate",
-      "destination": "/",
+      "destination": "/room",
       "permanent": false
     },
     {
       "source": "/gate/:path*",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/old",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/old/:path*",
-      "destination": "/",
+      "destination": "/room",
       "permanent": false
     },
     {
       "source": "/studio",
-      "destination": "/",
-      "permanent": true
+      "destination": "/old",
+      "permanent": false
     },
     {
       "source": "/studio/:path*",
-      "destination": "/",
-      "permanent": true
+      "destination": "/old",
+      "permanent": false
     },
     {
       "source": "/passion/(graph|fitness|operations|companion-demo)",
@@ -65,6 +55,14 @@
     {
       "source": "/passion",
       "destination": "/passion/index.html"
+    },
+    {
+      "source": "/room",
+      "destination": "/room/index.html"
+    },
+    {
+      "source": "/old",
+      "destination": "/old/index.html"
     },
     {
       "source": "/monitor",

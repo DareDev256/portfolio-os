@@ -1,0 +1,71 @@
+/* The front page: a canvas of the void behind three ways to reach him. The words and links are in the page itself and need none of this. */
+
+// Links people still have to the tabs of the page before this one (/#play, /#work) open them where they live now.
+if (/^#(home|work|crew|build|play|computer|powers|moves)\b/.test(location.hash)) location.replace(`/room${location.hash}`);
+
+const canvas = document.getElementById('void'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let space = null;
+try { space = (await import('./scene.js')).makeVoid(canvas, { reduce }); } catch { /* No 3D here: the picture stays. */ }
+
+if (space) {
+    let old = 0, running = false, slow = 0, sharp = Math.min(devicePixelRatio || 1, 2);
+    const fit = () => { space.resize(innerWidth, innerHeight, sharp); if (!running) space.draw(); };
+    const at = ({ clientX, clientY }) => [clientX / innerWidth * 2 - 1, 1 - clientY / innerHeight * 2];
+    function frame(now) {
+        if (!running) return;
+        const dt = Math.min(.05, (now - old) / 1000);
+        // A machine that cannot keep up gets fewer dots, not fewer pictures.
+        slow = now - old > 24 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 45 && sharp > 1) { sharp = Math.max(1, sharp - .5); slow = 0; fit(); }
+        old = now;
+        space.update(dt);
+        space.draw();
+        requestAnimationFrame(frame);
+    }
+    const go = () => { if (running || reduce || document.hidden) return; running = true; old = performance.now(); requestAnimationFrame(frame); };
+    fit();
+    addEventListener('resize', fit);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else go(); });
+    space.load.then(async () => {
+        space.update(.016);
+        await space.compile();
+        // Long enough for space to come to rest on its first side and for the ninja's cloak to hang.
+        for (let i = 0; i < 240; i++) space.update(1 / 60);
+        space.draw();
+        document.body.dataset.void = 'open';
+        go();
+        await space.learn();
+        document.body.dataset.moves = 'ready';
+    }).catch((error) => console.warn('The void stays a picture', error));
+
+    let from = null;
+    canvas.addEventListener('pointerdown', (event) => {
+        from = { x: event.clientX, y: event.clientY, time: event.timeStamp, far: 0 };
+        canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', (event) => {
+        if (!from) { if (event.pointerType === 'mouse') canvas.classList.toggle('is-on', space.over(...at(event))); return; }
+        const dx = event.clientX - from.x, dy = event.clientY - from.y, took = Math.max(8, event.timeStamp - from.time) / 1000;
+        if (!from.far && Math.hypot(dx, dy) < 6) return;
+        if (!from.far) space.grab();
+        from.far += Math.hypot(dx, dy);
+        const turn = 3.4 / Math.min(innerWidth, innerHeight);
+        space.drag(dx * turn / took, dy * turn / took);
+        Object.assign(from, { x: event.clientX, y: event.clientY, time: event.timeStamp });
+        if (reduce) { space.update(.016); space.draw(); }
+    });
+    const end = (event) => {
+        if (!from) return;
+        if (from.far) space.drop(); else if (event.type === 'pointerup' && !reduce) space.tap(...at(event));
+        from = null;
+    };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    addEventListener('keydown', (event) => {
+        if (event.key !== ' ' || reduce || event.target.closest?.('a, button')) return;
+        event.preventDefault();
+        space.perform();
+    });
+    // For the page's own checks.
+    window.__void = space;
+}

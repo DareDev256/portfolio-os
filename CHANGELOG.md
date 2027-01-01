@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.144.0
+version: 5.0.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,17 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 5.0.0 — 2027-01-01 · The void
+
+### Added
+- A new front page: a world, not a pitch. One huge pi floats in the dark with gravity of its own. James stands on top with his hood all the way up and the ninja of Nin Online beside him. The first shadow bots stand on its other sides, PiKnight keeps watch on its foot and Rogue floats by. Space turns, and no side is the right way up.
+- He flips, twists and fights, and the bots copy him a moment later. Tap anyone for a move, press space for his next one, drag to turn everything.
+- The ninja makes his signs, flips with the others and fights when James fights.
+- The page has three ways to reach him (email, WhatsApp, GitHub) and names one piece of work, Nin Online.
+
+### Changed
+- Every front page before it keeps an address: the room is `/room`, the studio is open again at `/old`, and the Monitor and James OS stay where they were. Links to a tab of the room (`/#play`) still open it.
 
 ## 4.144.0 — 2027-01-01 · The robot's second body, and hands that hang right
 

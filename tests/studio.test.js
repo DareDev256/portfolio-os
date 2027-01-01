@@ -25,10 +25,11 @@ const read = (p) => readFileSync(resolve(root, p), 'utf8');
 const parse = (html) => new DOMParser().parseFromString(html, 'text/html');
 const home = parse(read('index.html'));
 const studio = parse(read('studio/index.html'));
-const gate = parse(read('gate/index.html')); // the home page since 4.88.0
+const gate = parse(read('gate/index.html')); // the home page from 4.88 to 4.144, kept at /room
+const space = parse(read('void/index.html')); // the home page since 5.0.0
 const figs = JSON.parse(read('public/data/figures.json'));
 /* The hidden studio read its crew from the Monitor of 4.62 to 4.105. That page is kept as a fixture: the studio's own
- * source stays in the repository, and nobody is sent to it any more (/old goes to the home page since 4.105.0). */
+ * page is open again at /old since 5.0.0 and reads the served copy of it. */
 const crewPage = parse(read('tests/fixtures/studio-crew.html'));
 const crew = parseCrew(crewPage);
 
@@ -174,7 +175,7 @@ describe('terminal', () => {
         const vite = read('vite.config.js');
         const internal = [...LINKS.map(([, u]) => u), ...Object.values(OPEN)].filter((u) => u.startsWith('/')).map((u) => u.split(/[?#]/)[0]);
         // Served path -> source file (4.69.0: the studio is /, the Monitor /monitor).
-        const pages = { '/': 'gate/index.html', '/monitor': 'index.html', '/os': 'os/index.html' };
+        const pages = { '/': 'void/index.html', '/monitor': 'index.html', '/os': 'os/index.html' };
         for (const p of internal) {
             expect(pages[p], `${p} is not a known page`).toBeDefined();
             expect(vite).toContain(`'${pages[p]}'`);
@@ -183,30 +184,38 @@ describe('terminal', () => {
 });
 
 describe('the way in and out', () => {
-    it('sends everybody who opens the old front page to the current one (4.105.0)', async () => {
+    it('keeps every front page there has been at an address of its own (5.0.0)', async () => {
         const { default: worker } = await import('../cf/worker.mjs');
-        const nothing = { ASSETS: { fetch: () => { throw new Error('the old page must not be read'); } } };
-        for (const p of ['/old', '/old/', '/old/index.html', '/old?from=x']) {
-            const r = await worker.fetch(new Request(`https://www.jamesdare.com${p}`), nothing);
-            expect(r.status, p).toBe(307);
-            expect(r.headers.get('location'), p).toBe('https://www.jamesdare.com/');
+        const asked = [], shelf = { ASSETS: { fetch: (r) => { const { pathname } = new URL(r.url ?? r); asked.push(pathname); return new Response('page', { status: pathname.endsWith('/') ? 200 : 404, headers: { 'content-type': 'text/html' } }); } } };
+        for (const p of ['/room', '/room/', '/old', '/old/']) {
+            const r = await worker.fetch(new Request(`https://www.jamesdare.com${p}`), shelf);
+            expect(r.status, p).toBe(200);
+            expect(asked.at(-1), p).toBe(p.replace(/\/?$/, '/'));
         }
-        // The Worker only sees the paths this list names, so a redirect that is not in it never runs.
-        expect(read('cf/wrangler.jsonc')).toContain('"/old", "/old/*"');
+        for (const [from, to] of [['/gate', '/room'], ['/gate/index.html', '/room'], ['/studio', '/old'], ['/studio/x', '/old']]) {
+            const r = await worker.fetch(new Request(`https://www.jamesdare.com${from}`), shelf);
+            expect([r.status, r.headers.get('location')], from).toEqual([307, `https://www.jamesdare.com${to}`]);
+        }
+        // The Worker only sees the paths this list names.
+        for (const p of ['/old', '/room']) expect(read('cf/wrangler.jsonc')).toContain(`"${p}", "${p}/*"`);
         const v = JSON.parse(read('vercel.json'));
-        expect(v.redirects).toContainEqual({ source: '/old', destination: '/', permanent: false });
-        expect(v.redirects).toContainEqual({ source: '/old/:path*', destination: '/', permanent: false });
+        for (const p of ['/old', '/room']) expect(v.rewrites).toContainEqual({ source: p, destination: `${p}/index.html` });
     });
 
-    it('builds the gate and serves it at /, the Monitor at /monitor, the studio under /old (4.88.0)', () => {
+    it('gives the studio at /old the crew it was built for', () => {
+        expect(read('js/studio.js')).toMatch(/CREW_URL = '\/assets\/studio\/crew\.html'/);
+        expect(read('public/assets/studio/crew.html')).toBe(read('tests/fixtures/studio-crew.html'));
+    });
+
+    it('builds the void and serves it at /, the room at /room, the Monitor at /monitor, the studio at /old', () => {
         expect(read('vite.config.js')).toContain("studio: resolve(import.meta.dirname, 'studio/index.html')");
         expect(read('vite.config.js')).toContain("gate: resolve(import.meta.dirname, 'gate/index.html')");
-        expect(SERVED).toEqual({ 'gate/index.html': 'index.html', 'index.html': 'monitor/index.html', 'studio/index.html': 'old/index.html' });
-        expect(studio.querySelector('meta[name=robots]').getAttribute('content')).toBe('noindex');
+        expect(SERVED).toEqual({ 'void/index.html': 'index.html', 'gate/index.html': 'room/index.html', 'index.html': 'monitor/index.html', 'studio/index.html': 'old/index.html' });
+        for (const old of [studio, gate]) expect(old.querySelector('meta[name=robots]').getAttribute('content')).toBe('noindex');
         const v = JSON.parse(read('vercel.json'));
-        // Old /studio links land on the home page; nothing still rewrites to a /studio file the build no longer ships.
-        expect(v.redirects).toContainEqual({ source: '/studio', destination: '/', permanent: true });
-        expect(v.redirects).toContainEqual({ source: '/studio/:path*', destination: '/', permanent: true });
+        // Old /studio links land on the studio; nothing still rewrites to a /studio file the build no longer ships.
+        expect(v.redirects).toContainEqual({ source: '/studio', destination: '/old', permanent: false });
+        expect(v.redirects).toContainEqual({ source: '/studio/:path*', destination: '/old', permanent: false });
         expect(v.rewrites.filter((r) => r.destination.startsWith('/studio'))).toEqual([]);
         expect(v.rewrites).toContainEqual({ source: '/monitor', destination: '/monitor/index.html' });
         // The old James OS routes (/about, /work, /resume...) were always the content page: they stay on the Monitor.
@@ -214,20 +223,22 @@ describe('the way in and out', () => {
         expect(legacy.destination).toBe('/monitor/index.html');
     });
 
-    it('moves the three pages in the bundle, and refuses a bundle missing any', () => {
+    it('moves the four pages in the bundle, and refuses a bundle missing any', () => {
         const gen = promoteStudio().generateBundle.handler;
-        const bundle = { 'index.html': { fileName: 'index.html', who: 'monitor' }, 'studio/index.html': { fileName: 'studio/index.html', who: 'studio' }, 'os/index.html': { fileName: 'os/index.html', who: 'os' }, 'gate/index.html': { fileName: 'gate/index.html', who: 'gate' } };
+        const bundle = { 'index.html': { fileName: 'index.html', who: 'monitor' }, 'studio/index.html': { fileName: 'studio/index.html', who: 'studio' }, 'os/index.html': { fileName: 'os/index.html', who: 'os' }, 'gate/index.html': { fileName: 'gate/index.html', who: 'gate' }, 'void/index.html': { fileName: 'void/index.html', who: 'void' } };
         gen.call({ error: (m) => { throw new Error(m); } }, {}, bundle);
-        expect(Object.keys(bundle).sort()).toEqual(['index.html', 'monitor/index.html', 'old/index.html', 'os/index.html']);
-        expect(bundle['index.html']).toMatchObject({ who: 'gate', fileName: 'index.html' });
+        expect(Object.keys(bundle).sort()).toEqual(['index.html', 'monitor/index.html', 'old/index.html', 'os/index.html', 'room/index.html']);
+        expect(bundle['index.html']).toMatchObject({ who: 'void', fileName: 'index.html' });
+        expect(bundle['room/index.html']).toMatchObject({ who: 'gate', fileName: 'room/index.html' });
         expect(bundle['monitor/index.html']).toMatchObject({ who: 'monitor', fileName: 'monitor/index.html' });
         const half = { 'index.html': { fileName: 'index.html' } };
         expect(() => gen.call({ error: (m) => { throw new Error(m); } }, {}, half)).toThrow(/must all be in the bundle/);
     });
 
-    it('is the indexable home page, with the Monitor\'s identity and no typed figure', () => {
-        expect(gate.querySelector('meta[name=robots]')).toBeNull();
-        expect(gate.querySelector('link[rel=canonical]').getAttribute('href')).toBe('https://www.jamesdare.com');
+    it('keeps the Monitor\'s identity in the room, with no typed figure', () => {
+        expect(gate.querySelector('link[rel=canonical]').getAttribute('href')).toBe('https://www.jamesdare.com/room');
+        expect(space.querySelector('meta[name=robots]')).toBeNull();
+        expect(space.querySelector('link[rel=canonical]').getAttribute('href')).toBe('https://www.jamesdare.com');
         const ld = (doc) => JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent);
         const { name, ...rest } = ld(gate);
         const { name: legal, ...monitorRest } = ld(home);
@@ -261,10 +272,10 @@ describe('the way in and out', () => {
         expect(hrefs).not.toContain('/');
     });
 
-    it('reads the crew from /monitor, never from / (which is this page now)', () => {
+    it('reads the crew it was built for, never from / (which is another page now)', () => {
         const js = read('js/studio.js');
         expect(js).toMatch(/const MONITOR_URL = '\/monitor';/);
-        expect(js).toMatch(/fetch\(MONITOR_URL,/);
+        expect(js).toMatch(/fetch\(CREW_URL,/);
         expect(js).not.toMatch(/fetch\('\/'/);
     });
 

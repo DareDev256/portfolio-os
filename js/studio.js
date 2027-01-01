@@ -46,7 +46,9 @@ const json = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.js
 // The Monitor lives at /monitor since the studio took / (4.69.0). Reading / here
 // would read this page, find no switcher, and leave every station empty.
 const MONITOR_URL = '/monitor';
-const crewP = fetch(MONITOR_URL, { headers: { Accept: 'text/html' } })
+/** The crew this room was built around: the Monitor as it was then. Today's has other robots. */
+const CREW_URL = '/assets/studio/crew.html';
+const crewP = fetch(CREW_URL, { headers: { Accept: 'text/html' } })
     .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`home ${r.status}`))))
     .then((html) => parseCrew(new DOMParser().parseFromString(html, 'text/html')))
     .catch(() => []);

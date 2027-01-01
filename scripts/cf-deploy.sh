@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 [ -f public/james-mock/james-j4.glb ] || { echo "REFUSED: public/james-mock/ is missing (private studio models)"; exit 1; }
 npm run build
 # Vercel Web Analytics does not exist on Cloudflare; drop its tag so it cannot 404.
-for f in dist/index.html dist/coldopen/index.html dist/monitor/index.html dist/os/index.html dist/passion/index.html; do
+for f in dist/index.html dist/room/index.html dist/old/index.html dist/coldopen/index.html dist/monitor/index.html dist/os/index.html dist/passion/index.html; do
   [ -f "$f" ] && perl -0pi -e 's#<script defer src="/_vercel/insights/script\.js"></script>\s*##g' "$f"
 done
 # vercel.json headers -> dist/_headers (static files) and cf/global-headers.json (Worker responses).
