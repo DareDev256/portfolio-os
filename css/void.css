@@ -5,12 +5,24 @@
 html, body { height: 100%; background: #000; }
 body { overflow: hidden; color: #f4f0fb; font: 400 17px/1.5 Onest, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 #still, #void { position: fixed; inset: 0; width: 100%; height: 100%; }
-#still { object-fit: cover; }
-#void { opacity: 0; transition: opacity .7s ease-out; touch-action: none; cursor: grab; }
+#still { object-fit: cover; display: none; }
+[data-void='still'] #still { display: block; }
+#void { touch-action: none; cursor: grab; }
 #void:active { cursor: grabbing; }
 #void.is-on { cursor: pointer; }
-[data-void='open'] #void { opacity: 1; }
-[data-void='open'] #still { visibility: hidden; transition: visibility 0s .7s; }
+/* The first thing there is: a pi no bigger than a fingertip, turning in the dark, where his finger will be. */
+#seed { position: fixed; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; pointer-events: none; animation: seed-in .5s ease-out both; }
+#seed img { filter: brightness(1.7) saturate(.8); display: block; width: 100%; height: 100%; animation: seed-turn 1.5s linear infinite; }
+#seed { transition: transform .9s cubic-bezier(.5, 0, .9, .4), opacity .12s; }
+[data-void='sign'] #seed { transform: scale(1.7); }
+[data-void='sign'] #seed img { animation-duration: .5s; }
+[data-void='open'] #seed, [data-void='still'] #seed { opacity: 0; visibility: hidden; animation: none; }
+@keyframes seed-in { from { opacity: 0; } }
+@keyframes seed-turn { to { transform: rotateY(360deg); } }
+/* The words arrive with the world. Without a script there is no opening, so they and the picture are simply there. */
+.who, .reach { opacity: 0; transition: opacity .7s ease-out .7s; }
+[data-void='open'] :is(.who, .reach), [data-void='still'] :is(.who, .reach), .who:focus-within, .reach:focus-within { opacity: 1; }
+@media (scripting: none) { #still { display: block; } #seed { display: none; } .who, .reach { opacity: 1; } }
 
 .who { position: fixed; left: max(40px, env(safe-area-inset-left)); top: 34px; pointer-events: none; }
 .who h1 { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
@@ -25,7 +37,7 @@ body { overflow: hidden; color: #f4f0fb; font: 400 17px/1.5 Onest, system-ui, sa
 .reach a:hover { color: #c39bff; text-underline-offset: 4px; }
 .reach a:focus-visible { outline: 2px solid #b27dff; outline-offset: 2px; }
 .how { position: fixed; right: 40px; bottom: max(36px, env(safe-area-inset-bottom)); color: #cfc6de; font-size: 16px; pointer-events: none; opacity: 0; transition: opacity .6s; }
-[data-moves='ready'] .how { opacity: 1; }
+[data-void='open'][data-moves='ready'] .how { opacity: 1; transition-delay: 2.6s; }
 
 @media (max-width: 640px) {
     .who { left: 24px; top: 24px; }
@@ -33,4 +45,4 @@ body { overflow: hidden; color: #f4f0fb; font: 400 17px/1.5 Onest, system-ui, sa
     .reach ul { gap: 6px; }
     .how { left: 24px; right: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px); }
 }
-@media (prefers-reduced-motion: reduce) { #void, .reach a, .how { transition: none; } .how { display: none; } }
+@media (prefers-reduced-motion: reduce) { .who, .reach, .reach a, .how, #seed { transition: none; } #seed, #seed img { animation: none; } .how { display: none; } }

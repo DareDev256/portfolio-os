@@ -47,7 +47,38 @@ describe('the ground of the pi', () => {
     });
 });
 
+describe('how it opens', () => {
+    const index = read('js/void/index.js'), css = read('css/void.css');
+
+    it('is never a frozen picture: something turns from the first moment, and the picture is only for who cannot have the rest', () => {
+        expect(page.querySelector('#seed img').getAttribute('src')).toBe('/assets/void/pi.svg');
+        expect(css).toMatch(/#seed img \{[^}]*animation: seed-turn[^}]*infinite/);
+        expect(css).toMatch(/#still \{[^}]*display: none/);
+        expect(css).toMatch(/@media \(scripting: none\) \{ #still \{ display: block; \}[^}]*\}[^}]*\.who, \.reach \{ opacity: 1; \}/);
+        expect(index.match(/dataset\.void = 'still'/g).length).toBe(2);
+    });
+
+    it('is opened by him: the sign, a breath, and then his arms', async () => {
+        const { OPENING, ORDER } = await import('../js/gate/powers/moves.js');
+        expect(OPENING.sign).toBeLessThan(OPENING.burst);
+        expect(OPENING.burst).toBeLessThan(OPENING.ends);
+        OPENING.marks.reduce((end, [when, long]) => { expect(when).toBeGreaterThanOrEqual(end - 1e-9); return when + long; }, 0);
+        expect(OPENING.marks.at(-1)[0] + OPENING.marks.at(-1)[1]).toBeLessThanOrEqual(OPENING.ends);
+        expect(ORDER).not.toContain('opening');
+    });
+
+    it('can be skipped, and is over by itself', () => {
+        expect(index).toMatch(/if \(space\.stage\(\)\) \{ space\.skip\(\); return; \}/);
+        expect(scene).toMatch(/if \(t >= DONE\) shut\(\);/);
+    });
+});
+
 describe('who is out there', () => {
+    it('gives Rogue a pi of his own, in another stone than the big one', () => {
+        expect(scene).toMatch(/pale = makeStone\(T, '#a99bcb'/);
+        expect(scene).toMatch(/own\.localToWorld\(spot/);
+    });
+
     it('has his hood all the way up, and the first shadow bots', () => {
         expect(scene).toMatch(/him\.wear\(0, 0\)/);
         expect(scene).toContain("'/assets/void/shadowbot.glb'");

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 5.0.1
+version: 5.1.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,17 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 5.1.0 — 2027-01-01 · He opens it
+
+### Added
+- An opening. A small pi turns in the dark from the first moment; he steps out of it, makes the sign of his domain with that pi on his fingertip, draws in what there is and throws space open. The edge tears outwards, the eye is thrown back with it and everybody arrives as it passes. A tap, space or Escape skips it.
+- What is behind everybody: pis inside pis without end, each drawn as a slice of a thicker one passing through, and one pi with four dimensions that turns inside out (`js/void/deep.js`).
+- Space bends where he lands.
+- Rogue has a pale pi to himself in the background and walks all the way round it.
+
+### Changed
+- The still picture is only for people without 3D, without scripts or who ask for less motion. Before, everybody saw it first and it looked frozen.
 
 ## 5.0.1 — 2027-01-01 · Everybody in the picture
 

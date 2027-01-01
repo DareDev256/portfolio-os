@@ -261,3 +261,7 @@ export const EVERY = T, HELD = [1.1, 2.1, 2.58];
 export const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'sideFlip', 'corkscrew', 'combo', 'threeOneFour'], TIME = ['timeline', 'everyTimeline', 'stoppedMoment', 'rewind'], SPACE = ['golden', 'madeOfPi', 'goldenAngle', 'bendCity', 'smallWorld', 'mirrors', 'door', 'insideHood', 'neverArrives', 'noGravity', 'flat', 'swap', 'giant'];
 export const POWERS = ['phaseRush', 'dropIn', 'echoes', 'screenPunch', 'oneCut', 'shadows', 'blackPull', 'everywhere'];
 export const ORDER = [...FLIPS, ...POWERS, ...TIME, ...SPACE, ...MIND_, ...AFK, 'domain'];
+
+/** How he opens a world of his own (the front page, js/void): the sign of his domain, a breath in, and then his arms throw it open. Not one of the moves on the list. */
+export const OPENING = { say: 'Opens the void', ends: 4.9, side: 0, sign: .86, burst: 1.95,
+    marks: [[.10, .42, GROUND, 'ease'], [.70, .16, TOWER, 'snap'], [1.15, .55, PLANTED, 'ease'], [1.93, .12, SPREAD, 'snap'], [3.7, .95, STAND, 'ease']], air: [], go: [], hits: [] };

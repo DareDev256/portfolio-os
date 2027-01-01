@@ -3,14 +3,22 @@
 // Links people still have to the tabs of the page before this one (/#play, /#work) open them where they live now.
 if (/^#(home|work|crew|build|play|computer|powers|moves)\b/.test(location.hash)) location.replace(`/room${location.hash}`);
 
-const canvas = document.getElementById('void'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('void'), seed = document.getElementById('seed'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let space = null;
-try { space = (await import('./scene.js')).makeVoid(canvas, { reduce }); } catch { /* No 3D here: the picture stays. */ }
+try { space = (await import('./scene.js')).makeVoid(canvas, { reduce }); } catch { /* No 3D here: the picture takes its place. */ }
+if (!space || reduce) document.body.dataset.void = 'still';
 
 if (space) {
     let old = 0, running = false, slow = 0, sharp = Math.min(devicePixelRatio || 1, 2);
     const fit = () => { space.resize(innerWidth, innerHeight, sharp); if (!running) space.draw(); };
     const at = ({ clientX, clientY }) => [clientX / innerWidth * 2 - 1, 1 - clientY / innerHeight * 2];
+    /** The page follows him: dark, his sign, and open. The words come once there is somewhere for them to be. */
+    const say = () => {
+        const now = space.stage() || 'open';
+        if (document.body.dataset.void !== now) document.body.dataset.void = now;
+        // The small pi sits on his fingertip.
+        if (now === 'sign') { const [x, y] = space.finger(); seed.style.left = `${(x + 1) * 50}%`; seed.style.top = `calc(${(1 - y) * 50}% - 14px)`; }
+    };
     function frame(now) {
         if (!running) return;
         const dt = Math.min(.05, (now - old) / 1000);
@@ -19,6 +27,7 @@ if (space) {
         if (slow > 45 && sharp > 1) { sharp = Math.max(1, sharp - .5); slow = 0; fit(); }
         old = now;
         space.update(dt);
+        say();
         space.draw();
         requestAnimationFrame(frame);
     }
@@ -31,15 +40,19 @@ if (space) {
         await space.compile();
         // Long enough for space to come to rest on its first side and for the ninja's cloak to hang.
         for (let i = 0; i < 300; i++) space.update(1 / 60);
-        space.draw();
-        document.body.dataset.void = 'open';
-        go();
+        // He learns what he can do while the small pi still turns in the dark, so nothing stutters once he is there.
         await space.learn();
+        space.open();
+        say();
+        space.draw();
+        go();
         document.body.dataset.moves = 'ready';
-    }).catch((error) => console.warn('The void stays a picture', error));
+    }).catch((error) => { document.body.dataset.void = 'still'; console.warn('The void stays a picture', error); });
 
     let from = null;
     canvas.addEventListener('pointerdown', (event) => {
+        // Somebody in a hurry goes straight in.
+        if (space.stage()) { space.skip(); return; }
         from = { x: event.clientX, y: event.clientY, time: event.timeStamp, far: 0 };
         canvas.setPointerCapture(event.pointerId);
     });
@@ -62,10 +75,11 @@ if (space) {
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     addEventListener('keydown', (event) => {
+        if (space.stage() && (event.key === ' ' || event.key === 'Escape')) { event.preventDefault(); space.skip(); return; }
         if (event.key !== ' ' || reduce || event.target.closest?.('a, button')) return;
         event.preventDefault();
         space.perform();
     });
     // For the page's own checks.
-    window.__void = space;
+    window.__void = Object.assign(space, { say });
 }
