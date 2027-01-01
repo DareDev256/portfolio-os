@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.142.0
+version: 4.143.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,19 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.143.0 — 2027-01-01 · Slanted tabs, and a pass over every page
+
+### Changed
+- The open tab on the front room and the Monitor stands on the purple slanted plate of the name, and wipes in from the left.
+- Passion's board: each tile carries its name on a pink plate in its corner, and the grey outlines are gone.
+- Crew: the three small robots stand in the order of the list, and Rogue floats clear of them on a wide screen.
+- Cold Open: the verdict is large, and how the test was run stands beside it in small type.
+- Three lines of copy on the Monitor and on Passion's board say the plain fact.
+
+### Fixed
+- Build: the robot that carries parts no longer waits on top of the welder.
+- James OS: the dock no longer shows through an open window, and on a phone the top of the film stays in view.
 
 ## 4.142.0 — 2027-01-01 · New robot, crew and throne
 

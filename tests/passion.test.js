@@ -135,7 +135,7 @@ describe('the page', () => {
         expect(text).toContain('with sample rows');
         expect(text).toContain('nothing here is sent, paid or saved');
         expect(text).toContain('A sample: five agents check a bakery’s site');
-        expect($('.film').textContent).toContain('This one is not a sample.');
+        expect($('.film').textContent).toContain('This run is real.');
     });
 
     it('keeps the rows neutral: no money figures, credit, family or client in them', () => {

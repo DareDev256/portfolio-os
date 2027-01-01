@@ -57,9 +57,10 @@ main { display: grid; grid-template-columns: var(--host) minmax(0, 1fr); min-hei
 .head { grid-area: head; }
 .head h2 { padding-right: 410px; font: 900 italic clamp(34px, 3.6vw, 66px)/1 var(--display); font-stretch: 70%; word-spacing: .07em; }
 .head p { max-width: 100ch; margin: 7px 0 4px; color: var(--dim); font-size: 1.067em; text-wrap: pretty; }
-.tile { display: flex; flex-direction: column; min-width: 0; padding: 14px 18px 16px; border: 1px solid var(--line); background: #0b0b0e; }
-.tile > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin-bottom: 9px; }
-.tile h3 { flex: 1; font: 900 italic 1.68em/1.1 var(--display); font-stretch: 72%; text-transform: uppercase; white-space: nowrap; }
+.tile { display: flex; flex-direction: column; min-width: 0; padding: 14px 18px 16px; background: #0f0e13; }
+.tile > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 14px; margin-bottom: 9px; }
+/* The name of a tile stands on her plate, in the corner of the tile. */
+.tile h3 { flex: none; margin: -14px 0 0 -18px; padding: 5px 24px 6px 18px; background: var(--light); color: #000; clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 100%, 0 100%); font: 900 italic 1.5em/1.1 var(--display); font-stretch: 72%; text-transform: uppercase; white-space: nowrap; }
 .tile > header p { color: var(--dim); }
 .needs { grid-area: needs; }
 .film { grid-area: film; }
@@ -105,7 +106,6 @@ main { display: grid; grid-template-columns: var(--host) minmax(0, 1fr); min-hei
 
 /* A run: who worked, on what, and for how long. */
 .run > header { align-items: center; }
-.run h3 { flex: none; }
 .run > header p { flex: 1; }
 #clock { white-space: nowrap; font-variant-numeric: tabular-nums; }
 #replay { min-height: 40px; margin: -4px 0; font-size: .94em; }
@@ -158,7 +158,7 @@ main { display: grid; grid-template-columns: var(--host) minmax(0, 1fr); min-hei
     .head h2 { padding-right: 0; }
     .head p { font-size: 16px; }
     .run > header p { flex: 1 1 100%; order: 3; }
-    .run h3 { flex: 1; }
+    .run h3 { margin-right: auto; }
     .ages ul { display: block; }
     .told dd { min-height: 0; }
     .told > div:last-child dd { min-height: 3em; }

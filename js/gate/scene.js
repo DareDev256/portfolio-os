@@ -1139,7 +1139,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             const place = path(clock), speed = alive ? (path(clock + .04) - path(clock - .04)) / .08 : 0;
             const stepping = Math.min(1, Math.abs(speed) * 5);
             const holding = clock < 4.4 ? 1 : clock > 10.2 ? ramp(clock, 10.2, 11) : 1 - ramp(clock, 4.4, 5);
-            const x = -.84 + place * 1.36;
+            const x = -1.2 + place * 1.72;
             root.position.x += x * unit;
             root.position.z += .74 * unit;
             cover(shade, x * unit);
@@ -1187,9 +1187,9 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     // Crew: pi.exe and Rogue hold the front. The shadowbots stand back in the dark, eyes lit.
     function placeCrew(time, dt) {
         part.visible = false;
-        const x = phone ? [.30, .125, .52, .875] : column ? [.55, .40, .68, .85] : [.325, .175, .455, .625];
-        const y = phone ? [.815, .752, .742, .752] : [.80, .700, .684, .700];
-        const z = [.05, -1.35, -1.6, -1.35];
+        const x = phone ? [.30, .52, .86, .125] : column ? [.55, .69, .87, .40] : [.325, .175, .455, .625];
+        const y = phone ? [.815, .752, .742, .752] : [.80, .700, .700, .700];
+        const z = [.05, -1.35, -1.35, -1.35];
         const scales = phone ? [.56, .29, .29, .29] : [1.40, .70, .70, .70];
         for (const [i, slot] of crewSlots.entries()) {
             const foot = floorMarks[i];
@@ -1580,7 +1580,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             spots.bot.copy(shades[1].root.position).y += 1.62 * shades[1].root.scale.x;
             spots.bot.z += .3;
             if (inCrew) {
-                at(crewAnchor, phone ? .70 : column ? .765 : .540, phone ? .70 : .40, .1, 1);
+                at(crewAnchor, phone ? .70 : column ? .78 : .540, phone ? .70 : column ? .25 : .40, .1, 1);
                 spots.perch.copy(crewAnchor.position);
                 spiritSize = phone ? .30 : .62;
                 show = crewAt !== null;

@@ -67,7 +67,11 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .cf-tabs button { flex: 1 0 auto; min-height: 56px; border: 0; background: none; color: var(--paper); text-align: center; font: 900 italic 15px var(--display); text-transform: uppercase; padding: 0 clamp(8px, 1.07vw, 17px); white-space: nowrap; transition: background-color 140ms ease-out; }
 .cf-tabs button small { display: none; }
 .cf-tabs button:hover { background: #ffffff12; }
-.cf-tabs button[aria-selected=true] { background: #ffffff14; box-shadow: inset 0 3px var(--light); }
+/* The one that is open stands on his plate: same purple, same lean. It wipes in from the left. */
+.cf-tabs button { position: relative; isolation: isolate; }
+.cf-tabs button::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #592894; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
+.cf-tabs button[aria-selected=true]::before { transform: none; }
+@media (prefers-reduced-motion: reduce) { .cf-tabs button::before { transition: none; } }
 
 .gate-window {
     --edge: var(--line);
@@ -804,7 +808,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 [data-theme=gray] .cf-tabs button { color: var(--paper); }
 [data-theme=gray] .cf-tabs small { color: var(--gray-muted); }
 [data-theme=gray] .sitebar-links a { color: var(--paper); }
-[data-theme=gray] .cf-tabs button[aria-selected=true] { color: #fff; background: #17151c; }
+[data-theme=gray] .cf-tabs button[aria-selected=true] { color: #fff; }
 [data-theme=gray] :is(.cf-tools button, .james-hint, #roam-hint, #james-menu button, #rogue-says, #crew-names span) {
     background: var(--gray-panel); border-color: var(--gray-edge); color: var(--paper);
 }

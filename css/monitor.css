@@ -68,7 +68,11 @@ h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 .tabs { position: fixed; z-index: 6; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; width: min(920px, 100vw - 40px); border: 1px solid var(--line); background: #050407e8; }
 .tabs a { flex: 1 1 0; display: grid; place-items: center; min-height: 56px; color: var(--paper); font: 900 italic 15px var(--display); text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background-color 140ms ease-out; }
 .tabs a:hover { background: #ffffff12; }
-.tabs a[aria-current] { background: #ffffff14; box-shadow: inset 0 3px var(--light); }
+/* The one that is open stands on his plate: same purple, same lean. It wipes in from the left. */
+.tabs a { position: relative; isolation: isolate; }
+.tabs a::before { content: ""; position: absolute; z-index: -1; inset: 0; background: #592894; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); transform: scaleX(0); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(.2, .8, .2, 1); }
+.tabs a[aria-current]::before { transform: none; }
+@media (prefers-reduced-motion: reduce) { .tabs a::before { transition: none; } }
 .keys { position: fixed; z-index: 2; left: 33px; bottom: 39px; display: none; gap: 16px; color: #a9a3b4; font: 500 13px/1.3 var(--body); pointer-events: none; }
 .keys kbd { display: inline-block; min-width: 20px; margin-right: 3px; padding: 1px 5px; border: 1px solid var(--line); color: var(--paper); font: 600 12px/1.35 var(--body); text-align: center; }
 @media (hover: hover) and (pointer: fine) and (min-width: 1400px) { body:is([data-view=monitor], [data-view=reel]) .keys { display: flex; } }
