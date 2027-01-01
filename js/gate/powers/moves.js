@@ -262,7 +262,54 @@ export const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'sideFlip', 'corksc
 export const POWERS = ['phaseRush', 'dropIn', 'echoes', 'screenPunch', 'oneCut', 'shadows', 'blackPull', 'everywhere'];
 export const ORDER = [...FLIPS, ...POWERS, ...TIME, ...SPACE, ...MIND_, ...AFK, 'domain'];
 
-/** How he gets into the void (the front page, js/void). It is his "out behind himself": two portals, and he walks into the one and out of the
- *  other. `sign` is when he is half in and half out, `burst` when the world he came out of takes this one's place. `way` is where the two
- *  portals stand along his path. Not one of the moves on the list. */
-export const OPENING = { say: 'Walks through two worlds', ends: 4.7, side: 0, sign: 1.92, burst: 2.50, way: [.85, -.90], marks: WALK.map(([when, ...rest]) => [when + .48, ...rest]), air: [], go: [], hits: [] };
+/** A line through points, [when, what], that never goes past one of them. */
+const through = (points) => {
+    const n = points.length, d = points.slice(1).map(([t, y], i) => (y - points[i][1]) / (t - points[i][0])), m = points.map((_, i) => (!i || i === n - 1 || d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i])));
+    return (t) => {
+        if (t <= points[0][0]) return points[0][1];
+        if (t >= points[n - 1][0]) return points[n - 1][1];
+        let i = 0; while (t > points[i + 1][0]) i++;
+        const h = points[i + 1][0] - points[i][0], u = (t - points[i][0]) / h, w = 1 - u;
+        return points[i][1] * (1 + 2 * u) * w * w + m[i] * h * u * w * w + points[i + 1][1] * u * u * (3 - 2 * u) - m[i + 1] * h * u * u * w;
+    };
+};
+/** How he walks when he is in no hurry: three steps of `s` metres, his weight over the foot he stands on, heel first, the hips and the shoulders
+ *  against each other and his head level. His hands are in his pockets, so the shoulders do what arms would have done. */
+function heavy(s) {
+    const S = [[.30, .84], [.94, 1.50], [1.60, 2.12]], RUSH = 2.40;   // left, right, left: when that foot leaves the ground and when it is back
+    const go = through([[.12, 0], [.34, .06 * s], [.84, .56 * s], [.98, .74 * s], [1.50, 1.52 * s], [1.64, 1.72 * s], [2.12, 2.34 * s], [2.34, 2.50 * s]]);
+    const high = through([[.10, 0], [.30, -.012], [.56, .004], [.84, -.030], [.95, -.046], [1.22, .004], [1.50, -.032], [1.61, -.050], [1.86, .004], [2.12, -.034], [2.30, -.085]]);
+    const over = through([[.08, 0], [.30, -.040], [.62, -.046], [.96, .026], [1.24, .046], [1.62, -.026], [1.88, -.044], [2.16, .004], [2.34, .012]]);
+    const turn = through([[.20, 0], [.84, -.17], [1.50, .19], [2.12, -.19], [2.34, -.15]]), drop = through([[.16, 0], [.52, -.070], [.95, .012], [1.20, .075], [1.61, -.012], [1.84, -.075], [2.14, 0]]);
+    const give = through([[.10, 0], [.84, .035], [.97, .095], [1.24, .035], [1.50, .045], [1.63, .105], [1.88, .040], [2.12, .06], [2.34, .26]]), look = through([[.02, 0], [.28, .62], [.50, .34], [.80, 0]]);
+    const foot = (t, side, out, home, steps) => {
+        let z = home, up = 0, lift = 0;
+        for (const [from, to, where] of steps) {
+            if (t > from - .24 && t < from) up = .62 * ((t - from + .24) / .24) ** 1.6;                       // the heel comes up first
+            else if (t >= from && t < to) {
+                const u = (t - from) / (to - from), k = u * u * (3 - 2 * u);
+                z += (where - z) * (k * .8 + u * .2); lift = .085 * Math.sin(Math.PI * u ** .8) * (1 - .25 * u);
+                up = u < .55 ? .62 + (-.06 - .62) * (u / .55) : -.06 - .26 * ((u - .55) / .45);
+            } else if (t >= to) { z = where; up = -.32 * Math.max(0, 1 - (t - to) / .11); }                    // and the toes come down last
+        }
+        return [side, z, out, up, lift];
+    };
+    const rows = [], EVERY = 1 / 30;
+    for (let t = EVERY; t <= RUSH - .05; t += EVERY) {
+        const y = turn(t), r = drop(t), g = give(t), w = look(t);
+        rows.push([t - EVERY, EVERY, but(STAND, {
+            hip: [over(t), high(t), go(t)], bend: [.035 + g * .30, y, r], spine: [.02 + g * .55, -y * 2.0 + w * .22, -r * 1.75], neck: [-g * .30, y * .45 + w * .34, r * .32], head: [-.02 - g * .40, y * .55 + w * .44, r * .43],
+            gL: foot(t, .088, .13, .02, [[...S[0], s], [...S[2], 2.84 * s]]), gR: foot(t, -.088, -.13, .02, [[...S[1], 2 * s]]), kL: [.10, 0, 1], kR: [-.10, 0, 1],
+        }), 'flow']);
+    }
+    // Then there is nothing to see of him for a moment, and after it he stands there as if he had never been anywhere else.
+    const last = rows.at(-1)[2], z = 2.5 * s, end = rows.at(-1)[0] + EVERY;
+    rows.push([end, .09, but(last, { hip: [0, -.075, z + .17], bend: [.44, 0, 0], spine: [.22, 0, 0], neck: [-.16, 0, 0], head: [-.22, 0, 0], gR: [-.088, 2 * s, -.13, .85, 0] }), 'accel']);
+    rows.push([end + .12, .001, but(STAND, { hip: [0, -.055, .03], bend: [.05, .20, 0], spine: [.10, .26, 0], neck: [.04, .05, 0], head: [.16, .10, 0] }), 'flow'], [end + .24, .42, but(STAND, { hip: [0, .006, 0], spine: [-.03, 0, 0], head: [-.05, 0, 0] }), 'decel'], [end + .80, .5, STAND, 'ease']);
+    return { rows, rush: end, far: z };
+}
+/** How he gets into the void (the front page, js/void): two portals. He walks up to the one in no hurry, goes into it faster than anybody can see,
+ *  and stands in front of the other. `rush` is when he goes, `sign` when he is in neither of the two, `burst` when the world he came out of takes
+ *  this one's place. `start` is how far before the middle he begins, `way` where the two portals stand along his path. Not moves on the list. */
+const through2 = (s, start, way) => { const { rows, rush, far } = heavy(s); return { say: 'Walks into one world and stands in another', ends: 5.25, side: 0, rush, sign: rush + .11, burst: 3.06, start, far, way, marks: rows, air: [], go: [], hits: [] }; };
+export const OPENING = through2(.37, -.30, [.87, -.90]), OPENING_TALL = through2(.25, -.34, [.51, -.54]);

@@ -1,6 +1,7 @@
 /* The front page: a canvas of the void behind three ways to reach him. The words and links are in the page itself and need none of this. */
 
 import { makeGuide } from './guide.js';
+import { makePick } from './pick.js';
 import { makeSystem } from './system.js';
 
 // Links people still have to the tabs of the page before this one (/#play, /#work) open them where they live now.
@@ -8,7 +9,9 @@ if (/^#(home|work|crew|build|play|computer|powers|moves)\b/.test(location.hash))
 
 const canvas = document.getElementById('void'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let space = null, tell = () => {};
-const system = reduce ? null : makeSystem(document.getElementById('system'), { ask: (name) => space.ask(name) });
+// Whether somebody has been here before. It stays in their own browser and says nothing else.
+const again = (() => { try { const was = localStorage.getItem('void'); localStorage.setItem('void', '1'); return !!was; } catch { return false; } })();
+const system = reduce ? null : makeSystem(document.getElementById('system'), { again, ask: (name) => space.ask(name) });
 try { space = (await import('./scene.js')).makeVoid(canvas, { reduce, system, tell: (...all) => tell(...all) }); } catch { /* No 3D here: the picture takes its place. */ }
 if (!space || reduce) document.body.dataset.void = 'still';
 
@@ -38,7 +41,11 @@ if (space) {
     // The other side, and the words that go with it.
     const guide = makeGuide(document.getElementById('there'), { visit: (id) => { space.visit(id); still(); }, leave: () => { space.leave(); still(); }, tell: (all) => { space.hall.facts(all); still(); } });
     const still = () => { if (reduce) { for (let i = 0; i < 40; i++) space.update(.05); space.draw(); } };
-    tell = (what, stop) => { if (what === 'next') { guide.step(1); return true; } if (what === 'draw') { still(); return true; } guide.event(what, stop); return true; };
+    const pick = makePick(document.getElementById('pick'), { go: (i) => { space.select.go(i); still(); }, step: (by) => { space.select.step(by); still(); }, act: () => { space.select.act(); still(); }, leave: () => { space.select.leave(); still(); } });
+    tell = (what, stop) => {
+        if (what === 'pick' || what === 'act' || what === 'rest') { pick.event(what, stop); return true; }
+        if (what === 'unpick') { pick.event('home'); return true; }
+        if (what === 'next') { guide.step(1); return true; } if (what === 'draw') { still(); return true; } guide.event(what, stop); return true; };
     document.getElementById('follow').addEventListener('click', () => { if (space.stage()) space.skip(); space.visit(space.places[0].id); still(); });
     for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) sign.addEventListener(type, () => space.warm(on));
     fit();
@@ -86,6 +93,10 @@ if (space) {
     canvas.addEventListener('pointercancel', end);
     addEventListener('keydown', (event) => {
         if (space.stage() && (event.key === ' ' || event.key === 'Escape')) { event.preventDefault(); space.skip(); return; }
+        if (pick.here) {
+            if (event.key === 'Escape') pick.out(); else if (/^Arrow(Down|Right)$/.test(event.key)) pick.step(1); else if (/^Arrow(Up|Left)$/.test(event.key)) pick.step(-1); else if (event.key === ' ' && !event.target.closest?.('button')) { event.preventDefault(); space.select.act(); }
+            return;
+        }
         if (guide.here) {
             if (event.key === 'Escape') guide.out(); else if (event.key === 'ArrowRight') guide.step(1); else if (event.key === 'ArrowLeft') guide.step(-1);
             return;

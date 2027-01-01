@@ -1053,6 +1053,21 @@ This changelog documents the evolutionary development of Passion OS from initial
 
 ---
 
+## [6.3.0] - 2027-01-01
+
+### Added
+- Touch him and it is a character select: James, PiKnight, Rogue, a shadow and the ninja, each on a ring of pi with the name written round it, and each with one thing to do.
+- His shadows. When he lets it out they come up out of the ground behind him, and go back down.
+- PiKnight runs the system. Touch him and a line goes down the page; under it is the void as bare triangles, with real figures from the machine of whoever is looking.
+- The system knows when somebody has been here before. That is kept in their own browser and nowhere else.
+- His darkness grows a little the longer somebody stays.
+
+### Changed
+- How he comes in: three heavy steps, his weight over each foot, hips and shoulders against each other. Then he goes through the first portal faster than anybody can see and stands in front of the second.
+
+### Fixed
+- After the portals he came out beside the pi, in the air, and jumped to his place.
+
 ## [6.2.0] - 2027-01-01
 
 ### Changed

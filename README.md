@@ -56,6 +56,7 @@ One Vite config builds seven pages (`grep -c "resolve(import.meta.dirname" vite.
 - **The ground is a line.** `js/void/pi.js` grows the pi on PiKnight's chest into a solid and walks once round its edge. Everybody has a place along that line, and their down is straight into it.
 - **Nobody copies him.** James plays the moves of the room (`js/gate/powers/`). Each bot has its own route in `js/void/runners.js`, and every footfall leaves a plate of light.
 - **The other side is one list.** `js/void/stops.js` says what Rogue shows and in which order; `js/void/hall.js` is the way there. Add a stop to the list and it has a place.
+- **Touch him** and it is a character select: `js/void/select.js` draws it and holds the list of who is there, `js/void/pick.js` is its words, `js/void/army.js` the shadows that come up behind him. Touch PiKnight and the void is shown as bare triangles.
 - The bots are the first ones, of 15 December 2026: their model and their light are kept in `public/assets/void/shadowbot.glb` and `js/void/shadow-bots.js`.
 - With less motion asked for, or with no 3D, the page is a still picture and the three links.
 
@@ -159,9 +160,9 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2027-01-01, 6.2.0) | Measure it |
+| Figure (measured 2027-01-01, 6.3.0) | Measure it |
 |---|---|
-| 1410 tests in 91 files | `npm test` |
+| 1412 tests in 91 files | `npm test` |
 | 203 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
 | 60 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 

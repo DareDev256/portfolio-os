@@ -11,12 +11,14 @@ const SAYS = [
     { says: 'You are in four dimensions.', then: 'Your visitor is looking at two of them.', answers: ['Turn over'], asks: 'frontFlip' },
     { says: 'Power level: unreadable.', then: 'Hands still in pockets.', answers: ['Show me'], asks: 'rises' },
 ];
+/** For somebody who has been here before. */
+const AGAIN = { says: 'You came back.', then: 'The void kept your place.', answers: ['Good'] };
 const ACROSS = 9, DOWN = 5;
 /** Moves something once and takes it away after. */
 const once = (part, frames, how) => { const run = part.animate?.(frames, how); if (run) run.onfinish = () => part.remove(); else part.remove(); };
 
-export function makeSystem(holder, { ask = () => {} } = {}) {
-    let turn = 0, open = [], reach = null;
+export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
+    let turn = again ? -1 : 0, open = [], reach = null;
     function put({ kind = 'Notification', says, then, answers = [], asks }, nth) {
         const one = document.createElement('div'), add = (tag, text, name = '') => { const part = document.createElement(tag); part.textContent = text; part.className = name; one.append(part); return part; };
         one.className = 'window';
@@ -67,7 +69,9 @@ export function makeSystem(holder, { ask = () => {} } = {}) {
     }
     return {
         /** The next thing it has to say. */
-        next() { const now = SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
+        next() { const now = turn < 0 ? (turn++, AGAIN) : SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
+        /** What PiKnight has found: real figures, one window on the other. */
+        show(all) { [...open].forEach((one) => away(one)); all.forEach(put); holder.classList.add('is-on'); },
         touch,
         clear() { [...open].forEach((one) => away(one)); },
         /** Its answer is at a spot beside him (in dots from the top left); the window hangs from there, away from him. */

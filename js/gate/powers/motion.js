@@ -44,8 +44,9 @@ export function makeMotion(T, figure) {
     function footOf(pose, s, whole, hips) {
         const g = pose['g' + s];
         if (g) {
-            const [x, z, out, up] = g, tip = FLAT + up, d = v(Math.sin(out) * Math.cos(tip), -Math.sin(tip), Math.cos(out) * Math.cos(tip));
-            const ball = v(x + Math.sin(out) * Math.cos(FLAT) * LONG, BALL, z + Math.cos(out) * Math.cos(FLAT) * LONG);
+            const [x, z, out, up, high = 0] = g, tip = FLAT + up, d = v(Math.sin(out) * Math.cos(tip), -Math.sin(tip), Math.cos(out) * Math.cos(tip));
+            // Toes up, and he is on his heel: then the ball of the foot is what leaves the ground.
+            const ball = v(x + Math.sin(out) * Math.cos(FLAT) * LONG, BALL + high + (up < 0 ? (Math.sin(FLAT) - Math.sin(tip)) * LONG : 0), z + Math.cos(out) * Math.cos(FLAT) * LONG);
             return [ball.addScaledVector(d, -LONG), d];
         }
         return [v(...pose['a' + s]).applyQuaternion(whole).add(hips), v(...pose['t' + s]).normalize().applyQuaternion(whole)];
@@ -63,8 +64,8 @@ export function makeMotion(T, figure) {
         frame = turn([['Neck', 1]], get('neck'), frame); turn([['Head', 1]], get('head'), frame);
         for (const [side, s] of SIDES) {
             const [a, b, u] = between(marks, t, 'g' + s), [p, d] = footOf(a, s, whole, hip), [p2, d2] = footOf(b, s, whole, hip), up = u > 0 && u < 1;
-            // A foot that goes from one place on the ground to another is lifted there.
-            if (a['g' + s] && b['g' + s]) { const far = Math.hypot(a['g' + s][0] - b['g' + s][0], a['g' + s][1] - b['g' + s][1]); if (up && far > .02) p2.y += Math.min(.10, .03 + far * .22) * Math.sin(Math.PI * u) / Math.max(u, .2); }
+            // A foot that goes from one place on the ground to another is lifted there, unless the pose says itself how high it is.
+            if (a['g' + s] && b['g' + s] && b['g' + s].length < 5) { const far = Math.hypot(a['g' + s][0] - b['g' + s][0], a['g' + s][1] - b['g' + s][1]); if (up && far > .02) p2.y += Math.min(.10, .03 + far * .22) * Math.sin(Math.PI * u) / Math.max(u, .2); }
             limb(side, p.lerp(p2, u), v(...get('k' + s)).applyQuaternion(whole), d.lerp(d2, u), false);
             const palm = [a, b].map((pose) => pose['p' + s]), [, , w] = between(marks, t, 'h' + s);
             limb(side, v(...get('h' + s)).applyQuaternion(whole).add(at(side + 'Arm')), v(...get('e' + s)).applyQuaternion(whole), null);

@@ -159,7 +159,7 @@ export function makeHall(T, { points, wall, rogue, lens, people, reduce, tell = 
         steps.update(past);
     }
     return {
-        scene, camera, places,
+        scene, camera, places, people,
         get on() { return on; }, get at() { return to; }, get moving() { return moving; },
         /** In, on the way to a place. */
         enter(i) {

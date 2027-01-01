@@ -188,4 +188,35 @@ describe('the other side', () => {
         const { digits } = await import('../js/void/pi.js'), one = digits();
         expect(Array.from({ length: 50 }, () => one.next().value).join('')).toBe('14159265358979323846264338327950288419716939937510');
     });
+
+    it('walks in no hurry and then is not there: three steps, a blur, and he stands where he belongs', async () => {
+        const { OPENING, OPENING_TALL } = await import('../js/gate/powers/moves.js');
+        for (const one of [OPENING, OPENING_TALL]) {
+            const { rush, sign, burst, marks, start, far, way } = one, last = marks.at(-1)[2];
+            expect([rush < sign, sign < burst, burst < one.ends]).toEqual([true, true, true]);
+            // He is not through before he runs, and when it is over his hips are where he started from.
+            expect(start + far).toBeLessThan(way[0]);
+            expect(last.hip).toEqual([0, 0, 0]);
+            // A foot on the ground stays there: it only moves while it is in the air.
+            const steps = marks.filter(([when]) => when < rush - .05).map(([, , pose]) => pose);
+            for (const foot of ['gL', 'gR']) for (let i = 1; i < steps.length; i++) {
+                const [, a, , , up] = steps[i - 1][foot], [, b, , , high] = steps[i][foot];
+                if (!up && !high) expect(Math.abs(a - b)).toBeLessThan(.02);
+            }
+            for (let i = 1; i < steps.length; i++) expect(steps[i].hip[2]).toBeGreaterThanOrEqual(steps[i - 1].hip[2] - 1e-9);
+        }
+    });
+
+    it('is a character select when somebody touches him, with a picture and something to do for each, and no work in it', async () => {
+        const { ROSTER } = await import('../js/void/select.js');
+        expect(ROSTER.map(({ id }) => id)).toEqual(['james', 'knight', 'rogue', 'shadow', 'ninja']);
+        for (const one of ROSTER) {
+            expect(existsSync(`public/assets/void/who-${one.id}.webp`), one.id).toBe(true);
+            expect(one.does.length).toBeGreaterThan(2);
+            expect(one.rows).toHaveLength(3);
+        }
+        expect(JSON.stringify(ROSTER)).not.toMatch(/https?:|client|hire|portfolio|experience|years|[—–]/i);
+        expect(page.querySelector('#pick').hasAttribute('inert')).toBe(true);
+        expect(page.querySelector('#pick .out').textContent).toBe('Back to the void');
+    });
 });
