@@ -414,4 +414,9 @@ describe('the other side', () => {
         expect(read('js/void/scene.js')).toContain("if (one.kind === 'knight') return reduce ? pick('knight') : service();");
         expect(read('js/void/scene.js')).not.toContain('Maintenance');
     });
+
+    it('keeps a shadow bot out of the stone after his jump, not before it', () => {
+        const code = read('js/void/runners.js'), jump = code.indexOf('run.h * size'), kept = code.indexOf('if (clear(chest, .6 * size))');
+        expect(jump).toBeGreaterThan(0); expect(kept).toBeGreaterThan(jump); expect(code.slice(kept, kept + 120)).toContain('slot.position.add');
+    });
 });

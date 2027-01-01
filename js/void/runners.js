@@ -74,8 +74,6 @@ export function makeRunners(T, { steps, pageAt, tall = 1.45, clear = () => null,
             }
             if (reduce) run.off.copy(best); else run.off.lerp(best, 1 - Math.exp(-dt * 6));
             here.add(run.off);
-            // However late he was: not into it.
-            push.copy(chest.copy(here).addScaledVector(up, .75 * size)); if (clear(chest, .6 * size)) here.add(chest.sub(push));
             if (hit && !run.by && run.off.length() > .12 * size) { run.by = true; near(hit, chest.copy(here).addScaledVector(up, .75 * size)); } else if (!hit) run.by = false;
             // How fast, and when to stand still for a moment: only where the right way up is the right way up.
             run.still = Math.max(0, run.still - dt);
@@ -89,6 +87,8 @@ export function makeRunners(T, { steps, pageAt, tall = 1.45, clear = () => null,
             if (run.vh || run.h) { run.h += run.vh * dt; run.vh -= 11.5 * dt; if (run.h <= 0) { run.h = run.vh = 0; steps.put(slot.position, run.turn, .95 * size, 1.5); } }
             slot.position.copy(here).addScaledVector(up, run.h * size);
             slot.quaternion.copy(run.turn);
+            // However late he was, in the air or on a bend: where he really is now is not in it.
+            push.copy(chest.set(0, .75 * size, 0).applyQuaternion(run.turn).add(slot.position)); if (clear(chest, .6 * size)) { slot.position.add(chest.sub(push)); here.add(chest); }
             slot.scale.setScalar(size * Math.max(.001, grow));
             // His body: a walk with more in it, leaning the way he goes.
             const pace = Math.min(1, run.v / 2.6), lean = run.v / 3.2;

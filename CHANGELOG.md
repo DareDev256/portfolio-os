@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.7.0
+version: 6.7.1
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,11 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.7.1] - 2027-01-01
+
+### Fixed
+- A shadow bot that jumped beside the big pi could land in it. He is now kept out after the jump, where he really is. In ten simulated minutes the old version had him in the stone for 39 frames on a desktop and 109 on a phone; now it is none on either.
 
 ## [6.7.0] - 2027-01-01
 
