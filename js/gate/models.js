@@ -90,9 +90,10 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         material.customProgramCacheKey = () => `gate-cloth-${rim}-${hood}-${plain}-${bed}`;
     }
 
-    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, thin = false, fine, calm, bed = false, ink = true } = {}) {
+    function style(mesh, { rim = .24, emission = .31, width = .005, scale = 1, energy = { value: 0 }, line = '#130b1a', black = false, plain = false, fur = false, thin = false, fine, calm, bed = false, hard = 0, plates = null, bands = false, glow = false, ink = true } = {}) {
         const source = mesh.material;
-        const map = source.map;
+        // The facing of the full model, as a picture in the model's own space: a light model of it has facets he does not have.
+        const map = source.map, facing = hard ? source.normalMap : null;
         mesh.material = new T.MeshToonMaterial({ map, gradientMap: ramp, emissive: '#ffffff', emissiveMap: map,
             emissiveIntensity: emission, color: source.color });
         source.dispose();
@@ -100,25 +101,43 @@ export function makeModels(T, { paint = (map) => map } = {}) {
             shader.uniforms.gateRim = energy;
             shader.uniforms.gateTint = mood.tint;
             shader.uniforms.gateBoth = mood.both;
+            if (facing) {
+                shader.uniforms.gateFacing = { value: facing };
+                shader.vertexShader = 'varying mat3 gateTurn;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n gateTurn = normalMatrix;');
+            }
             // Where on her hide a point is while she stands, whatever she does with it.
             if (fur) shader.vertexShader = 'varying vec3 gateHide;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n gateHide = position;');
-            shader.fragmentShader = `${fur ? 'varying vec3 gateHide;' : ''} uniform float gateRim, gateBoth; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
+            shader.fragmentShader = `${facing ? 'uniform sampler2D gateFacing; varying mat3 gateTurn;' : ''} ${fur ? 'varying vec3 gateHide;' : ''} uniform float gateRim, gateBoth; uniform vec3 gateTint;\n` + shader.fragmentShader.replace('#include <dithering_fragment>', `
                 #include <dithering_fragment>
-                float rim = smoothstep(.48, .96, 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))));
-                float side = mix(.32 + .68 * smoothstep(-.3, .85, -normalize(vNormal).x), 1., gateBoth);
+                vec3 faced = ${facing ? 'normalize(gateTurn * (texture2D(gateFacing, vMapUv).xyz * 2. - 1.))' : 'normalize(vNormal)'};
+                float rim = smoothstep(.48, .96, 1.0 - abs(dot(faced, normalize(vViewPosition))));
+                float side = mix(.32 + .68 * smoothstep(-.3, .85, -faced.x), 1., gateBoth);
                 ${thin ? `
                 // Skin that faces us flat is not an outline, a small hand or the fold of a thigh: only its edge lights up.
                 vec3 plane = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
                 side *= smoothstep(.16, .60, 1. - abs(dot(plane, normalize(vViewPosition))));` : ''}
                 ${fur ? `
-                float lamp = dot(normalize(vNormal), normalize(vec3(-.46, .62, .64)));
+                float lamp = dot(faced, normalize(vec3(-.46, .62, .64)));
                 gl_FragColor.rgb *= mix(vec3(.50, .46, .52), vec3(1.), smoothstep(.16, .20, lamp)) * (1. + .20 * smoothstep(.76, .80, lamp));
                 // The light of the wall does not get between her legs or under her belly.
                 side *= 1. - .9 * (1. - smoothstep(.060, .090, abs(gateHide.x))) * (1. - smoothstep(.40, .46, gateHide.y)) * (1. - smoothstep(.10, .16, gateHide.z));` : ''}
+                ${hard ? `
+                // A flat wall seen from its side is not an edge. Where the surface turns is.
+                rim *= .20 + .80 * smoothstep(.015, .11, length(fwidth(normalize(vNormal))));
+                // Steel and stone under the lamp his clothes have: what turns from it is dark, with a hard edge, and the flat facing it shines.
+                float lamp = dot(faced, normalize(vec3(-.46, .62, .64)));
+                ${plates ? `gl_FragColor.rgb *= mix(vec3(.36, .33, .44), vec3(1.14, 1.12, 1.20), smoothstep(${plates[0].toFixed(3)}, ${plates[1].toFixed(3)}, dot(diffuseColor.rgb, vec3(.30, .59, .11))));` : ''}
+                gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(${(1 + hard * .35).toFixed(3)}));
+                gl_FragColor.rgb *= mix(vec3(${(1 - hard * .62).toFixed(3)}, ${(1 - hard * .66).toFixed(3)}, ${(1 - hard * .54).toFixed(3)}), vec3(1.), smoothstep(.20, .25, lamp)) * (1. + ${(hard * .55).toFixed(3)} * smoothstep(.80, .84, lamp));` : ''}
+                ${bands ? `
+                // Painted plate: a middle value between the dark and the light, darker where it looks down, and a thin bright cut along a turn that faces the lamp.
+                gl_FragColor.rgb *= mix(vec3(.60, .56, .66), vec3(1.), smoothstep(.52, .56, lamp)) * mix(.62, 1., smoothstep(-.34, -.26, faced.y));
+                ${facing ? '' : 'gl_FragColor.rgb += vec3(.20, .17, .25) * smoothstep(.10, .20, length(fwidth(normalize(vNormal)))) * smoothstep(.50, .60, lamp);'}` : ''}
+                ${glow ? '// What is violet in its picture is a light.\n gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.86, .46, 1.) * (.5 + 1.2 * diffuseColor.b), smoothstep(.08, .24, diffuseColor.b - diffuseColor.g) * smoothstep(.10, .28, diffuseColor.r));' : ''}
                 gl_FragColor.rgb += rim * side * gateTint * (${rim.toFixed(3)} + gateRim * .57);
             `);
         };
-        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}-${thin}`;
+        mesh.material.customProgramCacheKey = () => `gate-rim-${rim}-${fur}-${thin}-${hard}-${plates}-${bands}-${glow}-${Boolean(facing)}`;
         if (black) clothe(mesh.material, energy, { rim, plain, bed });
         return ink ? inkHull(mesh, width, scale, line, fine, calm) : {};
     }
@@ -272,6 +291,8 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 leg('Left', v(hx * 1.6, .35, .40), v(0, 1, .4), v(.25, -.15, 1));
                 leg('Right', v(-hx * 1.6, .35, .40), v(0, 1, .4), v(-.25, -.15, 1));
             }
+            // On the throne both soles are flat on the step.
+            if (name === 'throne') for (const [side, sign] of sides) leg(side, v(sign * hx * 1.5, .290 + fy, .315), v(sign * .10, 1, .5), v(sign * .22, -.57, 1));
             if (name === 'wall') {
                 drop(hipY - .045);
                 B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').add(v(-.034, 0, .045))));

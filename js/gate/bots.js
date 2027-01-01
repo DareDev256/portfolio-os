@@ -1,6 +1,6 @@
 // The rigged crew: the shadowbots and pi.exe. Both use Mixamo bone names, so one small set of
 // hinge helpers drives every move, and every move is code: no clips to download.
-import { solver } from './rig.js';
+import { FOLD, solver } from './rig.js';
 
 const SIDES = [['Left', 1], ['Right', -1]];
 
@@ -17,7 +17,9 @@ export function cloneRigged(T, source) {
     return copy;
 }
 
-export function makeActor(T, object, height) {
+/** `swagger`: how wide he swings his arms and lifts his knees.
+ * `curl`: how far his fingers are bent while they do nothing. A flat open hand looks like a glove on a stick. */
+export function makeActor(T, object, height, curl = 0, swagger = 1) {
     const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
     const root = new T.Group();
     root.add(object);
@@ -38,6 +40,9 @@ export function makeActor(T, object, height) {
     object.position.y -= box.min.y;
     root.updateMatrixWorld(true);
     skins.forEach((mesh) => { mesh.frustumCulled = false; });
+    if (curl) for (const [side] of SIDES) ['Index', 'Middle', 'Ring', 'Pinky'].forEach((finger, k) => {
+        for (const joint of [1, 2, 3]) B[`${side}Hand${finger}${joint}`]?.rotateX(curl * (.8 + k * .14) * FOLD[side]);
+    });
 
     // Hinges turn around the figure's own axes (x = nod, y = turn, z = lean), whatever way the
     // rig oriented the bone, by carrying the turn through the parent's resting orientation.
@@ -87,11 +92,17 @@ export function makeActor(T, object, height) {
         for (const [side, sign] of SIDES) {
             const swing = s * sign;
             const raise = Math.max(0, Math.cos(a) * sign);
-            turn(`${side}UpLeg`, -swing * .62 * weight - raise * .30 * weight);
-            turn(`${side}Leg`, (raise * .85 + .10) * weight);
+            turn(`${side}UpLeg`, -swing * .62 * weight - raise * .30 * swagger * weight);
+            turn(`${side}Leg`, (raise * .85 * swagger + .10) * weight);
             turn(`${side}Foot`, (swing * .30 - raise * .20) * weight);
-            turn(`${side}Arm`, swing * .55 * weight);
-            turn(`${side}ForeArm`, -.30 * weight + Math.min(0, swing) * .25 * weight);
+            if (swagger > 1) {
+                // Short arms: bent at the elbow all the way and close to him, they only go forward and back.
+                turn(`${side}Arm`, (swing * .42 + .10) * weight, 0, sign * .05 * weight);
+                turn(`${side}ForeArm`, (-.42 + Math.min(0, swing) * .18) * weight);
+            } else {
+                turn(`${side}Arm`, swing * .55 * weight);
+                turn(`${side}ForeArm`, -.30 * weight + Math.min(0, swing) * .25 * weight);
+            }
         }
         turn('Hips', 0, s * .13 * weight, Math.cos(a) * .055 * weight);
         turn('Spine', .07 * weight, -s * .16 * weight, -Math.cos(a) * .045 * weight);
@@ -130,28 +141,28 @@ function eyeTexture(T) {
 const CAUTION = '#ffd400', INK = '#242329', NIGHT = '#0b0612';
 
 // One loaded file, any number of bots, each with its own light level, blink and outline.
-export function makeBots(T, source, count, height, fade) {
+export function makeBots(T, source, count, height, fade, tint = { value: new T.Color('#8b4dff') }) {
     const glowMap = eyeTexture(T);
     const caution = new T.Color(CAUTION), night = new T.Color(NIGHT), ink = new T.Color(INK);
     const forward = new T.Vector3(), toward = new T.Vector3(), spin = new T.Quaternion();
     return Array.from({ length: count }, (_, i) => {
-        const actor = makeActor(T, cloneRigged(T, source), height);
+        const actor = makeActor(T, cloneRigged(T, source), height, .80, 1.45);
         const lit = { value: 0 }, eye = { value: 1 };
         // The head bone's own axes do not point where the face does, so remember the difference.
         const faceFix = actor.B.Head.getWorldQuaternion(new T.Quaternion()).invert();
-        const edges = [];
+        const edges = [], inks = [];
         for (const mesh of actor.skins.slice()) {
             mesh.geometry.computeBoundingBox();
             const { min, max } = mesh.geometry.boundingBox;
             const low = min.y.toFixed(6), range = (max.y - min.y).toFixed(6);
             const shade = new T.MeshStandardMaterial({ map: mesh.material.map, roughness: .9 });
             shade.onBeforeCompile = (shader) => {
-                Object.assign(shader.uniforms, { gateLit: lit, gateEye: eye });
+                Object.assign(shader.uniforms, { gateLit: lit, gateEye: eye, gateTint: tint });
                 shader.vertexShader = 'varying float gateBotHeight;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
                     #include <begin_vertex>
                     gateBotHeight = (position.y - ${low}) / ${range};
                 `);
-                shader.fragmentShader = 'uniform float gateEye, gateLit; varying float gateBotHeight;\n' + shader.fragmentShader
+                shader.fragmentShader = 'uniform float gateEye, gateLit; uniform vec3 gateTint; varying float gateBotHeight;\n' + shader.fragmentShader
                     .replace('#include <emissivemap_fragment>', `
                         #include <emissivemap_fragment>
                         float violet = smoothstep(.027, .18, diffuseColor.b - diffuseColor.g);
@@ -161,39 +172,54 @@ export function makeBots(T, source, count, height, fade) {
                         diffuseColor.rgb *= mix(1., blink, violet * eyeMask * .75);
                     `).replace('#include <dithering_fragment>', `
                         #include <dithering_fragment>
-                        float shadow = smoothstep(-.62, .8, normalize(vNormal).x);
-                        gl_FragColor.rgb *= mix(.36, 1., shadow) * mix(1., blink, violet * eyeMask * .72);
+                        // Drawn like the others: pale plates on black joints, and a lamp up and to the left whose shadow has a hard edge.
+                        vec3 facing = normalize(vNormal);
+                        float lamp = dot(facing, normalize(vec3(-.46, .62, .64))), tone = dot(diffuseColor.rgb, vec3(.30, .59, .11));
+                        float shadow = smoothstep(.16, .22, lamp), shine = smoothstep(.78, .82, lamp);
+                        vec3 body = gl_FragColor.rgb * mix(.34, 1.08, smoothstep(.018, .088, tone)) * vec3(.96, 1.02, 1.0);
+                        body *= mix(vec3(.38, .33, .46), vec3(1.), shadow) * (1. + .55 * shine);
+                        gl_FragColor.rgb = mix(body, gl_FragColor.rgb, violet) * mix(1., blink, violet * eyeMask * .72);
                         // Unlit, the eyes lead and a violet light from behind draws the body: dark, and all of it to be seen.
-                        float edge = pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 1.7);
-                        vec3 unlit = gl_FragColor.rgb * .42 + vec3(.026, .015, .046) + vec3(.460, .235, .740) * edge * mix(.55, 1., shadow);
-                        gl_FragColor.rgb = mix(mix(unlit, gl_FragColor.rgb * 1.25, violet), gl_FragColor.rgb, gateLit);
+                        float edge = smoothstep(.50, .94, 1. - abs(dot(facing, normalize(vViewPosition))));
+                        float side = .32 + .68 * smoothstep(-.3, .85, -facing.x);
+                        vec3 unlit = gl_FragColor.rgb * .80 + vec3(.014, .008, .026) + vec3(.460, .235, .740) * edge * mix(.55, 1., shadow);
+                        vec3 lit = gl_FragColor.rgb + gateTint * edge * side * .60 * (1. - violet);
+                        gl_FragColor.rgb = mix(mix(unlit, gl_FragColor.rgb * 1.25, violet), lit, gateLit);
                     `);
             };
             shade.customProgramCacheKey = () => `gate-bot-${low}-${range}`;
             mesh.material = shade;
-            const line = new T.MeshBasicMaterial({ color: NIGHT, side: T.BackSide, toneMapped: false });
-            const width = ((max.y - min.y) * .0078).toFixed(6);
-            line.onBeforeCompile = (shader) => {
-                shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
-                    `#include <begin_vertex>\n transformed += normalize(normal) * ${width};`);
-            };
-            line.customProgramCacheKey = () => `gate-bot-line-${width}`;
-            const hull = new T.SkinnedMesh(mesh.geometry, line);
-            hull.bind(mesh.skeleton, mesh.bindMatrix);
-            hull.frustumCulled = false;
-            hull.position.copy(mesh.position);
-            hull.quaternion.copy(mesh.quaternion);
-            hull.scale.copy(mesh.scale);
-            mesh.parent.add(hull);
-            edges.push(line);
+            // Two lines: dark ink on every plate, and one outside it all. That one lies behind his whole body, so it never
+            // crosses him, and at work it turns yellow.
+            for (const [thick, back] of [[.0052, 0], [.0105, .42]]) {
+                const line = new T.MeshBasicMaterial({ color: NIGHT, side: T.BackSide, toneMapped: false });
+                const width = ((max.y - min.y) * thick).toFixed(6);
+                line.onBeforeCompile = (shader) => {
+                    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',
+                        `#include <begin_vertex>\n transformed += normalize(normal) * ${width};`);
+                    if (back) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+                        vec4 behind = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - ${(back * height).toFixed(4)} * length(modelViewMatrix[1].xyz) / ${actor.object.scale.y.toFixed(6)}, 1.);
+                        gl_Position.z = behind.z / behind.w * gl_Position.w;`);
+                };
+                line.customProgramCacheKey = () => `gate-bot-line-${width}-${back}`;
+                const hull = new T.SkinnedMesh(mesh.geometry, line);
+                hull.bind(mesh.skeleton, mesh.bindMatrix);
+                hull.frustumCulled = false;
+                hull.position.copy(mesh.position);
+                hull.quaternion.copy(mesh.quaternion);
+                hull.scale.copy(mesh.scale);
+                mesh.parent.add(hull);
+                if (back) edges.push(line);
+                else inks.push(line);
+            }
         }
         fade(actor.root, i);
 
         // Soft light around each eye, drawn after the body so it glows on black.
         const glows = SIDES.map(([, sign]) => {
             const sprite = new T.Sprite(new T.SpriteMaterial({ map: glowMap, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
-            sprite.position.set(sign * .108 * height, .669 * height, .235 * height);
-            sprite.scale.setScalar(.36 * height);
+            sprite.position.set(sign * .087 * height, .703 * height, .195 * height);
+            sprite.scale.setScalar(.30 * height);
             actor.root.add(sprite);
             actor.root.updateMatrixWorld(true);
             actor.B.Head.attach(sprite);
@@ -205,8 +231,8 @@ export function makeBots(T, source, count, height, fade) {
             turn('Spine1', .10, -.10);
             actor.root.updateMatrixWorld(true);
             const chest = wp('Spine2');
-            limb('Right', chest.clone().add(v(-.04 * height, .035 * height, .34 * height)), v(-1, -.7, -.1), v(.1, .1, 1));
-            limb('Left', chest.clone().add(v(.09 * height, -.06 * height, .27 * height)), v(1, -.8, -.1), v(-.2, .25, 1));
+            limb('Right', chest.clone().add(v(-.07 * height, -.075 * height, .31 * height)), v(-1, -.7, -.1), v(.1, .1, 1));
+            limb('Left', chest.clone().add(v(.12 * height, -.12 * height, .25 * height)), v(1, -.8, -.1), v(-.2, .25, 1));
         });
         actor.learn('carry', ({ turn, limb, wp, v }) => {
             turn('Spine', -.10);
@@ -215,9 +241,45 @@ export function makeBots(T, source, count, height, fade) {
             for (const [side, sign] of SIDES)
                 limb(side, chest.clone().add(v(sign * .15 * height, -.015 * height, .26 * height)), v(sign, -.9, -.3), v(-sign * .2, .25, 1));
         });
+        // Nobody alive stands square. Each of the crew has a stance: the weight on one leg, the shoulders against the hips,
+        // and hands that are somewhere.
+        const settle = ({ turn, limb, wp, v }, way) => {
+            const feet = SIDES.map(([side]) => wp(`${side}Foot`)), toes = SIDES.map(([side], k) => wp(`${side}ToeBase`).sub(feet[k]));
+            turn('Hips', 0, way * .10, way * .075);
+            turn('Spine', .02, -way * .08, -way * .085);
+            turn('Spine1', .02, -way * .05, -way * .060);
+            turn('Head', .02, way * .04, way * .055);
+            actor.root.updateMatrixWorld(true);
+            SIDES.forEach(([side, sign], k) => {
+                const free = sign === way ? 0 : 1;
+                limb(side, feet[k].clone().add(v(sign * .018 * height * free, 0, .055 * height * free)), v(sign * (.12 + .30 * free), 0, 1), toes[k].clone().add(v(sign * .030 * height * free, 0, 0)), false);
+            });
+            actor.root.updateMatrixWorld(true);
+        };
+        const down = ({ limb, wp, v }, side, sign, forward = .02) => limb(side, wp(`${side}Arm`).add(v(sign * .085 * height, -.215 * height, forward * height)), v(sign * .5, 0, -1), v(sign * .05, -1, .18));
+        const hip = ({ limb, wp, v }, side, sign) => limb(side, wp('Hips').add(v(sign * .172 * height, .035 * height, .010 * height)), v(sign, .1, -.75), v(-sign * .35, -.75, .45));
+        actor.learn('loose', (tools) => { for (const [side, sign] of SIDES) down(tools, side, sign, .01); });
+        actor.learn('builder', (tools) => { settle(tools, 1); hip(tools, 'Left', 1); down(tools, 'Right', -1, .05); });
+        actor.learn('thinker', (tools) => {
+            const { limb, wp, v } = tools;
+            settle(tools, -1);
+            // On the other hand: both arms out low, palms open. He is the second opinion.
+            for (const [side, sign] of SIDES) {
+                limb(side, wp(`${side}Arm`).add(v(sign * .145 * height, (sign < 0 ? -.095 : -.135) * height, .120 * height)), v(sign * .3, -1, -.5), v(sign * .8, .40, .45));
+                for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) for (const joint of [1, 2, 3]) actor.B[`${side}Hand${finger}${joint}`]?.rotateX(-.62 * FOLD[side]);
+            }
+        });
+        actor.learn('leader', (tools) => {
+            const { limb, wp, v } = tools;
+            settle(tools, 1);
+            hip(tools, 'Right', -1);
+            // An open hand, up and clear of his body: hold on, this way. No single finger, that is misread too easily.
+            limb('Left', wp('LeftArm').add(v(.215 * height, .060 * height, .080 * height)), v(.7, -1, -.1), v(.22, 1, .10));
+            for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) for (const joint of [1, 2, 3]) actor.B[`LeftHand${finger}${joint}`]?.rotateX(-.66 * FOLD.Left);
+        });
         actor.learn('salute', ({ limb, wp, v }) => {
             const head = wp('Head');
-            limb('Right', head.clone().add(v(-.30 * height, .10 * height, .16 * height)), v(-1, -.2, .1), v(.7, .5, .2));
+            limb('Right', head.clone().add(v(-.285 * height, .135 * height, .135 * height)), v(-1, -.2, .1), v(.55, .62, .1));
         });
 
         return {
@@ -226,6 +288,7 @@ export function makeBots(T, source, count, height, fade) {
             // `light`: 0 = only the eyes on black, 1 = fully lit. `building`: the yellow caution edge.
             dress({ light, building, gray, camera, reveal = 1 }) {
                 lit.value = gray ? 1 : light;
+                inks.forEach(({ color }) => color.copy(gray ? ink : night));
                 edges.forEach(({ color }) => gray ? color.copy(ink) : color.copy(night).lerp(caution, building));
                 forward.set(0, 0, 1).applyQuaternion(actor.B.Head.getWorldQuaternion(spin).multiply(faceFix));
                 glows[0].getWorldPosition(toward);
@@ -238,14 +301,18 @@ export function makeBots(T, source, count, height, fade) {
     });
 }
 
-// The part the third bot carries to the bay.
-export function makePart(T) {
-    const part = new T.Group();
-    const steel = new T.MeshStandardMaterial({ color: '#87878e', metalness: .25, roughness: .6 });
-    const stripe = new T.MeshStandardMaterial({ color: '#dfbc35', roughness: .7 });
-    const plate = new T.Mesh(new T.BoxGeometry(.46, .26, .055), steel);
-    const band = new T.Mesh(new T.BoxGeometry(.466, .045, .06), stripe);
-    band.position.y = -.06;
-    part.add(plate, band);
+/** What the third bot carries to the bay: a power cell for the new body. */
+export async function makePart(T, models, height) {
+    const file = await models.optional('/assets/gate/cell.glb');
+    if (!file) return null;
+    const { scene } = file, box = new T.Box3().setFromObject(scene), size = box.getSize(new T.Vector3()), mid = box.getCenter(new T.Vector3());
+    const scale = .40 * height / Math.max(size.x, size.z);
+    scene.scale.multiplyScalar(scale);
+    scene.position.copy(mid).multiplyScalar(-scale);
+    const part = new T.Group(), meshes = [];
+    part.add(scene);
+    part.updateMatrixWorld(true);
+    scene.traverse((node) => { if (node.isMesh) meshes.push(node); });
+    for (const mesh of meshes) models.style(mesh, { width: .006, rim: .7, emission: .24, hard: .7, thin: true, plates: [.03, .10], glow: true, scale: mesh.getWorldScale(new T.Vector3()).x });
     return part;
 }

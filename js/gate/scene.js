@@ -91,7 +91,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     const shades = Array.from({ length: 3 }, () => ({
         root: new T.Group(), bot: null, yaw: channel(), look: channel(), nod: channel(), light: channel(), build: channel(), step: 0, from: null,
     }));
-    const part = makePart(T);
+    const part = new T.Group();
     const crewSlots = [knightSlot, ...shades.map(({ root }) => root)];
     const floorMarks = crewSlots.map(() => props.blob());
     const crewRise = crewSlots.map((_, i) => makeRise(T, world, i ? 1.22 : .85, { value: walkIn ? 0 : 1 }));
@@ -787,11 +787,12 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         }),
         models.optional('/assets/gate/shadowbot-rig.glb').then((gl) => {
             if (!gl) return;
-            makeBots(T, gl.scene, shades.length, BOT, (object, i) => fadeCrew(object, i + 1)).forEach((bot, i) => {
+            makeBots(T, gl.scene, shades.length, BOT, (object, i) => fadeCrew(object, i + 1), models.mood.tint).forEach((bot, i) => {
                 shades[i].bot = bot;
                 shades[i].root.add(bot.root);
             });
-            part.position.set(0, .345 * BOT, .315 * BOT);
+            part.position.set(0, .385 * BOT, .300 * BOT);
+            makePart(T, models, BOT).then((cell) => { if (cell) part.add(cell); });
             shades[2].bot.root.add(part);
         }),
     ]).then((results) => {
@@ -863,7 +864,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
             return once(id, async () => {
                 seatedJames = await models.james('james-j5', 1.62, false, true);
                 const { makeThrone } = await import('./throne.js');
-                const throne = makeThrone(T, models);
+                const throne = await makeThrone(T, models);
                 throneRise = makeRise(T, world, 1.37, seatedJames.reveal, seatedJames.energy);
                 fadeCompany(throne, seatedJames.reveal, seatedJames.energy);
                 seatedJames.man.position.set(0, -.025, .18);
@@ -877,7 +878,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
         if (id === 'build') {
             return once(id, async () => {
                 const { makePrototype } = await import('./prototype.js');
-                const prototype = makePrototype(T);
+                const prototype = await makePrototype(T, models);
                 const bay = props.buildBay();
                 bay.add(prototype.root);
                 stage.build = { root: bay, update: prototype.update };
@@ -1080,13 +1081,14 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
     }
 
     // One frame of one bot: where it looks, how it steps, how much of it is lit.
-    function moveBot(shade, i, dt, { yaw = 0, look = 0, nod = 0, walking = 0, pose = null, weight = 0, light = 0, building = 0, reveal = 1 }) {
+    function moveBot(shade, i, dt, { yaw = 0, look = 0, nod = 0, walking = 0, stance = 'loose', pose = null, weight = 0, light = 0, building = 0, reveal = 1 }) {
         const { bot, root } = shade;
         if (!bot) return;
         const ease = (state, target, rate) => reduce ? (state.velocity = 0, state.value = target) : spring(state, target, dt, rate);
         const t = patrolTime;
         root.rotation.set(0, ease(shade.yaw, yaw, 6), 0);
         bot.begin();
+        bot.blend(stance, 1);
         if (!reduce) bot.stand(t, i * 2.3, 1 - walking * .8);
         if (walking > .001) bot.walk(shade.step, walking);
         if (pose) bot.blend(pose, weight);
@@ -1199,7 +1201,7 @@ export function createScene(canvas, reduce, walkIn, changed, page) {
                 shade.from = null;
                 moveBot(shade, i - 1, dt, {
                     yaw: ((column ? .62 : .50) - x[i]) * .7, look: selected ? 0 : gazeAt(x[i]) ?? scanning(i - 1),
-                    pose: 'salute', weight: salute(selected ? time : null), light: selected ? .85 : 0, reveal: crewRise[i].reveal.value,
+                    stance: ['builder', 'thinker', 'leader'][i - 1], pose: 'salute', weight: salute(selected ? time : null), light: selected ? .85 : 0, reveal: crewRise[i].reveal.value,
                 });
             } else slot.rotation.set(0, 0, 0);
             foot.position.copy(slot.position);
