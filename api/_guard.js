@@ -23,6 +23,7 @@ const ALLOWED_HOSTS = [
     'pypi.org',
     'calendly.com',
     'second-opinion-eta.vercel.app',
+    'takemetoyourappointment.com',
     'officialstreetbud.com',
     'officialkmoney.com',
     '100bandplan.com',

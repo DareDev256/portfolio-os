@@ -1304,7 +1304,7 @@ export const Desktop = {
                 name: 'Hackathon',
                 color: '#cc785c',
                 apps: [
-                    { name: 'SECOND_OPINION', desc: 'Multi-agent medical second-opinion AI, verifier loop, prompt-cache discipline, $5.55/case transparency. Cerebral Valley × Anthropic "Built with Opus 4.7" hackathon, Apr 2026, 1 of ~500 submissions across ~20K eligible applicants.', status: 'live', link: 'https://second-opinion.mini-outage-watch.workers.dev/sample' },
+                    { name: 'TAKE_ME_TO_YOUR_APPOINTMENT', desc: 'Entered as Second Opinion. Multi-agent medical second-opinion AI, verifier loop, prompt-cache discipline, $5.55/case transparency. Cerebral Valley × Anthropic "Built with Opus 4.7" hackathon, Apr 2026, 1 of ~500 submissions across ~20K eligible applicants.', status: 'live', link: 'https://takemetoyourappointment.com' },
                 ],
             },
             {

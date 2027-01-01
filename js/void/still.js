@@ -18,11 +18,13 @@ export const STILL = {
 export const lifted = ({ lift = 0, ends }, t) => { const s = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); }; return lift * s((t - .6) / 1.1) * (1 - s((t - ends + 1.5) / .85)) * (1 + .07 * Math.sin(t * 2.6)); };
 
 /** A move as it was worked out, with both arms put away: every frame of it, by where his pockets are then. */
-export function pocketed(figure, motion, name, rate = 60) {
-    const made = motion.bake(name);
+export function pocketed(...all) { const work = pocketing(...all); let step; do step = work.next(); while (!step.done); return step.value; }
+/** The same a little at a time. */
+export function* pocketing(figure, motion, name, rate = 60) {
+    const made = yield* motion.steps(name);
     if (made.pocketed) return made;
     const names = Object.keys(figure.B), arms = names.map((n, i) => [n, i]).filter(([n]) => /^(Left|Right)(Arm|ForeArm|Hand)/.test(n));
-    made.frames.forEach((frame, i) => { motion.show(made, i / rate); figure.man.updateMatrixWorld(true); figure.pocket(); for (const [n, j] of arms) frame.q[j].copy(figure.B[n].quaternion); });
+    for (const [i, frame] of made.frames.entries()) { motion.show(made, i / rate); figure.man.updateMatrixWorld(true); figure.pocket(); for (const [n, j] of arms) frame.q[j].copy(figure.B[n].quaternion); if (i % 4 === 3) yield; }
     made.trails = (made.trails ?? []).filter(([limb]) => !/Hand/.test(limb));
     made.pocketed = true;
     return made;

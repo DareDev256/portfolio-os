@@ -212,7 +212,8 @@ describe('the other side', () => {
         expect(ROSTER.map(({ id }) => id)).toEqual(['james', 'knight', 'rogue', 'shadow', 'ninja']);
         for (const one of ROSTER) {
             expect(existsSync(`public/assets/void/who-${one.id}.webp`), one.id).toBe(true);
-            expect(one.does.length).toBeGreaterThan(2);
+            // James has ten things to do, as pictures. The others have one each, in words.
+            if (one.id !== 'james') expect(one.does.length).toBeGreaterThan(2);
             expect(one.rows).toHaveLength(3);
         }
         expect(JSON.stringify(ROSTER)).not.toMatch(/https?:|client|hire|portfolio|experience|years|[—–]/i);
@@ -227,5 +228,60 @@ describe('the other side', () => {
         const army = read('js/void/army.js');
         expect(army).toContain('part !== skin && under.includes(part)');
         expect(army).toContain('c*=1.-in_;');
+    });
+
+    it('lets James do ten things, each with a picture, and the kit has every one of them', async () => {
+        const { SKILLS, called } = await import('../js/void/skills.js'), { MOVES } = await import('../js/gate/powers/moves.js'), { STILL } = await import('../js/void/still.js');
+        expect(SKILLS).toEqual(['surges', 'dropIn', 'screenPunch', 'blackPull', 'everywhere', 'everyTimeline', 'futures', 'golden', 'swap', 'matter']);
+        expect(new Set(SKILLS.map(called)).size).toBe(10);
+        for (const name of SKILLS) expect((STILL[name] ?? MOVES[name]).ends, name).toBeGreaterThan(1);
+        expect(existsSync('public/assets/void/skills.webp')).toBe(true);
+        expect(page.querySelector('#pick .skills').getAttribute('aria-label')).toBe('What he can do');
+    });
+
+    it('keeps his hands away in all of them, and shows him on his timelines and nobody else', () => {
+        const skills = read('js/void/skills.js');
+        // Everything he learns here goes through the pockets, and the kit gets the moves that did.
+        expect(skills).toMatch(/steps: pocketing\(him\(\), motion\(\), name\)/);
+        expect(skills).toMatch(/given: \{ figure: him\(\), motion: motion\(\), reel: REEL \}/);
+        expect(skills).toContain("file: 'reel.webp'");
+        expect(existsSync('public/assets/void/reel.webp')).toBe(true);
+        expect(read('js/gate/powers/powers.js')).toMatch(/given \? \[given\.reel\.file\] : \['films\.webp'/);
+    });
+
+    it('learns a move a little at a time and ends with the same move', async () => {
+        const { pocketing, pocketed } = await import('../js/void/still.js');
+        const world = () => {
+            let puts = 0; const B = { LeftArm: { quaternion: 1 }, Head: { quaternion: 2 }, RightHand: { quaternion: 3 } };
+            const made = { ends: 1, trails: [['RightHandMiddle1', 0, 1], ['LeftFoot', 0, 1]], frames: Array.from({ length: 9 }, () => ({ q: Array.from({ length: 3 }, () => ({ is: 0, copy(q) { this.is = q; } })) })) };
+            return { made, puts: () => puts, figure: { B, man: { updateMatrixWorld() {} }, pocket() { puts++; } }, motion: { *steps() { yield; return made; }, show() {} } };
+        };
+        const one = world(), two = world(), work = pocketing(one.figure, one.motion, 'x'); let rests = 0;
+        while (!work.next().done) rests++;
+        pocketed(two.figure, two.motion, 'x');
+        expect(rests).toBe(3);
+        for (const { made, puts } of [one, two]) {
+            expect(puts()).toBe(9);
+            // Both arms come from his pockets, his head stays as it was, and nothing trails from a hand.
+            expect(made.frames.every(({ q }) => q[0].is === 1 && q[1].is === 0 && q[2].is === 3)).toBe(true);
+            expect(made.trails.map(([limb]) => limb)).toEqual(['LeftFoot']);
+        }
+    });
+
+    it('is everywhere at once: all over the page, near and far, upside down too, faster and faster', async () => {
+        const { spots, comes } = await import('../js/void/storm.js');
+        for (const wide of [true, false]) {
+            const all = spots(wide);
+            expect(all.length).toBeGreaterThanOrEqual(26);
+            // Every quarter of the page has him more than twice.
+            for (const [x, y] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) expect(all.filter((s) => s.x * x > 0 && s.y * y > 0).length).toBeGreaterThan(2);
+            expect(all.some(({ roll }) => Math.abs(roll) > 2.5)).toBe(true);
+            expect(Math.max(...all.map(({ h }) => h)) / Math.min(...all.map(({ h }) => h))).toBeGreaterThan(4);
+            const waits = all.slice(1).map((_, i) => comes(i + 1, all.length) - comes(i, all.length));
+            expect(waits[0]).toBeGreaterThan(waits.at(-1) * 2);
+        }
+        // In the hood of each of them is only dark.
+        expect(read('js/void/storm.js')).toContain('{ dark: true }');
+        expect(read('js/gate/powers/world.js')).toContain('if(pit>0.)gl_FragColor.rgb=vec3(0.);');
     });
 });

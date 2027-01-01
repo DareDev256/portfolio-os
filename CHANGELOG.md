@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.1.0
+version: 6.4.0
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,17 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.4.0] - 2027-01-01
+
+### Added
+- Ten things James can do in the character select, as pictures under his name: lets it out, drops in from above, breaks the screen, black pull, everywhere at once, every timeline, every future, golden ratio, swaps places, reshapes matter (`js/void/skills.js`). His hands stay in his pockets in all of them, and in all of his doubles.
+- Everywhere at once happens in the void itself (`js/void/storm.js`): he leaves the pi, is in 36 places on a wide page and 26 on a narrow one, and all of them go back into the one. Now and then he does it without being asked.
+- The pictures on his timelines are of himself (`public/assets/void/reel.webp`).
+
+### Changed
+- The move kit (`js/gate/powers`) is violet, can take a figure a page already has, and learns moves a few thousandths of a second at a time, so nothing stutters.
+- Second Opinion is Take Me To Your Appointment, at takemetoyourappointment.com. It keeps its first name where the April 2026 hackathon is meant.
 
 ## [6.3.2] - 2027-01-01
 

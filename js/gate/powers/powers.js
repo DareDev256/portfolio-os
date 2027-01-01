@@ -19,24 +19,25 @@ export { makeHands, makeTimeline, makeWall } from './timeline.js';
 
 /** What is on the reel and on the panels, in order. */
 export const FILMS = ['Dope Boy', 'Masicka', 'Made Drill', 'Where Is The Love', 'Don\'t Believe The Hype', '96 Days', 'No Cap', 'Malis Off A Molly', '10 Toes'], SITES = ['100BandPlan', 'Bali Whisper', 'BetMetrics', 'Bodies In Boxes', 'Dancehall Princess', 'Must Have Frenchies', 'K Money', 'Lodiie', 'Nirvana', 'SAVV4X', 'Shair', 'ShopBayHQ', 'Shortiie Raw', 'Spoiled Kass', 'Street Bud', 'Syren'];
-export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate/powers/', logo = true, ground = '#e8391d', shade = '#a31a08', ownStage = true, calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false } = {}) {
-    const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), models = makeModels(T), figure = await models.james('james-j5', 1.62, true, true), { man, B } = figure;
-    scene.add(man); figure.hands('both'); const motion = makeMotion(T, figure);
+export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate/powers/', logo = true, ground = '#661de8', shade = '#4008a3', ownStage = true, given = null, calm = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false } = {}) {
+    const v = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), models = given ? { mood: { tint: { value: v() }, both: { value: 0 }, under: { value: 0 } } } : makeModels(T), figure = given?.figure ?? await models.james('james-j5', 1.62, true, true), { man, B } = figure;
+    // `given` is a page that has him already: { figure, motion, reel: { file, cols, rows, films } }. Its own light is on him, and its own pictures are on the reel.
+    if (!given) { scene.add(man); figure.hands('both'); } const motion = given?.motion ?? makeMotion(T, figure);
     const mark = logo ? await new T.TextureLoader().loadAsync(base + 'tdots-logo.png') : null; if (mark) { mark.anisotropy = 8; mark.colorSpace = T.SRGBColorSpace; }
     // His films and websites are over a megabyte. He does not wait for them: `him.pictures` says when they are there.
-    const got = [], [films, more, sites] = ['films.webp', 'films-more.webp', 'sites.webp'].map((f) => { let map; got.push(new Promise((ok, no) => { map = new T.TextureLoader().load(base + f, ok, undefined, no); })); return map; }), pictures = Promise.all(got); pictures.catch(() => {}); more.colorSpace = sites.colorSpace = T.SRGBColorSpace;
+    const got = [], [films, more, sites] = (given ? [given.reel.file] : ['films.webp', 'films-more.webp', 'sites.webp']).map((f) => { let map; got.push(new Promise((ok, no) => { map = new T.TextureLoader().load(base + f, ok, undefined, no); })); return map; }), pictures = Promise.all(got); pictures.catch(() => {}); if (!given) more.colorSpace = sites.colorSpace = T.SRGBColorSpace;
     // His light. Without lamps of its own a page would show him black on black.
-    const lamp = new T.HemisphereLight('#ffffff', '#8a8a96', 2.3); scene.add(lamp); models.mood.tint.value.set(1, .92, .88); models.mood.both.value = .5; models.mood.under.value = 1;
+    const lamp = new T.HemisphereLight('#ffffff', '#8a8a96', 2.3); if (!given) scene.add(lamp); models.mood.tint.value.set(1, .92, .88); models.mood.both.value = .5; models.mood.under.value = 1;
     const stage = ownStage ? new T.Color(ground) : null; if (stage) scene.background = stage;
     const shadow = makeTwin(T, figure, shadowMaterial(T, shade)), wet = makeTwin(T, figure, mirrorMaterial(T)); wet.forEach((m) => { m.visible = false; m.renderOrder = -2; });
     const ghosts = makeGhosts(T, figure, scene), crack = makeCrack(T, renderer), floor = makeGround(T, scene), trails = [makeTrail(T, scene), makeTrail(T, scene)], slashes = makeSlashes(T, scene), rain = makeRain(T, scene), shell = makeShell(T, scene), picture = makePicture(T, renderer); slashes.clear();
     // Any part of him can be cut away along a plane: his own materials get one more line for it.
-    const cutAt = { value: new T.Vector4(0, 0, 0, 1) }, sliced = new Set(); man.traverse((o) => { const m = o.material; if (!o.isMesh || m.isShaderMaterial || sliced.has(m)) return; sliced.add(m); const before = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m)(); m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.uniforms.cutAt = cutAt; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 cutW;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\ncutW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 cutW;uniform vec4 cutAt;\nvoid main() {\nif(dot(cutW,cutAt.xyz)>cutAt.w)discard;'); }; m.customProgramCacheKey = () => `${key}-cut`; m.needsUpdate = true; });
+    const cutAt = { value: new T.Vector4(0, 0, 0, 1) }, sliced = new Set(); if (!given) man.traverse((o) => { const m = o.material; if (!o.isMesh || m.isShaderMaterial || sliced.has(m)) return; sliced.add(m); const before = m.onBeforeCompile, key = m.customProgramCacheKey.bind(m)(); m.onBeforeCompile = (s, r) => { before.call(m, s, r); s.uniforms.cutAt = cutAt; s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 cutW;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\ncutW=(modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 cutW;uniform vec4 cutAt;\nvoid main() {\nif(dot(cutW,cutAt.xyz)>cutAt.w)discard;'); }; m.customProgramCacheKey = () => `${key}-cut`; m.needsUpdate = true; });
     // He alone, on a layer of his own, so he can be drawn again in front of a picture that is being cut or swallowed.
     man.traverse((o) => o.layers.enable(1)); lamp.layers.enable(1);
     let toronto = null, posts = null, pillars = null;
     const him = { T, figure, motion, camera, scene, moves: MOVES, order: ORDER, at: v(), heading: 0, time: 0, now: null, calm, hold: 0, films: FILMS, sites: SITES, pictures, /** Seconds he waits before he amuses himself; 0 is never. */ afk: 0 }; let bored = 0;
-    let space = null, done = null, idle = 0, zoom = 1; const still = motion.bake('stoppedMoment'), eye = v(), look = v(), P = v(), Q_ = v(), red = new T.Color(ground), dark = new T.Color('#0a0a12'), WHITE = '#ffffff', BLUE = '#2438ff';
+    let space = null, done = null, idle = 0, zoom = 1; const still = given ? null : motion.bake('stoppedMoment'), eye = v(), look = v(), P = v(), Q_ = v(), red = new T.Color(ground), dark = new T.Color('#0a0a12'), WHITE = '#ffffff', BLUE = '#8f5cff';
     const point = (t, name) => motion.point(him.now.made, t, name, him.now.from, him.now.heading), onScreen = (p) => { P.copy(p).project(camera); return [clamp(P.x * .5 + .5), clamp(P.y * .5 + .5)]; };
     const snapAt = (made, t, from, heading, keep) => { motion.show(made, t, from, heading); ghosts.keep(keep); };
     const turned = (x, z) => v(x, 0, z).applyAxisAngle(v(0, 1, 0), him.now.heading).add(him.now.from);
@@ -45,8 +46,8 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
     him.play = (name, { heading = him.heading } = {}) => {
         if (!MOVES[name]) throw new Error(`He has no move called ${name}. He has: ${ORDER.join(', ')}`);
         him.stop(); him.heading = heading; him.now = { name, made: motion.bake(name), t: 0, from: him.at.clone(), heading, beat: 0, did: {} };
-        if (name === 'domain') { toronto ??= makeToronto(T, scene, mark); } if (name === 'phaseRush') posts ??= [.95, 1.62, 2.28].map((z, i) => ({ z, set: makeBlocks(T, scene, [{ x: 0, z: 0, w: .24, d: .24, h: 2.05 - i * .14, up: 0, cut: .98 + i * .035, lean: [.62, -.5, .72][i], part: .56 }], { body: '#8d1503', shade: '#6d0d01', inside: '#ffffff' }) }));
-        if (name === 'blackPull' || name === 'oneCut') pillars ??= makeBlocks(T, scene, Array.from({ length: 17 }, (_, i) => { const x = (i - 8) * .62 + (dice(i + 3) - .5) * .3; return { x, z: -1.9 - dice(i + 5) * 2.2, w: .26 + dice(i + 7) * .26, d: .3, h: .8 + dice(i + 9) * 2.3, up: .10 + Math.abs(x) * .06, turn: (dice(i + 11) - .5) * .5 }; }), { body: '#8d1503', shade: '#6d0d01' });
+        if (name === 'domain') { toronto ??= makeToronto(T, scene, mark); } if (name === 'phaseRush') posts ??= [.95, 1.62, 2.28].map((z, i) => ({ z, set: makeBlocks(T, scene, [{ x: 0, z: 0, w: .24, d: .24, h: 2.05 - i * .14, up: 0, cut: .98 + i * .035, lean: [.62, -.5, .72][i], part: .56 }], { body: '#35038d', shade: '#28016d', inside: '#ffffff' }) }));
+        if (name === 'blackPull' || name === 'oneCut') pillars ??= makeBlocks(T, scene, Array.from({ length: 17 }, (_, i) => { const x = (i - 8) * .62 + (dice(i + 3) - .5) * .3; return { x, z: -1.9 - dice(i + 5) * 2.2, w: .26 + dice(i + 7) * .26, d: .3, h: .8 + dice(i + 9) * 2.3, up: .10 + Math.abs(x) * .06, turn: (dice(i + 11) - .5) * .5 }; }), { body: '#35038d', shade: '#28016d' });
         return new Promise((ok) => { done = ok; });
     };
     /** Open the timeline and leave it to a visitor, who scrubs on `element` (see makeHands). `him.now.browse.close()` makes him cut it; the promise ends after that. `hands.pick(0 or 1)` changes the film. */
@@ -75,7 +76,7 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
         },
         echoes(t) {
             const { made, from, heading } = him.now, split = out((t - .46) / .34), back = sm((t - 2.62) / .34), apart = split * (1 - back); if (t < .46 || t > 2.98) { ghosts.letGo(); return; }
-            for (const [i, side, act, tint] of [[0, 1, 'backFlip', '#ffffff'], [1, -1, 'frontFlip', '#3a4dff']]) { const m = motion.bake(act), go = side * 1.12 * apart; const s = clamp((t - .74) / 1.86) * m.ends; motion.show(m, s, turned(go, act === 'frontFlip' ? -.85 * clamp((s - .52) / .76) : .42 * clamp((s - .52) / .74)), heading); ghosts.hold(i, { tint, show: 1 - Math.max(0, back - .8) * 5, age: (1 - split) * .5 + back * .35 }); }
+            for (const [i, side, act, tint] of [[0, 1, 'backFlip', '#ffffff'], [1, -1, 'frontFlip', '#8f5cff']]) { const m = motion.bake(act), go = side * 1.12 * apart; const s = clamp((t - .74) / 1.86) * m.ends; motion.show(m, s, turned(go, act === 'frontFlip' ? -.85 * clamp((s - .52) / .76) : .42 * clamp((s - .52) / .74)), heading); ghosts.hold(i, { tint, show: 1 - Math.max(0, back - .8) * 5, age: (1 - split) * .5 + back * .35 }); }
             motion.show(made, t, from, heading);
         },
         screenPunch(t) { once('hit', .715, t, () => { const [x, y] = onScreen(point(.72, 'RightHandMiddle1')); if (!him.calm) crack.from(x, y, him.time, .85); }); },
@@ -89,11 +90,11 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
             u.run.value = out((t - 1.05) / .13) * 1.01; u.thin.value = Math.max(0, 1 - (t - 1.08) / .32) ** 2 + .25 * sm((t - 1.60) / .05) * (1 - sm((t - 1.7) / .3)); u.apart.value = him.calm ? 0 : out((t - 1.62) / .50) * (1 - sm((t - 2.66) / .28) ** 2);
         },
         shadows(t) {
-            const { made, from, heading } = him.now, night = sm((t - .45) / .8) * (1 - sm((t - 4.45) / .55)); if (stage) stage.copy(red).lerp(Q2.set('#07091c'), night); shadow[0].material.uniforms.tint.value.set(shade).lerp(Q2.set('#000'), night); figure.energy.value = night * .35; models.mood.tint.value.set(1 - .75 * night, .92 - .50 * night, .88 + .12 * night);
+            const { made, from, heading } = him.now, night = sm((t - .45) / .8) * (1 - sm((t - 4.45) / .55)); if (stage) stage.copy(red).lerp(Q2.set('#0b061c'), night); shadow[0].material.uniforms.tint.value.set(shade).lerp(Q2.set('#000'), night); figure.energy.value = night * .35; models.mood.tint.value.set(1 - .75 * night, .92 - .50 * night, .88 + .12 * night);
             if (t < 1.15 || t > 4.95) { ghosts.letGo(); return; }
             // They come up in the shape of a wedge behind him, the near ones first.
             [[-.72, -.75], [.72, -.75], [-1.40, -1.6], [1.40, -1.6], [0, -1.75], [-.75, -2.7], [.75, -2.7], [-2.15, -2.7], [2.15, -2.7]].forEach(([x, z], i) => { const at = 1.18 + i * .10, up = out((t - at) / .95), down = clamp((t - 4.30 - (8 - i) * .03) / .42);
-                ghosts.stand(i, { tint: '#3350ff', up: Math.min(1, up) * (1 - down * down), pose: () => motion.show(motion.bake(i % 3 === 1 ? 'combo' : i % 3 === 2 ? 'stoppedMoment' : 'echoes'), i % 3 === 1 ? .27 : i % 3 === 2 ? 0 : .22, turned(x, z), heading - x * .10) }); });
+                ghosts.stand(i, { tint: '#8f5cff', up: Math.min(1, up) * (1 - down * down), pose: () => motion.show(motion.bake(i % 3 === 1 ? 'combo' : i % 3 === 2 ? 'stoppedMoment' : 'echoes'), i % 3 === 1 ? .27 : i % 3 === 2 ? 0 : .22, turned(x, z), heading - x * .10) }); });
             motion.show(made, t, from, heading);
         },
         blackPull(t) {
@@ -113,17 +114,17 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
             // Outside: the pool, the wall, and the last plate over his head.
             if (t > 1.20 && t < inside) { shell.set(from, out((t - 1.20) / .42), clamp((t - 1.50) / 1.15), sm((t - 2.62) / .10) * (1 - .6 * sm((t - 2.75) / .4))); shadow.forEach((m) => { m.visible = t < 1.45; }); } else shell.off();
             if (t >= inside && t < shut) {
-                toronto.set(d, 8.25 - 2.75, from, heading); wet.forEach((m) => { m.visible = true; m.material.uniforms.show.value = sm((t - inside) / .6); m.material.uniforms.time.value = t; }); shadow.forEach((m) => { m.visible = false; }); const k = sm((t - inside + .1) / .5); models.mood.tint.value.set(1, .92 - k * .74, .88 - k * .76); if (stage) stage.set('#050102'); figure.energy.value = k * 1.1; lamp.intensity = 2.3 + k * .9;
+                toronto.set(d, 8.25 - 2.75, from, heading); wet.forEach((m) => { m.visible = true; m.material.uniforms.show.value = sm((t - inside) / .6); m.material.uniforms.time.value = t; }); shadow.forEach((m) => { m.visible = false; }); const k = sm((t - inside + .1) / .5); models.mood.tint.value.set(1 - k * .44, .92 - k * .68, .88 + k * .12); if (stage) stage.set('#020105'); figure.energy.value = k * 1.1; lamp.intensity = 2.3 + k * .9;
                 const sign = sm((t - 5.75) / .62) * (1 - sm((t - 7.02) / .36)); toronto.sign(sign, camera); toronto.dim(1 - .92 * sm(sign * 2)); toronto.sink(10.05 - 2.75, 1.05);
                 // Red rain that falls upwards. It stops dead when his hand comes down, and falls when the city does.
-                const stop = sm((t - 7.76) / .05) * (1 - sm((t - 8.25) / .35)), fell = t < 8.2 ? -1.1 : 5.5 * sm((t - 8.25) / .5); rain.mesh.visible = true; rain.u.tint.value.set('#ff3a22'); rain.u.origin.value.copy(from); rain.u.show.value = .42 * sm((t - 3.9) / 1.2); rain.u.fast.value = (t < 8.2 ? .30 : .30 + .7 * sm((t - 8.25) / .5)) * (1 - stop); him.now.fell = (him.now.fell ?? 400) + him.now.dt * fell * (1 - stop); rain.u.fell.value = him.now.fell;
+                const stop = sm((t - 7.76) / .05) * (1 - sm((t - 8.25) / .35)), fell = t < 8.2 ? -1.1 : 5.5 * sm((t - 8.25) / .5); rain.mesh.visible = true; rain.u.tint.value.set('#7222ff'); rain.u.origin.value.copy(from); rain.u.show.value = .42 * sm((t - 3.9) / 1.2); rain.u.fast.value = (t < 8.2 ? .30 : .30 + .7 * sm((t - 8.25) / .5)) * (1 - stop); him.now.fell = (him.now.fell ?? 400) + him.now.dt * fell * (1 - stop); rain.u.fell.value = him.now.fell;
             }
             // One long cut as his hand comes down, then all the others, then nothing, and only then the city notices.
             once('cuts', 7.81, t, () => { slashes.cut(turned(9, -3).setY(3.4), turned(-9, -3).setY(.55), him.time, .55, .05); for (let i = 0; i < 34; i++) { const z = -7 - dice(i + 3) * 18, wide = 6 + dice(i + 5) * 10, x = (dice(i + 7) - .5) * 16, y = 1.5 + dice(i + 9) * 9, a = (dice(i + 11) - .5) * 2.5; slashes.cut(turned(x - Math.cos(a) * wide, z).setY(y - Math.sin(a) * wide * .7), turned(x + Math.cos(a) * wide, z).setY(y + Math.sin(a) * wide * .7), him.time + .10 + i * .012, .34 + dice(i + 13) * .22, .020 + .0042 * -z); } });
             once('shut', shut, t, () => { const [x, y] = onScreen(P2.copy(from).setY(1.3)); if (!him.calm) { crack.from(x, y, him.time, .62); him.now.after = true; } else plain(); });
         },
     }, Q2 = new T.Color(), P2 = v();
-    space = makeSpace(T, { scene, renderer, him, man, motion, ghosts, slashes, turned, point, onScreen, once, shadow, floor, ground, shade, stage, films, more, sites }); space.reel().add(more, { cols: 16, rows: 12, films: Array.from({ length: 7 }, (_, i) => [i * 24, 24]) }); Object.assign(WITH, space.acts);
+    space = makeSpace(T, { scene, renderer, him, man, motion, ghosts, slashes, turned, point, onScreen, once, shadow, floor, ground, shade, stage, films, more, sites, sheet: given?.reel }); if (!given) space.reel().add(more, { cols: 16, rows: 12, films: Array.from({ length: 7 }, (_, i) => [i * 24, 24]) }); Object.assign(WITH, space.acts);
 
     /** Move everything on by `dt` seconds. */
     him.update = (dt) => {
@@ -137,6 +138,7 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
             if (t >= made.ends) { now.browse?.hands.off(); now.open?.off(); const ok = done; done = null; him.at.copy(motion.after(made, from, heading)); him.now = null; idle = 0; ghosts.letGo(); posts?.forEach(({ set }) => { set.mesh.visible = false; }); rain.mesh.visible = false; plain(); ok?.(); }
         }
         if (!him.now && him.afk && !him.calm && idle > him.afk) { him.play(AFK[bored++ % AFK.length]); him.now.afk = true; }
+        if (!him.now && given) { ghosts.update(him.time); floor.update(him.time); return; }
         if (!him.now) { idle += dt; motion.show(still, 0, him.at, him.heading); const w = him.calm ? 0 : sm(idle / 1.2), s = him.time; B.Spine1.rotateX(Math.sin(s * 1.55) * .016 * w); B.Spine2.rotateZ(Math.sin(s * .94) * .010 * w); B.Head.rotateY(Math.sin(s * .62) * .10 * w); B.Head.rotateX(Math.sin(s * .81) * .035 * w); man.updateMatrixWorld(true); }
         if (him.now?.after) { him.now.after = false; him.now.closing = true; } else if (him.now?.closing) { him.now.closing = false; plain(); }
         ghosts.update(him.time); floor.update(him.time); slashes.update(him.time);
@@ -176,7 +178,10 @@ export async function makeHim(T, { renderer, scene, camera, base = '/assets/gate
     };
     /** Work every move out and build the shaders now, so nothing stutters the first time. */
     him.ready = async (names = ORDER) => { for (const name of names) { motion.bake(name); await new Promise((ok) => setTimeout(ok)); } toronto ??= makeToronto(T, scene, mark); space.warm(); motion.bake('browse'); const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); renderer.compile(scene, camera); hidden.forEach((o) => { o.visible = false; }); him.update(0); };
-    him.update(0); return him;
+    /** For a page that has him already: nothing of this is there until he does something. */
+    him.away = () => { him.stop(); him.at.set(0, 0, 0); man.visible = true; for (const m of [...shadow, ...wet]) m.visible = false; figure.energy.value = 1.5; ghosts.update(him.time); floor.update(him.time); slashes.update(him.time); };
+    him.warm = async () => { space.warm(); crack.warm(); const hidden = []; scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } }); const built = renderer.compileAsync(scene, camera); hidden.forEach((o) => { o.visible = false; }); him.away(); await built; };
+    if (!given) him.update(0); return him;
 }
 
 // One function per move, for a page that wants to say what it means.

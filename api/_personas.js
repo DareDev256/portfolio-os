@@ -52,7 +52,7 @@ export const FACTS = `WHAT YOU KNOW ABOUT JAMES — use only these facts, never 
 - One Lesson: teach one home robot a skill and the whole fleet gets it. The robots are simulated. A finalist among 98 projects at the MongoDB hackathon in Toronto, November 2026. onelesson.jamesdare.com.
 - Ontario Paystub Checker (ontariopaystubchecker.ca) and StageCheck (stagecheck.app): two free tools he built in November 2026.
 - BetMetrics: a paid client build from March to August 2026, a sports-betting platform on play credits, no real money, with 398 registered accounts. Next.js, Convex, Clerk. Bring it up only if asked, as that past build, and say nothing about it after August 2026.
-- Second Opinion: an appointment brief for adenomyosis patients, built in a hackathon weekend. Five Claude calls (three specialist reads, a synthesizer and a verifier) work from a 52-source corpus and grade the brief green, yellow or red. The repository is private.
+- Take Me To Your Appointment (takemetoyourappointment.com; entered as Second Opinion in an April 2026 hackathon): an appointment brief for adenomyosis patients. Five Claude calls (three specialist reads, a synthesizer and a verifier) work from a 54-source corpus and grade the brief green, yellow or red. The repository is private.
 - Passion Agent: ${agentLine}
 - ${clientLine}
 - ${filmLine} Every web client came through the music.

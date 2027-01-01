@@ -41,7 +41,7 @@ if (space) {
     // The other side, and the words that go with it.
     const guide = makeGuide(document.getElementById('there'), { visit: (id) => { space.visit(id); still(); }, leave: () => { space.leave(); still(); }, tell: (all) => { space.hall.facts(all); still(); } });
     const still = () => { if (reduce) { for (let i = 0; i < 40; i++) space.update(.05); space.draw(); } };
-    const pick = makePick(document.getElementById('pick'), { go: (i) => { space.select.go(i); still(); }, step: (by) => { space.select.step(by); still(); }, act: () => { space.select.act(); still(); }, leave: () => { space.select.leave(); still(); } });
+    const pick = makePick(document.getElementById('pick'), { go: (i) => { space.select.go(i); still(); }, step: (by) => { space.select.step(by); still(); }, act: (name) => { space.select.act(name); still(); }, leave: () => { space.unselect(); still(); } });
     tell = (what, stop) => {
         if (what === 'pick' || what === 'act' || what === 'rest') { pick.event(what, stop); return true; }
         if (what === 'unpick') { pick.event('home'); return true; }

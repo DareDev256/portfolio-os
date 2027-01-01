@@ -80,7 +80,9 @@ export function makeMotion(T, figure) {
 
     const cache = new Map();
     /** The whole move, worked out: for each sixtieth of a second where he is and every bone. Lengths in metres. */
-    function bake(name) {
+    function bake(name) { if (cache.has(name)) return cache.get(name); const all = steps(name); let step; do step = all.next(); while (!step.done); return step.value; }
+    /** The same a little at a time, for a page that is moving while he learns: he has to stand alone at the middle of the world between one `next` and the other. */
+    function* steps(name) {
         if (cache.has(name)) return cache.get(name);
         const move = MOVES[name], { marks, air = [], lean = [], go = [], ends } = move, count = Math.ceil(ends * RATE) + 1;
         const tip = (axis, angle) => new T.Quaternion().setFromAxisAngle(axis === 'z' ? Z : X, angle), axisOf = (f) => (f?.axis === 'z' ? 'z' : 'x');
@@ -110,6 +112,7 @@ export function makeMotion(T, figure) {
             } else { [whole, place] = ground(t); solve(marks, t, whole, place); com = weigh(); off = com.clone().sub(place); }
             man.updateMatrixWorld(true);
             const points = {}; for (const n of ['LeftToeBase', 'RightToeBase', 'LeftFoot', 'RightFoot', 'LeftHand', 'RightHand', 'Hips', 'Head', 'LeftHandMiddle1', 'RightHandMiddle1', 'RightHandIndex4']) points[n] = at(n);
+            if (i % 4 === 3) yield;
             frames.push({ place: place.clone(), whole: whole.clone(), hips: B.Hips.position.clone(), q: names.map((n) => B[n].quaternion.clone()), com, air: !!f, points });
         }
         const made = { name, ...move, frames, jumps }; cache.set(name, made); figure.pose('stand'); man.position.set(0, 0, 0); man.quaternion.identity();
@@ -133,5 +136,5 @@ export function makeMotion(T, figure) {
         return new T.AnimationClip(name, times.at(-1), [new T.VectorKeyframeTrack('.position', times, flat((f) => f.place.toArray())), new T.QuaternionKeyframeTrack('.quaternion', times, flat((f) => f.whole.toArray())),
             new T.VectorKeyframeTrack(`${B.Hips.name}.position`, times, flat((f) => f.hips.toArray())), ...names.map((n, j) => new T.QuaternionKeyframeTrack(`${B[n].name}.quaternion`, times, flat((f) => f.q[j].toArray())))]);
     }
-    return { bake, show, point, after, clip, moves: MOVES, BALL };
+    return { bake, steps, show, point, after, clip, moves: MOVES, BALL };
 }

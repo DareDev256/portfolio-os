@@ -19,6 +19,8 @@ import { makeRunners, makeSteps } from './runners.js';
 import { makeArmy } from './army.js';
 import { makeHall, PLACES } from './hall.js';
 import { makeSelect } from './select.js';
+import { makeSkills } from './skills.js';
+import { makeStorm } from './storm.js';
 import { makeAura, makeGold, makeSign, makeSlab } from './things.js';
 
 const LENS = 32, SIZE = 52, DEEP = .0115, TALL = 1.62, BIG = 1.5;
@@ -196,6 +198,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const select = makeSelect(T, { lens, aura, rogue, reduce, tell, people: {
         him: () => him, bots: hall.people.bots, ninja: hall.people.ninja, knight: () => knight,
         xray, figures,
+        skills: () => skills, storm: () => everywhere(true),
         move: (name) => (ready ? moveOf(name) : null),
         show: (made, t) => motion.show(made, t),
         /** Everybody back to where they are in the void. */
@@ -207,8 +210,39 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             scene.add(rogue.object, air); air.position.set(0, 0, 0);
         },
     } });
+    /** He learns the rest of it while the page is already moving: alone, at the middle of an empty world. */
+    const alone = (work) => { const { parent } = him.man; him.man.removeFromParent(); him.man.position.set(0, 0, 0); him.man.quaternion.identity(); try { return work(); } finally { him.man.position.set(0, 0, 0); him.man.quaternion.identity(); parent?.add(him.man); } };
+    const skills = makeSkills(T, { renderer, scene: select.scene, camera: select.camera, him: () => him, motion: () => motion, aside: alone });
+    /** All over the void. From the select he comes out for it and goes back in when it is over (`back`). */
+    let back_ = false;
+    const storm = makeStorm(T, { scene, camera, him: () => him, motion: () => motion, pageAt, home: (out) => cast[0].slot.localToWorld(out.set(0, .84, 0)),
+        step(i, { x, y, h }) { if (h > .9 || i % 5 === 0) lens.ring(x, y, .03 + h * .03, .7, .5 + h); bend += .10; },
+        hit() { const [x, y] = mid(); surge = 3.4; bend += 1.4; lens.ring(x, y, .18, 1.3, 2.8); marks.dust(moment.set(0, .02, 0), 1.6, clock, 20); arise(3.0); knight?.ask('salute'); } });
+    const mid = () => { cast[0].slot.localToWorld(spot.set(0, .84, 0)).project(camera); return [spot.x, spot.y]; };
+    function everywhere(back = false) {
+        if (reduce || !ready || storm.on || opening || trip || hall.on) return false;
+        system?.clear(); army?.clear();
+        cast[0].act = cast[0].walk = null;
+        if (back) { select.exit(); opened.t = 9; hop.act = null; hop.at = 1; hop.to = null; hop.wait = 1.5; rogue.position.copy(own.position); trip = { t: 0, way: -1, pick: 'james', then: () => everywhere_() }; held.idle = 99; } else everywhere_();
+        back_ = back;
+        return true;
+    }
+    function everywhere_() {
+        const me = cast[0]; me.act = me.walk = null; nextAct = 99; system?.clear(); hurry = 1;
+        for (const [i, tint] of ['#e9dcff', '#8b4dff', '#b98cff'].entries()) setTimeout(() => { if (storm.on) lens.ring(...mid(), .04 + i * .02, .5, .6); }, 200 + i * 130);
+        storm.begin(wide, (whole) => { nextAct = 2.5; if (back_ && whole) { trip = { t: 0, way: 1, pick: 'james' }; } });
+    }
+    /** Somebody wants out of the select. He may be all over the void for it. */
+    function unselect() {
+        if (select.on) return select.leave();
+        if (!back_) return false;
+        back_ = false; if (trip) { trip.then = null; if (trip.way > 0) trip.way = -1, trip.t = 0; }
+        nextAct = 3; tell('unpick');
+        return true;
+    }
     function pick(id = 'james') {
         if (opening || trip || hall.on || select.on || !him || !knight) return false;
+        storm.stop();
         system?.clear();
         cast[0].act = cast[0].walk = null;
         if (reduce) { army?.clear(); select.enter(id); return true; }
@@ -227,6 +261,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     function visit(id) {
         const i = PLACES.findIndex((one) => one.id === id);
         if (i < 0 || opening || trip || select.on) return false;
+        storm.stop();
         if (hall.on) return hall.go(i);
         if (!him) return false;
         system?.clear();
@@ -260,9 +295,9 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             camera.position.set(aimAt.x * u, aimAt.y * u, far_ + (aimAt.z + .9 - far_) * u);
             camera.rotation.set(0, 0, trip.way * -.35 * u * u);
             if (k < 1) return;
-            const { way, pick: id } = trip;
-            trip = null; camera.rotation.set(0, 0, 0);
-            if (way > 0) { army?.clear(); lens.ring(0, 0, .14, .8, 2.2); select.enter(id); }
+            const { way, pick: id, then } = trip;
+            trip = null; if (way > 0) back_ = false; camera.rotation.set(0, 0, 0);
+            if (way > 0) { army?.clear(); lens.ring(0, 0, .14, .8, 2.2); select.enter(id); } else then?.();
             return;
         }
         const k = Math.min(1, (trip.t += dt) / (trip.way > 0 ? IN : OUT)), u = trip.way > 0 ? smooth(k) ** 1.5 : (1 - k) ** 3;
@@ -295,7 +330,9 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         await compile();
         // The bare lines are worked out the first time they are asked for, so they are asked for once in the dark.
         lines(scene, camera); renderer.clear();
+        storm.make(); await compile();
         ready = true;
+        skills.load();
     }
     /** Where his shadows stand in the void: in a wedge behind him, seen from the front. */
     const RANKS = [[-1.25, -1.9], [1.35, -2.1], [-2.5, -2.9], [2.7, -3.1], [0, -3.4], [-3.9, -4.2], [4.1, -4.4], [-1.4, -4.6], [1.5, -4.8], [-5.3, -5.6], [5.5, -5.8]].map(([x, z]) => [x, z, 1]);
@@ -571,6 +608,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const stage = () => (!opening ? '' : opening.t < gait.burst ? 'sign' : 'open');
     function update(dt) {
         clock += dt; opened.t += dt; beat += (dt - beat) * .04;
+        if (ready && !opening && !trip && !storm.on && !select.skill && !hall.on) skills.learn();
         if (select.on) { lens.update(dt); bend = 0; if (select.update(dt, clock)) unpick(); return; }
         army?.update(dt);
         if (hall.on) {
@@ -593,7 +631,9 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
                 // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
                 if (cast[0].act) nextAct = .1;
                 else if (wish) { if (wish === 'surges') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
-                    if (++rounds % 2 && bother()) nextAct = 5.6;
+                    // Once in a while he is all over the place.
+                    if (++rounds % 9 === 6 && everywhere()) nextAct = 99;
+                    else if (rounds % 2 && bother()) nextAct = 5.6;
                     else { if (rounds % 4 === 0 && Math.random() < .6) stroll(); else perform(); nextAct = 6.5 + Math.random() * 2; }
                 }
             }
@@ -608,9 +648,10 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             }
             world.updateMatrixWorld(true);
             bots.forEach((bot) => bot.dress({ light: .30, camera }));
+            storm.update(dt);
             marks.update(clock);
             // Room for a jump: everything steps back while he is in the air.
-            back = ease(back, cast[0].act ? 1.17 : 1, 2.6, dt);
+            back = ease(back, cast[0].act ? 1.17 : storm.torn ? 1.06 : 1, 2.6, dt);
             // Nobody is cut off: it stands as far away as the one who sticks out the most needs, whichever way space has turned.
             let need = far;
             for (const { slot, kind } of cast) {
@@ -669,7 +710,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         // It stays behind him, whichever way space has turned.
         if (hips) { hips.getWorldPosition(aura.object.position); cast[0].slot.worldToLocal(aura.object.position).y += 1.10; cast[0].slot.localToWorld(aura.object.position).z -= .55; cast[0].slot.worldToLocal(aura.object.position); }
         // It is on him from the first step. While he is in two places at once it has nobody to hold on to.
-        const torn = opening && opening.t > gait.rush - .04 && opening.t < gait.sign + .16;
+        const torn = storm.torn || (opening && opening.t > gait.rush - .04 && opening.t < gait.sign + .16);
         surge *= Math.exp(-dt * 1.5);
         aura.u.time.value = t; aura.u.surge.value = ease(aura.u.surge.value, surge + Math.min(.55, clock / 400), 14, dt); aura.u.power.value = ease(aura.u.power.value, torn ? 0 : opening && opening.t < .3 ? 0 : 1, torn ? 16 : 5, dt);
         steps.update(clock);
@@ -712,7 +753,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     const compile = () => { camera.layers.enableAll(); hall.places[0].screen.ready(); return Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(hall.scene, hall.camera), renderer.compileAsync(select.scene, select.camera)]); };
     return {
-        load, learn, select, pick, service, figures, update, resize, perform,
+        load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
         open, stage, bother,
         /** Somebody answered for him. */
         ask(name) { if (name === 'rogue') { visit(PLACES[0].id); return; } wish = name; nextAct = .2; },
@@ -729,7 +770,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         skip() { if (opening) { opening.t = DONE; cast[0].act = null; him.hands(null); shut(true); } },
         draw() {
             renderer.clear();
-            if (select.on) { paint(select.scene, select.camera); lens.draw(renderer); return; }
+            if (select.on) { const { skill } = select; if (skill) skill.render(); else paint(select.scene, select.camera); lens.draw(renderer); return; }
             if (hall.on) { renderer.render(hall.scene, hall.camera); lens.draw(renderer); return; }
             const now = stage();
             camera.layers.enableAll(); if (now) camera.layers.disable(1);
@@ -755,7 +796,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         drop() { if (select.on) { select.drop(); return; } if (hall.on) { hall.drop(); return; } held.on = false; held.idle = 0; },
         get away() { return held.idle < 4.5 || held.on; },
         tap(x, y) {
-            if (trip) return false;
+            if (trip || (storm.on && back_)) return false;
             if (select.on) return select.act();
             if (hall.on) return hall.rogue(x, y) && tell('next');
             const one = who(x, y);
