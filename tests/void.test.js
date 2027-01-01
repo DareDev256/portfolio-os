@@ -58,7 +58,7 @@ describe('how it opens', () => {
         expect(index.match(/dataset\.void = 'still'/g).length).toBe(2);
     });
 
-    it('is opened by him: the sign, a breath, and then his arms', async () => {
+    it('is opened by him: he walks into one portal and out of the other', async () => {
         const { OPENING, ORDER } = await import('../js/gate/powers/moves.js');
         expect(OPENING.sign).toBeLessThan(OPENING.burst);
         expect(OPENING.burst).toBeLessThan(OPENING.ends);
@@ -74,11 +74,11 @@ describe('how it opens', () => {
 });
 
 describe('his system', () => {
-    it('opens windows, three at once if it must, and one finger is enough for all of them', async () => {
-        const { makeSystem } = await import('../js/void/system.js'), { DEALS } = await import('../js/gate/powers/moves.js');
-        const { deal } = DEALS, holder = document.createElement('div'), system = makeSystem(holder);
+    it('opens windows, three at once if it must, and one look is enough for all of them', async () => {
+        const { makeSystem } = await import('../js/void/system.js'), { STILL } = await import('../js/void/still.js');
+        const { looks: deal } = STILL, holder = document.createElement('div'), system = makeSystem(holder);
         expect(deal.hits).toEqual([[deal.touch, 0, 'touch']]);
-        // His arm is out by then, and has not started to come back.
+        // He has lowered his head by then, and has not started to look up.
         expect(deal.marks.some(([when, long], i) => when + long <= deal.touch && deal.marks[i + 1]?.[0] > deal.touch)).toBe(true);
         for (let n = 0; n < system.says.length; n++) { system.next(); expect(system.open).toBeGreaterThan(0); system.touch(10, 10); expect(system.open).toBe(0); }
     });
@@ -118,9 +118,9 @@ describe('who is out there', () => {
     });
 
     it('knows moves that exist, and holds still for people who ask for less motion', async () => {
-        const { MOVES } = await import('../js/gate/powers/moves.js');
+        const { MOVES: old } = await import('../js/gate/powers/moves.js'), { STILL } = await import('../js/void/still.js'), MOVES = { ...old, ...STILL };
         const names = [...scene.match(/export const MOVES = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(([, name]) => name);
-        expect(names.length).toBe(5);
+        expect(names.length).toBe(6);
         for (const name of names) expect(MOVES[name], name).toBeDefined();
         expect(read('js/void/index.js')).toMatch(/prefers-reduced-motion/);
     });
@@ -154,6 +154,29 @@ describe('the other side', () => {
         global.fetch = async () => { throw new Error('offline'); };
         await guide.event('go', SECRET);
         expect(document.querySelector('#there .on').hidden).toBe(true);
+    });
+
+    it('never shows his hands, his face or a throne', async () => {
+        const { STILL } = await import('../js/void/still.js'), { MOVES, STAND } = await import('../js/gate/powers/moves.js'), all = ['scene', 'hall', 'index', 'still'].map((name) => read(`js/void/${name}.js`)).join('');
+        expect(all).not.toMatch(/hands\((?!null)/);
+        expect(all).not.toMatch(/throne|before\.webp/);
+        for (const file of ['before', 'before-tall']) expect(existsSync(`public/assets/void/${file}.webp`), file).toBe(false);
+        // Every move goes through his pockets before anybody sees it, and what was made for here does not even ask for an arm.
+        expect(scene.match(/motion\.bake\(/g).length).toBe(1);
+        expect(scene.match(/pocketed\(him, motion, name\)/g).length).toBe(2);
+        for (const name of ['looks', 'rises', 'surges']) for (const [, , pose] of STILL[name].marks) expect([pose.hL, pose.hR]).toEqual([STAND.hL, STAND.hR]);
+        for (const name of ['frontFlip', 'backFlip', 'doubleFlip', 'corkscrew']) expect(MOVES[name].hits.every(([, , what, limb = '']) => what !== 'hit' && !/Hand/.test(limb)), name).toBe(true);
+    });
+
+    it('keeps the pages that show him away, and his old models with them', async () => {
+        const rules = read('cf/worker.mjs').match(/const AWAY = (\{.*\});/)[1], away = new Function(`return ${rules}`)(), first = read('cf/wrangler.jsonc');
+        for (const path of ['/old', '/old/', '/studio/x', '/room', '/gate', '/os', '/os/about']) expect(away.pages.test(path), path).toBe(true);
+        for (const path of ['/', '/monitor', '/passion', '/book', '/coldopen', '/fandom-flow/']) expect(away.pages.test(path), path).toBe(false);
+        for (const file of ['/james-mock/james-j5.glb', '/james-mock/sandra.glb', '/assets/studio/monarch-anime.webp', '/assets/gate/throne.glb']) expect(away.files.test(file), file).toBe(true);
+        for (const file of ['/james-mock/james-shadow.glb', '/assets/studio/wall/gold-face.webp']) expect(away.files.test(file), file).toBe(false);
+        for (const path of ['/james-mock/*', '/old', '/room', '/os', '/studio', '/gate', '/assets/gate/throne*']) expect(first).toContain(`"${path}"`);
+        expect(scene).toContain("'james-shadow'");
+        expect(read('public/sitemap.xml')).not.toMatch(/\/(os|old|room)</);
     });
 
     it('is a place to look at, not a game', () => {

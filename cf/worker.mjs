@@ -25,6 +25,10 @@ const REWRITES = [
   [/^\/(about|work|media|connect|contact|settings|resume|terminal|services)\/?$/, '/monitor/'],
 ];
 
+// Put away (James, 1 January 2027: his face, his hands and a throne are never on this domain). Everything is still in the repository:
+// set AWAY to null and the pages of before answer again. The models they use are only served while they do.
+const AWAY = { pages: /^\/(old|studio|room|gate|os)(\/|$)/, files: /^\/(james-mock\/(?!james-shadow\.glb$)|assets\/studio\/(monarch-anime|shoot-james)|assets\/gate\/throne|thumbnails\/og-studio)/ };
+
 function withGlobalHeaders(resp) {
   const r = new Response(resp.body, resp);
   for (const [k, v] of Object.entries(GLOBAL_HEADERS)) if (!r.headers.has(k)) r.headers.set(k, v);
@@ -72,6 +76,9 @@ export default {
       try { return withGlobalHeaders(await runNodeHandler(API[p], request)); }
       catch (e) { console.error('api', p, e && e.message); return withGlobalHeaders(Response.json({ error: 'Temporarily offline. Email james@stiersolutions.ca.' }, { status: 503 })); }
     }
+
+    if (AWAY?.pages.test(p)) return new Response(null, { status: 302, headers: { location: new URL('/', url).href, 'cache-control': 'no-store' } });
+    if (AWAY?.files.test(p)) return new Response('Not here.', { status: 404, headers: { 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
     // vercel.json redirects
     // Every front page keeps an address of its own (James, 1 January 2027): the room of 4.88 to 4.144 is /room, the studio before it /old.

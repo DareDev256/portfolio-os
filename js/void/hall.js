@@ -135,8 +135,9 @@ export function makeHall(T, { points, wall, rogue, lens, people, reduce, tell = 
         const him = people.him();
         if (!him) return;
         him.man.removeFromParent(); him.man.position.set(0, 0, 0); him.man.quaternion.identity(); him.man.updateMatrixWorld(true);
-        him.pose('seated');
+        him.pose('seated'); him.hands(null);
         if (!reduce) { him.breathe(past); him.settle(past, Math.sin(past * .37) * .22, .04 + Math.sin(past * .23) * .05); }
+        him.man.updateMatrixWorld(true); him.pocket();
         him.man.position.set(0, -.60, -.02); him.man.rotation.y = Math.PI - .42;
         seat.add(him.man);
     }

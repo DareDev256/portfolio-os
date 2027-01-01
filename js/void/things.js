@@ -44,25 +44,38 @@ export function makeSlab(T) {
 
 /** What rises off him: his own darkness, with light only where it ends. `power` is how much of it. */
 export function makeAura(T) {
-    const u = { time: { value: 0 }, power: { value: 0 } };
-    const one = new T.Mesh(new T.PlaneGeometry(2.5, 3.0), new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
+    const u = { time: { value: 0 }, power: { value: 0 }, surge: { value: 0 } };
+    const one = new T.Mesh(new T.PlaneGeometry(4.2, 4.6), new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
         vertexShader: 'varying vec2 at;void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `varying vec2 at;uniform float time,power;
+        fragmentShader: `varying vec2 at;uniform float time,power,surge;
             float dice(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
             float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dice(i),dice(i+vec2(1,0)),f.x),mix(dice(i+vec2(0,1)),dice(i+vec2(1,1)),f.x),f.y);}
             float smoke(vec2 p){return noise(p)*.55+noise(p*2.1+3.7)*.29+noise(p*4.3+9.1)*.16;}
             void main(){
-                vec2 p=vec2((at.x-.5)*2.5,at.y*3.0);
-                float n=smoke(vec2(p.x*2.1,p.y*1.5-time*1.25)),m=smoke(vec2(p.x*4.2+7.,p.y*2.6-time*2.1));
-                // Round his body, thinner and higher over his head.
-                float wide=mix(.40,.30,smoothstep(.2,1.3,p.y))*(1.-smoothstep(1.35,2.75,p.y)*.95);
-                float d=abs(p.x+(n-.5)*.34*smoothstep(.3,2.,p.y))-wide-(n-.42)*.62*power;
-                float body=smoothstep(.06,-.10,d)*smoothstep(0.,.22,p.y)*(1.-smoothstep(1.9,2.85,p.y+(.5-m)*.9));
-                float rim=body*smoothstep(-.26,-.01,d)*(.55+.9*m);
-                vec3 c=vec3(.035,.006,.085)*body+vec3(.42,.12,1.)*rim*rim*1.25+vec3(.85,.66,1.)*pow(rim,6.)*.5;
-                gl_FragColor=vec4(c*power,body*.86*min(1.,power));
+                vec2 p=vec2((at.x-.5)*4.2,at.y*4.6);float more=min(surge,2.8);
+                float n=smoke(vec2(p.x*2.0,p.y*1.3-time*1.7)),m=smoke(vec2(p.x*4.6+7.,p.y*2.3-time*3.1));
+                // Round his body, in tongues that get thinner and higher over his head.
+                float top=3.3+more*.35,wide=mix(.50,.36,smoothstep(.2,1.4,p.y))*(1.-smoothstep(1.5,top,p.y)*.96)+more*.10;
+                float d=abs(p.x+(n-.5)*.50*smoothstep(.3,2.2,p.y))-wide-(n-.40)*(.80+more*.25);
+                float ends=smoothstep(.02,.50,p.y+(n-.5)*.55)*(1.-smoothstep(top-1.1,top,p.y+(.5-m)*1.3))*smoothstep(2.1,1.5,abs(p.x));
+                float body=smoothstep(.07,-.10,d)*ends,rim=body*smoothstep(-.30,-.01,d)*(.5+m);
+                // A second skin of it further out, only its edge.
+                float d2=d-.20-.10*more+(m-.5)*.35,far=smoothstep(.05,0.,abs(d2))*ends*smoothstep(.45,.75,m);
+                vec3 c=vec3(.0035,.0006,.0100)*body+vec3(.42,.10,1.)*rim*rim*(1.5+more*.7)+vec3(.90,.72,1.)*pow(rim,5.)*(.8+more*.5)+vec3(.34,.08,.95)*far*.55;
+                // Lightning: three at most, each for a blink, more of them when he lets it out.
+                float bolt=0.;
+                for(int i=0;i<3;i++){
+                    float k=float(i),beat=floor(time*(7.+k*2.)+k*31.),on=step(.70-more*.22,dice(vec2(beat,k)));
+                    float side=dice(vec2(k,beat))*2.-1.,low=dice(vec2(beat+3.,k))*1.5,x=side*(.42+.25*more)+(noise(vec2(p.y*3.2+beat*7.,k))-.5)*.75+(noise(vec2(p.y*11.+beat*3.,k+5.))-.5)*.20;
+                    float off=abs(p.x-x),span=smoothstep(low,low+.10,p.y)*smoothstep(low+1.1+more*.4,low+.8,p.y);
+                    bolt+=(.007/(off+.007))*on*span;
+                }
+                bolt=max(0.,bolt-.06);
+                c+=vec3(.66,.40,1.)*bolt*1.1;
+                gl_FragColor=vec4(c*power,min(1.,body*.90+bolt*.4)*power);
                 #include <colorspace_fragment>
             }` }));
-    one.position.set(0, 1.42, -.34);
+    one.position.set(0, 1.90, -.34);
+    one.layers.set(1);
     return { object: one, u };
 }

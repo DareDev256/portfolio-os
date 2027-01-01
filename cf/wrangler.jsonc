@@ -17,6 +17,7 @@
     "run_worker_first": [
       "/api/*",
       "/assets/*.mp4",
+      "/james-mock/*", "/assets/studio/monarch-anime*", "/assets/studio/shoot-james*", "/assets/gate/throne*", "/thumbnails/og-studio*",
       "/studio", "/studio/*", "/gate", "/gate/*", "/old", "/old/*", "/room", "/room/*", "/cv",
       "/passion", "/passion/*",
       "/book", "/os", "/os/*", "/coldopen", "/coldopen/*", "/monitor", "/monitor/*",

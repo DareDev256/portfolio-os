@@ -7,7 +7,7 @@
 [![Version](https://img.shields.io/github/package-json/v/DareDev256/portfolio-os?style=flat-square&labelColor=0d0d0d&color=592894)](package.json)
 [![Last commit](https://img.shields.io/github/last-commit/DareDev256/portfolio-os?style=flat-square&labelColor=0d0d0d&color=592894)](https://github.com/DareDev256/portfolio-os/commits/main)
 
-**[Walk into the room](https://jamesdare.com)** · **[Open James OS](https://jamesdare.com/os)** · **[The Monitor](https://jamesdare.com/monitor)**
+**[Step into the void](https://jamesdare.com)** · **[The Monitor](https://jamesdare.com/monitor)**
 
 </div>
 
@@ -36,12 +36,12 @@ One Vite config builds seven pages (`grep -c "resolve(import.meta.dirname" vite.
 | Route | Entry | What it is |
 |---|---|---|
 | `/` | `void/index.html` + `css/void.css` + `js/void/` | **THE VOID**, the home page since 5.0.0. One huge pi in the dark. James and PiKnight stand on it, the first shadow bots run through space on light, the ninja of Nin Online leaps about and Rogue goes wherever he likes. Tap anyone, drag to turn space, or follow Rogue through the pale pi to what James has made. Words on it: who he is, Email, WhatsApp, GitHub |
-| `/room` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page from 4.97 to 4.144. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. |
-| `/os` | `os/index.html` + `css/os.css` + `js/os/` | **JAMES OS**, the home screen of a console since 4.112.0. Each cover plays its film behind the page, and the second press opens it. The apps run in windows: résumé, videos, code, a terminal, the games, a way to reach James. |
+| `/room` | `gate/index.html` + `css/gate.css` + `js/gate/` | **THE ROOM**, the home page from 4.97 to 4.144. James, his crew and his work in one dark three.js room, with Home, Work, Crew, Contact and Build tabs. Put away since 6.2.0: it leads to `/` (`AWAY` in `cf/worker.mjs`). |
+| `/os` | `os/index.html` + `css/os.css` + `js/os/` | **JAMES OS**, the home screen of a console since 4.112.0. Each cover plays its film behind the page, and the second press opens it. The apps run in windows: résumé, videos, code, a terminal, the games, a way to reach James. Put away since 6.2.0: it leads to `/` (`AWAY` in `cf/worker.mjs`). |
 | `/monitor` | `index.html` + `css/monitor.css` + `js/monitor.js` | **THE MONITOR**, rebuilt in 4.105.0. One wall of screens and sixteen pixel robots, one for each project: pick a robot and its work plays on the wall. Its views are Projects, Numbers, Reel and Call. Every figure and link is plain HTML. Older addresses (`/about`, `/work`, `/resume`...) land here. |
 | `/passion` | `passion/index.html` + `css/board.css` + `js/passion/` | **PASSION**, the board of my own AI agent since 4.113.0: what needs me, what ran, and how old every number is. The rows are samples; the film of the morning's run is real. |
 | `/coldopen` | `coldopen/index.html` | **COLD OPEN**, how the artist-site engine at [github.com/DareDev256/musician-website-builder](https://github.com/DareDev256/musician-website-builder) works. |
-| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96, open again since 5.0.0. |
+| `/old` | `studio/index.html` + `css/studio.css` + `js/studio.js` + `js/studio/` | **THE STUDIO**, the home page from 4.69.0 to 4.96, open again since 5.0.0. Put away since 6.2.0: it leads to `/` (`AWAY` in `cf/worker.mjs`). |
 
 **Served paths are not source paths.** The Monitor's source stays `index.html`, because the nightly data job edits it there, and it is served at `/monitor`. `tools/promote-studio.mjs` renames the pages in the bundle and gives `npm run dev` and `preview` the same paths.
 
@@ -159,10 +159,10 @@ No UI framework: the pages are plain HTML, CSS and JavaScript modules, and none 
 
 These figures were measured, and each can be measured again from a clean clone:
 
-| Figure (measured 2027-01-01, 6.1.0) | Measure it |
+| Figure (measured 2027-01-01, 6.2.0) | Measure it |
 |---|---|
-| 1408 tests in 91 files | `npm test` |
-| 202 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
+| 1410 tests in 91 files | `npm test` |
+| 203 JavaScript modules, 86 of them the old desktop's | `git ls-files 'js/*.js' \| wc -l` |
 | 60 stylesheets, 48 of them the old desktop's | `git ls-files '*.css' \| wc -l` |
 
 ```bash

@@ -1,15 +1,15 @@
-/* The system he has to live with. It opens a window where his hand can reach it; he reads it and puts a finger on it, and it comes apart from
- * there. Whoever is looking may answer for him. Nothing here is needed to use the page, so none of it is read out. */
+/* The system he has to live with. It opens a window beside him; he looks at it, and it comes apart. His hands stay in his pockets.
+ * Whoever is looking may answer for him. Nothing here is needed to use the page, so none of it is read out. */
 const SAYS = [
     { says: 'You have a visitor.', then: 'Act natural.', answers: ['OK'] },
     { says: 'Your shadows stopped copying you.', then: 'They have hobbies now.', answers: ['Good'] },
     { kind: 'Quest', says: 'Fit in.', then: 'Declined.', answers: ['Delete'] },
-    { says: 'The ninja wants to fight.', answers: ['Accept'], asks: 'combo' },
+    { says: 'The ninja wants to fight.', then: 'He can try.', answers: ['Let him'], asks: 'surges' },
     { kind: 'Quest', says: 'Find out which way is up.', then: 'Failed. There is no up.', answers: ['Fine'] },
     { many: [{ kind: 'Warning', says: 'Reality needs to restart.' }, { kind: 'Warning', says: 'Reality needs to restart.' }, { says: 'Are you still there?', answers: ['Yes'] }] },
     { says: 'Rogue found a way out.', then: 'It leads further in.', answers: ['Follow him'], asks: 'rogue' },
-    { says: 'You are in four dimensions.', then: 'Your visitor is looking at two of them.', answers: ['Wave'], asks: 'frontFlip' },
-    { says: 'PiKnight is on guard.', then: 'Nobody asked him to be.', answers: ['Let him'] },
+    { says: 'You are in four dimensions.', then: 'Your visitor is looking at two of them.', answers: ['Turn over'], asks: 'frontFlip' },
+    { says: 'Power level: unreadable.', then: 'Hands still in pockets.', answers: ['Show me'], asks: 'rises' },
 ];
 const ACROSS = 9, DOWN = 5;
 /** Moves something once and takes it away after. */
@@ -53,7 +53,7 @@ export function makeSystem(holder, { ask = () => {} } = {}) {
             once(bit, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0, transform: `translate(${drift}px, ${-rise}px) scale(.1)` }], { duration: 620, delay: wait + far * 1.5, easing: 'cubic-bezier(.3, 0, .7, 1)', fill: 'both' });
         }
     }
-    /** A finger on it: a ring from there, and everything that is open goes, the one in front first. */
+    /** It breaks, by his look or by a finger on the page: a ring from there, and everything that is open goes, the one in front first. */
     function touch(x = reach?.[0], y = reach?.[1]) {
         if (!open.length) return;
         const at = holder.getBoundingClientRect(), ring = document.createElement('i');
@@ -70,7 +70,7 @@ export function makeSystem(holder, { ask = () => {} } = {}) {
         next() { const now = SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
         touch,
         clear() { [...open].forEach((one) => away(one)); },
-        /** Its answer is where his finger will be (in dots from the top left); the window hangs from there, away from him. */
+        /** Its answer is at a spot beside him (in dots from the top left); the window hangs from there, away from him. */
         follow(x, y) {
             if (!open.length) return;
             reach = [x, y];

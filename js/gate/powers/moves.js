@@ -262,19 +262,7 @@ export const FLIPS = ['frontFlip', 'backFlip', 'doubleFlip', 'sideFlip', 'corksc
 export const POWERS = ['phaseRush', 'dropIn', 'echoes', 'screenPunch', 'oneCut', 'shadows', 'blackPull', 'everywhere'];
 export const ORDER = [...FLIPS, ...POWERS, ...TIME, ...SPACE, ...MIND_, ...AFK, 'domain'];
 
-/** How he gets into the void (the front page, js/void). It is his "two timelines": he cuts the world he is in, stands between the halves, and
- *  clicks his fingers at it. `sign` is the cut, `burst` the click. Not one of the moves on the list. */
-export const OPENING = { say: 'Steps between two worlds', ends: 5.1, side: 0, sign: 1.04, burst: 3.42,
-    marks: [[.38, .44, but(CHOP_UP, { hip: [0, 0, 0] }), 'ease'], [.98, .09, CHOP, 'snap'], [1.50, .50, LOUNGE, 'ease'], [2.16, .46, but(LOUNGE, { bend: [0, -.35, -.04], head: [0, .42, -.08] }), 'ease'], [2.84, .38, CLICK_UP, 'ease'], [3.36, .07, SNAPPED, 'snap'], [4.15, .80, STAND, 'ease']], air: [], go: [], hits: [] };
-
-// The system opens windows beside him (js/void/system.js). He reads, and puts a finger on the answer; three at once take one.
-const READS = but(STAND, { bend: [0, -.10, 0], neck: [.02, -.16, 0], head: [-.02, -.34, .05] });
-/** A hand out to the side at the height of his eyes, where the window has its answer; over his head where the page is narrow. */
-const TOUCHES = but(FLICK, { bend: [.03, .10, -.06], head: [-.06, -.52, .04], hR: [-.58, .20, .16], eR: [-.3, -.9, -.3], pR: [-1, .12, .15] });
-const RAISES = but(FLICK, { bend: [-.06, -.04, -.04], head: [-.42, -.10, .03], hR: [-.16, .66, .20], eR: [-.8, -.2, .3], pR: [-.1, 1, .15] });
-const deal = (out, back) => ({ say: 'Touches it', ends: 4.3, side: 0, touch: 2.62, marks: [[.15, .45, READS, 'ease'], [2.02, .34, back, 'ease'], [2.50, .12, out, 'snap'], [3.40, .70, STAND, 'ease']], air: [], go: [], hits: [[2.62, 0, 'touch']] });
-
-export const DEALS = {
-    deal: deal(TOUCHES, but(TOUCHES, { hR: [-.34, .06, .26], pR: [-.6, .5, .6] })),
-    raise: deal(RAISES, but(RAISES, { hR: [-.20, .30, .30], pR: [-.2, .9, .4] })),
-};
+/** How he gets into the void (the front page, js/void). It is his "out behind himself": two portals, and he walks into the one and out of the
+ *  other. `sign` is when he is half in and half out, `burst` when the world he came out of takes this one's place. `way` is where the two
+ *  portals stand along his path. Not one of the moves on the list. */
+export const OPENING = { say: 'Walks through two worlds', ends: 4.7, side: 0, sign: 1.92, burst: 2.50, way: [.85, -.90], marks: WALK.map(([when, ...rest]) => [when + .48, ...rest]), air: [], go: [], hits: [] };

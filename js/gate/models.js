@@ -62,8 +62,8 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         float side = mix(.32 + .68 * smoothstep(-.3, .85, -facing.x), 1., gateBoth);
         float black = 1. - smoothstep(.10, .22, dot(diffuseColor.rgb, vec3(.3, .59, .11)));
         // Cloth stretched between a raised arm and his side faces us flat: that is not an outline, so it does not light up.
-        vec3 plane = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-        side *= smoothstep(.14, .52, 1. - abs(dot(plane, normalize(vViewPosition))));
+        vec3 facet = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+        side *= smoothstep(.14, .52, 1. - abs(dot(facet, normalize(vViewPosition))));
         gl_FragColor.rgb *= mix(1., mix(.60, 1., smoothstep(-.02, .06, key)), black);
         gl_FragColor.rgb += black * (.010 + smoothstep(.74, .79, key) * vec3(.062, .060, .076));`;
     function clothe(material, energy, { rim, hood = false, plain = false, bed = false }) {
@@ -114,8 +114,8 @@ export function makeModels(T, { paint = (map) => map } = {}) {
                 float side = mix(.32 + .68 * smoothstep(-.3, .85, -faced.x), 1., gateBoth);
                 ${thin ? `
                 // Skin that faces us flat is not an outline, a small hand or the fold of a thigh: only its edge lights up.
-                vec3 plane = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-                side *= smoothstep(.16, .60, 1. - abs(dot(plane, normalize(vViewPosition))));` : ''}
+                vec3 facet = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+                side *= smoothstep(.16, .60, 1. - abs(dot(facet, normalize(vViewPosition))));` : ''}
                 ${fur ? `
                 float lamp = dot(faced, normalize(vec3(-.46, .62, .64)));
                 gl_FragColor.rgb *= mix(vec3(.50, .46, .52), vec3(1.), smoothstep(.16, .20, lamp)) * (1. + .20 * smoothstep(.76, .80, lamp));
@@ -249,14 +249,17 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         const drop = (y) => B.Hips.position.copy(B.Hips.parent.worldToLocal(wp('Hips').setY(y)));
         const snap = () => ({ hip: B.Hips.position.clone(), q: Object.values(B).map((bone) => bone.quaternion.clone()) });
 
-        function pockets(which = sides) {
+        const hipsAt = B.Hips.getWorldQuaternion(new T.Quaternion()).invert();
+        function pockets(which = sides, turned = null) {
             const hip = wp('Hips');
             for (const [side, sign] of which) {
-                const pocket = hip.clone().add(v(sign * .116, -.050, .043));
-                arm(side, pocket, v(sign * .93, .06, -.57), v(-sign * .32, -1, -.38));
+                const [off, pole, way] = [v(sign * .116, -.050, .043), v(sign * .93, .06, -.57), v(-sign * .32, -1, -.38)].map((one) => (turned ? one.applyQuaternion(turned) : one));
+                arm(side, hip.clone().add(off), pole, way);
             }
         }
         const figure = { man, B, skin, ik: { aim, limb }, ink, reset, hipY, reveal, energy };
+        /** Both hands in his pockets, however he is turned. */
+        figure.pocket = () => pockets(sides, B.Hips.getWorldQuaternion(new T.Quaternion()).multiply(hipsAt));
         if (face) figure.alive = bringAlive(T, figure);
         if (outfit) {
             outfit.seal();

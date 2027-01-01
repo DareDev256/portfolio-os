@@ -76,43 +76,47 @@ export function makeDeep(T, points) {
     return { wall, hyper, u, v };
 }
 
-/** The world he comes from: a picture of his first site. He cuts it, and the halves move apart with the void between them; one of them turns
- *  out to be only lines. When he clicks his fingers it comes off in squares. */
-export function makeBefore(T) {
-    const u = { map: { value: null }, pic: { value: 1.6 }, ar: { value: 1 }, born: { value: 0 }, gap: { value: 0 }, fall: { value: 0 }, near: { value: 1 }, at: { value: new T.Vector2() } };
-    const one = sheet(T, u, `varying vec2 page;uniform sampler2D map;uniform float pic,ar,born,gap,fall,near;uniform vec2 at;
+/** The world he comes from: the same one in white, with two portals in it. What is behind is the void itself. Each portal is where its
+ *  middle is on the page, how far open, and the way from there to a circle (`gate`, `to`); opened far enough it is all there is. */
+export function makeBefore(T, { field, tall }) {
+    const two = () => [new T.Vector4(), new T.Vector4()], u = { field, tall, ar: { value: 1 }, born: { value: 0 }, near: { value: 1 }, time: { value: 0 }, gate: { value: two() }, to: { value: two() } };
+    const one = sheet(T, u, `varying vec2 page;uniform sampler2D field;uniform float tall,ar,born,near,time;uniform vec4 gate[2],to[2];
         float dice(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-        vec2 on(vec2 p){vec2 k=ar>pic?vec2(1.,pic/ar):vec2(ar/pic,1.);return p/near*k*.5+.5;}
-        float grey(vec2 p){return dot(texture2D(map,on(p)).rgb,vec3(.3,.59,.11));}
+        float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dice(i),dice(i+vec2(1,0)),f.x),mix(dice(i+vec2(0,1)),dice(i+vec2(1,1)),f.x),f.y);}
+        // White, and rings of pi in it that come outwards; in the void they go in.
+        vec3 world(vec2 at){
+            vec2 p=vec2(at.x*ar,at.y)/near;float r=length(p)+1e-4,a=atan(p.y,p.x)-time*.05,L=log(r);const vec2 m=vec2(10.,4.);const float turn=6.2831853;
+            vec2 q=vec2(m.x*L+m.y*a,m.x*a-m.y*L)/turn;q.x-=time*.16;
+            vec2 f=fract(q)-.5,e=normalize(vec2(10.,-4.));f=vec2(dot(f,e),dot(f,vec2(-e.y,e.x)));vec2 g=vec2(-f.y,f.x);
+            float d=texture2D(field,g/.84*.51+.5).r,px=length(m)/(turn*r)*5.2/tall,ink=0.;
+            for(int i=0;i<3;i++){float k=float(i);ink+=(1.-smoothstep(px*.5,px*1.6,abs(d+.04-k*.065)))*(1.-k*.38);}
+            float in_=smoothstep(.5,.40,max(abs(g.x),abs(g.y)))*smoothstep(.16,.9,r),body=(1.-smoothstep(-.04-px,-.04,d))*in_;
+            return mix(vec3(.97,.965,.985),vec3(.74,.71,.82),smoothstep(.5,2.3,r))-vec3(.085,.10,.04)*body-vec3(.34,.38,.20)*ink*in_;
+        }
         void main(){
-            float lean=.10,x=(page.x-at.x)*ar-(page.y-at.y)*lean,side=x<0.?-1.:1.,off=abs(x)-gap;
-            vec2 p=vec2(page.x-side*gap/ar,page.y);
+            vec2 p=page;vec3 light=vec3(0.);
             // It comes on from the small pi outwards.
             float ring=born*2.4-length(vec2(page.x*ar,page.y));
             if(ring<0.)discard;
-            vec3 c=texture2D(map,on(p)).rgb;
-            float e=.0032,lines=smoothstep(.02,.16,length(vec2(grey(p+vec2(e,0.))-grey(p-vec2(e,0.)),grey(p+vec2(0.,e*ar))-grey(p-vec2(0.,e*ar)))));
-            float turned=step(0.,side)*smoothstep(.0,.16,gap-off*.05);
-            c=mix(c,mix(vec3(.012,.003,.035),vec3(.52,.22,1.),lines),turned);
-            if(gap>0.){if(off<-.006)discard;c=mix(vec3(1.),c,smoothstep(.0,.006,abs(off)));}
-            c=mix(vec3(.85,.7,1.),c,smoothstep(0.,.05,ring));
-            if(fall>0.){
-                vec2 cell=vec2(floor(9.*ar),9.),q=(page*.5+.5)*cell,id=floor(q),f=abs(fract(q)-.5)*2.;
-                float t=clamp(fall*2.3-dice(id)*.55-length((id/cell-.5)*vec2(ar,1.))*.55,0.,1.),open=1.-t*t;
-                if(max(f.x/max(.001,1.-t*1.3),f.y)>1.||t>=1.)discard;
-                c=mix(c,vec3(.50,.20,1.),smoothstep(.0,.35,t));
+            for(int i=0;i<2;i++){
+                float open=gate[i].z;if(open<=0.)continue;
+                vec2 d=vec2((page.x-gate[i].x)*ar,page.y-gate[i].y),q=vec2(dot(d,to[i].xy),dot(d,to[i].zw));
+                float r=length(q)+1e-4;vec2 way=q/r;
+                // Its edge is torn, and never holds still.
+                float tear=(noise(way*2.6+vec2(time*1.3,float(i)*9.))-.5)*.20+(noise(way*7.+vec2(-time*2.2,float(i)*5.))-.5)*.09,e=r/open-1.-tear;
+                if(e<0.)discard;
+                // The picture is drawn in towards it, and round.
+                float pull=exp(-e*2.6)*min(1.,open);p-=d*vec2(1./ar,1.)*pull*.34;p+=vec2(-d.y/ar,d.x)*pull*.28;
+                light+=vec3(1.,.93,1.)*smoothstep(.055,.0,e)+vec3(.50,.16,1.)*exp(-e*6.5)*1.15+vec3(.22,.05,.60)*exp(-e*2.)*.6;
             }
+            vec3 c=world(p);
+            c=c*(1.-.35*min(1.,light.b))+light;
+            c=mix(vec3(.85,.7,1.),c,smoothstep(0.,.05,ring));
             gl_FragColor=vec4(c,1.);
         }`, { transparent: false });
     const scene = new T.Scene(), camera = new T.Camera();
     scene.add(one);
-    const loader = new T.TextureLoader();
-    return {
-        u,
-        load: (file) => loader.loadAsync(file).then((map) => { map.minFilter = T.LinearFilter; map.generateMipmaps = false; u.map.value = map; u.pic.value = map.image.width / map.image.height; }, () => {}),
-        draw: (renderer) => { if (u.map.value && u.born.value > 0) renderer.render(scene, camera); },
-        free() { u.map.value?.dispose(); u.map.value = null; },
-    };
+    return { u, draw: (renderer) => { if (u.born.value > 0) renderer.render(scene, camera); } };
 }
 
 /** Space gives way: a ring runs out from a point and the picture bends where it passes. It costs nothing while nothing bends. */

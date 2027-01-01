@@ -1,6 +1,6 @@
 /* The void. One pi in the dark with ground all the way round it: James is on it, hood up, with PiKnight beside him, and nobody else stands on a
  * pi. The shadow bots run through space on light (runners.js), Rogue goes wherever he likes, and the ninja of Nin Online leaps from one place to
- * the next. James cuts his way in himself (`opening`). */
+ * the next. James walks in himself, through two portals (`opening`). */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 import { makeModels } from '../gate/models.js';
 import { makeKnight } from '../gate/knight.js';
@@ -10,7 +10,8 @@ import { MOVES as FORMS, round as tumble } from '../gate/ninja-moves.js';
 import { makeMotion } from '../gate/powers/motion.js';
 import { makeGround as makeMarks, makeTrail } from '../gate/powers/world.js';
 import { makeShadowBots } from './shadow-bots.js';
-import { DEALS, OPENING } from '../gate/powers/moves.js';
+import { OPENING } from '../gate/powers/moves.js';
+import { lifted, pocketed, STILL } from './still.js';
 import { makeBefore, makeDeep, makeLens } from './deep.js';
 import { makeBody, makeGround, makeStone, outline, ringOf } from './pi.js';
 import { makeRunners, makeSteps } from './runners.js';
@@ -19,7 +20,7 @@ import { makeAura, makeGold, makeSign, makeSlab } from './things.js';
 
 const LENS = 32, SIZE = 52, DEEP = .0115, TALL = 1.62, BIG = 1.5;
 /** Every move, and which way along its own line it carries him. */
-export const MOVES = { frontFlip: 1, backFlip: -1, doubleFlip: 1, corkscrew: -1, combo: 1 };
+export const MOVES = { frontFlip: 1, backFlip: -1, doubleFlip: 1, corkscrew: -1, rises: 0, surges: 0 };
 const NAMES = Object.keys(MOVES), QUARTER = Math.PI / 2;
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const pop = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.4 * x ** 3 + 1.4 * x * x; };
@@ -38,7 +39,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const stone = makeStone(T, '#290784', '#b06cff', [60, 90]), glows = stone.uniforms.glows.value;
     world.add(new T.Mesh(makeBody(T, points, SIZE, DEEP), stone));
     // Behind it all, and round it. He himself is on a layer of his own, so the dark can close behind him and not over him.
-    const deep4 = makeDeep(T, points), before = makeBefore(T), lens = makeLens(T);
+    const deep4 = makeDeep(T, points), before = makeBefore(T, deep4.u), lens = makeLens(T);
     scene.add(deep4.wall);
     world.add(deep4.hyper);
     for (const light of scene.children) if (light.isLight) light.layers.enable(1);
@@ -85,12 +86,12 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const HANGS = { wide: { gold: [-.60, .26, -5], back: [.33, -.70, -6] }, tall: { gold: [.06, -.43, -5], back: [-.80, .16, -6] } };
     const signStone = makeStone(T, '#d9cdf2', '#ffffff', [60, 90]), sign = makeSign(T, signStone), gold = makeGold(T), slab = makeSlab(T), aura = makeAura(T);
     scene.add(sign, gold, slab.object);
-    let hips = null, signAt = null, lit = 0, warm = false;
+    let surge = 0, hips = null, signAt = null, lit = 0, warm = false;
     const steps = makeSteps(T, scene), runners = makeRunners(T, { steps, pageAt });
     const air = new T.Group();
     scene.add(air);
     const load = (async () => {
-        const [man, knightFile, botFile] = await Promise.all([models.james('james-j5', TALL, true, true), models.optional('/assets/gate/piknight.glb'), models.optional('/assets/void/shadowbot.glb'), stealth.ready, reduce ? null : before.load(innerWidth / innerHeight > .9 ? '/assets/void/before.webp' : '/assets/void/before-tall.webp')]);
+        const [man, knightFile, botFile] = await Promise.all([models.james('james-shadow', TALL, true, true), models.optional('/assets/gate/piknight.glb'), models.optional('/assets/void/shadowbot.glb'), stealth.ready]);
         him = man;
         him.wear(0, 0);
         him.reveal.value = 1;
@@ -187,14 +188,14 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         if (reduce || !him) return;
         const aside = (work) => { const { parent } = him.man; him.man.removeFromParent(); him.man.position.set(0, 0, 0); him.man.quaternion.identity(); try { work(); } finally { parent.add(him.man); } };
         aside(() => { motion = makeMotion(T, him); });
-        motion.moves.opening = OPENING;
-        aside(() => motion.bake('opening'));
-        Object.assign(motion.moves, DEALS);
-        for (const name of Object.keys(DEALS)) aside(() => motion.bake(name));
+        Object.assign(motion.moves, STILL);
+        for (const name of ['opening', 'looks']) aside(() => pocketed(him, motion, name));
         for (const name of NAMES) {
             await new Promise((done) => setTimeout(done, 30));
-            aside(() => motion.bake(name));
+            aside(() => pocketed(him, motion, name));
         }
+        // Being cut in two is another way of drawing him, and it is tried once in the dark so it does not stutter later.
+        camera.layers.set(1); renderer.clippingPlanes = [new T.Plane(new T.Vector3(0, 1, 0), 99)]; renderer.render(scene, camera); renderer.clippingPlanes = []; camera.layers.enableAll(); renderer.clear();
         ready = true;
     }
 
@@ -204,7 +205,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     function start(one, name, wait = 0, way = inward(one)) {
         if (!ready || one.act || one.bot) return false;
         one.walk = null;
-        one.act = { name, t: -wait, reach: name === 'combo' ? .3 : 1, way: way * MOVES[name], beat: 0, hold: 0 };
+        one.act = { name, t: -wait, reach: 1, way: way * MOVES[name], beat: 0, hold: 0 };
         return true;
     }
     /** The ninja never stays. He leaps from one place to the next and does something of his own where he lands; there is light under him while he
@@ -248,7 +249,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     /** He does one, for himself. */
     function perform(name = NAMES[order++ % NAMES.length]) {
         const me = cast[0];
-        if (!me || !start(me, name, 0, name === 'combo' ? -1 : undefined)) return false;
+        if (!me || !start(me, name)) return false;
         knight?.ask(order % 3 ? 'cheer' : 'salute');
         return true;
     }
@@ -259,13 +260,12 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         if (!ready || !system || me.act || system.open || !upright()) return false;
         me.walk = null;
         system.next(); since = 0;
-        me.act = { name: wide ? 'deal' : 'raise', t: 0, reach: 0, way: 0, beat: 0, hold: 0 };
+        me.act = { name: 'looks', t: 0, reach: 0, way: 0, beat: 0, hold: 0 };
         return true;
     }
-    /** Where his fingertip is, or will be, when he touches what the system put there. -1 to 1 on the page. */
+    /** Where the system hangs its window: beside his hood, or over it where the page is narrow. -1 to 1 on the page. */
     function reached() {
-        const me = cast[0], made = motion.bake(wide ? 'deal' : 'raise');
-        me.slot.localToWorld(spot.copy(motion.point(made, DEALS.deal.touch, 'RightHandIndex4', undefined, 0))).project(camera);
+        cast[0].slot.localToWorld(wide ? spot.set(-.78, 1.36, .2) : spot.set(-.16, 1.92, .2)).project(camera);
         return [spot.x, spot.y];
     }
     /** Whether he is the right way up for whoever is looking. */
@@ -283,18 +283,26 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         act.hold -= dt;
         act.t += act.hold > 0 ? dt * .04 : dt;
         if (act.t < 0) return false;
-        const made = motion.bake(act.name), t = Math.min(act.t, made.ends), heading = one.from = act.way * QUARTER * smooth(act.t / .34);
+        const made = motion.bake(act.name), t = Math.min(act.t, made.ends), inside = act.name === 'opening', heading = one.from = inside ? QUARTER * smooth((t - .12) / .36) * (1 - smooth((t - 3.16) / .5)) : act.way * QUARTER * smooth(act.t / .34);
         // The way along his own line becomes the way along the ground, so he comes down on the surface wherever it has turned to.
         const root = him.man;
-        him.hands('both'); motion.show(made, t, undefined, heading);
+        motion.show(made, t, undefined, heading);
+        root.position.y += lifted(motion.moves[act.name], t);
         const shift = root.position.x;
         root.position.x = 0;
+        // Out of the second portal he is where he was before the first one.
+        if (inside) { root.position.x = Math.hypot(shift, root.position.z) * pace + (t > OPENING.sign ? between(pace) : 0); root.position.z = 0; }
         place(one, shift * one.stride * act.reach);
         if (one.kind === 'him') {
             while (act.beat < made.hits.length && t >= made.hits[act.beat][0]) {
-                if (made.hits[act.beat][2] === 'touch') { act.beat++; if (system?.open) { const [x, y] = reached(); system.touch(); lens.ring(x, y, .035, .6, .5); } continue; }
+                if (made.hits[act.beat][2] === 'touch') { act.beat++; if (system?.open) { const [x, y] = reached(); system.touch(); lens.ring(x, y, .05, .7, .7); } surge = 1.1; continue; }
                 const [when, hard, what, limb = 'Hips'] = made.hits[act.beat++], spot = motion.point(made, when, what === 'land' || what === 'jump' ? 'LeftToeBase' : limb, undefined, heading);
                 spot.x -= shift;
+                if (what === 'surge') {
+                    surge = 1 + hard; bend += hard * .5; marks.dust(motion.point(made, when, 'LeftToeBase', undefined, heading), hard, time, 18);
+                    one.slot.localToWorld(moment.set(0, .9, 0)).project(camera); lens.ring(moment.x, moment.y, .05 + hard * .05, 1.2, 2.2);
+                    continue;
+                }
                 if (what !== 'hit') marks.dust(spot, what === 'jump' ? hard * .9 : hard, time, what === 'jump' ? 7 : 13);
                 else act.hold = .055 + hard * .02;
                 if (what === 'slam') act.hold = .10;
@@ -367,14 +375,17 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
 
     const spot = new T.Vector3(), aimAt = new T.Vector3(), look = new T.Vector3(0, 0, 8);
 
-    // He cuts his way in. The world before this one is a picture of his first site, and he stands in it, then between it and here.
+    // He walks in. The world before this one is the same one in white: everything that is black here is light there.
     let opening = null, bend = 0, lap = 0;
+    /** His two portals stand at an angle, both open to us: he goes in at the right and comes out at the left. `pace` is how long his steps are. */
+    const SLANT = .82, doors = [0, 1].map((i) => ({ at: new T.Vector3(), side: new T.Vector3(), plane: new T.Plane(), face: new T.Vector3(i ? Math.sin(SLANT) : -Math.sin(SLANT), 0, Math.cos(SLANT)) })), between = (k) => (OPENING.way[1] - OPENING.way[0]) * k;
+    let pace = 1;
     const from = new T.Vector3(), aim = new T.Vector3(), eyeAt = new T.Vector3(), DONE = OPENING.ends;
     const COMES = { bot: .35, knight: .45 };
     function open() {
         const me = cast[0];
         if (reduce || !me || !motion) return false;
-        opening = { t: 0, said: 0 };
+        opening = { t: 0, said: 0 }; pace = wide ? 1 : .60;
         me.act = { name: 'opening', t: 0, reach: 0, way: 0, beat: 9, hold: 0 };
         me.walk = null; me.s = me.home; me.face = 0;
         quarter = 0; since = 0; held.idle = 99; hop.at = 1; hop.to = null; hop.wait = 1;
@@ -385,29 +396,42 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         return true;
     }
     function expand(dt) {
-        const k = opening, t = k.t += dt, { sign, burst } = OPENING, gone = t - burst, apart = smooth((t - sign) / .75), { u } = before;
-        for (const one of cast) if (one !== cast[0]) { one.grow = pop((gone - COMES[one.kind] - (one.nth ?? 0) * .14) / .5); if (one.kind === 'knight') place(one); }
-        him.energy.value = 1.5 + 1.8 * Math.exp(-Math.max(0, t - sign) * 3) * (t > sign ? 1 : 0) + 2.4 * (gone > 0 ? Math.exp(-gone * 2.4) : 0);
-        // All of him, then out, with the lens as wide as it goes in between.
-        const near = (wide ? 1.72 : 2.0) / span * (1 - .07 * smooth(t / burst)), out = gone < 0 ? 0 : 1 - (1 - Math.min(1, gone / 1.65)) ** 3, full = hold * back || far;
+        const k = opening, t = k.t += dt, { sign, burst, way } = OPENING, gone = t - burst, { u } = before, me = cast[0];
+        for (const one of cast) if (one !== me) { one.grow = pop((gone - COMES[one.kind] - (one.nth ?? 0) * .14) / .5); if (one.kind === 'knight') place(one); }
+        him.energy.value = 1.5 + 2.2 * Math.exp(-(((t - sign) / .3) ** 2)) + 2.4 * (gone > 0 ? Math.exp(-gone * 2.4) : 0);
+        // All of him and both portals, then out, with the lens as wide as it goes in between.
+        const near = (wide ? 1.84 : 2.9) / span * (1 - .08 * smooth(t / burst)), away = Math.max(0, gone - .16), out = 1 - (1 - Math.min(1, away / 1.65)) ** 3, full = hold * back || far;
         from.set(eyeAt.x, eyeAt.y, eyeAt.z + near);
         camera.position.lerpVectors(from, aim.set(0, 0, full), out);
         aim.copy(eyeAt).multiplyScalar(1 - out);
-        camera.fov = LENS + 40 * (gone < 0 ? 0 : Math.sin(Math.PI * Math.min(1, gone / 1.3) ** .5) ** 2);
+        camera.fov = LENS + 40 * Math.sin(Math.PI * Math.min(1, away / 1.3) ** .5) ** 2;
         camera.up.set(0, 1, 0);
         camera.lookAt(aim);
-        camera.rotateZ(-Math.PI * 2 * (gone < 0 ? 0 : smooth(gone / 1.6)));
+        camera.rotateZ(-Math.PI * 2 * smooth(away / 1.6));
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld(true);
-        spot.copy(eyeAt).project(camera);
-        u.at.value.set(gone < 0 ? spot.x : u.at.value.x, gone < 0 ? spot.y : u.at.value.y);
-        u.born.value = smooth(t / .55);
-        u.gap.value = t > sign ? .012 + apart * Math.min(.50, camera.aspect * .62) : 0;
+        u.born.value = smooth(t / .45);
         u.near.value = 1.06 + .05 * smooth(t / burst);
-        u.fall.value = Math.max(0, gone / 1.15);
+        u.time.value = t;
+        doors.forEach((door, i) => {
+            // Where it stands, and what that is on the page: its middle, and a step to its side and to its top.
+            me.slot.localToWorld(door.at.set(way[i] * pace, .86, 0));
+            door.plane.setFromNormalAndCoplanarPoint(door.face, door.at);
+            const g = u.gate.value[i], w = u.to.value[i], ar = camera.aspect, wideIt = (wide ? .78 : .62) * BIG, high = 1.02 * BIG;
+            spot.copy(door.at).project(camera); const cx = spot.x, cy = spot.y;
+            spot.copy(door.at).add(door.side.set(door.face.z, 0, -door.face.x).multiplyScalar(wideIt)).project(camera); const ax = (spot.x - cx) * ar, ay = spot.y - cy;
+            spot.copy(door.at).add(door.side.set(0, high, 0)).project(camera); const bx = (spot.x - cx) * ar, by = spot.y - cy, d = ax * by - ay * bx || 1e-6;
+            // Once he is through, the portal stays where it was on the page: the camera leaves, and it only grows.
+            if (gone < 0) { w.set(by / d, -bx / d, -ay / d, ax / d); g.x = cx; g.y = cy; }
+            // The first shuts behind him. The second one does not stop opening.
+            const open = pop((t - (i ? .95 : .42)) / .42) * (i ? 1 : 1 - smooth((t - sign - .30) / .32)), more = i && gone > -.12 ? 14 * Math.min(1, (gone + .12) / .72) ** 2.2 : 0;
+            g.z = Math.max(0, open + more);
+        });
         bend += dt * (gone < 0 ? 0 : 5 * Math.exp(-gone * 1.8));
-        if (!k.said && t > sign) { k.said = 1; lens.ring(spot.x, spot.y, .09, .7, 2.2); }
-        if (k.said === 1 && gone > 0) { k.said = 2; lens.ring(spot.x, spot.y, .13, 1.1, 2.6); }
+        const say = (i, hard, life, far_) => lens.ring(u.gate.value[i].x, u.gate.value[i].y, hard, life, far_);
+        if (!k.said && t > .42) { k.said = 1; say(0, .06, .6, .9); }
+        if (k.said === 1 && t > .95) { k.said = 2; say(1, .06, .6, .9); }
+        if (k.said === 2 && gone > 0) { k.said = 3; say(1, .14, 1.1, 2.6); }
         if (t >= DONE) shut();
     }
     /** He is through: everything as it is from now on. */
@@ -415,7 +439,6 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         opening = null;
         him.energy.value = 1.5;
         for (const one of cast) { one.grow = 1; if (one.kind === 'knight') place(one); }
-        before.free();
         camera.fov = LENS;
         camera.position.set(0, 0, hold * back || far);
         camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
@@ -445,7 +468,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             if (!reduce && ready && !opening && !trip && (nextAct -= dt) < 0) {
                 // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
                 if (cast[0].act) nextAct = .1;
-                else if (wish) { if (wish === 'combo') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
+                else if (wish) { if (wish === 'surges') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
                     if (++rounds % 2 && bother()) nextAct = 5.6;
                     else { if (rounds % 4 === 0 && Math.random() < .6) stroll(); else perform(); nextAct = 6.5 + Math.random() * 2; }
                 }
@@ -520,8 +543,11 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         slab.time.value = t;
         if (signAt) { drift(sign, [signAt.x, signAt.y, -5], signAt.w * 2 * span * ((hold * back || far) + 5) * camera.aspect / near, 3); lit = ease(lit, warm ? 1 : 0, 9, dt); signStone.uniforms.face.value.setRGB(.70 - .25 * lit, .62 - .46 * lit, .90 + .1 * lit); signStone.uniforms.edge.value.setRGB(1, 1 - .35 * lit, 1); sign.scale.multiplyScalar(1 + .07 * lit); }
         // It stays behind him, whichever way space has turned.
-        if (hips) { hips.getWorldPosition(aura.object.position); cast[0].slot.worldToLocal(aura.object.position).y += .62; cast[0].slot.localToWorld(aura.object.position).z -= .55; cast[0].slot.worldToLocal(aura.object.position); }
-        aura.u.time.value = t; aura.u.power.value = opening ? 0 : ease(aura.u.power.value, cast[0]?.act ? 1.25 : .92, 1.6, dt);
+        if (hips) { hips.getWorldPosition(aura.object.position); cast[0].slot.worldToLocal(aura.object.position).y += 1.10; cast[0].slot.localToWorld(aura.object.position).z -= .55; cast[0].slot.worldToLocal(aura.object.position); }
+        // It is on him from the first step. While he is in two places at once it has nobody to hold on to.
+        const torn = opening && Math.abs(opening.t - OPENING.sign) < .74;
+        surge *= Math.exp(-dt * 1.5);
+        aura.u.time.value = t; aura.u.surge.value = ease(aura.u.surge.value, surge, 14, dt); aura.u.power.value = ease(aura.u.power.value, torn ? 0 : opening && opening.t < .3 ? 0 : 1, torn ? 16 : 5, dt);
         steps.update(clock);
         lens.update(dt);
     }
@@ -585,7 +611,20 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             if (now) {
                 before.draw(renderer);
                 renderer.clearDepth();
-                camera.layers.set(1); renderer.render(scene, camera); camera.layers.enableAll();
+                camera.layers.set(1);
+                const { t } = opening, { sign } = OPENING, { man } = him, step = between(pace);
+                if (Math.abs(t - sign) < .62) {
+                    // One render for each portal, with everything behind it left away. The second time he is where the other one is.
+                    const late = t > sign;
+                    doors.forEach(({ plane }, i) => {
+                        const by = i === +late ? 0 : late ? -step : step;
+                        man.position.x += by; man.updateMatrixWorld(true);
+                        renderer.clippingPlanes = [plane]; renderer.render(scene, camera);
+                        man.position.x -= by;
+                    });
+                    man.updateMatrixWorld(true); renderer.clippingPlanes = [];
+                } else renderer.render(scene, camera);
+                camera.layers.enableAll();
             }
             lens.draw(renderer);
         },

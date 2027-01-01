@@ -1053,6 +1053,20 @@ This changelog documents the evolutionary development of Passion OS from initial
 
 ---
 
+## [6.2.0] - 2027-01-01
+
+### Changed
+- He comes in through two portals. The world he leaves is the void in white; he walks into one portal and out of the other, half of him in each, and the second one opens until the white world is gone.
+- His hands stay in his pockets, in every move. He turns over in the air, leaves the ground and lets it out with them there. Windows of the system break when he looks at them.
+- His darkness is taller, black inside, with lightning in it, and it answers when he lets it out.
+
+### Removed
+- The throne, and the picture of the first site in the opening.
+- /old, /studio, /room, /gate and /os lead to the front page. Nothing of them is deleted: `AWAY` in `cf/worker.mjs` is the switch. The models they used are no longer served.
+
+### Added
+- `tools/shadow-model.py` makes the hooded figure without a face, hair or hands in the file.
+
 ## [4.55.1] - 2026-10-07
 
 ### Changed

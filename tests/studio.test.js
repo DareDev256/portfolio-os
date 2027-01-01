@@ -184,22 +184,20 @@ describe('terminal', () => {
 });
 
 describe('the way in and out', () => {
-    it('keeps every front page there has been at an address of its own (5.0.0)', async () => {
+    it('has put the front pages of before away: they lead to the void and nothing of them is served (6.2.0)', async () => {
         const { default: worker } = await import('../cf/worker.mjs');
-        const asked = [], shelf = { ASSETS: { fetch: (r) => { const { pathname } = new URL(r.url ?? r); asked.push(pathname); return new Response('page', { status: pathname.endsWith('/') ? 200 : 404, headers: { 'content-type': 'text/html' } }); } } };
-        for (const p of ['/room', '/room/', '/old', '/old/']) {
-            const r = await worker.fetch(new Request(`https://www.jamesdare.com${p}`), shelf);
-            expect(r.status, p).toBe(200);
-            expect(asked.at(-1), p).toBe(p.replace(/\/?$/, '/'));
+        const asked = [], shelf = { ASSETS: { fetch: (r) => { asked.push(new URL(r.url ?? r).pathname); return new Response('page', { status: 200, headers: { 'content-type': 'text/html' } }); } } };
+        const ask = (p) => worker.fetch(new Request(`https://www.jamesdare.com${p}`), shelf);
+        for (const p of ['/room', '/room/', '/old', '/old/', '/gate', '/gate/index.html', '/studio', '/studio/x', '/os', '/os/about']) {
+            const r = await ask(p);
+            expect([r.status, r.headers.get('location')], p).toEqual([302, 'https://www.jamesdare.com/']);
         }
-        for (const [from, to] of [['/gate', '/room'], ['/gate/index.html', '/room'], ['/studio', '/old'], ['/studio/x', '/old']]) {
-            const r = await worker.fetch(new Request(`https://www.jamesdare.com${from}`), shelf);
-            expect([r.status, r.headers.get('location')], from).toEqual([307, `https://www.jamesdare.com${to}`]);
-        }
-        // The Worker only sees the paths this list names.
-        for (const p of ['/old', '/room']) expect(read('cf/wrangler.jsonc')).toContain(`"${p}", "${p}/*"`);
-        const v = JSON.parse(read('vercel.json'));
-        for (const p of ['/old', '/room']) expect(v.rewrites).toContainEqual({ source: p, destination: `${p}/index.html` });
+        for (const p of ['/james-mock/james-j5.glb', '/james-mock/sandra.glb', '/assets/studio/shoot-james.bin', '/assets/gate/throne.glb']) expect((await ask(p)).status, p).toBe(404);
+        expect(asked).toEqual([]);
+        expect((await ask('/james-mock/james-shadow.glb')).status).toBe(200);
+        // The Worker only sees the paths this list names, and the pages themselves are still in the repository.
+        for (const p of ['/old', '/room', '/os']) expect(read('cf/wrangler.jsonc')).toContain(`"${p}", "${p}/*"`);
+        for (const file of ['studio/index.html', 'gate/index.html', 'os/index.html']) expect(read(file).length).toBeGreaterThan(1000);
     });
 
     it('gives the studio at /old the crew it was built for', () => {
