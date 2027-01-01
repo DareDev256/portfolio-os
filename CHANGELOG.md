@@ -1053,6 +1053,12 @@ This changelog documents the evolutionary development of Passion OS from initial
 
 ---
 
+## [6.3.2] - 2027-01-01
+
+### Fixed
+- In the hoods of his shadows there is only dark and two lights. Nothing of a face shows, and no copy of him is made from his head, his hair, his shirt or his hands.
+- His shadows are smooth: the lining of the jacket no longer speckles them.
+
 ## [6.3.1] - 2027-01-01
 
 ### Changed

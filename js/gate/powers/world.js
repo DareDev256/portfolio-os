@@ -16,7 +16,7 @@ vec4 w=modelMatrix*vec4(transformed,1.);`;
 /** Meshes that move with his bones but are drawn another way: his shadow on the ground, his reflection. */
 export function makeTwin(T, figure, material) {
     const made = []; figure.man.updateMatrixWorld(true);
-    figure.man.traverse((o) => { if (o.isSkinnedMesh && o.visible && o.material.isMeshToonMaterial) made.push(o); });
+    figure.man.traverse((o) => { if (o.isSkinnedMesh && o.visible && o.material.isMeshToonMaterial && !figure.under?.includes(o)) made.push(o); });
     return made.map((o) => { const m = new T.SkinnedMesh(o.geometry, material); m.bind(o.skeleton, o.bindMatrix); m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); m.frustumCulled = false; o.parent.add(m); return m; });
 }
 export const shadowMaterial = (T, color) => new T.ShaderMaterial({ uniforms: { tint: { value: new T.Color(color) }, sun: { value: new T.Vector2(-.42, -.30) }, floor: { value: .004 } }, side: T.DoubleSide,
@@ -29,7 +29,7 @@ y_=w.y;w.x+=sin(w.y*14.+time*2.4)*.012*(.3+w.y);w.y=-w.y-.01;n_=normalize(mat3(m
 
 // --- PHASING. Moments of him that hang in the air. Copied from the lab (lab5.js) and made to work over any colour.
 export function makeGhosts(T, figure, scene, count = 12) {
-    const source = []; figure.man.traverse((o) => { if (o.isSkinnedMesh && o.visible && o.material.isMeshToonMaterial) source.push(o); });
+    const source = []; figure.man.traverse((o) => { if (o.isSkinnedMesh && o.visible && o.material.isMeshToonMaterial && !figure.under?.includes(o)) source.push(o); });
     const all = Array.from({ length: count }, (_, i) => {
         const u = { al: { value: 0 }, age: { value: 0 }, tint: { value: new T.Color() }, map: { value: null }, way: { value: new T.Vector3(1, 0, 0) }, sd: { value: i * 7.3 }, slip: { value: new T.Vector3() }, solid: { value: 0 }, deep: { value: 1 }, big: { value: 1 }, about: { value: new T.Vector3() } };
         const parts = source.map((o) => { const m = new T.ShaderMaterial({ uniforms: { ...u, map: { value: o.material.map }, has: { value: o.material.map ? 1 : 0 }, bare: { value: o.geometry.attributes.gateCloth ? 0 : 1 } }, transparent: true,

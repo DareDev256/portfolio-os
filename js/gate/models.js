@@ -263,7 +263,7 @@ export function makeModels(T, { paint = (map) => map } = {}) {
         if (face) figure.alive = bringAlive(T, figure);
         if (outfit) {
             outfit.seal();
-            Object.assign(figure, { hands: outfit.hands, wear: outfit.wear, worn: outfit.worn });
+            Object.assign(figure, { hands: outfit.hands, wear: outfit.wear, worn: outfit.worn, under: outfit.under });
             figure.hands(null);
         }
         if (hooding === 'half') {

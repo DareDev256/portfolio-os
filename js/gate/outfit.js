@@ -105,6 +105,8 @@ export function dress(T, { parts, B, reveal, energy, tools: { style, inkHull, ra
     wear(0, 0);
     return {
         wear, worn, skin: head, ink: inks.head,
+        /** What his hood, his jacket and his pockets cover. No copy of him is made from any of it. */
+        under: [head, hair, hairline, tee, handL, handR],
         /** Which hands are out of his pockets: none, his left, or both. */
         hands(shown) { hands.forEach((pair, i) => pair.forEach((mesh) => { mesh.visible = shown === 'both' || (!!shown && !i); })); },
         /** After his eyes were given to his face: he comes and goes in tiles, all of him alike. */

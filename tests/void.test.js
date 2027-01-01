@@ -219,4 +219,13 @@ describe('the other side', () => {
         expect(page.querySelector('#pick').hasAttribute('inert')).toBe(true);
         expect(page.querySelector('#pick .out').textContent).toBe('Back to the void');
     });
+
+    it('makes no copy of him from his face, his hair, his shirt or his hands', () => {
+        expect(read('js/gate/outfit.js')).toMatch(/under: \[head, hair, hairline, tee, handL, handR\]/);
+        // His echoes and his shadow on the ground leave all of it out. Those that rise behind him keep a black hood with two lights in it.
+        expect(read('js/gate/powers/world.js').match(/!figure\.under\?\.includes\(o\)/g)).toHaveLength(2);
+        const army = read('js/void/army.js');
+        expect(army).toContain('part !== skin && under.includes(part)');
+        expect(army).toContain('c*=1.-in_;');
+    });
 });
