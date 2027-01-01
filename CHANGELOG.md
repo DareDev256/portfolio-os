@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.4.0
+version: 6.4.1
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,11 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.4.1] - 2027-01-01
+
+### Changed
+- On the front page James no longer flips by himself. He is everywhere at once instead, every second time he does something of his own.
 
 ## [6.4.0] - 2027-01-01
 

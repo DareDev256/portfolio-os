@@ -26,6 +26,8 @@ import { makeAura, makeGold, makeSign, makeSlab } from './things.js';
 const LENS = 32, SIZE = 52, DEEP = .0115, TALL = 1.62, BIG = 1.5;
 /** Every move, and which way along its own line it carries him. */
 export const MOVES = { frontFlip: 1, backFlip: -1, doubleFlip: 1, corkscrew: -1, rises: 0, surges: 0 };
+/** What he does by himself, one after the other. He does not turn over in the air for nothing: he is everywhere at once (James, 1 January 2027). */
+export const ALONE = ['everywhere', 'surges', 'everywhere', 'rises'];
 const NAMES = Object.keys(MOVES), QUARTER = Math.PI / 2;
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const pop = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.4 * x ** 3 + 1.4 * x * x; };
@@ -393,7 +395,8 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         stealth.set({ x: hop.here.x / size, y: hop.here.y / size, z: hop.here.z / size, yaw: hop.yaw, crouch: Math.max(0, 1 - hop.land * 3.2), act: hop.act }, { time, dt, look, floor: hop.here.y / size + .02 });
     }
     /** He does one, for himself. */
-    function perform(name = NAMES[order++ % NAMES.length]) {
+    function perform(name = ALONE[order++ % ALONE.length]) {
+        if (name === 'everywhere') return everywhere();
         const me = cast[0];
         if (!me || !start(me, name)) return false;
         knight?.ask(order % 3 ? 'cheer' : 'salute');
@@ -631,10 +634,9 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
                 // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
                 if (cast[0].act) nextAct = .1;
                 else if (wish) { if (wish === 'surges') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
-                    // Once in a while he is all over the place.
-                    if (++rounds % 9 === 6 && everywhere()) nextAct = 99;
-                    else if (rounds % 2 && bother()) nextAct = 5.6;
-                    else { if (rounds % 4 === 0 && Math.random() < .6) stroll(); else perform(); nextAct = 6.5 + Math.random() * 2; }
+                    // Every other time something wants him, and in between he does something of his own. A storm says itself when it is over.
+                    if (++rounds % 2 && bother()) nextAct = 5.6;
+                    else { nextAct = 6.5 + Math.random() * 2; if (ALONE[order % ALONE.length] === 'rises' && Math.random() < .5) { order++; stroll(); } else perform(); }
                 }
             }
             for (const one of cast) {

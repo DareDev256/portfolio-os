@@ -284,4 +284,13 @@ describe('the other side', () => {
         expect(read('js/void/storm.js')).toContain('{ dark: true }');
         expect(read('js/gate/powers/world.js')).toContain('if(pit>0.)gl_FragColor.rgb=vec3(0.);');
     });
+
+    it('does not flip by himself: every second thing he does alone is everywhere at once', () => {
+        const scene = read('js/void/scene.js'), ALONE = scene.match(/const ALONE = \[(.*?)\]/)[1].match(/\w+/g), MOVES = Object.fromEntries([...scene.match(/const MOVES = \{(.*?)\}/)[1].matchAll(/(\w+): (-?\d)/g)].map(([, name, way]) => [name, +way]));
+        expect(ALONE.length).toBeGreaterThan(2);
+        expect(scene).toContain('perform(name = ALONE[');
+        expect(ALONE.filter((_, i) => i % 2 === 0).every((name) => name === 'everywhere')).toBe(true);
+        expect(ALONE.some((name) => /flip|corkscrew/i.test(name))).toBe(false);
+        for (const name of ALONE) if (name !== 'everywhere') expect(MOVES[name], name).toBe(0);
+    });
 });
