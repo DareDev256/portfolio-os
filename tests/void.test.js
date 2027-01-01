@@ -320,4 +320,48 @@ describe('the other side', () => {
         expect(read('js/void/scene.js')).toContain('if (film.on) { if (hop.at !== AWAY) leap(AWAY)');
         expect(read('js/void/scene.js')).toContain('const waits = () => !reduce');
     });
+
+    it('has a Rogue who peeks, eats, steals and lets go again', async () => {
+        const { makeTricks, TURNS, GULP, CARRY, WAITS } = await import('../js/void/rogue.js');
+        const things = () => [{ x: -.6, y: .26, z: -5, half: .12 }, { x: .33, y: -.7, z: -6, half: .1 }];
+        const run = ({ eye = null, food = () => null, grip = () => [.8, -.9], free = true } = {}) => {
+            const said = [], tricks = makeTricks({ things, food, grip, on: (what) => said.push(what), chance: () => 0 }); let me = [0, 0];
+            return { said, tricks, go(time, look = eye) { let want = null; for (let t = 0; t < time; t += 1 / 60) { want = tricks.update(1 / 60, { eye: typeof look === 'function' ? look(me) : look, me, free }); if (want) me = [me[0] + (want.x - me[0]) * .12, me[1] + (want.y - me[1]) * .12]; } return want; } };
+        };
+        // He hides, comes out at the edge on the side somebody is on, and goes back to the other side when they get close.
+        let one = run({ eye: [.5, .2] }); const peeks = one.go(4.6);
+        expect(one.tricks.name).toBe('peek'); expect(peeks.x).toBeGreaterThan(-.6); expect(peeks.z).toBeLessThan(-5); expect(peeks.looks).toBe(true);
+        expect(one.go(1.6, (me) => me).x).toBeLessThan(-.6 + .12);
+        for (let i = 0; i < 40 && one.tricks.name; i++) one.go(.25, (me) => me); expect(one.said).toEqual(['bolt']); expect(one.tricks.name).toBe('');
+        // It is there long enough to read, then it is his. When somebody was quicker he gets nothing.
+        one = run({ food: () => ({ x: -.3, y: .4 }) }); one.tricks.eat(); one.go(GULP - .1); expect(one.said).toEqual([]); one.go(.2); expect(one.said).toEqual(['gulp']); expect(one.tricks.full).toBe(1);
+        one = run(); one.tricks.eat(); one.go(.1); expect(one.tricks.name).toBe(''); expect(one.said).toEqual([]);
+        // What he takes he lets fall, also when something larger breaks it off.
+        one = run(); one.tricks.start('steal'); one.go(2); expect(one.tricks.holds).toBe(true); one.go(CARRY); expect(one.said).toEqual(['take', 'bolt', 'drop']);
+        one = run(); one.tricks.start('steal'); one.go(2); one.tricks.stop(); expect(one.said).toEqual(['take', 'drop']);
+        one = run({ grip: () => null }); expect(one.tricks.start('steal')).toBe(false);
+        one = run({ free: false }); one.go(WAITS * 3); expect(one.tricks.name).toBe('');
+        expect(TURNS).toEqual(['peek', 'steal']);
+    });
+
+    it('gives the button back, and says what became of the window', async () => {
+        const { makeLoot } = await import('../js/void/rogue.js'), { makeSystem } = await import('../js/void/system.js');
+        const button = document.createElement('button'); button.getBoundingClientRect = () => ({ left: 1200, top: 820, width: 140, height: 42 });
+        const loot = makeLoot(button); loot.take(); expect(loot.home()).toBe(null);
+        for (let i = 0; i < 120; i++) { loot.update(1 / 60, [5000, 300], 1440); const [x] = button.style.transform.match(/-?[\d.]+/g).map(Number); expect(1270 + x + 70).toBeLessThanOrEqual(1440); }
+        loot.drop(); for (let i = 0; i < 240; i++) loot.update(1 / 60, null, 1440);
+        expect(loot.state).toBe('home'); expect(button.style.transform).toBe('');
+        const holder = document.createElement('div'), system = makeSystem(holder); system.next(); expect(system.eat(10, 10)).toBe(true); expect(system.open).toBe(0); expect(system.eat(10, 10)).toBe(false);
+        system.next(); expect(holder.querySelector('.window:not(.is-gone) p').textContent).toBe('Rogue ate the last one.');
+    });
+
+    it('still goes in when he is touched: the flames come together first', () => {
+        const scene = read('js/void/scene.js');
+        expect(scene).toContain("if (one === 'rogue') return scatter();");
+        expect(scene).toMatch(/going = 0; visit\(PLACES\[0\]\.id\)/);
+        expect(scene).toContain('if (reduce) return visit(PLACES[0].id);');
+        // Nobody loses the button from under a hand, and not while the page films itself.
+        expect(read('js/void/index.js')).toContain("follow.matches(':hover, :focus')");
+        expect(scene).toContain('!held.on && !tricks.name && !flames.on');
+    });
 });

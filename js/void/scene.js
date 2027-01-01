@@ -5,6 +5,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.modul
 import { makeModels } from '../gate/models.js';
 import { makeKnight } from '../gate/knight.js';
 import { makeSpirit } from '../gate/spirit.js';
+import { makeFlames, makeTricks } from './rogue.js';
 import { makeNinja } from '../gate/ninja.js';
 import { MOVES as FORMS, round as tumble } from '../gate/ninja-moves.js';
 import { makeMotion } from '../gate/powers/motion.js';
@@ -70,7 +71,8 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     world.add(new T.Points(dust, new T.PointsMaterial({ color: '#b9a3e6', size: .022, transparent: true, opacity: .6, depthWrite: false })));
 
     const models = makeModels(T), rogue = makeSpirit(T), stealth = makeNinja(T, models, { reduce });
-    scene.add(rogue.object);
+    const flames = makeFlames(T);
+    scene.add(rogue.object, flames.object);
     let him = null, ghosts = null, motion = null, marks = null, trails = null, knight = null, ninja = false, bots = [], ready = false;
     const cast = [];
 
@@ -165,6 +167,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const figures = () => [['Triangles', drawn.toLocaleString('en-CA')], ['Drawn a second', String(Math.round(1 / beat))], ['Gravity', 'Optional']];
     function service() {
         if (!knight || !xray(4.2)) return false;
+        calmed();
         knight.ask('salute', true); nextAct = 7;
         const [tri, rate] = figures();
         setTimeout(() => { if (!hall.on && !select.on) system?.show([{ kind: 'Maintenance', says: 'Gravity: optional.' }, { kind: 'Maintenance', says: `${rate[1]} pictures a second.` }, { kind: 'Maintenance', says: `${tri[1]} triangles.`, then: 'All of them holding.', answers: ['Close it'] }]); }, 700);
@@ -228,7 +231,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     const waits = () => !reduce && ready && quiet > WAIT && !film.on;
     function watch(dt) {
         quiet += dt;
-        if (waits() && !opening && !trip && !storm.on && !cast[0].act && !cast[0].walk && !held.on && held.idle > 4.5 && opened.t > opened.long + .5 && quarter % 4 === 0 && up.set(0, 1, 0).applyQuaternion(world.quaternion).y > .95) { system?.clear(); nextAct = 99; film.begin(); }
+        if (waits() && !opening && !trip && !storm.on && !cast[0].act && !cast[0].walk && !held.on && !tricks.name && !flames.on && held.idle > 4.5 && opened.t > opened.long + .5 && quarter % 4 === 0 && up.set(0, 1, 0).applyQuaternion(world.quaternion).y > .95) { system?.clear(); nextAct = 99; film.begin(); }
         if (film.update(dt, { far: hold * back || far, wide, gold: gold.position.toArray(), head: cast[0].slot.localToWorld(face.set(0, 1.34, .1)).toArray() })) { if (!everywhere()) film.stop(); }
         // In the dark the eye goes back to where it can see all of it.
         if (film.on && storm.gone) { film.stop(true); quiet = 0; if (ALONE[order % ALONE.length] === 'everywhere') order++; }
@@ -237,7 +240,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     function touch() { quiet = 0; if (!film.on) return false; film.stop(); if (!storm.on) nextAct = 2.5; return true; }
     function everywhere(back = false) {
         if (reduce || !ready || storm.on || opening || trip || hall.on) return false;
-        system?.clear(); army?.clear();
+        system?.clear(); army?.clear(); calmed();
         cast[0].act = cast[0].walk = null;
         if (back) { select.exit(); opened.t = 9; hop.act = null; hop.at = 1; hop.to = null; hop.wait = 1.5; rogue.position.copy(own.position); trip = { t: 0, way: -1, pick: 'james', then: () => everywhere_() }; held.idle = 99; } else everywhere_();
         back_ = back;
@@ -258,7 +261,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     function pick(id = 'james') {
         if (opening || trip || hall.on || select.on || !him || !knight) return false;
-        storm.stop();
+        storm.stop(); calmed();
         system?.clear();
         cast[0].act = cast[0].walk = null;
         if (reduce) { army?.clear(); select.enter(id); return true; }
@@ -277,7 +280,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     function visit(id) {
         const i = PLACES.findIndex((one) => one.id === id);
         if (i < 0 || opening || trip || select.on) return false;
-        storm.stop();
+        storm.stop(); calmed();
         if (hall.on) return hall.go(i);
         if (!him) return false;
         system?.clear();
@@ -427,6 +430,36 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         me.walk = null;
         system.next(); since = 0;
         me.act = { name: 'looks', t: 0, reach: 0, way: 0, beat: 0, hold: 0 };
+        return true;
+    }
+    /** The system wants something, and this time Rogue is quicker than James. */
+    function feed() {
+        if (!ready || !system || cast[0].act || system.open || storm.on || !upright() || tricks.holds || flames.on) return false;
+        cast[0].walk = null; system.next(); since = 0;
+        return tricks.eat();
+    }
+    const box = new T.Box3(), seen = new T.Vector3(), onPage = (at) => { seen.copy(at).project(camera); return [seen.x, seen.y]; }, dots = (x, y) => [x / innerWidth * 2 - 1, 1 - y / innerHeight * 2];
+    let gaze = null, grip = () => null;
+    /** What he is up to (rogue.js), in parts of the page. */
+    const tricks = makeTricks({
+        aspect: () => camera.aspect, grip: () => grip(),
+        things: () => [gold, slab.object].map((one) => { box.setFromObject(one); const z = one.position.z, [x, y] = onPage(one.position), part = 1 / (span * (camera.position.z - z) * camera.aspect); return { x, y, z, half: (box.max.x - box.min.x) / 2 * part, head: rogue.radius() * part }; }),
+        food() { const at = system?.box(); if (!at) return null; const [x, y] = wide ? dots(at.left - 34, at.bottom - 6) : dots(at.left + 22, at.bottom + 30); return { x, y }; },
+        on(what) {
+            if (what === 'bolt') { rogue.twirl(); hurry = Math.max(hurry, 1.2); return; }
+            if (what === 'gulp') { const [x, y] = onPage(rogue.position); if (system?.eat((x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight)) { rogue.pulse(); lens.ring(x, y, .05, .5, .5); } return; }
+            tell(what);
+        },
+    });
+    /** Something larger is happening: he lets go of everything. */
+    function calmed() { tricks.stop(); flames.stop(); going = 0; }
+    /** Touched, he is many; touched again while he is, he is more. Left alone he is himself, and then he goes, and the eye after him. */
+    let going = 0;
+    function scatter() {
+        if (reduce) return visit(PLACES[0].id);
+        tricks.stop();
+        const times = flames.burst(rogue.position), [x, y] = onPage(rogue.position);
+        lens.ring(x, y, .04 + .03 * times, .6, .5 + .3 * times); going = .35; nextAct = 8;
         return true;
     }
     /** Where the system hangs its window: beside his hood, or over it where the page is narrow. -1 to 1 on the page. */
@@ -653,7 +686,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
                 if (cast[0].act) nextAct = .1;
                 else if (wish) { if (wish === 'surges') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
                     // Every other time something wants him, and in between he does something of his own. A storm says itself when it is over.
-                    if (++rounds % 2 && bother()) nextAct = 5.6;
+                    if (++rounds % 2 && (rounds % 6 === 3 ? feed() : bother())) nextAct = 5.6;
                     else { nextAct = 6.5 + Math.random() * 2; if (ALONE[order % ALONE.length] === 'rises' && Math.random() < .5) { order++; stroll(); } else perform(); }
                 }
             }
@@ -711,7 +744,12 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         const size = (wide ? 1.53 : 1.56) * near * Math.max(.01, k), deep = -3.5 + 5.5 * Math.sin(lap * .61);
         pageAt(spot, (wide ? .46 : .55) * Math.sin(lap * .47 + .9) + .20 * Math.sin(lap * 1.13), .10 + (wide ? .38 : .34) * Math.sin(lap * .71 + 1.2) + .05 * Math.sin(lap * 2.3), deep);
         if (trip?.way > 0) { own.localToWorld(aimAt.set(-.004 * 29, -.021 * 29 + Math.sin(Math.min(1, trip.t / IN) * Math.PI) * 1.2, 0)); spot.copy(aimAt).z -= 3 * smooth(trip.t / IN); }
-        rogue.update({ target: spot, look: look.set(0, 0, 12), rate: trip ? 7 : 5, most: trip ? 26 : 7, excite: .35, size, visible: k > .3, flaring: hurry > .4, time: clock, dt, reduce });
+        const want = reduce ? null : tricks.update(dt, { eye: gaze, me: onPage(aimAt.copy(rogue.position)), free: ready && !opening && !trip && !storm.on && !film.on && !flames.on && !going && !waits() && !held.on }), full = tricks.full;
+        look.set(0, 0, 12);
+        if (want && !trip) { const low = wide ? 0 : .19; pageAt(spot, want.x, want.y + low, want.z); if (want.looks && gaze) pageAt(look, gaze[0], gaze[1] + low, 9); } else if (flames.on || going) { spot.copy(rogue.position); }
+        rogue.update({ target: spot, look, rate: trip ? 7 : want?.rate ?? 5, most: trip ? 26 : want?.most ?? 7, excite: want?.excite ?? .35 + .6 * full, still: !want, turns: want?.turns ?? 1, size: flames.on ? size * .35 : size * (1 + .42 * full), visible: k > .3, flaring: hurry > .4 || full > 0, time: clock, dt, reduce });
+        if (flames.update(dt, rogue.position, size, clock)) { rogue.pulse(); lens.ring(...onPage(rogue.position), .05, .5, .5); }
+        if (flames.on) rogue.object.visible = false; else if (going && (going -= dt) <= 0) { going = 0; visit(PLACES[0].id); }
         pale.uniforms.glows.value[0].set(rogue.position.x, rogue.position.y, rogue.position.z + .3, 1.5);
         // The wall turns as space turns, and runs when it is bent.
         up.set(0, 1, 0).applyQuaternion(world.quaternion);
@@ -773,10 +811,15 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     const compile = () => { camera.layers.enableAll(); hall.places[0].screen.ready(); return Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(hall.scene, hall.camera), renderer.compileAsync(select.scene, select.camera)]); };
     return {
-        film, touch, load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
+        film, tricks, flames, feed, touch, load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
         open, stage, bother,
         /** Somebody answered for him. */
         ask(name) { if (name === 'rogue') { visit(PLACES[0].id); return; } wish = name; nextAct = .2; },
+        /** Where somebody's mouse or finger is, and where the button with Rogue's name on it is while it may be taken. */
+        eye(x, y) { gaze = x === undefined ? null : [x, y]; },
+        set grip(how) { grip = how; },
+        /** Just under him, for what he carries. */
+        under() { return onPage(aimAt.copy(rogue.position).setY(rogue.position.y - rogue.radius() * 1.25)); },
         /** Where his head is on the page, -1 to 1. */
         head() { cast[0].slot.localToWorld(spot.set(0, 1.36, .1)).project(camera); return [spot.x, spot.y]; },
         /** Where the window has to be for him to reach it. */
@@ -826,10 +869,11 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             if (trip || (storm.on && back_)) return false;
             if (select.on) return select.act();
             if (hall.on) return hall.rogue(x, y) && tell('next');
+            if (flames.on && flames.spots.slice(0, flames.many).some((one) => { const at = onPage(one); return Math.hypot((at[0] - x) * camera.aspect, at[1] - y) < .22; })) return scatter();
             const one = who(x, y);
             if (!one) return false;
             nextAct = 8;
-            if (one === 'rogue') return visit(PLACES[0].id);
+            if (one === 'rogue') return scatter();
             if (one === 'gold' || one === 'back') return visit(one);
             if (one === 'ninja') return leap(hop.at === 'him' ? 2 : 'him');
             if (one.kind === 'knight') return reduce ? pick('knight') : service();

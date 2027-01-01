@@ -1,0 +1,155 @@
+/* What Rogue does when he has had enough of flying round. He eats what the system says to James, hides behind things and looks at whoever is
+ * looking, and walks off with the button that has his name on it. Touch him and he is many small flames, and then himself again.
+ * This file says where he wants to be and what he is doing; scene.js flies him there. One thing at a time, and any of it can be broken off. */
+export const TURNS = ['peek', 'steal'], GULP = 2.3, FULL = 3.2, CARRY = 5.5, APART = 1.15, MOST = 18, WAITS = 9;
+const SHY = .30, DUCKS = 3, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), smooth = (x) => { const k = clamp(x, 0, 1); return k * k * (3 - 2 * k); };
+
+/** `eye` is the finger or the mouse on the page (-1 to 1), or null. `things` are what he can hide behind: { x, y, half } on the page. */
+export function makeTricks({ things, food, grip, aspect = () => 1, on = () => {}, chance = Math.random }) {
+    let now = null, wait = 2.5, nth = 0, hid = 0, full = 0;
+    const end = (rest = WAITS) => { const was = now; now = null; wait = rest + chance() * 4; if (was?.held) on('drop'); };
+    const begin = (name, more = {}) => { now = { name, t: 0, ...more }; return true; };
+    const START = {
+        peek: () => begin('peek', { behind: hid++ % things().length, side: 0, out: 0, ducks: 0, shown: 0 }),
+        steal: () => !!grip() && begin('steal', { held: false }),
+    };
+    const DO = {
+        /** To the edge of it, slowly; back behind it when somebody comes close, and out on the other side. */
+        peek(k, dt, eye, me) {
+            const thing = things()[k.behind], ar = aspect();
+            if (!k.side) k.side = eye ? Math.sign(eye[0] - thing.x) || 1 : thing.x > 0 ? -1 : 1;
+            k.out += k.t > 1.1 ? dt : 0;
+            if (eye && k.out > .5 && Math.hypot((eye[0] - me[0]) * ar, eye[1] - me[1]) < SHY) { k.out = -.45; k.side *= -1; if (++k.ducks >= DUCKS) { on('bolt'); end(); return null; } }
+            if (k.out > 0) k.shown += dt;
+            if (k.shown > 4.6) { end(); return null; }
+            const far = smooth(k.out / .8);
+            return { x: thing.x + k.side * (thing.half * (.1 + .9 * far) + (thing.head ?? 0) * .62 * far), y: thing.y + .05 * Math.sin(k.t * 1.3) * far, z: thing.z - 1.7, rate: k.out > 0 ? 5 : 8, most: 15, looks: true, turns: k.out > 0 ? .15 : 1, excite: .7 };
+        },
+        /** He looks at it first. Then it is gone, and he is bigger. Somebody may have been quicker. */
+        eat(k) {
+            if (k.fed) { if (k.t > GULP + .7) { end(); return null; } return k.fed; }
+            const at = food();
+            if (!at) { end(3); return null; }
+            if (k.t > GULP) { on('gulp'); full = FULL; return (k.fed = { x: at.x, y: at.y, z: 5, rate: 5, most: 15, excite: 1, turns: .1 }); }
+            const near = smooth((k.t - GULP + .5) / .4) * .05;
+            return { x: at.x + near, y: at.y + near, z: 5, rate: 5, most: 15, excite: .9, turns: .4 };
+        },
+        /** Only when nobody is about to press it. It hangs under him, and he lets it fall. */
+        steal(k, dt, eye, me) {
+            if (!k.held) {
+                const at = grip();
+                if (!at || k.t > 4) { end(3); return null; }
+                k.at = at;
+                if (Math.hypot((at[0] - me[0]) * aspect(), at[1] + .09 - me[1]) < .09) { k.held = true; k.t = 0; on('take'); }
+                return { x: at[0], y: at[1] + .09, z: 3, rate: 6, most: 15, excite: .6 };
+            }
+            if (k.t > CARRY) { on('bolt'); end(); return null; }
+            const u = smooth(k.t / 1.4);
+            return { x: k.at[0] * (1 - u) + u * .52 * Math.cos(k.t * 1.25 + .3), y: (k.at[1] + .09) * (1 - u) + u * (.12 + .34 * Math.sin(k.t * 1.9)), z: 3, rate: 5, most: 12, excite: .7, turns: .3 };
+        },
+    };
+    return {
+        /** Where he wants to be, or null when he flies as he likes. */
+        update(dt, { eye = null, me = [0, 0], free = true } = {}) {
+            full = Math.max(0, full - dt);
+            if (!now) { if (!free || (wait -= dt) > 0) return null; if (!START[TURNS[nth++ % TURNS.length]]()) { wait = 2; return null; } }
+            now.t += dt;
+            return DO[now.name](now, dt, eye, me);
+        },
+        eat: () => { if (now?.held) return false; return begin('eat'); },
+        stop: () => { if (now) end(4); },
+        get name() { return now?.name ?? ''; },
+        get holds() { return !!now?.held; },
+        /** How full he is, from 1 to 0. */
+        get full() { return Math.min(1, full / .6); },
+        start: (name) => { if (now) end(0); return name === 'eat' ? begin('eat') : START[name](); },
+    };
+}
+
+/** Small flames with his eyes. They go apart, they look for each other, and then there is one of him. */
+export function makeFlames(T) {
+    const spots = Array.from({ length: MOST }, () => new T.Vector3()), life = new T.InstancedBufferAttribute(new Float32Array(MOST * 2), 2).setUsage(T.DynamicDrawUsage), shape = new T.PlaneGeometry(2, 2), time = { value: 0 }, mat = new T.Matrix4(), goal = new T.Vector3();
+    shape.setAttribute('spark', life);
+    const object = new T.InstancedMesh(shape, new T.ShaderMaterial({
+        transparent: true, depthWrite: false, uniforms: { time },
+        vertexShader: `attribute vec2 spark; varying vec2 p; varying float n;
+            void main() { p = position.xy; n = spark.x; vec4 at = modelViewMatrix * instanceMatrix * vec4(0., 0., 0., 1.); float a = spark.y; at.xy += mat2(cos(a), sin(a), -sin(a), cos(a)) * p * length(instanceMatrix[0].xyz); gl_Position = projectionMatrix * at; }`,
+        fragmentShader: `uniform float time; varying vec2 p; varying float n;
+            void main() {
+                float up = clamp((p.y + .55) / 1.5, 0., 1.), t = time * 7. + n * 40.;
+                float x = p.x + (sin(p.y * 4. - t) * .16 + sin(p.y * 7. - t * 1.7) * .07) * up;
+                // A drop that ends in a point: round below, licking above.
+                float wide = .52 * sqrt(max(0., 1. - pow((p.y + .30) / .55, 2.)));
+                if (p.y > -.30) wide = .52 * pow(1. - clamp((p.y + .30) / 1.22, 0., 1.), 1.25);
+                float d = abs(x) - wide, a = smoothstep(.05, -.03, d);
+                float core = smoothstep(.0, -.26, d) * (1. - up);
+                vec3 c = mix(vec3(.34, .08, .86), vec3(.62, .36, 1.), smoothstep(0., -.14, d)); c = mix(c, vec3(.20, .07, .42), core * .85);
+                vec2 e = vec2(abs(p.x) - .19, p.y + .26); e = vec2(.95 * e.x + .31 * e.y, -.31 * e.x + .95 * e.y);
+                float lid = max(length(e / vec2(.125, .085)) - 1., (e.y - .02) * 14.);
+                c = mix(c, vec3(.97, .92, 1.), smoothstep(.18, -.05, lid));
+                float halo = .34 * exp(-max(d, 0.) * 7.) * smoothstep(1., .55, length(p));
+                gl_FragColor = vec4(mix(vec3(.45, .14, 1.), c, a), max(a, halo));
+            }`,
+    }), MOST);
+    object.frustumCulled = false; object.visible = false; object.renderOrder = 3;
+    let t = 9, many = 0, times = 0;
+    return {
+        object, spots,
+        get on() { return t < APART; },
+        get many() { return many; },
+        /** Once is a few of them. Again while they are apart is more of them, further away. */
+        burst(at) {
+            const more = t < APART; times = more ? times + 1 : 1;
+            const old = more ? many : 0; many = Math.min(MOST, 6 * times); t = 0;
+            for (let i = old; i < many; i++) spots[i].copy(old ? spots[i % old] : at);
+            object.visible = true;
+            return times;
+        },
+        stop() { t = 9; object.visible = false; },
+        /** True in the picture in which they are one again. */
+        update(dt, at, size, clock) {
+            if (!object.visible) return false;
+            t += dt; time.value = clock;
+            const far = size * (.95 + .42 * Math.min(3, times)) * (1 - smooth((t - .62) / .42));
+            for (let i = 0; i < MOST; i++) {
+                const turn = i * 2.39996 + clock * (1.1 + (i % 3) * .5) * (i % 2 ? 1 : -1) * .9, high = ((i * .618) % 1) * 1.7 - .8, flat = Math.sqrt(Math.max(.15, 1 - high * high * .8));
+                goal.set(Math.cos(turn) * flat, high + .12 * Math.sin(clock * 6 + i), Math.sin(turn) * flat * .6).multiplyScalar(far * (.75 + (i % 4) * .14)).add(at);
+                const was = spots[i].x; spots[i].lerp(goal, 1 - Math.exp(-dt * (t > .62 ? 15 : 8 + (i % 4) * 2)));
+                const big = i < many ? size * (.27 + (i % 3) * .05) * smooth(t / .1 + .4) : 0;
+                mat.makeScale(big, big, big).setPosition(spots[i]); object.setMatrixAt(i, mat);
+                life.setXY(i, (i * .618) % 1, clamp((was - spots[i].x) / Math.max(dt, .001) * -.05, -.7, .7));
+            }
+            object.instanceMatrix.needsUpdate = life.needsUpdate = true;
+            if (t < APART) return false;
+            object.visible = false;
+            return true;
+        },
+    };
+}
+
+/** The button he walks off with. It swings under him, falls, bounces where it belongs and can be pressed the whole time. */
+export function makeLoot(button) {
+    let x = 0, y = 0, vx = 0, vy = 0, lean = 0, state = 'home', rest = null;
+    const put = () => { button.style.transform = state === 'home' ? '' : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${lean.toFixed(3)}rad)`; };
+    return {
+        get state() { return state; },
+        /** The middle of it where it belongs, in dots; null when it is not there to be taken. */
+        home() { if (state !== 'home') return null; const { left, top, width, height } = button.getBoundingClientRect(); return [left + width / 2, top + height / 2, width, height]; },
+        take() { rest = this.home(); if (rest) { state = 'held'; x = y = vx = vy = lean = 0; } },
+        drop() { if (state === 'held') state = 'falls'; },
+        reset() { state = 'home'; put(); },
+        update(dt, at, width) {
+            if (state === 'home') return;
+            if (state === 'held' && at) {
+                const half = rest[2] / 2 + 8, gx = clamp(at[0], half, width - half) - rest[0], gy = Math.min(0, at[1] - rest[1]), k = 1 - Math.exp(-dt * 16), ox = x, oy = y;
+                x += (gx - x) * k; y += (gy - y) * k; vx = (x - ox) / Math.max(dt, .001); vy = (y - oy) / Math.max(dt, .001);
+                lean += (clamp(vx * .0011, -.5, .5) - lean) * (1 - Math.exp(-dt * 7));
+            } else {
+                vy += 2600 * dt; y += vy * dt; if (y > 0) { y = 0; vy = Math.abs(vy) > 160 ? -vy * .42 : 0; }
+                x *= Math.exp(-dt * 5); lean *= Math.exp(-dt * 9);
+                if (!y && !vy && Math.abs(x) < .6) state = 'home';
+            }
+            put();
+        },
+    };
+}

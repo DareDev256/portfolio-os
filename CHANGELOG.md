@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.5.0
+version: 6.6.0
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,20 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.6.0] - 2027-01-01
+
+Rogue has a mind of his own.
+
+### Added
+- He hides behind the gold plaque and the dark screen and peeks at the pointer. Come close and he ducks out on the other side; after three times he bolts.
+- He eats what the system says to James now and then: the window goes into him in pieces, he swells and burns brighter, and the next window says so.
+- He takes the Follow Rogue button, carries it round and drops it. It can be pressed the whole time, falls back where it belongs, and is never taken while somebody points at it or has it selected.
+- Touch him and he bursts into small flames with his eyes. Touch again while they are apart and there are more, up to eighteen. Left alone they come together, and then he leads the way in as before.
+
+### Changed
+- The film waits until he has finished what he is doing. Everywhere at once, PiKnight's maintenance and the select break it off.
+- None of it for people who ask for less motion: there a touch still goes straight in.
 
 ## [6.5.0] - 2027-01-01
 

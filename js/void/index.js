@@ -2,6 +2,7 @@
 
 import { makeGuide } from './guide.js';
 import { makePick } from './pick.js';
+import { makeLoot } from './rogue.js';
 import { makeSystem } from './system.js';
 
 // Links people still have to the tabs of the page before this one (/#play, /#work) open them where they live now.
@@ -25,6 +26,14 @@ if (space) {
         if (document.body.dataset.void !== now) document.body.dataset.void = now;
         if (now === 'open' && system?.open) { const [x, y] = space.reached(); system.follow((x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight); }
     };
+    // Rogue takes the button with his name on it now and then, but never from under somebody's hand.
+    const follow = document.getElementById('follow'), loot = makeLoot(follow);
+    let mouse = null;
+    space.grip = () => {
+        const at = loot.home(), { film, there } = document.body.dataset;
+        if (!at || film || there || !at[2] || getComputedStyle(follow).visibility !== 'visible' || follow.matches(':hover, :focus') || (mouse && Math.hypot(mouse[0] - at[0], mouse[1] - at[1]) < 190)) return null;
+        return page(at[0], at[1]);
+    };
     function frame(now) {
         if (!running) return;
         const dt = Math.min(.05, (now - old) / 1000);
@@ -34,6 +43,7 @@ if (space) {
         old = now;
         space.update(dt);
         say();
+        if (loot.state !== 'home') { const [x, y] = space.under(); loot.update(dt, [(x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight + 20], innerWidth); }
         space.draw();
         requestAnimationFrame(frame);
     }
@@ -45,13 +55,15 @@ if (space) {
     tell = (what, stop) => {
         if (what === 'pick' || what === 'act' || what === 'rest') { pick.event(what, stop); return true; }
         if (what === 'film') { if (stop) document.body.dataset.film = 'on'; else delete document.body.dataset.film; return true; }
+        if (what === 'take') { loot.take(); return true; } if (what === 'drop') { loot.drop(); return true; }
         if (what === 'unpick') { pick.event('home'); return true; }
         if (what === 'next') { guide.step(1); return true; } if (what === 'draw') { still(); return true; } guide.event(what, stop); return true; };
-    document.getElementById('follow').addEventListener('click', () => { if (space.stage()) space.skip(); space.visit(space.places[0].id); still(); });
+    follow.addEventListener('click', () => { if (space.stage()) space.skip(); space.visit(space.places[0].id); still(); });
     for (const [type, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) sign.addEventListener(type, () => space.warm(on));
     fit();
     document.body.dataset.sign = 'solid';
-    addEventListener('resize', fit);
+    addEventListener('resize', () => { loot.reset(); fit(); });
+    document.addEventListener('pointerleave', () => { mouse = null; space.eye(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) running = false; else go(); });
     space.load.then(async () => {
         space.update(.016);
@@ -67,9 +79,10 @@ if (space) {
         document.body.dataset.moves = 'ready';
     }).catch((error) => { document.body.dataset.void = 'still'; console.warn('The void stays a picture', error); });
 
-    let from = null, mouse = null;
+    let from = null;
     // Whoever does anything has the page back. Before it does anything else: what they cannot see they did not mean.
     const here = (event) => {
+        if (event.type === 'pointermove' || event.type === 'pointerdown') space.eye(...at(event));
         if (event.type === 'pointermove') { const was = mouse; mouse = [event.clientX, event.clientY]; if (!was || Math.hypot(was[0] - mouse[0], was[1] - mouse[1]) < 3) return; }
         if (space.touch() && event.type !== 'pointermove') { event.stopPropagation(); if (event.key !== 'Tab') event.preventDefault(); }
     };

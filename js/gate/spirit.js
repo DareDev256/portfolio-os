@@ -202,7 +202,7 @@ export function makeSpirit(T) {
         setTheme(useGray) { gray.value = useGray ? 1 : 0; },
         // Where the name tag goes, just under the braid ends.
         labelPoint(target) { return target.copy(head.position).add(delta.set(0, -.55 * scale - .06, 0)); },
-        update({ target, look, rate = 3.4, most = 7, excite = 0, still = true, size, visible, flaring, time, dt, reduce, low, scan, cameraX = 0 }) {
+        update({ target, look, rate = 3.4, most = 7, excite = 0, still = true, turns = 1, size, visible, flaring, time, dt, reduce, low, scan, cameraX = 0 }) {
             dt = Math.min(dt || .016, .05);
             show += ((visible ? 1 : 0) - show) * (reduce ? 1 : 1 - Math.exp(-dt * 3.2));
             if (show < .01 && !visible) { holder.visible = false; placed = false; ring.visible = false; return; }
@@ -231,7 +231,7 @@ export function makeSpirit(T) {
             scale = girth * (1 + .14 * glow + breathe) * (.45 + .55 * show);
             head.scale.setScalar(scale);
             // He faces where he is going when he moves, and what he is interested in when he hovers.
-            const pace = calm ? 0 : T.MathUtils.smoothstep(speed.length(), .35, 1.9);
+            const pace = calm ? 0 : turns * T.MathUtils.smoothstep(speed.length(), .35, 1.9);
             let toYaw = .42, toPitch = .12;
             if (look && !calm) {
                 delta.copy(look).sub(head.position);

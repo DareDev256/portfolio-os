@@ -13,12 +13,14 @@ const SAYS = [
 ];
 /** For somebody who has been here before. */
 const AGAIN = { says: 'You came back.', then: 'The void kept your place.', answers: ['Good'] };
+/** After Rogue has had one of them. */
+const ATE = { says: 'Rogue ate the last one.', then: 'It was probably fine.', answers: ['Probably'] };
 const ACROSS = 9, DOWN = 5;
 /** Moves something once and takes it away after. */
 const once = (part, frames, how) => { const run = part.animate?.(frames, how); if (run) run.onfinish = () => part.remove(); else part.remove(); };
 
 export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
-    let turn = again ? -1 : 0, open = [], reach = null;
+    let turn = again ? -1 : 0, open = [], reach = null, ate = false;
     function put({ kind = 'Notification', says, then, answers = [], asks }, nth) {
         const one = document.createElement('div'), add = (tag, text, name = '') => { const part = document.createElement(tag); part.textContent = text; part.className = name; one.append(part); return part; };
         one.className = 'window';
@@ -39,7 +41,7 @@ export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
         open.push(one);
     }
     /** It comes apart in squares, from where it was touched (in dots on the page) or all at once. */
-    function away(one, x, y, wait = 0) {
+    function away(one, x, y, wait = 0, into = false) {
         if (!open.includes(one)) return;
         open = open.filter((other) => other !== one);
         if (!open.length) holder.classList.remove('is-on');
@@ -52,6 +54,8 @@ export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
             bit.className = 'bit';
             bit.style.cssText = `left:${px - at.left}px;top:${py - at.top}px;width:${w + .5}px;height:${h + .5}px`;
             holder.append(bit);
+            // Eaten, it goes to where he is instead, the nearest first.
+            if (into) { once(bit, [{ opacity: 0 }, { opacity: .8, offset: .18 }, { opacity: 1, offset: .75 }, { opacity: 0, transform: `translate(${from[0] - px - w / 2}px, ${from[1] - py - h / 2}px) rotate(${drift * 9}deg) scale(.15)` }], { duration: 340, delay: wait + far * 1.3, easing: 'cubic-bezier(.6, 0, .9, .5)', fill: 'both' }); continue; }
             once(bit, [{ opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 0, transform: `translate(${drift}px, ${-rise}px) scale(.1)` }], { duration: 620, delay: wait + far * 1.5, easing: 'cubic-bezier(.3, 0, .7, 1)', fill: 'both' });
         }
     }
@@ -69,10 +73,14 @@ export function makeSystem(holder, { ask = () => {}, again = false } = {}) {
     }
     return {
         /** The next thing it has to say. */
-        next() { const now = turn < 0 ? (turn++, AGAIN) : SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
+        next() { const now = ate ? (ate = false, ATE) : turn < 0 ? (turn++, AGAIN) : SAYS[turn++ % SAYS.length]; (now.many ?? [now]).forEach(put); holder.classList.add('is-on'); },
         /** What PiKnight has found: real figures, one window on the other. */
         show(all) { [...open].forEach((one) => away(one)); all.forEach(put); holder.classList.add('is-on'); },
         touch,
+        /** Rogue has it, all of it, from where he is on the page. */
+        eat(x, y) { if (!open.length) return false; ate = true; [...open].reverse().forEach((one, i) => away(one, x, y, i * 110, true)); return true; },
+        /** Where the one in front is, in dots. */
+        box: () => open.at(-1)?.getBoundingClientRect() ?? null,
         clear() { [...open].forEach((one) => away(one)); },
         /** Its answer is at a spot beside him (in dots from the top left); the window hangs from there, away from him. */
         follow(x, y) {
