@@ -24,12 +24,12 @@ export function makeVoid(canvas, { reduce = false } = {}) {
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setClearColor('#000000', 1);
     const scene = new T.Scene(), camera = new T.PerspectiveCamera(32, 1, .1, 90), world = new T.Group();
-    const white = new T.DirectionalLight('#fff1f6', 2.0), violet = new T.DirectionalLight('#a447ff', 1.9);
+    const white = new T.DirectionalLight('#fff1f6', 2.5), violet = new T.DirectionalLight('#a447ff', 3.4);
     white.position.set(-2, 4, 6); violet.position.set(-2, 3, -4);
-    scene.add(white, violet, new T.HemisphereLight('#dbc9ef', '#35134f', 1.25), world);
+    scene.add(white, violet, new T.HemisphereLight('#dbc9ef', '#4a1c6e', 1.9), world);
 
     const points = outline(), ground = makeGround(points, SIZE), deep = [16, 36];
-    const stone = makeStone(T, '#3209a0', '#b06cff', [60, 90]), glows = stone.uniforms.glows.value;
+    const stone = makeStone(T, '#290784', '#b06cff', [60, 90]), glows = stone.uniforms.glows.value;
     world.add(new T.Mesh(makeBody(T, points, SIZE, DEEP), stone));
     // More of them, further off, each with a down of its own.
     const small = makeBody(T, points, 16, DEEP), others = Array.from({ length: 11 }, (_, i) => {
@@ -71,8 +71,8 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         him = man;
         him.wear(0, 0);
         him.reveal.value = 1;
-        him.energy.value = .8;
-        const me = settle('him', -.014, .06, .55, BIG);
+        him.energy.value = 1.5;
+        const me = settle('him', -.021, .06, .5, BIG);
         me.stride = .45;
         me.body.add(him.man);
         if (botFile) {
@@ -87,11 +87,11 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         }
         if (knightFile) {
             knight = makeKnight(T, knightFile.scene, .88, models.style);
-            const one = settle('knight', .0335, -.018, 0, BIG * 1.15);
+            const one = settle('knight', .0335, -.018, 0, BIG * 1.45);
             one.body.add(knight.root);
         }
         if (stealth.here) {
-            ninja = settle('ninja', .043, .06, 0, 2.05);
+            ninja = settle('ninja', .046, .06, 0, 2.05);
             ninja.body.add(stealth.root);
             stealth.root.visible = true;
             stealth.set({ yaw: -.12 }, { fresh: true });
@@ -122,7 +122,7 @@ export function makeVoid(canvas, { reduce = false } = {}) {
     function start(one, name, wait = 0, way = inward(one)) {
         if (!ready || one.act || (one.kind === 'bot' && !echo)) return false;
         one.walk = null;
-        one.act = { name, t: -wait, way: way * MOVES[name], went: way, beat: 0, hold: 0 };
+        one.act = { name, t: -wait, reach: name === 'combo' ? .3 : 1, way: way * MOVES[name], beat: 0, hold: 0 };
         return true;
     }
     /** The ninja has moves of his own: signs, a flip, a round of blows, and watch on his heels. */
@@ -144,7 +144,9 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         const me = cast.find(({ kind }) => kind === 'him');
         // A fight is with the ninja, so he turns to him.
         if (!me || !start(me, name, 0, name === 'combo' && ninja ? 1 : undefined)) return false;
-        for (const one of cast) if (one.bot) start(one, name, LATE * (one.nth + 1));
+        // They turn the way he turned, unless that would take them off their own stretch.
+        const his = me.act.way * MOVES[name];
+        for (const one of cast) if (one.bot) start(one, name, LATE * (one.nth + 1), (one.s - one.home) * his < -.2 ? undefined : his);
         train(name === 'combo' ? 'blows' : 'flip', LATE);
         knight?.ask(order % 3 ? 'cheer' : 'salute');
         return true;
@@ -175,7 +177,7 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         }
         const shift = root.position.x;
         root.position.x = 0;
-        place(one, shift * one.stride);
+        place(one, shift * one.stride * act.reach);
         if (one.kind === 'him') {
             while (act.beat < made.hits.length && t >= made.hits[act.beat][0]) {
                 const [when, hard, what, limb = 'Hips'] = made.hits[act.beat++], spot = motion.point(made, when, what === 'land' || what === 'jump' ? 'LeftToeBase' : limb, undefined, heading);
@@ -190,7 +192,7 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         }
         if (act.t >= made.ends) {
             // He ends facing along the line and turns back to us from there.
-            one.s -= shift * one.scale * one.stride;
+            one.s -= shift * one.scale * one.stride * act.reach;
             one.face = heading;
             one.act = null;
             if (one.kind === 'him') him.hands(null);
@@ -238,7 +240,7 @@ export function makeVoid(canvas, { reduce = false } = {}) {
 
     // How space is turned. Somebody can take hold of it; left alone it finds a side to rest on, and after a while another.
     const held = { on: false, x: 0, y: 0, idle: 99 }, rest = new T.Quaternion(), turn = new T.Quaternion(), tilt = new T.Euler();
-    let quarter = 0, since = 0, far = 17, back = 1, clock = 0, nextAct = 2.2, wide = true;
+    let quarter = 0, since = 0, far = 17, back = 1, hold = 0, span = 1, clock = 0, nextAct = 2.2, wide = true;
     function orient(dt) {
         if (held.on || held.idle < 4.5) {
             held.idle += held.on ? 0 : dt;
@@ -284,19 +286,24 @@ export function makeVoid(canvas, { reduce = false } = {}) {
             marks.update(clock);
             // Room for a jump: everything steps back while he is in the air.
             back = ease(back, cast[0].act ? 1.17 : 1, 2.6, dt);
-            // Upright it is as wide as the page; on its side he sticks out of it, so a narrow page steps back further.
-            const aside = wide ? 0 : Math.abs(spot.set(1, 0, 0).applyQuaternion(world.quaternion).y);
-            camera.position.z = far * back * (1 + aside * .26);
+            // Nobody is cut off: it stands as far away as the one who sticks out the most needs, whichever way space has turned.
+            let need = far;
+            for (const { slot, kind } of cast) {
+                slot.localToWorld(spot.set(0, kind === 'him' ? TALL : 1.2, 0));
+                need = Math.max(need, spot.z + Math.max((Math.abs(spot.x) + .75) / span / camera.aspect, (Math.abs(spot.y) + .45) / span));
+            }
+            hold = ease(hold || need, need, 3.2, dt);
+            camera.position.z = hold * back;
         }
         const t = clock * .33;
         if (wide) spot.set(-5.1 + Math.sin(t) * .9, -.9 + Math.sin(t * 1.7) * 1.3, 2.6 + Math.cos(t) * 1.0);
         else {
             // Whoever hangs lowest is under the sign, so on a narrow page he goes over it while James is down there.
             const down = look.set(0, 1, 0).applyQuaternion(world.quaternion).y < -.3;
-            spot.set((down ? 1.7 : -.4) + Math.sin(t) * .5, (down ? 5.5 : -5.3) + Math.sin(t * 1.7) * .2, 2.4);
+            spot.set((down ? 1.7 : -.4) + Math.sin(t) * .5, (down ? .70 : -.655) * span * (camera.position.z - 2.4) + Math.sin(t * 1.7) * .12, 2.4);
             look.set(0, 0, 8);
         }
-        rogue.update({ target: spot, look, rate: 2.2, excite: .1, size: wide ? 1.25 : 1.5, visible: true, flaring: false, time: clock, dt, reduce });
+        rogue.update({ target: spot, look, rate: 2.2, excite: .1, size: wide ? 1.25 : 1.15, visible: true, flaring: false, time: clock, dt, reduce });
         lamps();
     }
     /** Rogue and the bots' eyes are lamps: the stone beside them takes their light. */
@@ -309,6 +316,8 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         wide = camera.aspect > .9;
+        span = Math.tan(camera.fov * Math.PI / 360);
+        hold = 0;
         // All of the sign and everybody on it, whichever way it has turned.
         const room = wide ? 11.4 : 7.6;
         far = Math.max(room / 2 / Math.tan(camera.fov * Math.PI / 360), (wide ? 9 : 7.3) / 2 / Math.tan(camera.fov * Math.PI / 360) / camera.aspect);

@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 5.0.0
+version: 5.0.1
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,14 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 5.0.1 — 2027-01-01 · Everybody in the picture
+
+### Fixed
+- The camera measures everybody and steps back as space turns, so no head is cut off on a phone.
+- On a phone Rogue stays above the words.
+- James and the ninja have room to fight, and the bots turn the way he turns.
+- More light on the people and less on the pi, and PiKnight is taller.
 
 ## 5.0.0 — 2027-01-01 · The void
 

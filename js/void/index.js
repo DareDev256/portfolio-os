@@ -30,7 +30,7 @@ if (space) {
         space.update(.016);
         await space.compile();
         // Long enough for space to come to rest on its first side and for the ninja's cloak to hang.
-        for (let i = 0; i < 240; i++) space.update(1 / 60);
+        for (let i = 0; i < 300; i++) space.update(1 / 60);
         space.draw();
         document.body.dataset.void = 'open';
         go();
