@@ -11,7 +11,7 @@ import { makeMotion } from '../gate/powers/motion.js';
 import { makeGround as makeMarks, makeTrail } from '../gate/powers/world.js';
 import { makeShadowBots } from './shadow-bots.js';
 import { makeEcho } from './echo.js';
-import { OPENING } from '../gate/powers/moves.js';
+import { DEALS, OPENING } from '../gate/powers/moves.js';
 import { makeDeep, makeEdge, makeLens } from './deep.js';
 import { makeBody, makeGround, makeStone, outline } from './pi.js';
 
@@ -23,7 +23,7 @@ const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 *
 const pop = (x) => { x = Math.min(1, Math.max(0, x)) - 1; return 1 + 2.4 * x ** 3 + 1.4 * x * x; };
 const ease = (now, to, rate, dt) => now + (to - now) * (1 - Math.exp(-rate * dt));
 
-export function makeVoid(canvas, { reduce = false } = {}) {
+export function makeVoid(canvas, { reduce = false, system = null } = {}) {
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setClearColor('#000000', 1);
     renderer.autoClear = false;
@@ -124,6 +124,8 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         aside(() => { motion = makeMotion(T, him); if (bot) park(() => { echo = makeEcho(T, him, bot); }); });
         motion.moves.opening = OPENING;
         aside(() => motion.bake('opening'));
+        Object.assign(motion.moves, DEALS);
+        for (const name of Object.keys(DEALS)) aside(() => motion.bake(name));
         for (const name of NAMES) {
             await new Promise((done) => setTimeout(done, 30));
             aside(() => { motion.bake(name); if (bot) park(() => echo.learn(name, motion)); });
@@ -166,6 +168,15 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         knight?.ask(order % 3 ? 'cheer' : 'salute');
         return true;
     }
+    /** The system wants something from him. He sees to it, facing us; nobody copies that. */
+    let wish = null, rounds = 0;
+    function bother() {
+        const me = cast[0];
+        if (!ready || !system || me.act || system.open) return false;
+        me.walk = null;
+        me.act = { name: system.next(), t: 0, reach: 0, way: 0, beat: 0, hold: 0 };
+        return true;
+    }
     function stroll() {
         train(Math.random() < .5 ? 'signs' : 'perch', .4);
         for (const one of cast) if (one.kind === 'him' || one.bot) {
@@ -195,6 +206,7 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         place(one, shift * one.stride * act.reach);
         if (one.kind === 'him') {
             while (act.beat < made.hits.length && t >= made.hits[act.beat][0]) {
+                if (made.hits[act.beat][2] === 'flick') { act.beat++; system?.flick(); continue; }
                 const [when, hard, what, limb = 'Hips'] = made.hits[act.beat++], spot = motion.point(made, when, what === 'land' || what === 'jump' ? 'LeftToeBase' : limb, undefined, heading);
                 spot.x -= shift;
                 if (what !== 'hit') marks.dust(spot, what === 'jump' ? hard * .9 : hard, time, what === 'jump' ? 7 : 13);
@@ -349,8 +361,12 @@ export function makeVoid(canvas, { reduce = false } = {}) {
         trails?.forEach(({ mesh }) => { mesh.visible = false; });
         if (him) {
             if (!reduce && ready && !opening && (nextAct -= dt) < 0) {
-                if (order && order % 2 && Math.random() < .5) stroll(); else perform();
-                nextAct = 7.5 + Math.random() * 2;
+                // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
+                if (cast[0].act) nextAct = .1;
+                else if (wish) { perform(wish); wish = null; nextAct = 7; } else {
+                    if (rounds++ % 2 === 0 && bother()) nextAct = 5.2;
+                    else { if (rounds % 4 === 0 && Math.random() < .6) stroll(); else perform(); nextAct = 6.5 + Math.random() * 2; }
+                }
             }
             for (const one of cast) {
                 if (one.kind === 'knight') { knight.root.rotation.y = .1; knight.update(dt, { time: clock, wait: 1, reduce }); continue; }
@@ -444,7 +460,11 @@ export function makeVoid(canvas, { reduce = false } = {}) {
     }
     return {
         load, learn, update, resize, perform,
-        open, stage,
+        open, stage, bother,
+        /** Somebody answered for him. */
+        ask(name) { wish = name; nextAct = .2; },
+        /** Where his head is on the page, -1 to 1. */
+        head() { cast[0].slot.localToWorld(spot.set(0, 1.36, .1)).project(camera); return [spot.x, spot.y]; },
         /** Where his finger is on the page while he holds the sign. */
         finger() { cast[0].slot.localToWorld(spot.copy(motion.point(motion.bake('opening'), opening.t, 'RightHandIndex4'))).project(camera); return [spot.x, spot.y]; },
         skip() { if (opening) { opening.t = DONE; cast[0].act = null; him.hands(null); shut(); } },

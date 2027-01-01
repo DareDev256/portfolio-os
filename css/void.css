@@ -19,10 +19,34 @@ body { overflow: hidden; color: #f4f0fb; font: 400 17px/1.5 Onest, system-ui, sa
 [data-void='open'] #seed, [data-void='still'] #seed { opacity: 0; visibility: hidden; animation: none; }
 @keyframes seed-in { from { opacity: 0; } }
 @keyframes seed-turn { to { transform: rotateY(360deg); } }
+/* TdotsSolutionsz hangs out there too: his studio's sign, and the way to it. */
+.tdots { position: fixed; left: 52px; top: 56%; width: 118px; aspect-ratio: 360 / 360; background: #e9e0fb; -webkit-mask: url(/assets/void/tdots.webp) center / contain no-repeat; mask: url(/assets/void/tdots.webp) center / contain no-repeat; animation: hang 9s ease-in-out infinite alternate; }
+.tdots:hover { background: #b27dff; }
+.tdots:focus-visible { background: #b27dff; }
+@keyframes hang { from { transform: perspective(500px) translateY(-7px) rotateY(-16deg) rotateZ(-2deg); } to { transform: perspective(500px) translateY(7px) rotateY(16deg) rotateZ(2deg); } }
+
+/* His system. Black, one line round it, two corners cut; it opens from a line and leaves the way his hand went. */
+#system { position: fixed; left: 0; top: 0; width: 250px; pointer-events: none; }
+.window { --cut: 12px; position: absolute; inset: 0 0 auto; padding: 1px; background: #8b4dff; clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); translate: calc(var(--nth) * 16px) calc(var(--nth) * 38px); pointer-events: auto; animation: window-in .26s cubic-bezier(.2, .9, .3, 1) calc(var(--nth) * .16s) both; }
+.window::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: #0a0414; clip-path: inherit; }
+.window > * { position: relative; margin: 0 16px; }
+.window b { display: block; margin: 0 0 10px; padding: 5px 16px 6px; background: #8b4dff; color: #0a0414; font-size: 13px; line-height: 1.3; font-weight: 700; }
+.window p { font-size: 15px; line-height: 1.4; font-weight: 500; }
+.window p:last-child { margin-bottom: 14px; }
+.window .then { margin-top: 2px; color: #b9a8d6; font-weight: 400; animation: then-in .2s ease-out .9s both; }
+.answers { display: flex; gap: 8px; padding: 10px 0 14px; }
+.answers button { padding: 6px 12px; border: 1px solid #8b4dff; background: none; color: inherit; font: 500 14px/1.3 Onest, system-ui, sans-serif; cursor: pointer; transition: background .15s, color .15s; }
+.answers button:hover { background: #8b4dff; color: #0a0414; }
+.window.is-gone { pointer-events: none; animation: window-out .4s cubic-bezier(.3, 0, .8, .4) both; }
+.thread { position: absolute; left: 0; top: 0; width: 1px; height: 1px; background: #8b4dff; transform-origin: 0 0; opacity: 0; transition: opacity .2s; }
+#system.is-on .thread { opacity: .9; }
+@keyframes window-in { from { transform: scaleY(.02); opacity: 0; } 40% { opacity: 1; } }
+@keyframes window-out { to { transform: translate(calc(var(--way, -1) * 340px), -60px) rotate(calc(var(--way, -1) * 16deg)) skewX(calc(var(--way, -1) * -14deg)); opacity: 0; } }
+@keyframes then-in { from { opacity: 0; } }
 /* The words arrive with the world. Without a script there is no opening, so they and the picture are simply there. */
-.who, .reach { opacity: 0; transition: opacity .7s ease-out .7s; }
-[data-void='open'] :is(.who, .reach), [data-void='still'] :is(.who, .reach), .who:focus-within, .reach:focus-within { opacity: 1; }
-@media (scripting: none) { #still { display: block; } #seed { display: none; } .who, .reach { opacity: 1; } }
+.who, .reach, .tdots { opacity: 0; transition: opacity .7s ease-out .7s; }
+[data-void='open'] :is(.who, .reach, .tdots), [data-void='still'] :is(.who, .reach, .tdots), .tdots:focus-visible, .who:focus-within, .reach:focus-within { opacity: 1; }
+@media (scripting: none) { #still { display: block; } #seed { display: none; } .who, .reach, .tdots { opacity: 1; } }
 
 .who { position: fixed; left: max(40px, env(safe-area-inset-left)); top: 34px; pointer-events: none; }
 .who h1 { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
@@ -40,9 +64,13 @@ body { overflow: hidden; color: #f4f0fb; font: 400 17px/1.5 Onest, system-ui, sa
 [data-void='open'][data-moves='ready'] .how { opacity: 1; transition-delay: 2.6s; }
 
 @media (max-width: 640px) {
+    .tdots { left: 22px; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 96px); width: 72px; }
+    #system { left: auto; right: 16px; top: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 92px); width: min(250px, calc(100vw - 130px)); }
+    .window { inset: auto 0 0; translate: calc(var(--nth) * -8px) calc(var(--nth) * -30px); }
+    .thread { display: none; }
     .who { left: 24px; top: 24px; }
     .reach { left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); }
     .reach ul { gap: 6px; }
     .how { left: 24px; right: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 54px); }
 }
-@media (prefers-reduced-motion: reduce) { .who, .reach, .reach a, .how, #seed { transition: none; } #seed, #seed img { animation: none; } .how { display: none; } }
+@media (prefers-reduced-motion: reduce) { .who, .reach, .reach a, .how, #seed { transition: none; } #seed, #seed img, .tdots { animation: none; } .how { display: none; } }

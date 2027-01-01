@@ -8,9 +8,9 @@ const read = (file) => readFileSync(file, 'utf8');
 const html = read('void/index.html'), page = new DOMParser().parseFromString(html, 'text/html'), scene = read('js/void/scene.js');
 
 describe('what the page says', () => {
-    it('links to three ways to reach him, and of his work only to Nin Online', () => {
-        const links = [...page.querySelectorAll('a')].map((a) => [a.textContent, a.getAttribute('href')]);
-        expect(links).toEqual([['Nin Online', 'https://www.ninonline.com'], ['Email', 'mailto:dev@jamesdare.com'], ['WhatsApp', 'https://wa.me/@JamesOD6'], ['GitHub', 'https://github.com/DareDev256']]);
+    it('links to three ways to reach him, and of his work only to Nin Online and his studio', () => {
+        const links = [...page.querySelectorAll('a')].map((a) => [a.textContent || a.getAttribute('aria-label'), a.getAttribute('href')]);
+        expect(links).toEqual([['Nin Online', 'https://www.ninonline.com'], ['TdotsSolutionsz', 'https://tdotssolutionsz.com'], ['Email', 'mailto:dev@jamesdare.com'], ['WhatsApp', 'https://wa.me/@JamesOD6'], ['GitHub', 'https://github.com/DareDev256']]);
     });
 
     it('looks for no job and never shows a surname', () => {
@@ -54,7 +54,7 @@ describe('how it opens', () => {
         expect(page.querySelector('#seed img').getAttribute('src')).toBe('/assets/void/pi.svg');
         expect(css).toMatch(/#seed img \{[^}]*animation: seed-turn[^}]*infinite/);
         expect(css).toMatch(/#still \{[^}]*display: none/);
-        expect(css).toMatch(/@media \(scripting: none\) \{ #still \{ display: block; \}[^}]*\}[^}]*\.who, \.reach \{ opacity: 1; \}/);
+        expect(css).toMatch(/@media \(scripting: none\) \{ #still \{ display: block; \}[^}]*\}[^}]*\.who, \.reach, \.tdots \{ opacity: 1; \}/);
         expect(index.match(/dataset\.void = 'still'/g).length).toBe(2);
     });
 
@@ -70,6 +70,27 @@ describe('how it opens', () => {
     it('can be skipped, and is over by itself', () => {
         expect(index).toMatch(/if \(space\.stage\(\)\) \{ space\.skip\(\); return; \}/);
         expect(scene).toMatch(/if \(t >= DONE\) shut\(\);/);
+    });
+});
+
+describe('his system', () => {
+    it('opens windows, three at once if it must, and every one is thrown away by his hand', async () => {
+        const { makeSystem } = await import('../js/void/system.js'), { DEALS } = await import('../js/gate/powers/moves.js');
+        const holder = document.createElement('div'), system = makeSystem(holder);
+        for (let n = 0; n < system.says.length; n++) {
+            const does = system.next(), count = system.open;
+            expect(DEALS[does].hits.filter(([, , what]) => what === 'flick').length).toBe(count);
+            for (let i = 0; i < count; i++) system.flick();
+            expect(system.open).toBe(0);
+        }
+    });
+
+    it('does what somebody answers for him, and asks only for moves he has', async () => {
+        const { makeSystem } = await import('../js/void/system.js'), asked = [], holder = document.createElement('div'), system = makeSystem(holder, { ask: (name) => asked.push(name) });
+        for (let n = 0; n < system.says.length; n++) { system.next(); [...holder.querySelectorAll('.window:not(.is-gone) button')].at(0)?.click(); system.clear(); }
+        expect(asked.length).toBe(system.says.filter(({ asks }) => asks).length);
+        for (const name of asked) expect(scene.match(/export const MOVES = \{([^}]*)\}/)[1]).toContain(`${name}:`);
+        expect(JSON.stringify(system.says)).not.toMatch(/—|streak|job|hire/i);
     });
 });
 

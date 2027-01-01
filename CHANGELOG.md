@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 5.1.0
+version: 5.2.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 5.2.0 — 2027-01-01 · He has a system to deal with
+
+### Added
+- His system opens windows beside his head and he throws them off the page, sometimes three at once. Visitors can answer for him; say yes to the ninja and they fight (`js/void/system.js`).
+- The sign of TdotsSolutionsz hangs in the void and leads to tdotssolutionsz.com.
 
 ## 5.1.0 — 2027-01-01 · He opens it
 

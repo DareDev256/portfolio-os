@@ -1,11 +1,14 @@
 /* The front page: a canvas of the void behind three ways to reach him. The words and links are in the page itself and need none of this. */
 
+import { makeSystem } from './system.js';
+
 // Links people still have to the tabs of the page before this one (/#play, /#work) open them where they live now.
 if (/^#(home|work|crew|build|play|computer|powers|moves)\b/.test(location.hash)) location.replace(`/room${location.hash}`);
 
 const canvas = document.getElementById('void'), seed = document.getElementById('seed'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let space = null;
-try { space = (await import('./scene.js')).makeVoid(canvas, { reduce }); } catch { /* No 3D here: the picture takes its place. */ }
+const system = reduce ? null : makeSystem(document.getElementById('system'), { ask: (name) => space.ask(name) });
+try { space = (await import('./scene.js')).makeVoid(canvas, { reduce, system }); } catch { /* No 3D here: the picture takes its place. */ }
 if (!space || reduce) document.body.dataset.void = 'still';
 
 if (space) {
@@ -16,6 +19,7 @@ if (space) {
     const say = () => {
         const now = space.stage() || 'open';
         if (document.body.dataset.void !== now) document.body.dataset.void = now;
+        if (now === 'open' && system?.open) { const [x, y] = space.head(); system.follow((x + 1) / 2 * innerWidth, (1 - y) / 2 * innerHeight); }
         // The small pi sits on his fingertip.
         if (now === 'sign') { const [x, y] = space.finger(); seed.style.left = `${(x + 1) * 50}%`; seed.style.top = `calc(${(1 - y) * 50}% - 14px)`; }
     };

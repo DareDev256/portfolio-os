@@ -265,3 +265,10 @@ export const ORDER = [...FLIPS, ...POWERS, ...TIME, ...SPACE, ...MIND_, ...AFK, 
 /** How he opens a world of his own (the front page, js/void): the sign of his domain, a breath in, and then his arms throw it open. Not one of the moves on the list. */
 export const OPENING = { say: 'Opens the void', ends: 4.9, side: 0, sign: .86, burst: 1.95,
     marks: [[.10, .42, GROUND, 'ease'], [.70, .16, TOWER, 'snap'], [1.15, .55, PLANTED, 'ease'], [1.93, .12, SPREAD, 'snap'], [3.7, .95, STAND, 'ease']], air: [], go: [], hits: [] };
+
+// The system opens windows beside him (js/void/system.js). He reads, lifts a hand and throws them off the page; three at once take three.
+const READS = but(STAND, { bend: [0, -.10, 0], neck: [.02, -.16, 0], head: [-.02, -.34, .05] }), TAKES = but(PALM, { bend: [0, .18, 0], head: [-.02, -.30, .03], hR: [.02, .06, .38] }), THROWS = but(FLICK, { bend: [0, -.34, 0], head: [-.02, -.36, .04], hR: [-.42, .08, .20], pR: [-1, .3, .2] });
+export const DEALS = {
+    deal: { say: 'Waves it away', ends: 4.1, side: 0, marks: [[.15, .40, READS, 'ease'], [2.10, .30, TAKES, 'ease'], [2.55, .12, THROWS, 'snap'], [3.20, .70, STAND, 'ease']], air: [], go: [], hits: [[2.60, 0, 'flick']] },
+    swarm: { say: 'Waves them all away', ends: 4.9, side: 0, marks: [[.15, .40, READS, 'ease'], [1.60, .28, TAKES, 'ease'], [2.00, .11, THROWS, 'snap'], [2.35, .22, TAKES, 'ease'], [2.66, .11, THROWS, 'snap'], [3.00, .22, TAKES, 'ease'], [3.31, .11, THROWS, 'snap'], [3.95, .70, STAND, 'ease']], air: [], go: [], hits: [[2.05, 0, 'flick'], [2.71, 0, 'flick'], [3.36, 0, 'flick']] },
+};
