@@ -21,6 +21,7 @@ import { makeHall, PLACES } from './hall.js';
 import { makeSelect } from './select.js';
 import { makeSkills } from './skills.js';
 import { makeStorm } from './storm.js';
+import { makeFilm, WAIT } from './film.js';
 import { makeAura, makeGold, makeSign, makeSlab } from './things.js';
 
 const LENS = 32, SIZE = 52, DEEP = .0115, TALL = 1.62, BIG = 1.5;
@@ -221,6 +222,19 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         step(i, { x, y, h }) { if (h > .9 || i % 5 === 0) lens.ring(x, y, .03 + h * .03, .7, .5 + h); bend += .10; },
         hit() { const [x, y] = mid(); surge = 3.4; bend += 1.4; lens.ring(x, y, .18, 1.3, 2.8); marks.dust(moment.set(0, .02, 0), 1.6, clock, 20); arise(3.0); knight?.ask('salute'); } });
     const mid = () => { cast[0].slot.localToWorld(spot.set(0, .84, 0)).project(camera); return [spot.x, spot.y]; };
+    /** Nobody has touched the page for `quiet` seconds. */
+    const film = makeFilm(T, { camera, lens: (at) => LENS + 7 * smooth((at - 5) / 5) * (1 - smooth((at - 12.5) / 5)), held: (on) => tell('film', on) }), face = new T.Vector3();
+    let quiet = 0;
+    const waits = () => !reduce && ready && quiet > WAIT && !film.on;
+    function watch(dt) {
+        quiet += dt;
+        if (waits() && !opening && !trip && !storm.on && !cast[0].act && !cast[0].walk && !held.on && held.idle > 4.5 && opened.t > opened.long + .5 && quarter % 4 === 0 && up.set(0, 1, 0).applyQuaternion(world.quaternion).y > .95) { system?.clear(); nextAct = 99; film.begin(); }
+        if (film.update(dt, { far: hold * back || far, wide, gold: gold.position.toArray(), head: cast[0].slot.localToWorld(face.set(0, 1.34, .1)).toArray() })) { if (!everywhere()) film.stop(); }
+        // In the dark the eye goes back to where it can see all of it.
+        if (film.on && storm.gone) { film.stop(true); quiet = 0; if (ALONE[order % ALONE.length] === 'everywhere') order++; }
+    }
+    /** Somebody is here. True when that is all they did: they had the page given back. */
+    function touch() { quiet = 0; if (!film.on) return false; film.stop(); if (!storm.on) nextAct = 2.5; return true; }
     function everywhere(back = false) {
         if (reduce || !ready || storm.on || opening || trip || hall.on) return false;
         system?.clear(); army?.clear();
@@ -231,7 +245,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     function everywhere_() {
         const me = cast[0]; me.act = me.walk = null; nextAct = 99; system?.clear(); hurry = 1;
-        for (const [i, tint] of ['#e9dcff', '#8b4dff', '#b98cff'].entries()) setTimeout(() => { if (storm.on) lens.ring(...mid(), .04 + i * .02, .5, .6); }, 200 + i * 130);
+        for (const [i, tint] of ['#e9dcff', '#8b4dff', '#b98cff'].entries()) setTimeout(() => { if (storm.on) lens.ring(...mid(), .04 + i * .02, .5, .6); }, 950 + i * 130);
         storm.begin(wide, (whole) => { nextAct = 2.5; if (back_ && whole) { trip = { t: 0, way: 1, pick: 'james' }; } });
     }
     /** Somebody wants out of the select. He may be all over the void for it. */
@@ -390,7 +404,10 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         if (!reduce && hop.at && hop.at !== 'him' && (hop.beat -= dt) < 0) { hop.beat = .6; steps.put(hop.here, flat, .6 * size, .6); }
         if (hop.todo && hop.land > .5) { hop.todo = false; train(); }
         if (hop.act && (hop.act.t += dt) >= FORMS[hop.act.name].ends) hop.act = null;
-        if (!reduce && hop.wait < 0 && !opening) { let to; do to = Math.floor(Math.random() * 6); while (to === hop.at || (!to && !hop.sign)); leap(to); }
+        // While the eye is out he keeps to the far side of it: this close, he would be all there is to see.
+        const AWAY = wide ? 4 : 2;
+        if (film.on) { if (hop.at !== AWAY) leap(AWAY); else hop.wait = Math.max(hop.wait, 1); }
+        else if (!reduce && hop.wait < 0 && !opening) { let to; do to = Math.floor(Math.random() * 6); while (to === hop.at || (!to && !hop.sign)); leap(to); }
         hop.yaw = ease(hop.yaw, hop.at === 'him' ? -1.1 : -.12, 7, dt);
         stealth.set({ x: hop.here.x / size, y: hop.here.y / size, z: hop.here.z / size, yaw: hop.yaw, crouch: Math.max(0, 1 - hop.land * 3.2), act: hop.act }, { time, dt, look, floor: hop.here.y / size + .02 });
     }
@@ -528,7 +545,8 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             return;
         }
         // The right way up is where he has his dealings, so it lasts the longest.
-        if (!reduce && (since += dt) > (quarter % 4 ? 8 : 24)) { quarter++; since = 0; }
+        if (film.on || (waits() && quarter % 4 === 0)) since = 0;
+        if (!reduce && (since += waits() ? dt * 3 : dt) > (quarter % 4 ? 8 : 24)) { quarter++; since = 0; }
         rest.setFromEuler(tilt.set(.10 + Math.sin(clock * .21) * .10, -.30 + Math.sin(clock * .27) * .26, quarter * QUARTER - .16 + Math.sin(clock * .17) * .07, 'XYZ'));
         world.quaternion.slerp(rest, reduce ? 1 : 1 - Math.exp(-dt * 1.35));
     }
@@ -605,7 +623,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         camera.position.set(0, 0, hold * back || far);
         camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
-        nextAct = 1.2;
+        nextAct = 1.2; quiet = 0;
     }
     /** How far in it is: 'sign' while the old world is there, 'open' while it goes, and nothing when it is over. */
     const stage = () => (!opening ? '' : opening.t < gait.burst ? 'sign' : 'open');
@@ -630,7 +648,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
         }
         trails?.forEach(({ mesh }) => { mesh.visible = false; });
         if (him) {
-            if (!reduce && ready && !opening && !trip && (nextAct -= dt) < 0) {
+            if (!reduce && ready && !opening && !trip && !waits() && (nextAct -= dt) < 0) {
                 // What somebody asked for comes first. Otherwise: the system, a move, the system, a move or a walk.
                 if (cast[0].act) nextAct = .1;
                 else if (wish) { if (wish === 'surges') leap('him'); perform(wish); wish = null; nextAct = 7; } else {
@@ -650,7 +668,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             }
             world.updateMatrixWorld(true);
             bots.forEach((bot) => bot.dress({ light: .30, camera }));
-            storm.update(dt);
+            storm.update(dt); watch(dt);
             marks.update(clock);
             // Room for a jump: everything steps back while he is in the air.
             back = ease(back, cast[0].act ? 1.17 : storm.torn ? 1.06 : 1, 2.6, dt);
@@ -755,7 +773,7 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
     }
     const compile = () => { camera.layers.enableAll(); hall.places[0].screen.ready(); return Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(hall.scene, hall.camera), renderer.compileAsync(select.scene, select.camera)]); };
     return {
-        load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
+        film, touch, load, learn, select, pick, unselect, everywhere, skills, storm, service, figures, update, resize, perform,
         open, stage, bother,
         /** Somebody answered for him. */
         ask(name) { if (name === 'rogue') { visit(PLACES[0].id); return; } wish = name; nextAct = .2; },
@@ -776,7 +794,14 @@ export function makeVoid(canvas, { reduce = false, system = null, tell = () => {
             if (hall.on) { renderer.render(hall.scene, hall.camera); lens.draw(renderer); return; }
             const now = stage();
             camera.layers.enableAll(); if (now) camera.layers.disable(1);
-            if (now) renderer.render(scene, camera); else paint(scene, camera);
+            if (!now) {
+                film.through((eye) => {
+                    const { value } = deep4.u.shift;
+                    if (eye) { value.x += eye.x * .045; value.y += eye.y * .045; }
+                    paint(scene, camera); film.dark(renderer, scene, storm.dark);
+                    if (eye) { value.x -= eye.x * .045; value.y -= eye.y * .045; }
+                });
+            } else renderer.render(scene, camera);
             if (now) {
                 before.draw(renderer);
                 renderer.clearDepth();

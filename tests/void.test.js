@@ -293,4 +293,31 @@ describe('the other side', () => {
         expect(ALONE.some((name) => /flip|corkscrew/i.test(name))).toBe(false);
         for (const name of ALONE) if (name !== 'everywhere') expect(MOVES[name], name).toBe(0);
     });
+
+    it('goes for a walk when nobody touches anything: plaque, pi, hood, and then it is dark', async () => {
+        const { along, shots, TIMES, WAIT, LEAVES } = await import('../js/void/film.js'), { DARK } = await import('../js/void/storm.js');
+        expect(WAIT).toBe(20);
+        expect(LEAVES).toBeLessThan(1.5);
+        expect(DARK).toBeGreaterThan(.4);
+        const times = Object.values(TIMES), dist = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+        for (const [wide, far, gold, head] of [[true, 20, [-6, 2.4, -5], [-.6, 3, 0]], [false, 27, [.4, -4.6, -5], [-.6, 3, 0]]]) {
+            const { eye, look } = shots({ wide, far, gold, head });
+            expect(eye.length).toBe(times.length); expect(look.length).toBe(times.length);
+            // It starts where the eye rests, passes the plaque, goes under the pi and ends at the hood, never inside it.
+            expect(along(times, eye, 0)).toEqual([0, 0, far]);
+            expect(along(times, look, TIMES.plaque)[1]).toBeCloseTo(gold[1]);
+            expect(along(times, eye, TIMES.under)[1]).toBeLessThan(-3);
+            expect(dist(along(times, eye, TIMES.end), head)).toBeLessThan(2.1);
+            let old = eye[0];
+            for (let t = 0; t <= TIMES.end; t += 1 / 60) {
+                const at = along(times, eye, t);
+                expect(dist(at, old)).toBeLessThan(.16); expect(dist(at, head)).toBeGreaterThan(1.4); expect(at[2]).toBeGreaterThan(-4);
+                old = at;
+            }
+        }
+        // The first touch only gives the page back, and the ninja keeps out of the picture.
+        expect(read('js/void/index.js')).toMatch(/space\.touch\(\).*stopPropagation/);
+        expect(read('js/void/scene.js')).toContain('if (film.on) { if (hop.at !== AWAY) leap(AWAY)');
+        expect(read('js/void/scene.js')).toContain('const waits = () => !reduce');
+    });
 });

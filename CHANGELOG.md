@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.4.1
+version: 6.5.0
 last_updated: 2027-01-01
 
 ---
@@ -1052,6 +1052,12 @@ The long scrolling page is replaced by a video village: a program monitor, a pro
 This changelog documents the evolutionary development of Passion OS from initial concept to current state. Features are organized by implementation phases with the newest changes first.
 
 ---
+
+## [6.5.0] - 2027-01-01
+
+### Added
+- A film (`js/void/film.js`). When nobody has touched the page for 20 seconds the eye goes past the gold plaque, under the pi and up to the hood, in one go, with the words away and a black bar at the top and the bottom. Any touch, key or movement of the mouse gives the page back, and that first touch does nothing else. The film ends in the dark, and then he is everywhere at once. The ninja keeps his distance while it runs. Not for people who ask for less motion.
+- Everywhere at once starts in the dark: everything but him goes black for half a second before he goes, on the regular page and in the film.
 
 ## [6.4.1] - 2027-01-01
 

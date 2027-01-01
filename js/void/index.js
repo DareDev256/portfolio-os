@@ -44,6 +44,7 @@ if (space) {
     const pick = makePick(document.getElementById('pick'), { go: (i) => { space.select.go(i); still(); }, step: (by) => { space.select.step(by); still(); }, act: (name) => { space.select.act(name); still(); }, leave: () => { space.unselect(); still(); } });
     tell = (what, stop) => {
         if (what === 'pick' || what === 'act' || what === 'rest') { pick.event(what, stop); return true; }
+        if (what === 'film') { if (stop) document.body.dataset.film = 'on'; else delete document.body.dataset.film; return true; }
         if (what === 'unpick') { pick.event('home'); return true; }
         if (what === 'next') { guide.step(1); return true; } if (what === 'draw') { still(); return true; } guide.event(what, stop); return true; };
     document.getElementById('follow').addEventListener('click', () => { if (space.stage()) space.skip(); space.visit(space.places[0].id); still(); });
@@ -66,7 +67,13 @@ if (space) {
         document.body.dataset.moves = 'ready';
     }).catch((error) => { document.body.dataset.void = 'still'; console.warn('The void stays a picture', error); });
 
-    let from = null;
+    let from = null, mouse = null;
+    // Whoever does anything has the page back. Before it does anything else: what they cannot see they did not mean.
+    const here = (event) => {
+        if (event.type === 'pointermove') { const was = mouse; mouse = [event.clientX, event.clientY]; if (!was || Math.hypot(was[0] - mouse[0], was[1] - mouse[1]) < 3) return; }
+        if (space.touch() && event.type !== 'pointermove') { event.stopPropagation(); if (event.key !== 'Tab') event.preventDefault(); }
+    };
+    for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'focusin']) addEventListener(type, here, { capture: true, passive: false });
     canvas.addEventListener('pointerdown', (event) => {
         // Somebody in a hurry goes straight in.
         if (space.stage()) { space.skip(); return; }

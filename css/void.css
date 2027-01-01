@@ -73,6 +73,13 @@ body { overflow: hidden; color: #f4f0fb; font: 400 17px/1.5 Onest, system-ui, sa
 [data-sign='solid'] .tdots { background: none; animation: none; }
 .tdots:focus-visible { outline: 2px solid #b27dff; }
 
+/* Nobody is touching anything: a film. The words go, and two black bars come. */
+body::before, body::after { content: ''; position: fixed; left: 0; right: 0; z-index: 1; height: 11.5vh; background: #000; pointer-events: none; transition: transform .8s cubic-bezier(.3, 0, .2, 1); }
+body::before { top: 0; transform: translateY(-101%); } body::after { bottom: 0; transform: translateY(101%); }
+[data-film]::before, [data-film]::after { transform: none; transition-duration: 2.2s; }
+body[data-film][data-void] :is(.who, .reach, .tdots, .how, #follow, #system) { opacity: 0; visibility: hidden; transition: opacity 1s, visibility 0s 1s; }
+[data-film] #void { cursor: none; }
+
 /* The other side. What he sees is the thing itself; the words keep to one corner. */
 body[data-there][data-void] :is(.who, .reach, .tdots, .how, #follow) { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility 0s .25s; }
 #there { position: fixed; left: max(40px, env(safe-area-inset-left)); bottom: max(34px, env(safe-area-inset-bottom)); width: min(330px, 25vw); opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }

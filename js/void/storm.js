@@ -2,6 +2,8 @@
  * and far and upside down, faster and faster, until the page is full of him. Then all of them go back into the one. */
 import { makeGhosts } from '../gate/powers/world.js';
 
+/** It is dark for a moment before he goes: `DARK` is how long it takes from the first shadow until the clock starts. */
+export const DARK = .55;
 const MANY = 36, FEW = 26, GO = .55, ALL = 3.5, PULL = 4.55, HIT = 5.15, END = 6.9, TALL = 1.62;
 const dice = (n) => { const x = Math.sin(n * 91.3458) * 47453.5453; return x - Math.floor(x); }, smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 /** Where on the page (-1 to 1, his middle), how tall there (1 is half of the page), how deep, and how he hangs. The last ones are close. */
@@ -34,7 +36,7 @@ export function makeStorm(T, { scene, camera, him, motion, home, pageAt, hit = (
     }
     return {
         get on() { return !!all; }, get time() { return t; }, END, HIT, make,
-        begin(wide, then) { if (all || !him()) return false; make(); all = spots(wide); t = 0; did = 0; struck = false; done = then; return true; },
+        begin(wide, then) { if (all || !him()) return false; make(); all = spots(wide); t = -DARK; did = 0; struck = false; done = then; return true; },
         stop() { if (!all) return; all = null; crowd.letGo(); him().man.visible = true; const then = done; done = null; then?.(false); },
         /** After he has been put where he stands. */
         update(dt) {
@@ -50,6 +52,8 @@ export function makeStorm(T, { scene, camera, him, motion, home, pageAt, hit = (
             if (!struck && t > HIT) { struck = true; hit(); }
             if (t > END) { all = null; crowd.letGo(); const then = done; done = null; then?.(true); }
         },
+        /** How dark it is round him. The light comes back in the moment he is gone. */
+        get dark() { return all ? smooth((t + DARK) / .42) * (1 - smooth((t - GO) / .13)) : 0; }, get gone() { return !!all && t > GO; },
         /** 1 while he is nowhere in particular. */
         get torn() { return !!all && t > GO && t < HIT; }, shake: () => (all ? smooth((t - GO) / 2.4) * (1 - smooth((t - HIT) / .5)) : 0),
     };
