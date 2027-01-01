@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 4.143.0
+version: 4.144.0
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,18 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 4.144.0 — 2027-01-01 · The robot's second body, and hands that hang right
+
+### Changed
+- Build: the robot is a new model with flat plates and hard edges, in three values: a silver helmet, grey armour and a near black skeleton. Straight panel lines and rivets cross the big plates, and the pi stands on a dark one.
+- He is cut at the waist and around the new shoulders, so each of the five pieces flies in whole.
+- Crew: hands at rest hang with the palms to the thighs, thumbs forward and fingers loose.
+
+### Fixed
+- The yellow line of a robot at work goes around him, no longer across his body.
+- The dark spot between the crew's eyes is gone.
+- Contact: "Whole calendar" is as tall as a fingertip.
 
 ## 4.143.0 — 2027-01-01 · Slanted tabs, and a pass over every page
 

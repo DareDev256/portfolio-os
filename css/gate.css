@@ -754,7 +754,7 @@ body:not(.gate-low-effects) #gate-window[data-window-motion=open] .comm-channel:
 .comm-request .comm-icon svg { width: 22px; height: 22px; }
 #contact :is(.comm-time, .comm-request, .comm-tile) { transition: background-color 140ms ease-out, border-color 140ms ease-out; }
 .comm-channel > .comm-or { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 0 4px; color: var(--dim); font: 600 14px/1.4 var(--body); }
-#contact .comm-or a { padding-block: 6px; color: var(--paper); }
+#contact .comm-or a { padding-block: 12px; margin-block: -6px; color: var(--paper); }
 .comm-open:empty { display: none; }
 #contact .comm-open .comm-time { font-variant-numeric: tabular-nums; }
 .comm-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-block: 12px 10px; }

@@ -13,12 +13,13 @@ const PIECES = {
 };
 /** Which piece a point of him belongs to. `x` is out to his left and `y` up, in parts of his height. */
 export function pieceAt(x, y) {
-    const out = Math.abs(x);
+    // The middle of his body lies a little to his left: the big shoulder takes its room on the other side.
+    const out = Math.abs(x - .010);
     // The shoulders reach higher than the neck.
-    if (y > .722 || (y > .684 && out < .078)) return 'head';
+    if (y > .722 || (y > .699 && out < .072)) return 'head';
     const side = x > 0 ? 'bare' : 'plated';
-    if (y > .46 ? out > .088 : out > .140 && y > .28) return side;
-    return y < .435 ? 'legs' : 'trunk';
+    if (out > (y > .645 ? .072 : y > .50 ? .092 : .136) && y > .28) return side;
+    return y < .50 ? 'legs' : 'trunk';
 }
 /** What shines: his eyes and the core in his chest. */
 export const shines = (x, y, z) => z > 0 && ((y > .70 && y < .80 && Math.abs(x) < .10) || Math.hypot(x, y - .592) < .048);
@@ -80,20 +81,24 @@ export async function makePrototype(T, models) {
     }
     /** The pi on the plate over his core: pi.exe's own pen strokes, so it always has its right shape. */
     function sign(spot, seat) {
-        const middle = .661, size = .70, points = [], ids = [];
-        // The front of the plate where each corner lies, so the sign follows it.
-        const front = (x, y) => { let z = 0, near = 1e9; for (let i = 0; i < spot.length; i += 3) { const far = Math.hypot(spot[i] - x, spot[i + 1] - y); if (spot[i + 2] > 0 && far < near) { near = far; z = spot[i + 2]; } } return z; };
-        const depth = Math.max(front(0, middle), front(-.03, middle), front(.03, middle), front(0, middle - .02)) + .004;
+        const middle = .656, size = .74, points = [], ids = [];
+        // The sign lies flat on the foremost point of the plate under it.
+        const chest = [];
+        for (let i = 0; i < spot.length; i += 3) if (spot[i + 2] > 0 && Math.abs(spot[i] - .010) < .08 && Math.abs(spot[i + 1] - middle) < .05) chest.push([spot[i], spot[i + 1], spot[i + 2]]);
+        const front = (x, y) => chest.reduce((best, [a, b, z]) => { const far = Math.hypot(a - x, b - y); return far < best[0] ? [far, z] : best; }, [1e9, 0])[1];
+        const depth = Math.max(...[-.03, -.015, 0, .015, .03].flatMap((x) => [-.024, -.012, 0, .012].map((y) => front(x + .010, middle + y)))) + .003;
         for (const [[ax, ay], [bx, by], ra, rb] of lines(PI.strokes)) {
             const long = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / long, ny = (bx - ax) / long, at = points.length / 3;
-            for (const [x, y] of [[ax + nx * ra, ay + ny * ra], [ax - nx * ra, ay - ny * ra], [bx + nx * rb, by + ny * rb], [bx - nx * rb, by - ny * rb]])
-                points.push(x * size * TALL * .55 - seat.x, (middle + y * size * .55) * TALL + FLOOR - seat.y, depth * TALL - seat.z);
+            for (const [x, y] of [[ax + nx * ra, ay + ny * ra], [ax - nx * ra, ay - ny * ra], [bx + nx * rb, by + ny * rb], [bx - nx * rb, by - ny * rb]]) {
+                const across = x * size * .55 + .010, up = middle + y * size * .55;
+                points.push(across * TALL - seat.x, up * TALL + FLOOR - seat.y, depth * TALL - seat.z);
+            }
             ids.push(at, at + 1, at + 2, at + 2, at + 1, at + 3);
         }
         const geometry = new T.BufferGeometry();
         geometry.setAttribute('position', new T.Float32BufferAttribute(points, 3));
         geometry.setIndex(ids);
-        return new T.Mesh(geometry, new T.MeshBasicMaterial({ color: '#e6c4ff', side: T.DoubleSide, toneMapped: false }));
+        return new T.Mesh(geometry, new T.MeshBasicMaterial({ color: '#f3dcff', side: T.DoubleSide, toneMapped: false }));
     }
 
     const sparkGeometry = new T.BufferGeometry();
