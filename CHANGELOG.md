@@ -3,7 +3,7 @@
 ---
 
 title: Changelog of jamesdare.com
-version: 6.8.0
+version: 6.8.1
 last_updated: 2027-01-01
 
 ---
@@ -11,6 +11,12 @@ last_updated: 2027-01-01
 <!-- AI Context: Complete development history organized by phases.
      Related files: All js/*.js, css/*.css
      See: DOCUMENTATION.md for usage, FEATURE_VERIFICATION.md for testing -->
+
+## 6.8.1 — 2027-01-01 · BetMetrics moves down
+
+### Changed
+- BetMetrics is the last item in the project list and in the client list on the desktop, in one sentence. The same in `work/index.html`, which is in the repository but not in the build; it no longer calls the site live (betmetrics.ca answered 503 on 1 January 2027).
+- Both public résumés put the Edson Legal website first and give BetMetrics one sentence near the end.
 
 ## 6.1.0 — 2027-01-01 · Follow Rogue
 

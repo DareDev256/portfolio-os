@@ -16,24 +16,6 @@
     "repo": null
   },
   {
-    "title": "BetMetrics.ca",
-    "description": "Sports betting platform on play credits, with odds through The Odds API, a forum and user accounts. Built for a business owner; 398 registered accounts.",
-    "tech": [
-      "Next.js 16",
-      "React 19",
-      "Convex",
-      "Clerk",
-      "TypeScript"
-    ],
-    "tags": [
-      "Fullstack",
-      "Web"
-    ],
-    "demo": "/monitor#betmetrics",
-    "demoLabel": "See it on the Monitor",
-    "repo": null
-  },
-  {
     "title": "LetsTrade",
     "description": "Real-time options trading scanner and dashboard with autonomous paper trading, market regime detection, and earnings analysis. Runs 24/7.",
     "tech": [
@@ -333,6 +315,23 @@
       "Creative"
     ],
     "demo": "https://jamesdare.com",
+    "repo": null
+  },
+  {
+    "title": "BetMetrics.ca",
+    "description": "A sports platform on play credits, no real money. Paid build for a business owner, March to August 2026.",
+    "tech": [
+      "Next.js 16",
+      "React 19",
+      "Convex",
+      "Clerk",
+      "TypeScript"
+    ],
+    "tags": [
+      "Fullstack",
+      "Web"
+    ],
+    "demo": null,
     "repo": null
   }
 ]
